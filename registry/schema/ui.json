@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://webui.dev/r/schema/ui.json",
+  "title": "ui.json",
+  "description": "Project settings written by `npx webui.dev init` and read by `add`, `eject` and `diff`.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "framework": {
+      "description": "How the project loads the package: plain HTML pages (CDN), Vite, or Nuxt (module).",
+      "enum": ["html", "vite", "nuxt"]
+    },
+    "registry": {
+      "description": "Registry URL (https://…/r) or a local directory with <name>.json files.",
+      "type": "string",
+      "default": "https://webui.dev/r"
+    },
+    "theme": {
+      "description": "Theme loaded after the design system CSS.",
+      "enum": ["default", "glass", "mono"],
+      "default": "default"
+    },
+    "paths": {
+      "description": "Where recipes go. Values are folders relative to the project root or tsconfig aliases such as \"@/ui\" or \"~/ui\".",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ui": {
+          "description": "Patterns: <ui>/<name>/<file>.",
+          "type": "string",
+          "default": "ui/"
+        },
+        "skins": {
+          "description": "Ejected and added skins. Defaults to <ui>/skins/.",
+          "type": "string"
+        },
+        "themes": {
+          "description": "Added themes. Defaults to <ui>/themes/.",
+          "type": "string"
+        }
+      }
+    }
+  }
+}

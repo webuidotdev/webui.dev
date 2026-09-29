@@ -1,0 +1,59 @@
+/*
+ * Print: loaded with media="print", so it never blocks rendering on screen.
+ * Black text on white paper, no page chrome, and the address behind each link.
+ */
+*,
+*::before,
+*::after {
+  background: none !important;
+  color: #000 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+.skip-link,
+header nav,
+search,
+.tab-bar,
+.scheme-toggle,
+button,
+dialog {
+  display: none !important;
+}
+
+header,
+nav,
+main {
+  position: static !important;
+}
+
+a[href^="http"]::after {
+  content: " (" attr(href) ")";
+  font-size: 0.875em;
+  overflow-wrap: anywhere;
+}
+
+pre,
+blockquote,
+img,
+figure,
+tr {
+  break-inside: avoid;
+}
+
+h1,
+h2,
+h3 {
+  break-after: avoid;
+}
+
+p,
+h2,
+h3 {
+  orphans: 3;
+  widows: 3;
+}
+
+@page {
+  margin: 2cm;
+}

@@ -1,0 +1,101 @@
+{
+  "$description": "Glass theme: translucent layered materials over a blurred, saturated backdrop, a bright top edge, larger concentric radii and a scroll-edge fade under bars instead of structural borders. Materials turn opaque under prefers-reduced-transparency and prefers-contrast: more.",
+  "accent": {
+    "$type": "number",
+    "hue": { "$value": 257 },
+    "chroma": { "$value": 0.18 }
+  },
+  "gray": {
+    "$type": "number",
+    "hue": { "$value": 250 },
+    "chroma": { "$value": 0.016 }
+  },
+  "radius": {
+    "$type": "dimension",
+    "xs": { "$value": { "value": 0.25, "unit": "rem" } },
+    "sm": { "$value": { "value": 0.5, "unit": "rem" } },
+    "md": { "$value": { "value": 0.625, "unit": "rem" } },
+    "lg": { "$value": { "value": 0.875, "unit": "rem" } },
+    "xl": { "$value": { "value": 1.25, "unit": "rem" } },
+    "2xl": { "$value": { "value": 1.5, "unit": "rem" } },
+    "3xl": { "$value": { "value": 2, "unit": "rem" } },
+    "4xl": { "$value": { "value": 2.5, "unit": "rem" } }
+  },
+  "shadow": {
+    "strength": { "$type": "number", "$description": "Floating glass casts deeper shadows.", "$value": 1.2 }
+  },
+  "material": {
+    "$type": "color",
+    "surface": {
+      "$value": "{color.bg.surface}",
+      "$extensions": {
+        "ui": {
+          "css": "light-dark(color-mix(in oklab, {color.bg.surface} 80%, transparent), color-mix(in oklab, {color.bg.surface} 84%, transparent))"
+        }
+      }
+    },
+    "raised": {
+      "$value": "{color.bg.raised}",
+      "$extensions": {
+        "ui": {
+          "css": "light-dark(color-mix(in oklab, {color.bg.raised} 86%, transparent), color-mix(in oklab, {color.bg.raised} 90%, transparent))"
+        }
+      }
+    },
+    "overlay": {
+      "$value": "{color.bg.raised}",
+      "$extensions": {
+        "ui": {
+          "css": "light-dark(color-mix(in oklab, {color.bg.raised} 86%, transparent), color-mix(in oklab, {color.bg.raised} 90%, transparent))"
+        }
+      }
+    },
+    "glass": {
+      "$value": "{color.bg.raised}",
+      "$extensions": {
+        "ui": {
+          "css": "light-dark(color-mix(in oklab, {color.bg.raised} 66%, transparent), color-mix(in oklab, {color.bg.raised} 74%, transparent))"
+        }
+      }
+    },
+    "blur": { "$type": "dimension", "$value": "{glass.blur}" },
+    "saturate": { "$type": "number", "$value": "{glass.saturate}" },
+    "edge": {
+      "$type": "shadow",
+      "$value": {
+        "color": { "colorSpace": "oklch", "components": [1, 0, 0], "alpha": 0.6, "hex": "#ffffff" },
+        "offsetX": { "value": 0, "unit": "px" },
+        "offsetY": { "value": 1, "unit": "px" },
+        "blur": { "value": 0, "unit": "px" },
+        "spread": { "value": 0, "unit": "px" },
+        "inset": true
+      },
+      "$extensions": {
+        "ui": {
+          "dark": {
+            "color": { "colorSpace": "oklch", "components": [1, 0, 0], "alpha": 0.1, "hex": "#ffffff" },
+            "offsetX": { "value": 0, "unit": "px" },
+            "offsetY": { "value": 1, "unit": "px" },
+            "blur": { "value": 0, "unit": "px" },
+            "spread": { "value": 0, "unit": "px" },
+            "inset": true
+          }
+        }
+      }
+    }
+  },
+  "scroll-edge": {
+    "size": {
+      "$type": "dimension",
+      "$description": "Content fades under glass bars.",
+      "$value": { "value": 2.5, "unit": "rem" }
+    }
+  },
+  "bar": {
+    "border-width": {
+      "$type": "dimension",
+      "$description": "No structural border: the scroll-edge fade separates bars from content.",
+      "$value": { "value": 0, "unit": "px" }
+    }
+  }
+}

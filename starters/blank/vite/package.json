@@ -1,0 +1,16 @@
+{
+  "name": "blank-vite",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "webui.dev": "latest"
+  },
+  "devDependencies": {
+    "vite": "^8.3.1"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sheet-view-skin",
+  "type": "registry:style",
+  "title": "sheet-view skin",
+  "description": "The default look of <sheet-view>.",
+  "dependencies": ["webui.dev"],
+  "files": [
+    { "path": "skins/sheet-view.css", "type": "registry:file", "target": "sheet-view.css", "content": "@layer ui.skins {\n  sheet-view { --sheet-radius: var(--radius-2xl); }\n  sheet-view:state(open)::part(backdrop) { opacity: 1; }\n  dialog:has(> sheet-view) { padding: 0; }\n  sheet-view:not(:defined) { display: block; }\n}\n" }
+  ],
+  "categories": ["skins"],
+  "meta": { "type": "registry:skin", "elements": ["sheet-view"] }
+}

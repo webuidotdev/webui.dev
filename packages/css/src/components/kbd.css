@@ -1,0 +1,31 @@
+/*
+  Keyboard keys: <kbd> is a key cap in the base. A shortcut made of keys is a <kbd> around
+  <kbd>s, drawn as separate caps with no outer box.
+    <kbd><kbd>⌘</kbd><kbd>K</kbd></kbd>
+    data-size="sm" on the outer kbd for dense menus
+*/
+@layer ui.components {
+  :where(kbd:has(> kbd)) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25em;
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    font-size: 1em;
+
+    & > :where(kbd) {
+      font-size: 0.8125em;
+    }
+  }
+
+  :where(kbd[data-size="sm"]) {
+    font-size: 0.75em;
+
+    & > :where(kbd) {
+      font-size: 1em;
+    }
+  }
+}

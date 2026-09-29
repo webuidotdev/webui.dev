@@ -1,0 +1,18 @@
+# Security and caching headers for static hosts that read a _headers file.
+# On other hosts, set the same headers in the server or CDN configuration.
+# The two script hashes match the inline scripts: the color-scheme script and the speculation rules.
+# `vite build` refreshes them in dist/_headers. (A hash, not 'inline-speculation-rules': browsers ignore
+# that keyword once a policy has hashes.)
+# HSTS: on a new domain start with max-age=300 and raise it once HTTPS works everywhere.
+
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-nsgnLyqRJzgkEuggUQjPGV3LaUIWg98UjuEVJZ5YThs=' 'sha256-xj2x0iES7Sq2cLEjRobNoM+5D5OG2hhYIosFck6KT00='; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+
+# Hashed build output never changes.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

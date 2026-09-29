@@ -1,0 +1,58 @@
+[
+  {
+    "name": "Vue runtime chunk (CDN)",
+    "path": "packages/ui/dist/cdn/chunks/vue-*.js",
+    "limit": "27 kB",
+    "gzip": true,
+    "disablePlugins": ["@size-limit/esbuild"]
+  },
+  {
+    "name": "Element runtime chunk (CDN)",
+    "path": "packages/ui/dist/cdn/chunks/runtime-*.js",
+    "limit": "8 kB",
+    "gzip": true,
+    "disablePlugins": ["@size-limit/esbuild"]
+  },
+  {
+    "name": "Motion chunk (CDN)",
+    "path": "packages/ui/dist/cdn/chunks/motion-*.js",
+    "limit": "20 kB",
+    "gzip": true,
+    "disablePlugins": ["@size-limit/esbuild"]
+  },
+  {
+    "name": "Drag and drop chunk, sortable-list extra (CDN)",
+    "path": "packages/ui/dist/cdn/chunks/dnd-*.js",
+    "limit": "40 kB",
+    "gzip": true,
+    "disablePlugins": ["@size-limit/esbuild"]
+  },
+  {
+    "name": "Autoloader (CDN)",
+    "path": "packages/ui/dist/cdn/autoloader.js",
+    "limit": "1 kB",
+    "gzip": true,
+    "disablePlugins": ["@size-limit/esbuild"]
+  },
+  {
+    "name": "Polyfill loader (CDN, before any polyfill loads)",
+    "path": "packages/ui/dist/cdn/polyfills.js",
+    "limit": "2 kB",
+    "gzip": true,
+    "disablePlugins": ["@size-limit/esbuild"]
+  },
+  {
+    "name": "Transitions module (CDN)",
+    "path": "packages/ui/dist/cdn/transitions.js",
+    "limit": "2 kB",
+    "gzip": true,
+    "disablePlugins": ["@size-limit/esbuild"]
+  },
+  {
+    "name": "Hotkeys module (CDN)",
+    "path": "packages/ui/dist/cdn/hotkeys.js",
+    "limit": "3 kB",
+    "gzip": true,
+    "disablePlugins": ["@size-limit/esbuild"]
+  }
+]

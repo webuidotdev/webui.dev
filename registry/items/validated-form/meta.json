@@ -1,0 +1,21 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "validated-form",
+  "type": "registry:pattern",
+  "title": "Validated form",
+  "description": "A form that validates with native constraints, shows each message only after interaction with :user-invalid, and gathers failures in an error summary.",
+  "files": [
+    { "path": "validated-form.html", "target": "validated-form/validated-form.html" },
+    { "path": "validated-form.css", "target": "validated-form/validated-form.css" },
+    { "path": "validated-form.js", "target": "validated-form/validated-form.js" }
+  ],
+  "categories": ["forms"],
+  "docs": "Constraints are plain HTML (`required`, `type=\"email\"`, `minlength`), so the browser validates and blocks the submit on its own, and the CSS reveals each field's message with `:user-invalid` once the person has left the field or tried to submit.\n\nThe optional script adds what CSS cannot: `aria-invalid` and the message as a description while the field is invalid, and on a failed submit an error summary with a link to each field, focused instead of the browser's bubble. Load it after the form:\n\n```html\n<script type=\"module\" src=\"/ui/validated-form/validated-form.js\"></script>\n```\n\nEach message has the id `<field id>-error` and states the fix. Validate on the server as well: client-side checks are for people, not for security.",
+  "meta": {
+    "platform": ["constraint-validation", "user-pseudos", "has"],
+    "apg": "https://www.w3.org/WAI/tutorials/forms/notifications/",
+    "wave": "W1",
+    "status": "experimental",
+    "demo": "validated-form.html"
+  }
+}

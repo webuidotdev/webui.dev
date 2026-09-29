@@ -7,17 +7,39 @@
     "node": ">=24"
   },
   "scripts": {
-    "build": "pnpm -r --filter ./packages/** build",
-    "build:ui": "pnpm --filter ./packages/ui build",
+    "build": "pnpm -r --filter \"./packages/**\" build",
+    "build:ui": "pnpm --filter webui.dev build",
+    "build:playground": "pnpm --filter playground build",
     "dev:website": "pnpm --filter ./apps/website dev",
     "dev:playground": "pnpm --filter ./apps/playground dev",
-    "test": "vitest run",
+    "test": "vitest run --max-workers=50%",
     "test:watch": "vitest",
+    "test:chromium": "UI_TEST_BROWSERS=chromium pnpm test",
+    "test:firefox": "UI_TEST_BROWSERS=firefox pnpm test",
+    "test:webkit": "UI_TEST_BROWSERS=webkit pnpm test",
+    "test:polyfill": "pnpm test --project \"elements (polyfill)\"",
+    "test:visual": "vitest run --config tooling/visual/vitest.config.ts",
+    "test:legacy": "node tooling/scripts/legacy-webkit.mjs",
     "test:e2e": "playwright test",
-    "lint": "oxlint .",
-    "typecheck": "pnpm -r typecheck",
-    "size": "size-limit",
-    "manifest": "node tooling/scripts/manifest.mjs"
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "manifest": "node tooling/scripts/manifest.mjs",
+    "features": "node tooling/scripts/features.mjs",
+    "metadata": "node tooling/scripts/manifest.mjs && node tooling/scripts/features.mjs",
+    "validate": "node tooling/scripts/validate.mjs",
+    "semver": "node tooling/scripts/semver-guard.mjs",
+    "size": "size-limit --ignore-missing && node tooling/scripts/size.mjs",
+    "check:package": "pnpm --filter webui.dev check",
+    "new:element": "node tooling/scripts/new-element.mjs",
+    "prepare": "simple-git-hooks"
+  },
+  "simple-git-hooks": {
+    "pre-commit": "pnpm exec lint-staged",
+    "commit-msg": "pnpm exec commitlint --edit \"$1\""
+  },
+  "lint-staged": {
+    "*.{js,mjs,cjs,ts,mts,vue}": "oxlint --fix"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.5",

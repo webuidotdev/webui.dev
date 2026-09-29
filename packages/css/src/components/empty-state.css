@@ -1,0 +1,54 @@
+/*
+  Empty state: what to show when there is nothing yet, and the one thing to do about it.
+    <section class="empty-state">
+      <svg aria-hidden="true">…</svg>
+      <h2>No projects yet</h2>
+      <p>Projects you create show up here.</p>
+      <button data-variant="solid">Create project</button>
+    </section>
+    data-variant="outline"      a dashed frame, for drop zones and inline empty areas
+*/
+@layer ui.components {
+  :where(.empty-state) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-8) var(--space-5);
+    border: 1px solid transparent;
+    border-radius: var(--radius-xl);
+    color: var(--color-text-secondary);
+    text-align: center;
+
+    & > :where(*) {
+      margin-block: 0;
+    }
+
+    & > :where(svg) {
+      inline-size: 2.5rem;
+      block-size: 2.5rem;
+      color: var(--color-text-secondary);
+    }
+
+    & > :where(h2, h3, h4, strong) {
+      color: var(--color-text-primary);
+      font-size: var(--text-heading);
+      font-weight: var(--weight-semibold);
+      line-height: var(--leading-heading);
+    }
+
+    & > :where(p) {
+      max-inline-size: 40ch;
+      font-size: var(--text-control);
+    }
+
+    /* Actions sit a step further away than the text above them. */
+    & > :where(button, a[data-variant], [data-layout]):not(:first-child) {
+      margin-block-start: var(--space-2);
+    }
+
+    &:where([data-variant="outline"]) {
+      border: 1px dashed var(--color-border-default);
+    }
+  }
+}

@@ -1,0 +1,14 @@
+@import "webui.dev/css";
+
+/*
+ * Your styles. The design system lives in cascade layers (@layer ui.*), so every rule
+ * here wins over it without !important or extra specificity.
+ */
+
+/* viewport-fit=cover lets the page run under the notch; keep content inside the safe area. */
+main {
+  max-inline-size: var(--container-prose);
+  margin-inline: auto;
+  padding-block: var(--space-fluid-4);
+  padding-inline: max(var(--space-4), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+}

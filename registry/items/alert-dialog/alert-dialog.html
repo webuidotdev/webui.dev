@@ -1,0 +1,12 @@
+<button type="button" commandfor="discard-draft" command="show-modal">Discard draft</button>
+
+<dialog id="discard-draft" class="alert-dialog" role="alertdialog" aria-labelledby="discard-draft-title" aria-describedby="discard-draft-description">
+  <form method="dialog" class="alert-dialog-panel">
+    <h2 id="discard-draft-title" class="alert-dialog-title">Discard this draft?</h2>
+    <p id="discard-draft-description" class="alert-dialog-description">You will lose the changes made since the last save. This can't be undone.</p>
+    <div class="alert-dialog-actions">
+      <button type="button" commandfor="discard-draft" command="request-close" value="keep" autofocus>Keep editing</button>
+      <button type="submit" value="discard" data-tone="danger">Discard draft</button>
+    </div>
+  </form>
+</dialog>

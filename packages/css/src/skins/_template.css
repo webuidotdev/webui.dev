@@ -1,0 +1,142 @@
+/*
+  Skin template for <example-element> (packages/elements/_template). Copy it to
+  src/skins/<tag>.css, replace `example-element`, and keep what the element needs. Files
+  starting with "_" are never built. Rules: src/skins/README.md.
+
+  One skin per element, all of it in @layer ui.skins, tokens only (no raw colors besides
+  `transparent` and `currentColor`; system colors only inside forced-colors blocks), selectors
+  on the tag, :state(), ARIA, [data-part] and ::part(), wrapped in :where() so your users
+  override anything with one class.
+*/
+@layer ui.skins {
+  /* ------------------------------------------------------------ component tokens
+     Named after the element; each reads an empty override hook that authors set on any
+     ancestor (e.g. :root { --example-radius-override: 0 }). */
+  :where(example-element) {
+    --example-radius: var(--example-radius-override, var(--radius-lg));
+    --example-padding: var(--example-padding-override, var(--space-4));
+    display: block;
+  }
+
+  /* ------------------------------------------------------------ before definition
+     Approximate the final layout so nothing shifts when the element upgrades. Scoped to the
+     tag; the behavior is not there yet, so never hide content that must stay reachable. */
+  :where(example-element:not(:defined)) {
+    display: block;
+  }
+
+  /* ------------------------------------------------------------ parts (author markup) */
+  :where(example-element) > :where(button) {
+    inline-size: 100%;
+    justify-content: space-between;
+  }
+
+  :where(example-element) > :where([data-part="panel"]) {
+    margin-block-start: var(--space-2);
+    padding: var(--example-padding);
+    border: 1px solid transparent;
+    border-radius: var(--example-radius);
+    background-color: var(--material-surface);
+    box-shadow: var(--material-edge), var(--shadow-border);
+  }
+
+  /* ------------------------------------------------------------ states
+     Host states are :state(name); author parts use ARIA first ([aria-expanded="true"]),
+     then data-highlighted / data-active. Every animated state also has a static cue. */
+  :where(example-element:state(open)) > :where(button) {
+    color: var(--color-accent-text);
+  }
+
+  /* Hover color hides behind (hover: hover); hover motion behind (hover: hover) and (pointer: fine).
+     Color changes run over --duration-hover; tinted fills step through -subtle-bg-hover/-active. */
+  @media (hover: hover) {
+    :where(example-element) > :where(button:hover) {
+      color: var(--color-text-primary);
+    }
+  }
+
+  /* Disabled, invalid and loading: mirror the native cues. A control that keeps its own colors
+     when disabled fades instead: opacity: var(--opacity-disabled). */
+  :where(example-element) > :where(button:disabled, button[aria-disabled="true"]) {
+    color: var(--color-text-disabled);
+  }
+
+  :where(example-element:state(loading)) {
+    cursor: progress;
+  }
+
+  /* ------------------------------------------------------------ motion
+     Authored under no-preference; under reduce the same change crossfades (opacity only).
+     Values from DESIGN.md: enter from scale(var(--enter-scale)) + opacity, never scale(0);
+     popovers grow from var(--transform-origin), modals stay centered; exits run at
+     duration × var(--duration-exit-factor). Transitions, not keyframes, for anything that can
+     be re-triggered. Nothing animates on first paint (:state(instant) or no :state(starting)). */
+  :where(example-element) > :where([data-part="panel"]) {
+    transition: opacity calc(var(--duration-menu) * var(--duration-exit-factor)) var(--ease-out);
+  }
+
+  :where(example-element:state(starting)) > :where([data-part="panel"]) {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(example-element) > :where([data-part="panel"]) {
+      transform-origin: top;
+      transition-property: opacity, scale;
+    }
+
+    :where(example-element:state(starting)) > :where([data-part="panel"]) {
+      scale: var(--enter-scale);
+    }
+  }
+
+  :where(example-element:state(instant)) > :where([data-part="panel"]) {
+    transition-duration: 0ms;
+  }
+
+  /* ------------------------------------------------------------ right-to-left
+     Logical properties cover most of it; mirror only direction-bearing glyphs. */
+  :where(example-element:dir(rtl)) > :where(button) > :where(svg[data-directional]) {
+    scale: -1 1;
+  }
+
+  /* ------------------------------------------------------------ forced colors
+     The palette shrinks to a few system colors. Every fill goes (the -solid tokens become
+     ButtonFace behind ButtonText; tints, surfaces and materials become Canvas), and so do box
+     shadows, gradients and translucency. Text and border tokens stay readable (CanvasText,
+     LinkText, GrayText), and so does any system color set here.
+
+     The rule: no state may rest on a fill, a shadow or a gradient alone. Give each state a cue
+     in this block, with a system color or a text or border token:
+       checked, selected, current, pressed
+                   Highlight fill + HighlightText, with forced-color-adjust: none (the text
+                   backplate would otherwise hide HighlightText)
+       open, expanded
+                   a shape that survives: the visible panel, a chevron that turns, or an
+                   underline on the trigger (Highlight stays for selection and focus)
+       disabled    GrayText (--color-text-disabled) at full opacity (--opacity-disabled is 1 here)
+       invalid     a 2px CanvasText border, next to the message
+       loading     an indicator that keeps its shape: no transparent border side, no drawing
+                   made of a gradient alone (or forced-color-adjust: none on the indicator)
+       focus       the outline in --focus-ring-color (Highlight); mark other states with a fill
+                   or a border, never another outline, so they can't replace the ring
+     Never use a fill token as a border, outline or indicator: it vanishes here. An icon drawn as
+     a mask over a currentColor background turns into Canvas in Chromium: paint it CanvasText. */
+  @media (forced-colors: active) {
+    /* Surfaces: the shadow border is gone, the transparent border shows. */
+    :where(example-element) > :where([data-part="panel"]) {
+      border-color: CanvasText;
+    }
+
+    /* Open only changes a color above, which this mode flattens: the panel shows it, and the
+       trigger gets an underline, a shape that survives. */
+    :where(example-element:state(open)) > :where(button) {
+      text-decoration: underline;
+    }
+
+    :where(example-element) > :where(button:disabled, button[aria-disabled="true"]) {
+      border-color: GrayText;
+      color: GrayText;
+    }
+  }
+}

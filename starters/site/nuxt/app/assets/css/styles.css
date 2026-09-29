@@ -1,0 +1,319 @@
+/*
+ * Your styles. The design system lives in cascade layers (@layer ui.*), so every rule
+ * here wins over it without !important or extra specificity.
+ */
+
+/* Read by screen readers, invisible on screen. */
+.visually-hidden:not(:focus-within) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The first focusable element: jumps over the header to the content. */
+.skip-link {
+  position: fixed;
+  inset-block-start: calc(env(safe-area-inset-top, 0px) + var(--space-2));
+  inset-inline-start: var(--space-2);
+  z-index: calc(var(--z-sticky) + 1);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-raised);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-3);
+  font-weight: var(--weight-medium);
+
+  &:not(:focus) {
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Focus lands on <main> after the skip link or a client-side navigation; the ring is for keyboards only. */
+main:focus:not(:focus-visible) {
+  outline: none;
+}
+
+:root {
+  --site-header-height: 3.5rem;
+}
+
+html {
+  scroll-padding-block-start: calc(var(--site-header-height) + var(--space-4));
+}
+
+/* Header, content, footer: the footer stays at the bottom of short pages. */
+body {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-block-size: 100dvh;
+}
+
+.site-header-inner,
+.site-footer-inner,
+.site-main {
+  inline-size: 100%;
+  max-inline-size: var(--container-page);
+  margin-inline: auto;
+  padding-inline: max(var(--space-4), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+}
+
+/*
+ * Sticky header on the page background: Safari tints its toolbar from the page and
+ * theme-color matches it, so header, page and browser chrome read as one surface.
+ * It keeps its place while pages cross-fade.
+ */
+.site-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-sticky);
+  padding-block-start: env(safe-area-inset-top, 0px);
+  border-block-end: 1px solid var(--color-border-separator);
+  background: var(--color-bg-page);
+  view-transition-name: site-header;
+}
+
+.site-header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+  min-block-size: var(--site-header-height);
+  padding-block: var(--space-2);
+}
+
+.site-name {
+  color: var(--color-text-primary);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+
+.site-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-nav a {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+
+  &[aria-current="page"] {
+    background: var(--color-bg-selected);
+    color: var(--color-text-primary);
+  }
+}
+
+@media (hover: hover) {
+  .site-nav a:not([aria-current="page"]):hover {
+    background: var(--color-bg-hover);
+    color: var(--color-text-primary);
+  }
+}
+
+.site-search {
+  margin-inline-start: auto;
+
+  & form {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  & input {
+    inline-size: 14rem;
+  }
+}
+
+/* Phones: search takes its own row under the name and the navigation. */
+@media (width < 40rem) {
+  .site-search {
+    flex-basis: 100%;
+
+    & input {
+      flex: 1;
+      inline-size: auto;
+    }
+  }
+}
+
+.site-main {
+  padding-block: var(--space-fluid-3) var(--space-fluid-4);
+}
+
+.intro {
+  padding-block: var(--space-fluid-3);
+
+  & h1 {
+    margin: 0;
+    font-size: var(--text-display);
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+  }
+}
+
+.lead {
+  max-inline-size: var(--measure);
+  color: var(--color-text-secondary);
+  font-size: var(--text-lg);
+  text-wrap: pretty;
+}
+
+.section {
+  margin-block-start: var(--space-fluid-2);
+
+  & h2 {
+    font-size: var(--text-heading);
+    line-height: var(--leading-heading);
+  }
+}
+
+.card-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The whole card is the link's hit area; the ring moves to the card. */
+.card {
+  position: relative;
+  padding: var(--space-5);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-border);
+
+  & h3 {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-heading);
+    line-height: var(--leading-heading);
+  }
+
+  & a {
+    color: inherit;
+    text-decoration: none;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+    }
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  & p {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+
+  &:has(a:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+@media (hover: hover) {
+  .card:hover {
+    box-shadow: var(--shadow-border-hover);
+  }
+}
+
+.prose {
+  max-inline-size: var(--container-prose);
+
+  & h1 {
+    font-size: var(--text-display);
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+  }
+
+  & h2 {
+    margin-block-start: var(--space-7);
+  }
+
+  & :is(p, li) {
+    text-wrap: pretty;
+  }
+
+  & blockquote {
+    margin-inline: 0;
+    padding-inline-start: var(--space-4);
+    border-inline-start: 3px solid var(--color-border-default);
+    color: var(--color-text-secondary);
+  }
+
+  & pre {
+    overflow-x: auto;
+    padding: var(--space-4);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-sunken);
+    overscroll-behavior-inline: contain;
+  }
+}
+
+.search-results {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  & p {
+    margin: var(--space-1) 0 0;
+    color: var(--color-text-secondary);
+  }
+}
+
+.search-status {
+  color: var(--color-text-secondary);
+}
+
+.site-footer {
+  padding-block: var(--space-5) calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+  border-block-start: 1px solid var(--color-border-separator);
+  color: var(--color-text-secondary);
+
+  & p {
+    margin: 0;
+  }
+}
+
+.site-footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* Pages cross-fade into each other (Chromium and Safari); elsewhere navigation stays instant. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+/* Nuxt renders the app inside #__nuxt; its children lay out as if they were in <body>. */
+#__nuxt {
+  display: contents;
+}

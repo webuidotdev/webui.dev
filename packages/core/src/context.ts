@@ -1,0 +1,231 @@
+import { getCurrentScope, inject, onScopeDispose, shallowRef, type InjectionKey, type Ref } from 'vue'
+import { declared, devWarn, isPopoverCommand, warnOnce } from './dev'
+import { dispatchOn, isNativeEvent, isRoutedEvent } from './events'
+import { encodeState } from './forms'
+import type { Definition } from './schema'
+import type { ElementConstructor, ElementContext, ElementSchema, FormStateRestoreMode, PropsOf } from './types'
+
+/** Injection key of the element context, provided to every component `defineElement()` mounts. */
+// explicit: the key serves every element, whatever its props
+export const ELEMENT_KEY: InjectionKey<ElementContext<any>> = Symbol('element')
+
+type ContextProps<T> = T extends ElementConstructor<ElementSchema> ? PropsOf<T> : T extends object ? T : never
+
+/**
+ * The element context inside a component mounted by `defineElement()`.
+ * Type the props with the element class (`useElement<typeof SheetView>()`) or a props type.
+ */
+export function useElement<T = Record<string, unknown>>(): ElementContext<ContextProps<T>> {
+  const context = inject(ELEMENT_KEY, null)
+  if (!context) throw new Error('useElement() must be called in a component mounted by defineElement()')
+  return context
+}
+
+/** What an element instance hands to the session of one mount. */
+export interface ElementRuntime {
+  readonly host: HTMLElement
+  readonly root: ShadowRoot
+  readonly internals: ElementInternals
+  readonly props: object
+  readonly definition: Definition
+  /** Writes one property of the per-instance `:host` rule. */
+  style(property: string, value: string | null): void
+}
+
+type Handler<A extends unknown[] = [Event]> = (...args: A) => void
+
+// explicit: exposed methods take arbitrary arguments; the schema only documents them
+type Method = (...args: any[]) => unknown
+
+function invoke<A extends unknown[]>(handlers: Set<Handler<A>> | undefined, ...args: A) {
+  if (!handlers?.size) return
+  // Like DOM listener lists: handlers added during delivery wait for the next event,
+  // handlers removed during delivery don't run.
+  for (const handler of Array.from(handlers)) {
+    if (!handlers.has(handler)) continue
+    try {
+      handler(...args)
+    } catch (error) {
+      // Same as a throwing event listener: reported, the other handlers still run.
+      reportError(error)
+    }
+  }
+}
+
+/**
+ * State that lives for one mount of the component: handler registries, slot refs and cleanups.
+ * The element routes host events, form callbacks and method calls into it.
+ */
+export class Session {
+  readonly context: ElementContext
+  readonly #commands = new Map<string, Set<Handler<[CommandEvent]>>>()
+  readonly #listeners = new Map<string, Set<Handler>>()
+  readonly #resets = new Set<Handler<[]>>()
+  readonly #restores = new Set<Handler<[unknown, FormStateRestoreMode]>>()
+  readonly #methods = new Map<string, Method>()
+  readonly #slots = new Map<string, Ref<Element[]>>()
+  readonly #parts = new Map<string, HTMLElement>()
+  #cleanups: (() => void)[] = []
+
+  constructor(runtime: ElementRuntime) {
+    this.context = this.#create(runtime)
+  }
+
+  /** Delivers a host event (live or replayed) to `on()` and `onCommand()` handlers. */
+  deliver(event: Event) {
+    if (event.type === 'command') invoke(this.#commands.get((event as CommandEvent).command), event as CommandEvent)
+    invoke(this.#listeners.get(event.type), event)
+  }
+
+  reset() {
+    invoke(this.#resets)
+  }
+
+  restore(state: unknown, mode: FormStateRestoreMode) {
+    invoke(this.#restores, state, mode)
+  }
+
+  call(tag: string, name: string, args: unknown[]) {
+    const method = this.#methods.get(name)
+    if (!method) throw new TypeError(`[${tag}] ${name}() is not implemented by the component`)
+    return method(...args)
+  }
+
+  dispose() {
+    for (const cleanup of this.#cleanups.splice(0)) cleanup()
+    this.#commands.clear()
+    this.#listeners.clear()
+    this.#resets.clear()
+    this.#restores.clear()
+    this.#methods.clear()
+    this.#slots.clear()
+    this.#parts.clear()
+  }
+
+  /** Adds `value` to `set` until the current effect scope (usually the component) is disposed. */
+  #add<T>(set: Set<T>, value: T) {
+    set.add(value)
+    const remove = () => void set.delete(value)
+    if (getCurrentScope()) onScopeDispose(remove)
+    return remove
+  }
+
+  // Arrow functions: every member works when destructured from `useElement()`.
+  #create(runtime: ElementRuntime): ElementContext {
+    const { host, root, internals, definition } = runtime
+    const schema = definition.schema
+    const tag = host.localName
+    const dev = import.meta.env.DEV
+
+    const listen = <T>(registry: Map<string, Set<T>>, key: string, handler: T) => {
+      let handlers = registry.get(key)
+      if (!handlers) registry.set(key, (handlers = new Set()))
+      return this.#add(handlers, handler)
+    }
+
+    return {
+      host,
+      root,
+      internals,
+      props: runtime.props as Record<string, unknown>,
+
+      part: (name) => {
+        let node = this.#parts.get(name)
+        if (!node) {
+          node = root.querySelector<HTMLElement>(`[part~="${CSS.escape(name)}"]`) ?? undefined
+          if (!node) throw new Error(`[${tag}] the shadow template has no part "${name}"`)
+          this.#parts.set(name, node)
+        }
+        return node
+      },
+
+      slotted: (name) => {
+        const key = name ?? ''
+        const cached = this.#slots.get(key)
+        if (cached) return cached
+        const slot = root.querySelector<HTMLSlotElement>(
+          name ? `slot[name="${CSS.escape(name)}"]` : 'slot:not([name]), slot[name=""]',
+        )
+        const list = shallowRef<Element[]>(slot ? slot.assignedElements({ flatten: true }) : [])
+        this.#slots.set(key, list)
+        if (!slot) {
+          if (dev) devWarn(tag, `slotted(${name ? `"${name}"` : ''}) found no such slot in the shadow template`)
+          return list
+        }
+        const update = () => {
+          const next = slot.assignedElements({ flatten: true })
+          const current = list.value
+          if (next.length !== current.length || next.some((node, index) => node !== current[index])) list.value = next
+        }
+        slot.addEventListener('slotchange', update)
+        this.#cleanups.push(() => slot.removeEventListener('slotchange', update))
+        return list
+      },
+
+      state: (name, on) => {
+        const states = internals.states
+        if (on === undefined) return states.has(name)
+        if (dev && !declared(schema.states, name)) {
+          warnOnce(definition, tag, `state:${name}`, `state "${name}" is not declared in schema.states`)
+        }
+        if (on) states.add(name)
+        else states.delete(name)
+        return on
+      },
+
+      setVar: (name, value) => {
+        if (dev && !name.startsWith('--')) devWarn(tag, `setVar("${name}") needs a custom property name ("--…")`)
+        runtime.style(name, value)
+      },
+
+      hostStyle: (property, value) => runtime.style(property, value),
+
+      dispatch: (type, init) => {
+        if (dev && !init?.event && !isNativeEvent(type) && !schema.events?.[type]) {
+          warnOnce(definition, tag, `event:${type}`, `event "${type}" is not declared in schema.events`)
+        }
+        return dispatchOn(host, tag, type, init)
+      },
+
+      on: (type: string, handler: Handler) => {
+        if (isRoutedEvent(type)) return listen(this.#listeners, type, handler)
+        host.addEventListener(type, handler)
+        const remove = () => host.removeEventListener(type, handler)
+        this.#cleanups.push(remove)
+        if (getCurrentScope()) onScopeDispose(remove)
+        return remove
+      },
+
+      onCommand: (command, handler) => {
+        if (dev && !isPopoverCommand(command) && !schema.commands?.includes(command)) {
+          warnOnce(definition, tag, `command:${command}`, `command "${command}" is not declared in schema.commands`)
+        }
+        return listen(this.#commands, command, handler)
+      },
+
+      onFormReset: (fn) => this.#add(this.#resets, fn),
+
+      onFormStateRestore: (fn) => this.#add(this.#restores, fn),
+
+      setFormValue: (value, state) => {
+        if (state === undefined) internals.setFormValue(value)
+        else internals.setFormValue(value, encodeState(state))
+      },
+
+      setValidity: (flags, message, anchor) => internals.setValidity(flags, message, anchor),
+
+      expose: (methods) => {
+        for (const [name, method] of Object.entries(methods)) {
+          if (dev && !schema.methods?.[name]) {
+            warnOnce(definition, tag, `method:${name}`, `method "${name}" is not declared in schema.methods`)
+          }
+          this.#methods.set(name, method)
+        }
+      },
+
+      warn: (message) => {
+        if (dev) devWarn(tag, message)
+      },
+    }
+  }
+}

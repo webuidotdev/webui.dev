@@ -1,0 +1,85 @@
+<script setup lang="ts">
+// Every element page, grouped by category, then what ships next.
+const { data: elements } = await useAsyncData('elements-index', () =>
+  queryCollection('elements').select('path', 'title', 'description', 'tag', 'category', 'status').all(),
+  { default: () => [] },
+)
+
+const categories = computed(() => {
+  const names = [...new Set(elements.value.map((element) => element.category || 'Other'))].toSorted(
+    (a, b) => (elementCategories.indexOf(a) + 1 || 99) - (elementCategories.indexOf(b) + 1 || 99) || a.localeCompare(b),
+  )
+  return names.map((name) => ({
+    name,
+    elements: elements.value.filter((element) => (element.category || 'Other') === name).toSorted((a, b) => a.tag.localeCompare(b.tag)),
+  }))
+})
+
+const documented = computed(() => new Set(elements.value.map((element) => element.tag)))
+const upcoming = computed(() =>
+  releases
+    .map((release) => ({ ...release, elements: plannedElements.filter((element) => element.release === release.id && !documented.value.has(element.tag)) }))
+    .filter((release) => release.elements.length),
+)
+
+useSeoMeta({
+  title: 'Elements',
+  description: 'Headless custom elements that add behavior, accessibility and gestures to the HTML you write.',
+})
+</script>
+
+<template>
+  <div class="doc">
+    <article class="doc-article doc-wide">
+      <SitePageHeader
+        title="Elements"
+        description="Headless custom elements that add behavior, accessibility and gestures to the HTML you write. They work in plain HTML and in every framework, and look like the design system until you restyle them."
+      />
+      <div class="prose">
+        <p>
+          Each element enhances native markup you keep control of: a <code>&lt;dialog&gt;</code>, a <code>&lt;select&gt;</code>, a list or a
+          scroller. Load them all lazily with the autoloader, or one at a time from <code>webui.dev/&lt;tag&gt;</code>. Read
+          <NuxtLink to="/guides/headless-and-styling">Headless and styling</NuxtLink> for how states, parts and skins work.
+        </p>
+      </div>
+
+      <section v-for="category in categories" :key="category.name" class="index-section" :aria-labelledby="`category-${category.name}`">
+        <h2 :id="`category-${category.name}`">{{ category.name }}</h2>
+        <div class="element-grid">
+          <article v-for="element in category.elements" :key="element.tag" class="element-card">
+            <h3 class="element-card-title">
+              <NuxtLink :to="element.path"><code>&lt;{{ element.tag }}&gt;</code></NuxtLink>
+            </h3>
+            <p class="element-card-name">{{ element.title }}</p>
+            <p class="element-card-description">{{ element.description }}</p>
+            <span v-if="element.status !== 'stable'" class="badge" data-size="sm" data-tone="warning">Experimental</span>
+          </article>
+        </div>
+      </section>
+
+      <section v-if="!elements.length" class="empty-state index-empty" data-variant="outline" aria-labelledby="elements-empty">
+        <SiteIcon name="package" />
+        <h2 id="elements-empty">The first elements are on their way</h2>
+        <p>
+          The design system ships first. The 0.2 preview adds seven elements; each gets a page here with live demos, the API and its
+          platform support.
+        </p>
+        <NuxtLink to="/design-system/components" data-variant="solid">See the CSS components</NuxtLink>
+      </section>
+
+      <section v-if="upcoming.length" class="index-section" aria-labelledby="coming-next">
+        <h2 id="coming-next">Coming next</h2>
+        <div v-for="release in upcoming" :key="release.id" class="roadmap-release">
+          <h3>{{ release.title }}</h3>
+          <ul role="list" class="roadmap-list">
+            <li v-for="element in release.elements" :key="element.tag">
+              <code>&lt;{{ element.tag }}&gt;</code>
+              <span class="roadmap-category">{{ element.category }}</span>
+              <p>{{ element.description }}</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </article>
+  </div>
+</template>

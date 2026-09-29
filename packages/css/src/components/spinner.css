@@ -1,0 +1,53 @@
+/*
+  Spinner: an activity indicator for work of unknown length.
+    <progress class="spinner" aria-label="Loading"></progress>   announced as a busy progressbar
+    <span class="spinner" aria-hidden="true"></span>             decoration beside a visible label
+    data-size="sm|md|lg"
+  Takes the text color. It keeps turning under reduced motion (it is status, not decoration),
+  three times slower: --duration-spinner slows down by itself. An override of
+  --spinner-duration-override replaces both speeds.
+*/
+@layer ui.components {
+  :where(.spinner) {
+    --spinner-size: var(--spinner-size-override, 1.25em);
+    --spinner-thickness: max(2px, calc(var(--spinner-size) / 8));
+    --spinner-duration: var(--spinner-duration-override, var(--duration-spinner));
+    appearance: none;
+    display: inline-block;
+    flex: none;
+    inline-size: var(--spinner-size);
+    block-size: var(--spinner-size);
+    border: 0;
+    border-radius: var(--radius-full);
+    background: conic-gradient(from 0deg, transparent 10%, currentColor);
+    mask: radial-gradient(farthest-side, transparent calc(100% - var(--spinner-thickness) - 0.5px), #000 calc(100% - var(--spinner-thickness)));
+    color: inherit;
+    vertical-align: middle;
+    animation: ui-spin var(--spinner-duration) linear infinite;
+
+    &:where([data-size="sm"]) {
+      --spinner-size: 1em;
+    }
+
+    &:where([data-size="lg"]) {
+      --spinner-size: 2em;
+    }
+  }
+
+  :where(progress.spinner)::-webkit-progress-bar,
+  :where(progress.spinner)::-webkit-progress-value {
+    background: transparent;
+  }
+
+  :where(progress.spinner)::-moz-progress-bar {
+    background: transparent;
+  }
+
+  @media (forced-colors: active) {
+    :where(.spinner) {
+      appearance: none;
+      background: conic-gradient(from 0deg, transparent 10%, CanvasText);
+      forced-color-adjust: none;
+    }
+  }
+}

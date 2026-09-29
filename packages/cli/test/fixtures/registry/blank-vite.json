@@ -1,0 +1,13 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "blank-vite",
+  "type": "registry:item",
+  "title": "Blank starter (Vite)",
+  "description": "The boilerplate for Vite.",
+  "files": [
+    { "path": "starters/blank/vite/package.json", "type": "registry:file", "target": "package.json", "content": "{\n  \"name\": \"blank\",\n  \"private\": true,\n  \"dependencies\": {\n    \"webui.dev\": \"latest\"\n  }\n}\n" },
+    { "path": "starters/blank/vite/index.html", "type": "registry:file", "target": "index.html", "content": "<!doctype html>\n<html lang=\"en\">\n<head><title>Blank</title></head>\n<body></body>\n</html>\n" },
+    { "path": "starters/blank/vite/README.md", "type": "registry:file", "target": "README.md", "content": "# Blank\n" }
+  ],
+  "meta": { "type": "registry:template", "elements": [], "template": "blank", "flavor": "vite" }
+}

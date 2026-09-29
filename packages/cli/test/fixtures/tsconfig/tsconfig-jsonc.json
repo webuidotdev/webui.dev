@@ -1,0 +1,9 @@
+// tsconfig files allow comments and trailing commas
+{
+  "compilerOptions": {
+    /* aliases */
+    "paths": {
+      "@/*": ["./src/*"], // app code
+    },
+  },
+}

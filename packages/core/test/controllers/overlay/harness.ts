@@ -1,0 +1,81 @@
+import { createApp, defineComponent, effectScope } from 'vue'
+
+const stops: (() => void)[] = []
+
+/** Runs a controller in a detached effect scope, as a `<script setup>` would. Stopped by `cleanup()`. */
+export function inScope<T>(setup: () => T) {
+  const scope = effectScope(true)
+  const result = scope.run(setup) as T
+  const stop = () => scope.stop()
+  stops.push(stop)
+  return { result, stop }
+}
+
+/** Runs a controller inside a mounted Vue app, for controllers that use component APIs (`useId`). */
+export function inApp<T>(setup: () => T) {
+  let result: T | undefined
+  const container = document.createElement('div')
+  document.body.append(container)
+  const app = createApp(
+    defineComponent({
+      setup() {
+        result = setup()
+        return () => null
+      },
+    }),
+  )
+  app.config.idPrefix = 'probe-1-'
+  app.mount(container)
+  const stop = () => {
+    app.unmount()
+    container.remove()
+  }
+  stops.push(stop)
+  return { result: result as T, stop }
+}
+
+/** Stops every scope and app, and empties the document. Call from `afterEach`. */
+export function cleanup() {
+  for (const stop of stops.splice(0)) stop()
+  document.body.replaceChildren()
+  document.head.querySelectorAll('style[data-test]').forEach((style) => style.remove())
+}
+
+/** Builds an element tree from a tag, attributes and children. Test fixtures only. */
+export function h<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  attributes: Record<string, string | boolean> = {},
+  ...children: (Node | string)[]
+): HTMLElementTagNameMap[K] {
+  const element = document.createElement(tag)
+  for (const [name, value] of Object.entries(attributes)) {
+    if (value === true) element.setAttribute(name, '')
+    else if (value !== false) element.setAttribute(name, value)
+  }
+  element.append(...children)
+  return element
+}
+
+/** Adds test CSS to the document. Removed by `cleanup()`. */
+export function css(text: string) {
+  const style = document.createElement('style')
+  style.dataset.test = ''
+  style.textContent = text
+  document.head.append(style)
+  return style
+}
+
+export const frame = () => new Promise<number>((resolve) => requestAnimationFrame(resolve))
+
+export const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+
+/** Writes styles the way an element writes its `:host` rule, here straight onto the test node. */
+export function styleWriter(element: HTMLElement) {
+  const calls = new Map<string, string | null>()
+  const setStyle = (property: string, value: string | null) => {
+    calls.set(property, value)
+    if (value === null) element.style.removeProperty(property)
+    else element.style.setProperty(property, value)
+  }
+  return { calls, setStyle }
+}

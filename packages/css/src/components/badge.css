@@ -1,0 +1,68 @@
+/*
+  Badge: a short status or count label.
+    <span class="badge">Draft</span>
+    data-variant="soft|solid|outline"   soft by default
+    data-tone="neutral|accent|danger|warning|success|info"   neutral by default
+    data-size="sm|md|lg"
+  Color is never the only cue: the label says what the status is.
+*/
+@layer ui.components {
+  :where(.badge) {
+    --badge-height: var(--badge-height-override, 1.375rem);
+    --badge-radius: var(--badge-radius-override, var(--radius-full));
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-block-size: var(--badge-height);
+    padding-inline: var(--space-2);
+    border: 1px solid transparent;
+    border-radius: var(--badge-radius);
+    background-color: var(--tone-subtle, var(--color-bg-active));
+    color: var(--tone-text, var(--color-text-secondary));
+    font-size: var(--text-caption);
+    font-weight: var(--weight-medium);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    vertical-align: middle;
+
+    & > :where(svg) {
+      flex: none;
+      inline-size: 1em;
+      block-size: 1em;
+    }
+
+    & > :where(span) {
+      text-box: trim-both cap alphabetic;
+    }
+
+    &:where([data-variant="solid"]) {
+      background-color: var(--tone-solid, var(--color-bg-inverse));
+      color: var(--tone-on-solid, var(--color-text-inverse));
+    }
+
+    &:where([data-variant="outline"]) {
+      background-color: transparent;
+      box-shadow: inset 0 0 0 1px var(--tone-border, var(--color-border-default));
+      color: var(--tone-text, var(--color-text-secondary));
+    }
+
+    &:where([data-size="sm"]) {
+      --badge-height: 1.125rem;
+      padding-inline: var(--space-1);
+      font-size: var(--text-xs);
+    }
+
+    &:where([data-size="lg"]) {
+      --badge-height: 1.625rem;
+      padding-inline: var(--space-3);
+      font-size: var(--text-sm);
+    }
+  }
+
+  @media (forced-colors: active) {
+    :where(.badge) {
+      border-color: CanvasText;
+    }
+  }
+}

@@ -1,0 +1,50 @@
+/*
+  Skeleton: a placeholder shaped like the content that is loading.
+    <section aria-busy="true" aria-label="Profile">
+      <div class="skeleton" aria-hidden="true" style="block-size: 8rem"></div>
+      <p class="skeleton" aria-hidden="true"><span>Placeholder text sets the line length</span></p>
+    </section>
+  Text inside a skeleton keeps its size but is never painted: wrapped in an element it is
+  hidden outright (checkers then skip it too), bare text only loses its fill. Mark the loading
+  region with aria-busy="true" and the skeletons aria-hidden="true": they are decoration. It
+  pulses gently, and holds still under reduced motion.
+*/
+@layer ui.components {
+  :where(.skeleton) {
+    min-block-size: 1lh;
+    border-radius: var(--radius-md);
+    background-color: var(--color-bg-active);
+    -webkit-text-fill-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+    pointer-events: none;
+
+    & > :where(*) {
+      visibility: hidden;
+    }
+
+    &:where(.avatar) {
+      border-radius: var(--radius-full);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(.skeleton) {
+      animation: ui-skeleton-pulse 2s var(--ease-in-out) infinite;
+    }
+  }
+
+  /* Fills are forced to the canvas; the placeholder keeps its shape as an outline. */
+  @media (forced-colors: active) {
+    :where(.skeleton) {
+      outline: 1px dashed GrayText;
+      outline-offset: -1px;
+    }
+  }
+}
+
+@keyframes ui-skeleton-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}

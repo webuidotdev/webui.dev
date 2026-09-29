@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "card",
+  "type": "registry:block",
+  "title": "Card",
+  "description": "A card with a badge and a hover card.",
+  "dependencies": ["webui.dev"],
+  "registryDependencies": ["https://webui.dev/r/badge.json"],
+  "files": [
+    { "path": "items/card/card.html", "type": "registry:file", "target": "card/card.html", "content": "<article class=\"card\">\n  <span class=\"badge\">New</span>\n  <pop-over id=\"card-more\">More</pop-over>\n</article>\n" },
+    { "path": "items/card/card.css", "type": "registry:file", "target": "card/card.css", "content": "@layer ui.components {\n  .card { padding: var(--space-4); }\n}\n" }
+  ],
+  "categories": ["layout"],
+  "meta": { "type": "registry:pattern", "elements": ["pop-over"] }
+}

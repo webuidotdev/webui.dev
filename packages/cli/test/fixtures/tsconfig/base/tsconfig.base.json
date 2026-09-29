@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    // no baseUrl: paths resolve against this file's folder
+    "paths": {
+      "#ui/*": ["../src/ui/*"]
+    }
+  }
+}

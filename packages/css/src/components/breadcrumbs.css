@@ -1,0 +1,70 @@
+/*
+  Breadcrumbs: where the page sits in the hierarchy.
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/docs">Docs</a></li>
+        <li><a aria-current="page">Buttons</a></li>
+      </ol>
+    </nav>
+  Separators are drawn by CSS (screen readers skip them) and mirror in right-to-left text.
+*/
+@layer ui.components {
+  :where(.breadcrumbs) {
+    font-size: var(--text-control);
+
+    & :where(ol, ul) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-1) var(--space-2);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    & :where(li) {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      margin: 0;
+    }
+
+    & :where(li + li)::before {
+      content: "";
+      flex: none;
+      inline-size: 1em;
+      block-size: 1em;
+      background-color: var(--color-text-secondary);
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 3.5 10.5 8 6 12.5' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+
+    &:where(:dir(rtl)) :where(li + li)::before {
+      scale: -1 1;
+    }
+
+    & :where(a) {
+      color: var(--color-text-secondary);
+      text-decoration-color: transparent;
+    }
+
+    & :where(a[aria-current="page"]) {
+      color: var(--color-text-primary);
+      font-weight: var(--weight-medium);
+      text-decoration: none;
+    }
+  }
+
+  @media (hover: hover) {
+    :where(.breadcrumbs) :where(a[href]:not([aria-current="page"]):hover) {
+      color: var(--color-text-primary);
+      text-decoration-color: currentColor;
+    }
+  }
+
+  @media (forced-colors: active) {
+    :where(.breadcrumbs) :where(li + li)::before {
+      background-color: CanvasText;
+    }
+  }
+}

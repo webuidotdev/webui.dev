@@ -3,8 +3,13 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "description": "The Nuxt module, published as webui.dev/nuxt.",
   "exports": {
     ".": "./src/module.ts"
+  },
+  "scripts": {
+    "test": "vitest run --config vitest.config.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
     "@nuxt/kit": "4.5.2"

@@ -1,0 +1,165 @@
+/*
+  Layouts: intrinsic layout primitives as an attribute on any semantic element,
+  `data-layout="stack|cluster|grid|sidebar|center|cover|switcher|frame|lanes"`. They adapt to
+  the space they get (no viewport breakpoints) and collide with nothing.
+
+  Each layout reads plain custom properties set on the same element (inline or in your CSS):
+    --gap        space between children (every layout)
+    --min        smallest column (grid, lanes)
+    --side       sidebar width (sidebar);  --content-min  narrowest the content may get (sidebar)
+    --max        widest the content may get (center);  --gutter  inline padding (center)
+    --threshold  container width below which a switcher stacks (switcher)
+    --min-block  smallest height (cover)
+    --ratio      aspect ratio (frame)
+    --justify, --align  main- and cross-axis alignment (cluster)
+  Defaults are set on the layout element itself, so a nested layout never inherits its
+  parent's values.
+*/
+@layer ui.layouts {
+  /* Children are spaced by `gap`; flow margins from the base would double it. */
+  :where([data-layout]) > :where(*) {
+    margin-block: 0;
+  }
+
+  /* Stack: children one above the other. */
+  :where([data-layout="stack"]) {
+    --gap: var(--space-4);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: var(--gap);
+  }
+
+  /* Cluster: children in a row that wraps, like words; for tags, toolbars, button rows. */
+  :where([data-layout="cluster"]) {
+    --gap: var(--space-3);
+    --justify: flex-start;
+    --align: center;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: var(--justify);
+    align-items: var(--align);
+    gap: var(--gap);
+  }
+
+  /* Grid: as many columns as fit, each at least --min (never wider than the container). */
+  :where([data-layout="grid"]) {
+    --gap: var(--space-4);
+    --min: 16rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--min), 100%), 1fr));
+    gap: var(--gap);
+  }
+
+  /* Sidebar: a fixed-width side next to content that takes the rest; they stack once the
+     content would get narrower than --content-min. The first child is the side;
+     data-side="end" makes it the last. */
+  :where([data-layout="sidebar"]) {
+    --gap: var(--space-5);
+    --side: 20rem;
+    --content-min: 50%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap);
+  }
+
+  :where([data-layout="sidebar"]) > :where(*) {
+    flex-basis: var(--side);
+    flex-grow: 1;
+  }
+
+  :where([data-layout="sidebar"]:not([data-side="end"])) > :where(:last-child),
+  :where([data-layout="sidebar"][data-side="end"]) > :where(:first-child) {
+    flex-basis: 0;
+    flex-grow: 999;
+    min-inline-size: var(--content-min);
+  }
+
+  /* Center: content no wider than --max, centered, with a gutter on narrow screens. */
+  :where([data-layout="center"]) {
+    --max: var(--measure);
+    --gutter: var(--space-4);
+    box-sizing: content-box;
+    max-inline-size: var(--max);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  /* Cover: at least --min-block tall; the h1 (or [data-centered]) sits in the middle, the
+     first and last children at the edges. */
+  :where([data-layout="cover"]) {
+    --gap: var(--space-4);
+    --min-block: 100svh;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    min-block-size: var(--min-block);
+    padding: var(--gap);
+  }
+
+  :where([data-layout="cover"]) > :where(h1, [data-centered]) {
+    margin-block: auto;
+  }
+
+  /* Switcher: children side by side while the container is wider than --threshold, stacked
+     below it (no media query). More than four children always stack. */
+  :where([data-layout="switcher"]) {
+    --gap: var(--space-4);
+    --threshold: var(--container-lg);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap);
+  }
+
+  :where([data-layout="switcher"]) > :where(*) {
+    flex-grow: 1;
+    flex-basis: calc((var(--threshold) - 100%) * 999);
+  }
+
+  :where([data-layout="switcher"]) > :where(:nth-last-child(n + 5), :nth-last-child(n + 5) ~ *) {
+    flex-basis: 100%;
+  }
+
+  /* Frame: a fixed aspect ratio that crops its media to fill. */
+  :where([data-layout="frame"]) {
+    --ratio: 16 / 9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: var(--ratio);
+    overflow: hidden;
+  }
+
+  :where([data-layout="frame"]) > :where(img, video, picture, iframe, canvas, svg) {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  /* Lanes: masonry. Native grid lanes where they exist (🔮), CSS columns elsewhere; the
+     fallback reads down each column instead of across. */
+  :where([data-layout="lanes"]) {
+    --gap: var(--space-4);
+    --min: 16rem;
+    columns: var(--min);
+    column-gap: var(--gap);
+  }
+
+  :where([data-layout="lanes"]) > :where(*) {
+    break-inside: avoid;
+    margin-block-end: var(--gap);
+  }
+
+  @supports (display: grid-lanes) {
+    :where([data-layout="lanes"]) {
+      display: grid-lanes;
+      grid-template-columns: repeat(auto-fill, minmax(min(var(--min), 100%), 1fr));
+      gap: var(--gap);
+      columns: auto;
+    }
+
+    :where([data-layout="lanes"]) > :where(*) {
+      margin-block-end: 0;
+    }
+  }
+}

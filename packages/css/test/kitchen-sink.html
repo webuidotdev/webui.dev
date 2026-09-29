@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Kitchen sink · CSS</title>
+  <!-- Visual QA for @ui/css: every native element and CSS-only component in every state.
+       Build first (node packages/css/scripts/build.mjs), then open this file in a browser.
+       Themes: glass and mono load before default, so default applies without data-theme. -->
+  <link rel="stylesheet" href="../dist/index.css">
+  <link rel="stylesheet" href="../dist/themes/glass.css">
+  <link rel="stylesheet" href="../dist/themes/mono.css">
+  <link rel="stylesheet" href="../dist/themes/default.css">
+  <style>
+    /* Page chrome for this QA page only (unlayered). */
+    .sink-section { padding-block: var(--space-7); border-block-end: 1px solid var(--color-border-separator); }
+    .sink-section > h2 { margin-block-end: var(--space-5); }
+    .sink-label { color: var(--color-text-secondary); font-size: var(--text-caption); font-weight: var(--weight-medium); letter-spacing: var(--tracking-caps); text-transform: uppercase; }
+    .sink-box { padding: var(--space-3); border-radius: var(--radius-md); background-color: var(--color-bg-hover); font-size: var(--text-caption); }
+    .sink-scroll { max-block-size: 12rem; overflow: auto; }
+    .sink-inline-scroll { display: flex; gap: var(--space-3); overflow-x: auto; }
+    .sink-inline-scroll > * { flex: none; inline-size: 10rem; }
+  </style>
+</head>
+<body>
+  <svg hidden aria-hidden="true">
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bold" viewBox="0 0 24 24"><path d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-italic" viewBox="0 0 24 24"><path d="M19 4h-9M14 20H5M15 4 9 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 11v5M12 8h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3zM12 10v4M12 17h.01" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13h5l1.5 3h5L16 13h5M5 5h14l2 8v6H3v-6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <a class="visually-hidden" href="#main">Skip to content</a>
+
+  <header class="navbar" data-sticky>
+    <a href="#main">Kitchen sink</a>
+    <form data-layout="cluster" style="--gap: var(--space-2)" aria-label="Page settings" data-sink-controls>
+      <select name="scheme" aria-label="Color scheme">
+        <option value="light dark">System scheme</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+      <select name="theme" aria-label="Theme">
+        <option value="">Default theme</option>
+        <option value="glass">Glass</option>
+        <option value="mono">Mono</option>
+      </select>
+      <select name="dir" aria-label="Direction">
+        <option value="ltr">Left to right</option>
+        <option value="rtl">Right to left</option>
+      </select>
+      <select name="density" aria-label="Density">
+        <option value="">Default density</option>
+        <option value="compact">Compact</option>
+        <option value="comfortable">Comfortable</option>
+      </select>
+    </form>
+  </header>
+
+  <main id="main" tabindex="-1" data-layout="center" style="--max: var(--container-page)">
+
+    <!-- ============================================================ typography -->
+    <section class="sink-section" aria-labelledby="type-heading">
+      <h2 id="type-heading">Typography</h2>
+      <div data-layout="sidebar" style="--side: 18rem">
+        <div data-layout="stack" style="--gap: var(--space-2)">
+          <p class="sink-label">Roles</p>
+          <h1>Display heading for the page</h1>
+          <h2>Title for a section</h2>
+          <h3>Heading for a group</h3>
+          <h4>Subheading in body size</h4>
+          <h5>Small heading</h5>
+          <h6>Eyebrow label</h6>
+        </div>
+        <article>
+          <h1>Writing that reads well</h1>
+          <p>Body text sits at 16px with a 1.5 line height and a measure capped near 65 characters. Links look like <a href="#type-heading">links</a>, and <strong>strong text</strong>, <em>emphasis</em>, <small>small print</small>, <code>inline code</code>, <kbd>Esc</kbd>, <mark>highlighted words</mark>, <abbr title="Web Content Accessibility Guidelines">WCAG</abbr>, H<sub>2</sub>O, x<sup>2</sup>, <del>removed</del> and <ins>added</ins> text all have a style. A <q>short quotation</q> from a <cite>cited work</cite>, the <var>variable</var>, <samp>sample output</samp> and a <time datetime="2026-09-29">date</time>.</p>
+          <p>A second paragraph shows the flow space between blocks. Long unbroken strings wrap instead of overflowing: https://example.com/a/very/long/path/that/keeps/going/and/going/without/any/spaces.</p>
+          <h2>Lists</h2>
+          <ul>
+            <li>An unordered list item</li>
+            <li>A second item with a nested list
+              <ol>
+                <li>First nested step</li>
+                <li>Second nested step</li>
+              </ol>
+            </li>
+            <li>A third item</li>
+          </ul>
+          <ul role="list">
+            <li>A list with role="list" has no markers or indent.</li>
+          </ul>
+          <dl>
+            <dt>Term</dt>
+            <dd>The description of the term.</dd>
+            <dt>Another term</dt>
+            <dd>Its description, which may run long enough to wrap onto a second line.</dd>
+          </dl>
+          <h3>Quotes and code</h3>
+          <blockquote>
+            <p>Good defaults over options. Everything is beautiful and correct out of the box.</p>
+          </blockquote>
+          <pre tabindex="0" aria-label="Layer order"><code>@layer ui.reset, ui.tokens, ui.base, ui.layouts, ui.components, ui.skins, ui.utilities, ui.mechanics;
+
+:root {
+	--accent-hue: 266;
+}</code></pre>
+          <hr>
+          <figure>
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 280'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1' y1='0' y2='1'%3E%3Cstop offset='0' stop-color='%23c7d2fe'/%3E%3Cstop offset='1' stop-color='%23fbcfe8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='640' height='280' fill='url(%23g)'/%3E%3C/svg%3E" alt="A soft violet to pink gradient" width="640" height="280">
+            <figcaption>A figure caption, with the image's hairline outline.</figcaption>
+          </figure>
+          <address>123 Example Street, Springfield</address>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============================================================ buttons -->
+    <section class="sink-section" aria-labelledby="buttons-heading">
+      <h2 id="buttons-heading">Buttons</h2>
+      <div data-layout="stack">
+        <p class="sink-label">Classless, variants and states</p>
+        <div data-layout="cluster">
+          <button type="button">Default</button>
+          <button type="button" data-variant="solid">Solid</button>
+          <button type="button" data-variant="soft">Soft</button>
+          <button type="button" data-variant="outline">Outline</button>
+          <button type="button" data-variant="ghost">Ghost</button>
+          <button type="button" disabled>Disabled</button>
+          <button type="button" data-variant="solid" disabled>Disabled solid</button>
+          <button type="button" data-variant="solid" aria-busy="true" disabled>Saving</button>
+          <button type="button" data-press="static">Static press</button>
+          <input type="submit" value="Input submit">
+          <input type="reset" value="Input reset">
+        </div>
+
+        <p class="sink-label">Tones</p>
+        <div data-layout="stack" style="--gap: var(--space-3)">
+          <div data-layout="cluster">
+            <button type="button" data-variant="solid" data-tone="neutral">Neutral</button>
+            <button type="button" data-variant="solid" data-tone="danger">Delete</button>
+            <button type="button" data-variant="solid" data-tone="warning">Warning</button>
+            <button type="button" data-variant="solid" data-tone="success">Confirm</button>
+            <button type="button" data-variant="solid" data-tone="info">Info</button>
+          </div>
+          <div data-layout="cluster">
+            <button type="button" data-variant="soft" data-tone="neutral">Neutral</button>
+            <button type="button" data-variant="soft" data-tone="danger">Delete</button>
+            <button type="button" data-variant="soft" data-tone="warning">Warning</button>
+            <button type="button" data-variant="soft" data-tone="success">Confirm</button>
+            <button type="button" data-variant="soft" data-tone="info">Info</button>
+          </div>
+          <div data-layout="cluster">
+            <button type="button" data-variant="outline" data-tone="accent">Accent</button>
+            <button type="button" data-variant="outline" data-tone="danger">Delete</button>
+            <button type="button" data-variant="ghost" data-tone="accent">Accent ghost</button>
+            <button type="button" data-variant="ghost" data-tone="danger">Delete ghost</button>
+          </div>
+        </div>
+
+        <p class="sink-label">Sizes, icons and links</p>
+        <div data-layout="cluster">
+          <button type="button" data-size="sm">Small</button>
+          <button type="button">Medium</button>
+          <button type="button" data-size="lg">Large</button>
+          <button type="button" data-variant="solid"><svg aria-hidden="true"><use href="#i-plus"/></svg><span>New project</span></button>
+          <button type="button" data-variant="outline"><span>Continue</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <button type="button" data-icon-only data-size="sm" aria-label="Delete (small)"><svg aria-hidden="true"><use href="#i-trash"/></svg></button>
+          <button type="button" data-icon-only aria-label="Delete"><svg aria-hidden="true"><use href="#i-trash"/></svg></button>
+          <button type="button" data-icon-only data-variant="ghost" aria-label="Add"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
+          <button type="button" data-icon-only data-size="lg" data-variant="solid" aria-label="Add (large)"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
+          <a href="#buttons-heading" data-variant="solid">Link as button</a>
+          <a href="#buttons-heading" data-variant="outline">Outline link</a>
+          <a data-variant="outline" aria-disabled="true">Unavailable link</a>
+        </div>
+
+        <p class="sink-label">Toggles and groups</p>
+        <div data-layout="cluster">
+          <div class="button-group" role="group" aria-label="Text style">
+            <button type="button" aria-pressed="true" data-icon-only aria-label="Bold"><svg aria-hidden="true"><use href="#i-bold"/></svg></button>
+            <button type="button" aria-pressed="false" data-icon-only aria-label="Italic"><svg aria-hidden="true"><use href="#i-italic"/></svg></button>
+          </div>
+          <div class="button-group" role="group" aria-label="Pages">
+            <button type="button">Previous</button>
+            <button type="button">Today</button>
+            <button type="button">Next</button>
+          </div>
+          <div class="button-group" role="group" aria-label="Save">
+            <button type="button" data-variant="solid">Save</button>
+            <button type="button" data-variant="solid" data-icon-only aria-label="More save options"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
+          </div>
+          <button type="button" data-variant="ghost" aria-pressed="true">Pressed ghost</button>
+          <button type="button" aria-pressed="false">Not pressed</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ forms -->
+    <section class="sink-section" aria-labelledby="forms-heading">
+      <h2 id="forms-heading">Forms</h2>
+      <form data-layout="grid" style="--min: 15rem" onsubmit="return false">
+        <label>Name <input type="text" name="name" autocomplete="name" placeholder="Ada Lovelace"></label>
+        <label>Email <input type="email" name="email" autocomplete="email" placeholder="name@example.com" required></label>
+        <label>Password <input type="password" name="password" autocomplete="new-password" value="secret"></label>
+        <label>Search <input type="search" name="q" placeholder="Search"></label>
+        <label>Number <input type="number" name="count" value="3" min="0"></label>
+        <label>Phone <input type="tel" name="tel" autocomplete="tel" placeholder="+1 555 0100"></label>
+        <label>Website <input type="url" name="url" placeholder="https://"></label>
+        <label>Date <input type="date" name="date" value="2026-09-29"></label>
+        <label>Time <input type="time" name="time" value="09:30"></label>
+        <label>Date and time <input type="datetime-local" name="datetime"></label>
+        <label>Disabled <input type="text" value="Can't edit" disabled></label>
+        <label>Read only <input type="text" value="Read only" readonly></label>
+        <label>Invalid <input type="text" value="Wrong" aria-invalid="true"></label>
+        <label>Color <input type="color" name="color" value="#7c5cff"></label>
+        <label>File <input type="file" name="file"></label>
+        <label>Select
+          <select name="fruit">
+            <option>Apple</option>
+            <option selected>Banana</option>
+            <option disabled>Cherry (sold out)</option>
+            <optgroup label="Citrus">
+              <option>Lemon</option>
+              <option>Orange</option>
+            </optgroup>
+          </select>
+        </label>
+        <label>Rich select
+          <select name="view">
+            <button><selectedcontent></selectedcontent></button>
+            <option value="list"><svg aria-hidden="true" width="16" height="16"><use href="#i-list"/></svg> List</option>
+            <option value="grid" selected><svg aria-hidden="true" width="16" height="16"><use href="#i-grid"/></svg> Grid</option>
+          </select>
+        </label>
+        <label>Disabled select
+          <select disabled><option>Unavailable</option></select>
+        </label>
+        <label>Multiple
+          <select multiple size="3">
+            <option selected>Design</option>
+            <option>Engineering</option>
+            <option selected>Research</option>
+          </select>
+        </label>
+        <label>Message <textarea name="message" placeholder="Grows as you type"></textarea></label>
+        <label>Range <input type="range" min="0" max="100" value="60"></label>
+        <label>Disabled range <input type="range" value="30" disabled></label>
+        <div data-layout="stack" style="--gap: var(--space-2)">
+          <span class="sink-label">Progress and meter</span>
+          <progress value="0.64" aria-label="Upload"></progress>
+          <progress aria-label="Loading"></progress>
+          <meter value="0.8" min="0" max="1" low="0.3" high="0.7" optimum="0.9" aria-label="Health"></meter>
+          <meter value="0.5" min="0" max="1" low="0.3" high="0.7" optimum="0.9" aria-label="Storage"></meter>
+          <meter value="0.15" min="0" max="1" low="0.3" high="0.7" optimum="0.9" aria-label="Battery"></meter>
+        </div>
+        <fieldset>
+          <legend>Notifications</legend>
+          <div data-layout="stack" style="--gap: var(--space-2)">
+            <label><input type="checkbox" name="n" checked> Email me about replies</label>
+            <label><input type="checkbox" name="n"> Weekly summary</label>
+            <label><input type="checkbox" name="n" data-indeterminate> Some projects (indeterminate)</label>
+            <label><input type="checkbox" disabled> Disabled</label>
+            <label><input type="checkbox" checked disabled> Disabled and checked</label>
+            <label><input type="checkbox" aria-invalid="true"> Invalid: accept the terms to continue, a label long enough to wrap onto a second line</label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Plan</legend>
+          <div data-layout="stack" style="--gap: var(--space-2)">
+            <label><input type="radio" name="plan" value="free"> Free</label>
+            <label><input type="radio" name="plan" value="pro" checked> Pro</label>
+            <label><input type="radio" name="plan" value="team" disabled> Team (disabled)</label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Switches</legend>
+          <div data-layout="stack" style="--gap: var(--space-1)">
+            <label class="switch-row">Wi-Fi <input type="checkbox" role="switch" checked></label>
+            <label class="switch-row">Bluetooth <input type="checkbox" role="switch"></label>
+            <label class="switch-row">Native switch attribute <input type="checkbox" switch checked></label>
+            <label class="switch-row">Disabled <input type="checkbox" role="switch" disabled></label>
+            <label><input type="checkbox" role="switch" data-size="sm" checked> Small</label>
+            <label><input type="checkbox" role="switch" data-size="lg" checked data-tone="success"> Large, success tone</label>
+          </div>
+        </fieldset>
+        <div data-layout="cluster">
+          <button type="submit" data-variant="solid">Save changes</button>
+          <button type="reset">Reset</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ============================================================ fields -->
+    <section class="sink-section" aria-labelledby="fields-heading">
+      <h2 id="fields-heading">Field and segmented control</h2>
+      <div data-layout="grid" style="--min: 18rem">
+        <div class="field">
+          <label for="field-email">Email</label>
+          <input id="field-email" type="email" required autocomplete="email" aria-describedby="field-email-hint">
+          <small data-part="hint" id="field-email-hint">We'll send a confirmation link.</small>
+          <small data-part="error">Enter an email address like name@example.com.</small>
+        </div>
+        <div class="field">
+          <label for="field-user">Username</label>
+          <input id="field-user" value="taken" aria-invalid="true" aria-describedby="field-user-error">
+          <small data-part="error" id="field-user-error">That username is taken. Try another one.</small>
+        </div>
+        <div class="field">
+          <label for="field-bio">Bio</label>
+          <textarea id="field-bio" maxlength="160">Designs calm interfaces.</textarea>
+          <small data-part="counter">23 of 160</small>
+        </div>
+        <div data-layout="stack" style="--gap: var(--space-3)">
+          <fieldset class="segmented-control">
+            <legend>View</legend>
+            <label><input type="radio" name="seg-view" value="list" checked><svg aria-hidden="true" width="16" height="16"><use href="#i-list"/></svg> List</label>
+            <label><input type="radio" name="seg-view" value="grid"><svg aria-hidden="true" width="16" height="16"><use href="#i-grid"/></svg> Grid</label>
+          </fieldset>
+          <fieldset class="segmented-control" data-size="sm">
+            <legend>Range</legend>
+            <label><input type="radio" name="seg-range" value="day"> Day</label>
+            <label><input type="radio" name="seg-range" value="week" checked> Week</label>
+            <label><input type="radio" name="seg-range" value="month"> Month</label>
+            <label><input type="radio" name="seg-range" value="year" disabled> Year</label>
+          </fieldset>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ status -->
+    <section class="sink-section" aria-labelledby="status-heading">
+      <h2 id="status-heading">Badges, avatars and loading</h2>
+      <div data-layout="stack">
+        <div data-layout="cluster" style="--gap: var(--space-2)">
+          <span class="badge">Draft</span>
+          <span class="badge" data-tone="accent">New</span>
+          <span class="badge" data-tone="success"><svg aria-hidden="true"><use href="#i-check"/></svg><span>Paid</span></span>
+          <span class="badge" data-tone="warning">Due soon</span>
+          <span class="badge" data-tone="danger">Overdue</span>
+          <span class="badge" data-tone="info">Beta</span>
+          <span class="badge" data-variant="solid">12</span>
+          <span class="badge" data-variant="solid" data-tone="danger">3</span>
+          <span class="badge" data-variant="outline">Outline</span>
+          <span class="badge" data-variant="outline" data-tone="success">Live</span>
+          <span class="badge" data-size="sm">Small</span>
+          <span class="badge" data-size="lg" data-tone="accent">Large</span>
+        </div>
+        <div data-layout="cluster">
+          <span class="avatar" data-size="sm" role="img" aria-label="Ada Lovelace">AL</span>
+          <span class="avatar" role="img" aria-label="Grace Hopper">GH</span>
+          <span class="avatar" data-size="lg"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23a5b4fc'/%3E%3Ccircle cx='20' cy='16' r='7' fill='%23eef2ff'/%3E%3Cpath d='M6 40a14 14 0 0 1 28 0' fill='%23eef2ff'/%3E%3C/svg%3E" alt="Alan Turing"></span>
+          <span class="avatar" data-size="xl" role="img" aria-label="Katherine Johnson">KJ</span>
+          <div class="avatar-stack">
+            <span class="avatar" role="img" aria-label="Ada Lovelace">AL</span>
+            <span class="avatar" role="img" aria-label="Grace Hopper">GH</span>
+            <span class="avatar" role="img" aria-label="Alan Turing">AT</span>
+            <span class="avatar" role="img" aria-label="3 more people">+3</span>
+          </div>
+        </div>
+        <div data-layout="cluster">
+          <progress class="spinner" data-size="sm" aria-label="Loading small"></progress>
+          <progress class="spinner" aria-label="Loading"></progress>
+          <progress class="spinner" data-size="lg" aria-label="Loading large"></progress>
+          <span style="color: var(--color-accent-text)"><span class="spinner" aria-hidden="true"></span> Syncing</span>
+          <progress class="progress-ring" value="25" max="100" data-size="sm" aria-label="Quarter done"></progress>
+          <progress class="progress-ring" value="64" max="100" aria-label="Upload"></progress>
+          <progress class="progress-ring" value="0.9" data-size="lg" data-tone="success" aria-label="Nearly done"></progress>
+          <progress class="progress-ring" aria-label="Working"></progress>
+        </div>
+        <section aria-busy="true" aria-label="Profile" data-layout="cluster" style="--align: flex-start">
+          <span class="skeleton avatar" data-size="lg" aria-hidden="true"></span>
+          <div data-layout="stack" style="--gap: var(--space-2); flex: 1">
+            <p class="skeleton" aria-hidden="true" style="inline-size: 12rem"><span>Loading the name</span></p>
+            <p class="skeleton" aria-hidden="true"><span>Loading a longer line of profile text that fills the row</span></p>
+            <div class="skeleton" aria-hidden="true" style="block-size: 6rem"></div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ============================================================ surfaces -->
+    <section class="sink-section" aria-labelledby="surfaces-heading">
+      <h2 id="surfaces-heading">Cards and callouts</h2>
+      <div data-layout="stack">
+        <div data-layout="grid" style="--min: 14rem">
+          <article class="card">
+            <h3>Default card</h3>
+            <p>A surface with a shadow border, grouped content inside.</p>
+            <div data-layout="cluster" style="--gap: var(--space-2)"><button type="button" data-size="sm">Cancel</button><button type="button" data-size="sm" data-variant="solid">Accept</button></div>
+          </article>
+          <article class="card" data-variant="raised">
+            <h3>Raised card</h3>
+            <p>Lifted with an elevation shadow.</p>
+          </article>
+          <article class="card" data-variant="sunken">
+            <h3>Sunken card</h3>
+            <p>Recessed below its surroundings.</p>
+          </article>
+          <a class="card" href="#surfaces-heading">
+            <h3>Link card</h3>
+            <p>The whole surface is one link.</p>
+          </a>
+          <article class="card" data-size="sm">
+            <img data-bleed src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 140'%3E%3Crect width='320' height='140' fill='%23fde68a'/%3E%3C/svg%3E" alt="" width="320" height="140">
+            <h3>Small card with media</h3>
+            <p>Media bleeds to the edge and follows the corners.</p>
+          </article>
+        </div>
+        <div data-layout="grid" style="--min: 20rem">
+          <aside class="callout" role="note"><svg aria-hidden="true"><use href="#i-info"/></svg><strong>Heads up</strong><p>An accent callout with an icon column. Content wraps beside the icon.</p></aside>
+          <aside class="callout" data-tone="success" role="note"><svg aria-hidden="true"><use href="#i-check"/></svg><p>Your changes were saved.</p></aside>
+          <aside class="callout" data-tone="warning" role="note"><svg aria-hidden="true"><use href="#i-alert"/></svg><strong>Trial ends in 3 days</strong><p>Add a payment method to keep your projects.</p></aside>
+          <aside class="callout" data-tone="danger" data-variant="outline" role="note"><svg aria-hidden="true"><use href="#i-alert"/></svg><strong>Deleting is permanent</strong><p>Export anything you want to keep first.</p></aside>
+          <aside class="callout" data-tone="neutral" role="note"><p>A neutral callout without an icon.</p></aside>
+          <aside class="callout" data-tone="info" role="note"><svg aria-hidden="true"><use href="#i-info"/></svg><p>Info tone, with a <a href="#surfaces-heading">link inside</a>.</p></aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ navigation -->
+    <section class="sink-section" aria-labelledby="nav-heading">
+      <h2 id="nav-heading">Navigation</h2>
+      <div data-layout="stack">
+        <header class="navbar">
+          <a href="#nav-heading">Product</a>
+          <nav aria-label="Demo main">
+            <ul>
+              <li><a href="#nav-heading" aria-current="page">Overview</a></li>
+              <li><a href="#nav-heading">Docs</a></li>
+              <li><a href="#nav-heading">Pricing</a></li>
+            </ul>
+          </nav>
+          <div data-layout="cluster" style="--gap: var(--space-2)"><button type="button" data-variant="ghost" data-size="sm">Sign in</button><button type="button" data-variant="solid" data-size="sm">Start</button></div>
+        </header>
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="#nav-heading">Home</a></li>
+            <li><a href="#nav-heading">Components</a></li>
+            <li><a aria-current="page">Breadcrumbs</a></li>
+          </ol>
+        </nav>
+        <nav class="pagination" aria-label="Pagination">
+          <ul>
+            <li><a aria-disabled="true" aria-label="Previous page">‹</a></li>
+            <li><a href="#nav-heading" aria-current="page">1</a></li>
+            <li><a href="#nav-heading">2</a></li>
+            <li><a href="#nav-heading">3</a></li>
+            <li><span>…</span></li>
+            <li><a href="#nav-heading">12</a></li>
+            <li><a href="#nav-heading" aria-label="Next page">›</a></li>
+          </ul>
+        </nav>
+        <div class="divider" role="separator">or continue with</div>
+        <div data-layout="cluster" style="--gap: var(--space-3)">
+          <span>Left</span><div class="divider" role="separator" aria-orientation="vertical"></div><span>Right</span>
+        </div>
+        <p>Shortcuts: <kbd><kbd>⌘</kbd><kbd>K</kbd></kbd> opens search, <kbd><kbd>Shift</kbd><kbd>?</kbd></kbd> lists shortcuts.</p>
+        <section class="empty-state" data-variant="outline" aria-labelledby="empty-heading">
+          <svg aria-hidden="true"><use href="#i-inbox"/></svg>
+          <h3 id="empty-heading">No projects yet</h3>
+          <p>Projects you create show up here. Start with a template or an empty project.</p>
+          <button type="button" data-variant="solid"><svg aria-hidden="true"><use href="#i-plus"/></svg><span>Create project</span></button>
+        </section>
+      </div>
+    </section>
+
+    <!-- ============================================================ tables -->
+    <section class="sink-section" aria-labelledby="tables-heading">
+      <h2 id="tables-heading">Tables and disclosure</h2>
+      <div data-layout="stack">
+        <table>
+          <caption>Invoices</caption>
+          <thead><tr><th scope="col">Customer</th><th scope="col">Status</th><th scope="col" data-numeric>Amount</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Northwind</th><td><span class="badge" data-tone="success">Paid</span></td><td data-numeric>1,280.00</td></tr>
+            <tr><th scope="row">Contoso</th><td><span class="badge" data-tone="warning">Due</span></td><td data-numeric>320.50</td></tr>
+            <tr><th scope="row">Fabrikam</th><td><span class="badge" data-tone="danger">Overdue</span></td><td data-numeric>12,004.10</td></tr>
+          </tbody>
+          <tfoot><tr><th scope="row">Total</th><td></td><td data-numeric>13,604.60</td></tr></tfoot>
+        </table>
+        <div class="table-scroll sink-scroll" role="region" aria-label="Striped, dense table" tabindex="0">
+          <table data-variant="striped" data-size="sm">
+            <thead><tr><th scope="col">Region</th><th scope="col" data-numeric>Q1</th><th scope="col" data-numeric>Q2</th><th scope="col" data-numeric>Q3</th><th scope="col" data-numeric>Q4</th><th scope="col">Notes</th></tr></thead>
+            <tbody>
+              <tr><td>North</td><td data-numeric>120</td><td data-numeric>98</td><td data-numeric>143</td><td data-numeric>150</td><td>Seasonal peak in the fourth quarter</td></tr>
+              <tr><td>South</td><td data-numeric>88</td><td data-numeric>91</td><td data-numeric>95</td><td data-numeric>102</td><td>Steady growth</td></tr>
+              <tr><td>East</td><td data-numeric>201</td><td data-numeric>187</td><td data-numeric>190</td><td data-numeric>220</td><td>New office opened</td></tr>
+              <tr><td>West</td><td data-numeric>64</td><td data-numeric>70</td><td data-numeric>81</td><td data-numeric>77</td><td>Hiring freeze</td></tr>
+              <tr><td>Central</td><td data-numeric>99</td><td data-numeric>104</td><td data-numeric>110</td><td data-numeric>118</td><td>On plan</td></tr>
+              <tr><td>Online</td><td data-numeric>310</td><td data-numeric>340</td><td data-numeric>362</td><td data-numeric>401</td><td>Best channel</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <table data-variant="grid">
+          <thead><tr><th scope="col">Grid</th><th scope="col">Cells</th></tr></thead>
+          <tbody><tr><td>Every cell</td><td>has a line</td></tr></tbody>
+        </table>
+        <div>
+          <details name="faq" open>
+            <summary>What does the classless base style?</summary>
+            <p>Every native element: text, lists, tables, forms, dialogs, popovers and disclosures.</p>
+          </details>
+          <details name="faq">
+            <summary>Do I need JavaScript?</summary>
+            <p>No. Everything on this page is HTML and CSS; the elements add behavior on top.</p>
+          </details>
+          <details name="faq">
+            <summary>How do themes work?</summary>
+            <p>Import a theme file, or set data-theme on any element to theme a subtree.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ overlays -->
+    <section class="sink-section" aria-labelledby="overlays-heading">
+      <h2 id="overlays-heading">Overlays</h2>
+      <div data-layout="cluster">
+        <button type="button" commandfor="sink-dialog" command="show-modal">Open dialog</button>
+        <button type="button" popovertarget="sink-popover">Toggle popover</button>
+        <button type="button" popovertarget="sink-hint">Toggle hint</button>
+      </div>
+      <dialog id="sink-dialog" closedby="any" aria-labelledby="sink-dialog-title">
+        <form method="dialog" data-layout="stack">
+          <h2 id="sink-dialog-title">Delete this project?</h2>
+          <p>Its 12 files and history are removed for everyone. You can't undo this.</p>
+          <div data-layout="cluster" style="--justify: flex-end">
+            <button value="cancel" autofocus>Keep project</button>
+            <button value="delete" data-variant="solid" data-tone="danger">Delete project</button>
+          </div>
+        </form>
+      </dialog>
+      <div id="sink-popover" popover>
+        <p style="padding: var(--space-3)">A popover: a raised surface with a material.</p>
+      </div>
+      <div id="sink-hint" popover="hint">A short hint</div>
+    </section>
+
+    <!-- ============================================================ layouts -->
+    <section class="sink-section" aria-labelledby="layouts-heading">
+      <h2 id="layouts-heading">Layouts</h2>
+      <div data-layout="stack" style="--gap: var(--space-6)">
+        <div data-layout="stack" style="--gap: var(--space-2)"><p class="sink-label">stack</p><div class="sink-box">One</div><div class="sink-box">Two</div><div class="sink-box">Three</div></div>
+        <div data-layout="stack" style="--gap: var(--space-2)"><p class="sink-label">cluster</p><div data-layout="cluster"><span class="sink-box">Design</span><span class="sink-box">Engineering</span><span class="sink-box">Research</span><span class="sink-box">Support</span></div></div>
+        <div data-layout="stack" style="--gap: var(--space-2)"><p class="sink-label">grid (--min: 10rem)</p><div data-layout="grid" style="--min: 10rem"><div class="sink-box">1</div><div class="sink-box">2</div><div class="sink-box">3</div><div class="sink-box">4</div><div class="sink-box">5</div></div></div>
+        <div data-layout="stack" style="--gap: var(--space-2)"><p class="sink-label">sidebar</p><div data-layout="sidebar" style="--side: 12rem"><div class="sink-box">Side</div><div class="sink-box">Content takes the rest, and stacks under the side when it would get narrower than half.</div></div></div>
+        <div data-layout="stack" style="--gap: var(--space-2)"><p class="sink-label">sidebar data-side="end"</p><div data-layout="sidebar" data-side="end" style="--side: 12rem"><div class="sink-box">Content first</div><div class="sink-box">Side last</div></div></div>
+        <div data-layout="stack" style="--gap: var(--space-2)"><p class="sink-label">center (--max: 30ch)</p><div data-layout="center" style="--max: 30ch"><div class="sink-box">Centered content with a maximum width and a gutter.</div></div></div>
+        <div data-layout="stack" style="--gap: var(--space-2)"><p class="sink-label">cover (--min-block: 16rem)</p><div data-layout="cover" style="--min-block: 16rem" class="sink-box"><p>Top</p><h1>Centered</h1><p>Bottom</p></div></div>
+        <div data-layout="stack" style="--gap: var(--space-2)"><p class="sink-label">switcher (--threshold: 40rem)</p><div data-layout="switcher" style="--threshold: 40rem"><div class="sink-box">A</div><div class="sink-box">B</div><div class="sink-box">C</div></div></div>
+        <div data-layout="stack" style="--gap: var(--space-2)"><p class="sink-label">frame (--ratio: 21 / 9)</p><div data-layout="frame" style="--ratio: 21 / 9; max-inline-size: 30rem"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Crect width='400' height='400' fill='%2393c5fd'/%3E%3Ccircle cx='200' cy='200' r='120' fill='%23dbeafe'/%3E%3C/svg%3E" alt="A cropped circle" width="400" height="400"></div></div>
+        <div data-layout="stack" style="--gap: var(--space-2)"><p class="sink-label">lanes (--min: 10rem)</p>
+          <div data-layout="lanes" style="--min: 10rem">
+            <div class="sink-box" style="block-size: 5rem">1</div><div class="sink-box" style="block-size: 8rem">2</div><div class="sink-box" style="block-size: 4rem">3</div><div class="sink-box" style="block-size: 7rem">4</div><div class="sink-box" style="block-size: 5rem">5</div><div class="sink-box" style="block-size: 9rem">6</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ utilities -->
+    <section class="sink-section" aria-labelledby="utilities-heading">
+      <h2 id="utilities-heading">Utilities and scheme islands</h2>
+      <div data-layout="grid" style="--min: 18rem">
+        <div data-layout="stack" style="--gap: var(--space-2)">
+          <p class="sink-label">scroll-fade</p>
+          <div class="scroll-fade sink-scroll" tabindex="0" role="region" aria-label="Scrolling list">
+            <ol><li>One</li><li>Two</li><li>Three</li><li>Four</li><li>Five</li><li>Six</li><li>Seven</li><li>Eight</li><li>Nine</li><li>Ten</li><li>Eleven</li><li>Twelve</li></ol>
+          </div>
+        </div>
+        <div data-layout="stack" style="--gap: var(--space-2)">
+          <p class="sink-label">scroll-fade-inline</p>
+          <div class="scroll-fade-inline sink-inline-scroll" tabindex="0" role="region" aria-label="Scrolling row">
+            <div class="sink-box">Card 1</div><div class="sink-box">Card 2</div><div class="sink-box">Card 3</div><div class="sink-box">Card 4</div><div class="sink-box">Card 5</div>
+          </div>
+        </div>
+        <div data-layout="stack" style="--gap: var(--space-2)">
+          <p class="sink-label">hit-area and visually-hidden</p>
+          <p><button type="button" class="hit-area" data-size="sm" data-icon-only data-variant="ghost" aria-label="Add item"><svg aria-hidden="true"><use href="#i-plus"/></svg></button> A small button with a larger hit area. <span class="visually-hidden">Only screen readers read this.</span></p>
+        </div>
+        <div data-color-scheme="dark" class="card">
+          <h3>Dark island</h3>
+          <p>data-color-scheme="dark" pins this subtree, whatever the page uses.</p>
+          <label class="switch-row">Stays dark <input type="checkbox" role="switch" checked></label>
+        </div>
+        <div data-color-scheme="light" class="card">
+          <h3>Light island</h3>
+          <p>data-color-scheme="light" does the opposite.</p>
+        </div>
+        <div data-theme="mono" class="card">
+          <h3>Mono theme subtree</h3>
+          <p>Themes apply to any element.</p>
+          <div data-layout="cluster" style="--gap: var(--space-2)"><button type="button" data-variant="solid">Solid</button><span class="badge" data-tone="accent">Badge</span></div>
+        </div>
+        <div data-density="compact" class="card">
+          <h3>Compact density</h3>
+          <label>Search <input type="search" placeholder="Tighter padding"></label>
+        </div>
+        <div class="card" data-reveal>
+          <h3>Revealed on scroll</h3>
+          <p>data-reveal fades this in as it enters the viewport.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    // QA page only: toolbar state lives in the URL (?scheme=dark&theme=glass&dir=rtl&density=compact).
+    const form = document.querySelector('[data-sink-controls]')
+    const params = new URLSearchParams(location.search)
+    const root = document.documentElement
+    const apply = () => {
+      const scheme = form.scheme.value
+      document.querySelector('meta[name="color-scheme"]').content = scheme
+      if (form.theme.value) root.dataset.theme = form.theme.value
+      else delete root.dataset.theme
+      root.dir = form.dir.value
+      if (form.density.value) root.dataset.density = form.density.value
+      else delete root.dataset.density
+    }
+    for (const name of ['scheme', 'theme', 'dir', 'density']) if (params.has(name)) form[name].value = params.get(name)
+    form.addEventListener('change', () => {
+      // Suspend transitions while everything recolors at once.
+      root.dataset.transitions = 'none'
+      apply()
+      const query = new URLSearchParams([...new FormData(form)].filter(([, value]) => value && value !== 'light dark' && value !== 'ltr'))
+      history.replaceState(null, '', `${location.pathname}${query.size ? `?${query}` : ''}`)
+      requestAnimationFrame(() => requestAnimationFrame(() => delete root.dataset.transitions))
+    })
+    apply()
+    for (const box of document.querySelectorAll('[data-indeterminate]')) box.indeterminate = true
+  </script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en" dir="ltr" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="text-scale" content="scale">
+  <title>Search · Example</title>
+  <script>
+    (() => {
+      document.documentElement.classList.replace('no-js', 'js')
+      let scheme
+      try {
+        scheme = localStorage.getItem('color-scheme')
+      } catch {}
+      const colorScheme = document.querySelector('meta[name="color-scheme"]')
+      if (!colorScheme || (scheme !== 'light' && scheme !== 'dark')) return
+      colorScheme.content = scheme
+      document.addEventListener('DOMContentLoaded', () => {
+        for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+          meta.dataset.media ??= meta.media
+          meta.media = meta.dataset.media.includes(scheme) ? 'all' : 'not all'
+        }
+      })
+    })()
+  </script>
+  <link rel="stylesheet" href="/src/styles.css">
+  <script type="module" src="/src/main.js"></script>
+  <script type="speculationrules">
+    {
+      "prerender": [
+        {
+          "where": {
+            "and": [
+              { "href_matches": "/*" },
+              { "not": { "selector_matches": "[rel~=nofollow], [data-no-prerender]" } }
+            ]
+          },
+          "eagerness": "moderate"
+        }
+      ]
+    }
+  </script>
+  <meta name="description" content="Search every page of the site.">
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://example.com/search.html">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#fcfdfe" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d0e12" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://example.com/search.html">
+  <meta property="og:title" content="Search · Example">
+  <meta property="og:description" content="Search every page of the site.">
+  <meta property="og:image" content="https://example.com/og-image.png">
+  <meta property="og:image:alt" content="The Example icon">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/print.css" media="print">
+  <link rel="expect" href="#main" blocking="render">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-name" href="/">Example</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul role="list">
+          <li><a href="/">Home</a></li>
+          <li><a href="/about.html">About</a></li>
+        </ul>
+      </nav>
+      <search class="site-search">
+        <form action="/search.html" method="get">
+          <label class="visually-hidden" for="site-search">Search this site</label>
+          <input id="site-search" type="search" name="q" placeholder="Search" enterkeyhint="search">
+          <button type="submit">Search</button>
+        </form>
+      </search>
+    </div>
+  </header>
+
+  <main id="main" class="site-main" tabindex="-1">
+    <h1>Search</h1>
+    <p class="search-status" role="status">Every page of the site.</p>
+    <ul class="search-results" role="list">
+      <li>
+        <a href="/">Home</a>
+        <p>Notes on building calm, fast websites with the platform.</p>
+      </li>
+      <li>
+        <a href="/about.html">About this site</a>
+        <p>What the starter includes and how to make it yours.</p>
+      </li>
+    </ul>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p>© Example</p>
+      <button type="button" class="scheme-toggle" aria-pressed="false" hidden>Dark theme</button>
+    </div>
+  </footer>
+</body>
+</html>

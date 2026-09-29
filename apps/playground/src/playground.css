@@ -1,0 +1,41 @@
+/*
+  Playground chrome only. Unlayered, so it wins over the design system's layers, and scoped to
+  [data-playground] so demos render exactly as they would on any page. System colors keep it
+  readable in both schemes and without the design system (?bare).
+*/
+[data-playground] {
+  position: sticky;
+  inset-block-start: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  padding: 0.5rem 1rem;
+  border-block-end: 1px solid GrayText;
+  background: Canvas;
+  color: CanvasText;
+  font: 0.8125rem/1.4 system-ui, sans-serif;
+  z-index: 1;
+}
+
+[data-playground] a {
+  color: LinkText;
+}
+
+[data-playground] div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-inline-start: auto;
+}
+
+[data-playground] label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+[data-playground] select,
+[data-playground] input {
+  font: inherit;
+}

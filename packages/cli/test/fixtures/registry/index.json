@@ -1,0 +1,12 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "ui",
+  "homepage": "https://webui.dev",
+  "items": [
+    { "name": "badge", "type": "registry:block", "title": "Badge", "description": "A small status label.", "meta": { "type": "registry:pattern" } },
+    { "name": "card", "type": "registry:block", "title": "Card", "description": "A card.", "meta": { "type": "registry:pattern" } },
+    { "name": "sheet-view-skin", "type": "registry:style", "title": "sheet-view skin", "description": "The default look of <sheet-view>.", "meta": { "type": "registry:skin" } },
+    { "name": "blank-html", "type": "registry:item", "title": "Blank starter (HTML)", "description": "The boilerplate.", "meta": { "type": "registry:template" } },
+    { "name": "blank-vite", "type": "registry:item", "title": "Blank starter (Vite)", "description": "The boilerplate for Vite.", "meta": { "type": "registry:template" } }
+  ]
+}

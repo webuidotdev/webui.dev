@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en" dir="ltr" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="text-scale" content="scale">
+  <title>Example</title>
+  <script>
+    (() => {
+      document.documentElement.classList.replace('no-js', 'js')
+      let scheme
+      try {
+        scheme = localStorage.getItem('color-scheme')
+      } catch {}
+      const colorScheme = document.querySelector('meta[name="color-scheme"]')
+      if (!colorScheme || (scheme !== 'light' && scheme !== 'dark')) return
+      colorScheme.content = scheme
+      document.addEventListener('DOMContentLoaded', () => {
+        for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+          meta.dataset.media ??= meta.media
+          meta.media = meta.dataset.media.includes(scheme) ? 'all' : 'not all'
+        }
+      })
+    })()
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/webui.dev@0/dist/css/index.css">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/webui.dev@0/dist/cdn/autoloader.js">
+  <script type="module" src="https://cdn.jsdelivr.net/npm/webui.dev@0/dist/cdn/autoloader.js"></script>
+  <script type="module" src="/shell.js"></script>
+  <script type="speculationrules">
+    {
+      "prerender": [
+        {
+          "where": {
+            "and": [
+              { "href_matches": "/*" },
+              { "not": { "selector_matches": "[rel~=nofollow], [data-no-prerender]" } }
+            ]
+          },
+          "eagerness": "moderate"
+        }
+      ]
+    }
+  </script>
+  <meta name="description" content="Notes on building calm, fast websites with the platform.">
+  <link rel="canonical" href="https://example.com/">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#fcfdfe" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d0e12" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://example.com/">
+  <meta property="og:title" content="Example">
+  <meta property="og:description" content="Notes on building calm, fast websites with the platform.">
+  <meta property="og:image" content="https://example.com/og-image.png">
+  <meta property="og:image:alt" content="The Example icon">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/print.css" media="print">
+  <link rel="expect" href="#main" blocking="render">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-name" href="/">Example</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul role="list">
+          <li><a href="/" aria-current="page">Home</a></li>
+          <li><a href="/about.html">About</a></li>
+        </ul>
+      </nav>
+      <search class="site-search">
+        <form action="/search.html" method="get">
+          <label class="visually-hidden" for="site-search">Search this site</label>
+          <input id="site-search" type="search" name="q" placeholder="Search" enterkeyhint="search">
+          <button type="submit">Search</button>
+        </form>
+      </search>
+    </div>
+  </header>
+
+  <main id="main" class="site-main" tabindex="-1">
+    <section class="intro">
+      <h1>Example</h1>
+      <p class="lead">Notes on building calm, fast websites with the platform: semantic HTML, modern CSS and just enough JavaScript.</p>
+    </section>
+
+    <section class="section">
+      <h2>Start here</h2>
+      <ul class="card-list" role="list">
+        <li class="card">
+          <h3><a href="/about.html">About this site</a></h3>
+          <p>What the starter includes and how to make it yours.</p>
+        </li>
+        <li class="card">
+          <h3><a href="/search.html">Search</a></h3>
+          <p>Find any page by its title or summary.</p>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p>© Example</p>
+      <button type="button" class="scheme-toggle" aria-pressed="false" hidden>Dark theme</button>
+    </div>
+  </footer>
+</body>
+</html>

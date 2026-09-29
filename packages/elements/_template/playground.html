@@ -1,0 +1,52 @@
+<!--
+  Playground page for <example-element>: an HTML fragment, not a full document.
+  apps/playground wraps it in a page shell that loads the CSS and this folder's define.ts
+  from source, and adds toolbar toggles (theme, direction, no CSS, polyfills).
+  Load other elements with a module script: import '@ui/elements/<tag>/define.ts'.
+  Playwright e2e tests open this page at /elements/example-element/.
+-->
+<h1>Example element</h1>
+
+<section aria-labelledby="default-heading">
+  <h2 id="default-heading">Default</h2>
+  <example-element>
+    <button type="button">Details</button>
+    <div data-part="panel">
+      <p>Panel content, owned by the page. The element only toggles it.</p>
+    </div>
+  </example-element>
+</section>
+
+<section aria-labelledby="open-heading">
+  <h2 id="open-heading">Open at load, external invoker</h2>
+  <button type="button" commandfor="example-element-invoked" command="--toggle">Toggle from outside</button>
+  <example-element id="example-element-invoked" open>
+    <button type="button">Shipping</button>
+    <div data-part="panel">
+      <p>Ships in two working days.</p>
+    </div>
+  </example-element>
+</section>
+
+<section aria-labelledby="events-heading">
+  <h2 id="events-heading">Events</h2>
+  <p>Opening is cancelled while the box is checked.</p>
+  <label><input type="checkbox" data-cancel> Cancel opening</label>
+  <ol data-log aria-live="polite"></ol>
+</section>
+
+<script type="module">
+  const log = document.querySelector('[data-log]')
+  const cancel = document.querySelector('[data-cancel]')
+
+  // beforetoggle and toggle don't bubble: listen in the capture phase.
+  for (const type of ['beforetoggle', 'toggle']) {
+    document.addEventListener(type, (event) => {
+      if (event.target.localName !== 'example-element') return
+      if (type === 'beforetoggle' && cancel.checked && event.cancelable) event.preventDefault()
+      const item = document.createElement('li')
+      item.textContent = `${type}: ${event.oldState} → ${event.newState}${event.defaultPrevented ? ' (cancelled)' : ''}`
+      log.prepend(item)
+    }, true)
+  }
+</script>

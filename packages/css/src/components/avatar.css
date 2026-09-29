@@ -1,0 +1,62 @@
+/*
+  Avatar: a person or entity as an image, with initials as the fallback.
+    <span class="avatar"><img src="…" alt="Ada Lovelace"></span>
+    <span class="avatar" role="img" aria-label="Ada Lovelace">AL</span>
+    data-size="sm|md|lg|xl"                 24, 32, 40, 48px
+  Avatar stack: overlapping avatars with a cut-out ring in the surface color.
+    <div class="avatar-stack">…avatars…</div>
+*/
+@layer ui.components {
+  :where(.avatar) {
+    --avatar-size: var(--avatar-size-override, 2rem);
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    inline-size: var(--avatar-size);
+    block-size: var(--avatar-size);
+    border-radius: var(--radius-full);
+    background-color: var(--color-bg-active);
+    color: var(--color-text-secondary);
+    font-size: calc(var(--avatar-size) * 0.4);
+    font-weight: var(--weight-medium);
+    line-height: 1;
+    text-transform: uppercase;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    vertical-align: middle;
+
+    & > :where(img, svg) {
+      inline-size: 100%;
+      block-size: 100%;
+      border-radius: inherit;
+      object-fit: cover;
+    }
+
+    &:where([data-size="sm"]) {
+      --avatar-size: 1.5rem;
+    }
+
+    &:where([data-size="lg"]) {
+      --avatar-size: 2.5rem;
+    }
+
+    &:where([data-size="xl"]) {
+      --avatar-size: 3rem;
+    }
+  }
+
+  :where(.avatar-stack) {
+    --avatar-ring: var(--avatar-ring-override, var(--color-bg-page));
+    display: inline-flex;
+    align-items: center;
+
+    & > :where(.avatar) {
+      box-shadow: 0 0 0 2px var(--avatar-ring);
+    }
+
+    & > :where(.avatar + .avatar) {
+      margin-inline-start: calc(var(--avatar-size) * -0.25);
+    }
+  }
+}

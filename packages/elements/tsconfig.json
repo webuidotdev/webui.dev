@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "declaration": false,
+    "sourceMap": false,
+    "types": ["vite/client"],
+    "paths": {
+      "@ui/test/*": ["../../tooling/test/*"]
+    }
+  },
+  "include": ["env.d.ts", "../../tooling/test/env.d.ts", "*/**/*.ts", "*/**/*.vue"],
+  "exclude": ["node_modules", "vitest.config.ts"]
+}

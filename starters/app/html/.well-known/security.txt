@@ -1,0 +1,5 @@
+# Where to report security issues (RFC 9116). Replace the contact; keep Expires within a year.
+Contact: mailto:security@example.com
+Expires: 2027-09-28T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://example.com/.well-known/security.txt

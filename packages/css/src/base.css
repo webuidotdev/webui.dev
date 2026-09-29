@@ -1,0 +1,1640 @@
+/*
+  Base: the classless look. Every native element looks finished with no class and no attribute.
+  Tokens only (docs/contracts/tokens.md), zero specificity (:where), logical properties.
+
+  Motion follows DESIGN.md: movement (scale, translate) is authored under
+  `prefers-reduced-motion: no-preference`; under `reduce` the same changes crossfade. Color
+  changes and press feedback stay. Hover color hides behind `(hover: hover)`, hover motion behind
+  `(hover: hover) and (pointer: fine)`. Exit transitions run only where `overlay` exists, so an
+  overlay never renders out of the top layer mid-animation (Safari, Firefox close instantly).
+
+  Contents: tones · root and theme · type · flow · links · interaction · buttons · fields ·
+  select · choices (checkbox, radio, switch) · range, progress, meter · fieldset, label · tables ·
+  details · dialog · popover · media · forced colors · page.
+*/
+
+/*
+  Tones: the color family of a component (`data-tone`). Registered as non-inherited so a tone
+  applies only to the element that carries it; components read them with fallbacks, e.g.
+  `var(--tone-solid, var(--color-accent-solid))`.
+*/
+@property --tone-solid {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --tone-solid-hover {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --tone-on-solid {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --tone-subtle {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --tone-subtle-hover {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --tone-subtle-active {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --tone-text {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --tone-border {
+  syntax: "*";
+  inherits: false;
+}
+
+@layer ui.base {
+  /* ---------------------------------------------------------------- tones */
+
+  :where([data-tone="accent"]) {
+    --tone-solid: var(--color-accent-solid);
+    --tone-solid-hover: var(--color-accent-solid-hover);
+    --tone-on-solid: var(--color-text-on-accent);
+    --tone-subtle: var(--color-accent-subtle-bg);
+    --tone-subtle-hover: var(--color-accent-subtle-bg-hover);
+    --tone-subtle-active: var(--color-accent-subtle-bg-active);
+    --tone-text: var(--color-accent-text);
+    --tone-border: var(--color-accent-border);
+  }
+
+  /* Neutral has no tinted ramp: its fills sit on the translucent interaction fills and the
+     inverse surface, so its hover and pressed steps are mixed from them. */
+  :where([data-tone="neutral"]) {
+    --tone-solid: var(--color-bg-inverse);
+    --tone-solid-hover: color-mix(in oklab, var(--color-bg-inverse) 86%, var(--color-bg-page));
+    --tone-on-solid: var(--color-text-inverse);
+    --tone-subtle: var(--color-bg-active);
+    --tone-subtle-hover: color-mix(in oklab, var(--color-bg-active), var(--color-bg-inverse) 12%);
+    --tone-subtle-active: color-mix(in oklab, var(--color-bg-active), var(--color-bg-inverse) 20%);
+    --tone-text: var(--color-text-primary);
+    --tone-border: var(--color-border-default);
+  }
+
+  :where([data-tone="danger"]) {
+    --tone-solid: var(--color-danger-solid);
+    --tone-solid-hover: var(--color-danger-solid-hover);
+    --tone-on-solid: var(--color-text-on-danger);
+    --tone-subtle: var(--color-danger-subtle-bg);
+    --tone-subtle-hover: var(--color-danger-subtle-bg-hover);
+    --tone-subtle-active: var(--color-danger-subtle-bg-active);
+    --tone-text: var(--color-danger-text);
+    --tone-border: var(--color-danger-border);
+  }
+
+  :where([data-tone="warning"]) {
+    --tone-solid: var(--color-warning-solid);
+    --tone-solid-hover: var(--color-warning-solid-hover);
+    --tone-on-solid: var(--color-text-on-warning);
+    --tone-subtle: var(--color-warning-subtle-bg);
+    --tone-subtle-hover: var(--color-warning-subtle-bg-hover);
+    --tone-subtle-active: var(--color-warning-subtle-bg-active);
+    --tone-text: var(--color-warning-text);
+    --tone-border: var(--color-warning-border);
+  }
+
+  :where([data-tone="success"]) {
+    --tone-solid: var(--color-success-solid);
+    --tone-solid-hover: var(--color-success-solid-hover);
+    --tone-on-solid: var(--color-text-on-success);
+    --tone-subtle: var(--color-success-subtle-bg);
+    --tone-subtle-hover: var(--color-success-subtle-bg-hover);
+    --tone-subtle-active: var(--color-success-subtle-bg-active);
+    --tone-text: var(--color-success-text);
+    --tone-border: var(--color-success-border);
+  }
+
+  :where([data-tone="info"]) {
+    --tone-solid: var(--color-info-solid);
+    --tone-solid-hover: var(--color-info-solid-hover);
+    --tone-on-solid: var(--color-text-on-info);
+    --tone-subtle: var(--color-info-subtle-bg);
+    --tone-subtle-hover: var(--color-info-subtle-bg-hover);
+    --tone-subtle-active: var(--color-info-subtle-bg-active);
+    --tone-text: var(--color-info-text);
+    --tone-border: var(--color-info-border);
+  }
+
+  /* ---------------------------------------------------------------- root and theme */
+
+  :where(:root) {
+    /* The system scheme by default. A page that pins one in its meta tag
+       (<meta name="color-scheme" content="dark">) gets it here too, because the CSS property
+       would otherwise override the meta tag. */
+    color-scheme: light dark;
+    background-color: var(--color-bg-page);
+    color: var(--color-text-primary);
+    accent-color: var(--color-accent-solid);
+    scrollbar-color: var(--color-border-strong) transparent;
+    scrollbar-gutter: var(--scrollbar-gutter, auto);
+    font-family: var(--font-sans);
+    font-optical-sizing: auto;
+    line-height: var(--leading-body);
+    tab-size: 4;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :where(:root:has(> head > meta[name="color-scheme"][content="light"])) {
+    color-scheme: light;
+  }
+
+  :where(:root:has(> head > meta[name="color-scheme"][content="dark"])) {
+    color-scheme: dark;
+  }
+
+  /* Scheme islands: any element can pin its own scheme. Inherited colors resolve once, so they
+     are set again here, with a background so text and surface never come from two schemes. */
+  :where([data-color-scheme="light"]) {
+    color-scheme: light;
+  }
+
+  :where([data-color-scheme="dark"]) {
+    color-scheme: dark;
+  }
+
+  :where([data-color-scheme], [data-theme]) {
+    color: var(--color-text-primary);
+    accent-color: var(--color-accent-solid);
+  }
+
+  :where([data-color-scheme]) {
+    background-color: var(--color-bg-page);
+  }
+
+  /* Density multiplies control paddings. */
+  :where([data-density="compact"]) {
+    --density: 0.75;
+  }
+
+  :where([data-density="comfortable"]) {
+    --density: 1.25;
+  }
+
+  /* ---------------------------------------------------------------- type */
+
+  :where(body) {
+    font-size: var(--text-body);
+  }
+
+  :where(h1, h2, h3, h4, h5, h6) {
+    color: var(--color-text-primary);
+    font-weight: var(--weight-semibold);
+    text-wrap: balance;
+  }
+
+  :where(h1) {
+    font-size: var(--text-display);
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-display);
+  }
+
+  :where(h2) {
+    font-size: var(--text-title);
+    line-height: var(--leading-title);
+  }
+
+  :where(h3) {
+    font-size: var(--text-heading);
+    line-height: var(--leading-heading);
+  }
+
+  :where(h4) {
+    font-size: var(--text-body);
+    line-height: var(--leading-heading);
+  }
+
+  :where(h5) {
+    font-size: var(--text-sm);
+    line-height: var(--leading-heading);
+  }
+
+  :where(h6) {
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+  }
+
+  :where(p, li, dd, figcaption, blockquote, caption) {
+    text-wrap: pretty;
+  }
+
+  :where(p, blockquote, li, dd) {
+    hanging-punctuation: first allow-end last;
+  }
+
+  :where(small) {
+    font-size: 80%;
+  }
+
+  :where(sub, sup) {
+    position: relative;
+    font-size: 75%;
+    line-height: 0;
+    vertical-align: baseline;
+  }
+
+  :where(sub) {
+    inset-block-end: -0.25em;
+  }
+
+  :where(sup) {
+    inset-block-start: -0.5em;
+  }
+
+  :where(abbr[title]) {
+    cursor: help;
+    text-decoration-line: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 0.2em;
+  }
+
+  :where(mark) {
+    background-color: color-mix(in oklab, var(--color-warning-solid) 28%, transparent);
+    color: inherit;
+    border-radius: var(--radius-xs);
+    padding-inline: 0.125em;
+  }
+
+  :where(ins) {
+    text-decoration-color: var(--color-success-solid);
+  }
+
+  :where(del, s) {
+    text-decoration-color: var(--color-danger-solid);
+  }
+
+  :where(time, data, output, meter, progress) {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where(code, kbd, samp, pre) {
+    font-family: var(--font-mono);
+  }
+
+  :where(code, samp) {
+    font-size: 0.875em;
+  }
+
+  :where(:not(pre) > code) {
+    padding: 0.125em 0.3125em;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-bg-hover);
+    overflow-wrap: anywhere;
+  }
+
+  :where(kbd) {
+    display: inline-block;
+    min-inline-size: 1.75em;
+    padding: 0.1875em 0.375em;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-bg-surface);
+    box-shadow: var(--shadow-border), inset 0 -1px 0 var(--color-border-separator);
+    color: var(--color-text-secondary);
+    font-size: 0.8125em;
+    font-weight: var(--weight-medium);
+    line-height: 1.2;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  :where(pre) {
+    padding: var(--space-4);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-bg-sunken);
+    font-size: var(--text-sm);
+    line-height: var(--leading-relaxed);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    tab-size: 2;
+  }
+
+  :where(blockquote) {
+    padding-inline-start: var(--space-4);
+    border-inline-start: 3px solid var(--color-border-default);
+    color: var(--color-text-secondary);
+  }
+
+  :where(hr) {
+    block-size: 0;
+    margin-block: var(--space-6);
+    border: 0;
+    border-block-start: 1px solid var(--color-border-separator);
+    color: inherit;
+  }
+
+  :where(ul, ol) {
+    padding-inline-start: 1.5em;
+  }
+
+  :where(ul, ol)[role="list"] {
+    padding-inline-start: 0;
+    list-style: none;
+  }
+
+  :where(li)::marker {
+    color: var(--color-text-secondary);
+  }
+
+  :where(dt) {
+    font-weight: var(--weight-semibold);
+  }
+
+  :where(dd) {
+    margin-inline-start: var(--space-5);
+  }
+
+  :where(figcaption) {
+    margin-block-start: var(--space-2);
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+  }
+
+  :where(:target) {
+    scroll-margin-block: 5ex;
+  }
+
+  :where(*)::target-text {
+    background-color: color-mix(in oklab, var(--color-warning-solid) 28%, transparent);
+  }
+
+  /* ---------------------------------------------------------------- flow
+     Space only between adjacent blocks of text, never before the first or after the last, so a
+     lone paragraph in a card or a layout adds nothing. Layouts and components reset it. The
+     --flow-space token sets it; change it on any container to tighten or loosen its prose. */
+
+  :where(p, ul, ol, dl, blockquote, pre, figure, table, address, h1, h2, h3, h4, h5, h6)
+    + :where(p, ul, ol, dl, blockquote, pre, figure, table, address) {
+    margin-block-start: var(--flow-space);
+  }
+
+  :where(p, ul, ol, dl, blockquote, pre, figure, table, address, hr, details) + :where(h1, h2) {
+    margin-block-start: var(--space-7);
+  }
+
+  :where(p, ul, ol, dl, blockquote, pre, figure, table, address, hr, details) + :where(h3, h4, h5, h6) {
+    margin-block-start: var(--space-6);
+  }
+
+  :where(h1, h2, h3, h4, h5, h6) + :where(p, ul, ol, dl, blockquote, pre, figure, table, address, h2, h3, h4, h5, h6) {
+    margin-block-start: var(--space-3);
+  }
+
+  :where(ul, ol):not([role="list"]) > :where(li + li),
+  :where(li) > :where(ul, ol) {
+    margin-block-start: var(--space-1);
+  }
+
+  :where(dd) + :where(dt) {
+    margin-block-start: var(--space-3);
+  }
+
+  /* ---------------------------------------------------------------- links */
+
+  :where(a) {
+    color: var(--color-text-link);
+    text-decoration-line: underline;
+    text-decoration-thickness: from-font;
+    text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+    text-decoration-skip-ink: auto;
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color var(--duration-hover) ease, opacity var(--duration-hover) ease;
+  }
+
+  @media (hover: hover) {
+    :where(a:hover) {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  /* The tap highlight is gone (root), so a pressed link dims instead. */
+  :where(a[href]:active) {
+    opacity: 0.72;
+  }
+
+  /* ---------------------------------------------------------------- interaction */
+
+  :where(:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  :where(a[href], button, summary, label, input, select, textarea, [role="button"], [tabindex]) {
+    touch-action: manipulation;
+  }
+
+  :where(button, summary, label[for], select, input:is([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"])) {
+    cursor: pointer;
+  }
+
+  :where(:disabled, [aria-disabled="true"]) {
+    cursor: not-allowed;
+  }
+
+  :where([aria-busy="true"]) {
+    cursor: progress;
+  }
+
+  /* ---------------------------------------------------------------- buttons
+     The classless button is the neutral one: a surface with a shadow border. Variants, tones,
+     sizes and groups live in components/button.css. */
+
+  :where(button:not(select > *), input:is([type="button"], [type="submit"], [type="reset"])),
+  :where(input[type="file"])::file-selector-button {
+    --button-height: var(--button-height-override, var(--control-height-md));
+    --button-padding: var(--button-padding-override, var(--space-4));
+    --button-radius: var(--button-radius-override, var(--radius-lg));
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-block-size: var(--button-height);
+    padding-block: 0;
+    padding-inline: calc(var(--button-padding) * var(--density));
+    /* Transparent, so forced colors draw the edge that the shadow draws otherwise. */
+    border: 1px solid transparent;
+    border-radius: var(--button-radius);
+    background-color: var(--color-bg-surface);
+    box-shadow: var(--shadow-border);
+    color: var(--color-text-primary);
+    font-size: var(--text-control);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-tight);
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    transition:
+      background-color var(--duration-hover) ease,
+      color var(--duration-hover) ease,
+      box-shadow var(--duration-hover) ease,
+      opacity var(--duration-hover) ease,
+      scale var(--duration-press) var(--ease-out);
+  }
+
+  /* Labels trimmed to the cap height center optically. */
+  :where(button:not(select > *)) > :where(span) {
+    text-box: trim-both cap alphabetic;
+  }
+
+  :where(button:not(select > *), input:is([type="button"], [type="submit"], [type="reset"])) :where(svg) {
+    flex: none;
+    inline-size: 1.125em;
+    block-size: 1.125em;
+  }
+
+  @media (hover: hover) {
+    :where(button:not(select > *), input:is([type="button"], [type="submit"], [type="reset"])):where(:hover:not(:disabled, [aria-disabled="true"])),
+    :where(input[type="file"]:not(:disabled):hover)::file-selector-button {
+      background-color: color-mix(in oklab, var(--color-bg-surface), var(--color-text-primary) 4%);
+      box-shadow: var(--shadow-border-hover);
+    }
+  }
+
+  :where(button:not(select > *), input:is([type="button"], [type="submit"], [type="reset"])):where(:active:not(:disabled, [aria-disabled="true"])) {
+    background-color: color-mix(in oklab, var(--color-bg-surface), var(--color-text-primary) 7%);
+  }
+
+  /* Press feedback stays under reduced motion: it is feedback, not movement across the screen. */
+  :where(button:not(select > *, [data-press="static"]), input:is([type="button"], [type="submit"], [type="reset"]):not([data-press="static"])):where(:active:not(:disabled, [aria-disabled="true"])) {
+    scale: var(--press-scale);
+  }
+
+  :where(button:not(select > *), input:is([type="button"], [type="submit"], [type="reset"])):where(:disabled, [aria-disabled="true"]),
+  :where(input[type="file"]:disabled)::file-selector-button {
+    opacity: var(--opacity-disabled);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  /* The file input clips its button, so a small margin keeps the shadow border visible. */
+  :where(input[type="file"])::file-selector-button {
+    --button-height: var(--control-height-sm);
+    --button-padding: var(--space-3);
+    margin: 2px var(--space-3) 2px 2px;
+    cursor: pointer;
+  }
+
+  :where(input[type="file"]):dir(rtl)::file-selector-button {
+    margin: 2px 2px 2px var(--space-3);
+  }
+
+  :where(input[type="file"]) {
+    max-inline-size: 100%;
+    color: var(--color-text-secondary);
+    font-size: var(--text-control);
+  }
+
+  /* ---------------------------------------------------------------- fields */
+
+  /* Text fields: every input that takes typed text, textarea and select. */
+  :where(
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="hidden"], [type="image"], [type="button"], [type="submit"], [type="reset"]),
+    textarea,
+    select
+  ) {
+    --field-height: var(--field-height-override, var(--control-height-md));
+    --field-padding: var(--field-padding-override, var(--space-3));
+    --field-radius: var(--field-radius-override, var(--radius-lg));
+    appearance: none;
+    min-block-size: var(--field-height);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    padding-block: calc(var(--space-1) * var(--density));
+    padding-inline: calc(var(--field-padding) * var(--density));
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--field-radius);
+    background-color: var(--color-bg-surface);
+    color: var(--color-text-primary);
+    font-size: var(--text-control);
+    font-weight: var(--weight-regular);
+    line-height: var(--leading-body);
+    transition: border-color var(--duration-hover) ease, background-color var(--duration-hover) ease;
+
+    /* The ring overlaps the border, so focus reads as the border thickening. */
+    &:where(:focus-visible) {
+      outline-offset: calc(var(--focus-ring-width) / -2);
+      border-color: var(--focus-ring-color);
+    }
+
+    &:where(:user-invalid, [aria-invalid="true"]) {
+      border-color: var(--color-danger-solid);
+    }
+
+    &:where(:user-invalid, [aria-invalid="true"]):where(:focus-visible) {
+      outline-color: var(--color-danger-solid);
+    }
+
+    &:where(:read-only:not(select, :disabled)) {
+      background-color: var(--color-bg-sunken);
+    }
+
+    &:where(:disabled) {
+      border-color: var(--color-border-default);
+      background-color: var(--color-bg-sunken);
+      color: var(--color-text-disabled);
+      -webkit-text-fill-color: currentColor;
+      opacity: 1;
+      cursor: not-allowed;
+    }
+  }
+
+  :where(input, textarea)::placeholder {
+    color: color-mix(in oklab, currentColor 50%, transparent);
+    opacity: 1;
+  }
+
+  :where(textarea) {
+    display: block;
+    inline-size: 100%;
+    min-block-size: calc(3lh + 2 * var(--space-2) * var(--density) + 2px);
+    padding-block: calc(var(--space-2) * var(--density));
+    field-sizing: content;
+    resize: block;
+  }
+
+  :where(input[type="search"])::-webkit-search-decoration {
+    -webkit-appearance: none;
+  }
+
+  :where(input)::-webkit-date-and-time-value {
+    min-block-size: 1lh;
+    text-align: inherit;
+  }
+
+  :where(input)::-webkit-datetime-edit {
+    display: inline-flex;
+  }
+
+  :where(input)::-webkit-datetime-edit-fields-wrapper {
+    padding: 0;
+  }
+
+  :where(input)::-webkit-inner-spin-button,
+  :where(input)::-webkit-outer-spin-button {
+    block-size: auto;
+  }
+
+  /* Firefox's own invalid glow; invalid fields are styled above. */
+  :where(:-moz-ui-invalid) {
+    box-shadow: none;
+  }
+
+  :where(input[type="color"]) {
+    appearance: none;
+    inline-size: var(--control-height-md);
+    block-size: var(--control-height-md);
+    padding: var(--space-1);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-bg-surface);
+  }
+
+  :where(input[type="color"])::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+
+  :where(input[type="color"])::-webkit-color-swatch {
+    border: 0;
+    border-radius: calc(var(--radius-lg) - var(--space-1));
+  }
+
+  :where(input[type="color"])::-moz-color-swatch {
+    border: 0;
+    border-radius: calc(var(--radius-lg) - var(--space-1));
+  }
+
+  /* ---------------------------------------------------------------- select
+     A styled closed control everywhere, with a chevron drawn from gradients so it follows the
+     text color. The customizable picker (appearance: base-select) is used on fine pointers;
+     touch keeps the native picker (the iOS wheel). */
+
+  :where(select:not([multiple], [size])) {
+    --select-chevron: 0.3125rem;
+    padding-inline-end: calc(var(--field-padding) * var(--density) + 3 * var(--select-chevron));
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--color-text-secondary) 50%),
+      linear-gradient(135deg, var(--color-text-secondary) 50%, transparent 50%);
+    background-position:
+      calc(100% - var(--field-padding) - var(--select-chevron)) 50%,
+      calc(100% - var(--field-padding)) 50%;
+    background-size: var(--select-chevron) var(--select-chevron);
+    background-repeat: no-repeat;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  :where(select:not([multiple], [size])):dir(rtl) {
+    background-position:
+      var(--field-padding) 50%,
+      calc(var(--field-padding) + var(--select-chevron)) 50%;
+  }
+
+  :where(select:is([multiple], [size])) {
+    padding: var(--space-1);
+  }
+
+  :where(select:is([multiple], [size])) :where(option) {
+    padding: var(--space-1) var(--space-2);
+    border-radius: calc(var(--field-radius) - var(--space-1));
+  }
+
+  :where(select:is([multiple], [size])) :where(option:checked) {
+    background-color: var(--color-bg-selected);
+    color: var(--color-accent-text);
+  }
+
+  /* Rich options and the selected content lay out their icon and text in a row. */
+  :where(selectedcontent) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-inline-size: 0;
+  }
+
+  :where(select) :where(option, selectedcontent) > :where(svg, img) {
+    flex: none;
+    inline-size: 1.125em;
+    block-size: 1.125em;
+  }
+
+  @supports (appearance: base-select) {
+    @media (pointer: fine) {
+      :where(select:not([multiple], [size])),
+      :where(select:not([multiple], [size]))::picker(select) {
+        appearance: base-select;
+      }
+
+      :where(select:not([multiple], [size])) {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding-inline-end: calc(var(--field-padding) * var(--density));
+        background-image: none;
+      }
+
+      :where(select:not([multiple], [size]))::picker-icon {
+        color: var(--color-text-secondary);
+      }
+
+      :where(select:not([multiple], [size]))::picker(select) {
+        margin-block: var(--space-1);
+        padding: var(--space-1);
+        border: 1px solid transparent;
+        border-radius: var(--radius-xl);
+        background-color: var(--material-overlay);
+        backdrop-filter: blur(var(--material-blur)) saturate(var(--material-saturate));
+        box-shadow: var(--material-edge), var(--shadow-3), var(--shadow-border);
+        color: var(--color-text-primary);
+        opacity: 0;
+        transform-origin: top;
+        transition: opacity calc(var(--duration-menu) * var(--duration-exit-factor)) var(--ease-out);
+      }
+
+      :where(select:not([multiple], [size]):open)::picker(select) {
+        opacity: 1;
+        transition-duration: var(--duration-menu);
+
+        @starting-style {
+          opacity: 0;
+        }
+      }
+
+      :where(select:not([multiple], [size])) :where(option) {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding: var(--space-2) var(--space-3);
+        border-radius: calc(var(--radius-xl) - var(--space-1));
+        font-size: var(--text-control);
+        transition: background-color var(--duration-hover) ease;
+      }
+
+      :where(select:not([multiple], [size])) :where(option:is(:hover, :focus-visible)) {
+        background-color: var(--color-bg-hover);
+        outline-offset: calc(var(--focus-ring-width) * -1);
+      }
+
+      :where(select:not([multiple], [size])) :where(option:checked) {
+        font-weight: var(--weight-medium);
+      }
+
+      :where(select:not([multiple], [size])) :where(option)::checkmark {
+        color: var(--color-accent-text);
+      }
+
+      :where(select:not([multiple], [size])) :where(option:disabled) {
+        color: var(--color-text-disabled);
+      }
+
+      :where(select:not([multiple], [size])) :where(optgroup) {
+        padding-block-start: var(--space-1);
+      }
+
+      :where(select:not([multiple], [size])) :where(optgroup > legend) {
+        padding: var(--space-1) var(--space-3);
+        color: var(--color-text-secondary);
+        font-size: var(--text-caption);
+        font-weight: var(--weight-medium);
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        :where(select:not([multiple], [size]))::picker-icon {
+          transition: rotate var(--duration-menu) var(--ease-out);
+        }
+
+        :where(select:not([multiple], [size]):open)::picker-icon {
+          rotate: 180deg;
+        }
+
+        :where(select:not([multiple], [size]))::picker(select) {
+          scale: var(--enter-scale);
+          transition-property: opacity, scale;
+          transition-timing-function: var(--ease-out);
+        }
+
+        :where(select:not([multiple], [size]):open)::picker(select) {
+          scale: 1;
+
+          @starting-style {
+            scale: var(--enter-scale);
+          }
+        }
+      }
+
+      @supports (overlay: auto) {
+        :where(select:not([multiple], [size]))::picker(select) {
+          transition-property: opacity, scale, display, overlay;
+          transition-behavior: allow-discrete;
+        }
+      }
+    }
+  }
+
+  /* ---------------------------------------------------------------- choices
+     Checkbox, radio and switch share one language: a strong border at rest (3:1 against the
+     page), a solid accent when on. Drawn with ::before; forced colors paint them in system colors. */
+
+  :where(input:is([type="checkbox"], [type="radio"])) {
+    --choice-size: 1.125rem;
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    flex: none;
+    inline-size: var(--choice-size);
+    block-size: var(--choice-size);
+    border: 1px solid var(--color-border-strong);
+    border-radius: min(var(--radius-sm), 30%);
+    background-color: var(--color-bg-surface);
+    color: var(--tone-on-solid, var(--color-text-on-accent));
+    vertical-align: -0.1875em;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-hover) ease,
+      border-color var(--duration-hover) ease,
+      scale var(--duration-press) var(--ease-out);
+  }
+
+  :where(input[type="radio"]) {
+    border-radius: var(--radius-full);
+  }
+
+  /* Sizes come from --choice-size: a percentage would resolve against the content-sized grid
+     track and collapse to zero. */
+  :where(input:is([type="checkbox"], [type="radio"]))::before {
+    content: "";
+    inline-size: calc(var(--choice-size) * 0.625);
+    block-size: calc(var(--choice-size) * 0.625);
+    background-color: currentColor;
+    clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+    opacity: 0;
+  }
+
+  :where(input[type="radio"])::before {
+    inline-size: calc(var(--choice-size) * 0.375);
+    block-size: calc(var(--choice-size) * 0.375);
+    border-radius: var(--radius-full);
+    clip-path: none;
+  }
+
+  :where(input[type="checkbox"]:indeterminate)::before {
+    clip-path: inset(40% 5%);
+  }
+
+  :where(input:is([type="checkbox"], [type="radio"])):where(:checked, :indeterminate) {
+    border-color: var(--tone-solid, var(--color-accent-solid));
+    background-color: var(--tone-solid, var(--color-accent-solid));
+  }
+
+  :where(input:is([type="checkbox"], [type="radio"])):where(:checked, :indeterminate)::before {
+    opacity: 1;
+  }
+
+  @media (hover: hover) {
+    :where(input:is([type="checkbox"], [type="radio"])):where(:hover:not(:checked, :indeterminate, :disabled)) {
+      background-color: color-mix(in oklab, var(--color-bg-surface), var(--color-text-primary) 5%);
+    }
+
+    :where(input:is([type="checkbox"], [type="radio"])):where(:hover:is(:checked, :indeterminate):not(:disabled)) {
+      border-color: var(--tone-solid-hover, var(--color-accent-solid-hover));
+      background-color: var(--tone-solid-hover, var(--color-accent-solid-hover));
+    }
+  }
+
+  :where(input:is([type="checkbox"], [type="radio"])):where(:active:not(:disabled, [data-press="static"])) {
+    scale: var(--press-scale);
+  }
+
+  :where(input:is([type="checkbox"], [type="radio"])):where(:user-invalid, [aria-invalid="true"]) {
+    border-color: var(--color-danger-solid);
+  }
+
+  :where(input:is([type="checkbox"], [type="radio"])):where(:disabled) {
+    opacity: var(--opacity-disabled);
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(input:is([type="checkbox"], [type="radio"]))::before {
+      scale: 0.25;
+      transition:
+        opacity var(--duration-press) var(--ease-out),
+        scale var(--duration-press) var(--ease-out);
+    }
+
+    :where(input:is([type="checkbox"], [type="radio"])):where(:checked, :indeterminate)::before {
+      scale: 1;
+    }
+  }
+
+  @media (pointer: coarse) {
+    :where(input:is([type="checkbox"], [type="radio"])) {
+      --choice-size: 1.25rem;
+    }
+  }
+
+  /* Switch: role="switch" on a checkbox, or the native `switch` attribute (Safari). The off
+     track uses the strong border color, so the control keeps 3:1 against the page. */
+  :where(input[type="checkbox"]:is([role="switch"], [switch])) {
+    --switch-width: var(--switch-width-override, 2.5rem);
+    --switch-height: var(--switch-height-override, 1.5rem);
+    --switch-inset: 0.125rem;
+    --switch-thumb: calc(var(--switch-height) - 2px - 2 * var(--switch-inset));
+    --switch-travel: calc(var(--switch-width) - var(--switch-height));
+    --choice-size: var(--switch-height);
+    place-content: center start;
+    inline-size: var(--switch-width);
+    block-size: var(--switch-height);
+    padding-inline: var(--switch-inset);
+    border-color: transparent;
+    border-radius: var(--radius-full);
+    background-color: var(--color-border-strong);
+  }
+
+  /* The thumb takes the input's color (the tone's text-on-solid), which pseudo-elements inherit. */
+  :where(input[type="checkbox"]:is([role="switch"], [switch]))::before {
+    inline-size: var(--switch-thumb);
+    block-size: var(--switch-thumb);
+    border-radius: var(--radius-full);
+    background-color: currentColor;
+    box-shadow: var(--shadow-1);
+    clip-path: none;
+    opacity: 1;
+    scale: 1;
+    translate: 0;
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(input[type="checkbox"]:is([role="switch"], [switch]))::before {
+      transition: translate var(--duration-press) var(--ease-out);
+    }
+  }
+
+  :where(input[type="checkbox"]:is([role="switch"], [switch]):checked)::before {
+    translate: var(--switch-travel);
+  }
+
+  :where(input[type="checkbox"]:is([role="switch"], [switch]):checked):dir(rtl)::before {
+    translate: calc(var(--switch-travel) * -1);
+  }
+
+  :where(input[type="checkbox"]:is([role="switch"], [switch]):checked) {
+    border-color: transparent;
+    background-color: var(--tone-solid, var(--color-accent-solid));
+  }
+
+  @media (hover: hover) {
+    :where(input[type="checkbox"]:is([role="switch"], [switch])):where(:hover:not(:checked, :disabled)) {
+      background-color: color-mix(in oklab, var(--color-border-strong), var(--color-text-primary) 12%);
+    }
+
+    :where(input[type="checkbox"]:is([role="switch"], [switch])):where(:hover:checked:not(:disabled)) {
+      background-color: var(--tone-solid-hover, var(--color-accent-solid-hover));
+    }
+  }
+
+  /* ---------------------------------------------------------------- range, progress, meter */
+
+  :where(input[type="range"]) {
+    accent-color: var(--tone-solid, var(--color-accent-solid));
+    max-inline-size: 100%;
+    cursor: pointer;
+  }
+
+  :where(input[type="range"]):where(:disabled) {
+    opacity: var(--opacity-disabled);
+    cursor: not-allowed;
+  }
+
+  /* The fill is drawn by pseudo-elements, which inherit `color` but not the tones. */
+  :where(progress, meter) {
+    --bar-height: var(--bar-height-override, 0.5rem);
+    appearance: none;
+    color: var(--tone-solid, var(--color-accent-solid));
+    display: inline-block;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    block-size: var(--bar-height);
+    border: 0;
+    border-radius: var(--radius-full);
+    background-color: var(--color-bg-active);
+    overflow: hidden;
+    vertical-align: middle;
+  }
+
+  :where(progress)::-webkit-progress-bar {
+    background-color: transparent;
+  }
+
+  :where(progress)::-webkit-progress-value {
+    border-radius: inherit;
+    background-color: currentColor;
+  }
+
+  :where(progress)::-moz-progress-bar {
+    border-radius: inherit;
+    background-color: currentColor;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(progress)::-webkit-progress-value {
+      transition: inline-size var(--duration-menu) var(--ease-out);
+    }
+  }
+
+  /* Indeterminate: a band sweeps across; under reduced motion it pulses in place. */
+  :where(progress:indeterminate) {
+    background-image: linear-gradient(to right, transparent, var(--tone-solid, var(--color-accent-solid)), transparent);
+    background-size: 40% 100%;
+    background-repeat: no-repeat;
+    background-position: 50% 0;
+  }
+
+  :where(progress:indeterminate)::-webkit-progress-bar {
+    background-color: transparent;
+  }
+
+  :where(progress:indeterminate)::-moz-progress-bar {
+    background-color: transparent;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(progress:indeterminate) {
+      animation: ui-progress-sweep 1.5s linear infinite;
+    }
+
+    :where(progress:indeterminate):dir(rtl) {
+      animation-direction: reverse;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(progress:indeterminate) {
+      background-size: 100% 100%;
+      animation: ui-progress-pulse 2s ease-in-out infinite;
+    }
+  }
+
+  :where(meter)::-webkit-meter-bar {
+    block-size: 100%;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+  }
+
+  :where(meter)::-webkit-meter-optimum-value {
+    border-radius: inherit;
+    background: var(--color-success-solid);
+  }
+
+  :where(meter)::-webkit-meter-suboptimum-value {
+    border-radius: inherit;
+    background: var(--color-warning-solid);
+  }
+
+  :where(meter)::-webkit-meter-even-less-good-value {
+    border-radius: inherit;
+    background: var(--color-danger-solid);
+  }
+
+  :where(meter)::-moz-meter-bar {
+    border-radius: inherit;
+    background: var(--color-success-solid);
+  }
+
+  :where(meter:-moz-meter-sub-optimum)::-moz-meter-bar {
+    background: var(--color-warning-solid);
+  }
+
+  :where(meter:-moz-meter-sub-sub-optimum)::-moz-meter-bar {
+    background: var(--color-danger-solid);
+  }
+
+  /* ---------------------------------------------------------------- fieldset, label */
+
+  :where(fieldset) {
+    min-inline-size: 0;
+    padding: var(--space-3) var(--space-4) var(--space-4);
+    border: 1px solid var(--color-border-separator);
+    border-radius: var(--radius-xl);
+  }
+
+  :where(legend) {
+    padding-inline: var(--space-1);
+    color: var(--color-text-primary);
+    font-size: var(--text-control);
+    font-weight: var(--weight-semibold);
+  }
+
+  /* A label that wraps a text field stacks the text above it. */
+  :where(label):has(> :is(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="button"], [type="submit"], [type="reset"], [type="image"]), select, textarea)) {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+    font-size: var(--text-control);
+    font-weight: var(--weight-medium);
+  }
+
+  /* A label that wraps a choice puts it beside the text, centered on the first line. */
+  :where(label):has(> :is([type="checkbox"], [type="radio"])) {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    inline-size: fit-content;
+    font-size: var(--text-control);
+    cursor: pointer;
+  }
+
+  :where(label):has(> :is([type="checkbox"], [type="radio"])) > :where([type="checkbox"], [type="radio"]) {
+    margin-block-start: calc((1lh - var(--choice-size)) / 2);
+  }
+
+  :where(label):has(> :disabled) {
+    color: var(--color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  /* ---------------------------------------------------------------- tables */
+
+  :where(table) {
+    inline-size: 100%;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where(caption) {
+    padding-block-end: var(--space-2);
+    color: var(--color-text-primary);
+    font-weight: var(--weight-semibold);
+    text-align: start;
+  }
+
+  :where(th, td) {
+    padding: calc(var(--space-2) * var(--density)) calc(var(--space-3) * var(--density));
+    border-block-end: 1px solid var(--color-border-separator);
+    text-align: start;
+  }
+
+  :where(th) {
+    font-weight: var(--weight-semibold);
+    text-wrap: balance;
+  }
+
+  :where(thead th) {
+    border-block-end-color: var(--color-border-default);
+    color: var(--color-text-secondary);
+    font-size: var(--text-control);
+    font-weight: var(--weight-medium);
+    vertical-align: bottom;
+  }
+
+  :where(tfoot) :where(th, td) {
+    border-block-end: 0;
+    font-weight: var(--weight-semibold);
+  }
+
+  /* ---------------------------------------------------------------- details */
+
+  :where(details) {
+    border-block-end: 1px solid var(--color-border-separator);
+  }
+
+  :where(summary) {
+    padding-block: var(--space-3);
+    color: var(--color-text-primary);
+    font-weight: var(--weight-medium);
+  }
+
+  :where(summary)::marker {
+    color: var(--color-text-secondary);
+  }
+
+  /* No tap highlight (root), so a pressed summary dims like a link. */
+  :where(summary:active) {
+    opacity: 0.72;
+  }
+
+  :where(details) > :where(:not(summary):last-child) {
+    margin-block-end: var(--space-3);
+  }
+
+  /* Opening crossfades everywhere; the height animates only where interpolate-size exists. */
+  :where(details)::details-content {
+    opacity: 0;
+    transition:
+      opacity calc(var(--duration-menu) * var(--duration-exit-factor)) var(--ease-out),
+      content-visibility calc(var(--duration-menu) * var(--duration-exit-factor)) allow-discrete;
+  }
+
+  :where(details[open])::details-content {
+    opacity: 1;
+    transition-duration: var(--duration-menu);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (interpolate-size: allow-keywords) {
+      :where(details)::details-content {
+        block-size: 0;
+        overflow: clip;
+        transition-property: opacity, block-size, content-visibility;
+      }
+
+      :where(details[open])::details-content {
+        block-size: auto;
+      }
+    }
+  }
+
+  /* ---------------------------------------------------------------- dialog
+     A centered surface with a scrim; on phones a modal becomes a bottom sheet. Entry animates
+     only for modals (showModal() needs script), so nothing animates on first paint. */
+
+  :where(dialog) {
+    --dialog-radius: var(--dialog-radius-override, var(--radius-2xl));
+    --dialog-padding: var(--dialog-padding-override, var(--space-5));
+    max-inline-size: min(var(--container-lg), 100% - 2 * var(--space-4));
+    max-block-size: calc(100% - 2 * var(--space-4));
+    padding: var(--dialog-padding);
+    border: 1px solid transparent;
+    border-radius: var(--dialog-radius);
+    background-color: var(--material-overlay);
+    backdrop-filter: blur(var(--material-blur)) saturate(var(--material-saturate));
+    box-shadow: var(--material-edge), var(--shadow-4), var(--shadow-border);
+    color: var(--color-text-primary);
+    overscroll-behavior: contain;
+    opacity: 0;
+    transition: opacity calc(var(--duration-modal) * var(--duration-exit-factor)) var(--ease-out);
+  }
+
+  :where(dialog[open]) {
+    opacity: 1;
+    transition-duration: var(--duration-modal);
+  }
+
+  :where(dialog:modal) {
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  :where(dialog)::backdrop {
+    background-color: var(--color-bg-overlay);
+    opacity: 0;
+    transition: opacity calc(var(--duration-modal) * var(--duration-exit-factor)) var(--ease-out);
+  }
+
+  :where(dialog[open])::backdrop {
+    opacity: 1;
+    transition-duration: var(--duration-modal);
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(dialog) {
+      scale: var(--modal-scale);
+      transition-property: opacity, scale;
+    }
+
+    :where(dialog[open]) {
+      scale: 1;
+    }
+
+    :where(dialog:modal) {
+      @starting-style {
+        scale: var(--modal-scale);
+      }
+    }
+  }
+
+  @supports (overlay: auto) {
+    :where(dialog) {
+      transition-property: opacity, display, overlay;
+      transition-behavior: allow-discrete;
+    }
+
+    :where(dialog)::backdrop {
+      transition-property: opacity, display, overlay;
+      transition-behavior: allow-discrete;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      :where(dialog) {
+        transition-property: opacity, scale, display, overlay;
+      }
+    }
+  }
+
+  /* Phones: a modal is a bottom sheet that slides along the edge it lives on. */
+  @media (width < 40rem) {
+    :where(dialog:modal) {
+      inline-size: 100%;
+      max-inline-size: 100%;
+      max-block-size: calc(100% - var(--space-7));
+      margin-block-end: 0;
+      margin-inline: 0;
+      padding-block-end: calc(var(--dialog-padding) + env(safe-area-inset-bottom, 0px));
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      :where(dialog) {
+        scale: 1;
+        translate: 0 100%;
+        transition-property: opacity, translate;
+        transition-duration: calc(var(--duration-sheet) * var(--duration-exit-factor));
+        transition-timing-function: var(--ease-drawer);
+      }
+
+      :where(dialog[open]) {
+        translate: 0;
+        transition-duration: var(--duration-sheet);
+      }
+
+      :where(dialog:modal) {
+        @starting-style {
+          scale: 1;
+          translate: 0 100%;
+        }
+      }
+
+      @supports (overlay: auto) {
+        :where(dialog) {
+          transition-property: opacity, translate, display, overlay;
+        }
+      }
+    }
+  }
+
+  /* ---------------------------------------------------------------- popover
+     A raised surface that grows out of its invoker (`--transform-origin` from the elements,
+     the center otherwise). Hints are tooltips: inverse, small and quicker. */
+
+  :where([popover]) {
+    --popover-radius: var(--popover-radius-override, var(--radius-xl));
+    --popover-padding: var(--popover-padding-override, var(--space-1));
+    padding: var(--popover-padding);
+    border: 1px solid transparent;
+    border-radius: var(--popover-radius);
+    background-color: var(--material-overlay);
+    backdrop-filter: blur(var(--material-blur)) saturate(var(--material-saturate));
+    box-shadow: var(--material-edge), var(--shadow-3), var(--shadow-border);
+    color: var(--color-text-primary);
+    overscroll-behavior: contain;
+    opacity: 0;
+    transform-origin: var(--transform-origin, center);
+    transition: opacity calc(var(--duration-menu) * var(--duration-exit-factor)) var(--ease-out);
+  }
+
+  :where([popover]:popover-open) {
+    opacity: 1;
+    transition-duration: var(--duration-menu);
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  :where([popover="hint"]) {
+    max-inline-size: min(20rem, 100% - 2 * var(--space-4));
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-md);
+    background-color: var(--color-bg-inverse);
+    backdrop-filter: none;
+    box-shadow: var(--shadow-2);
+    color: var(--color-text-inverse);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+    transition-duration: calc(var(--duration-tooltip) * var(--duration-exit-factor));
+  }
+
+  :where([popover="hint"]:popover-open) {
+    transition-duration: var(--duration-tooltip);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where([popover]) {
+      scale: var(--enter-scale);
+      transition-property: opacity, scale;
+    }
+
+    :where([popover]:popover-open) {
+      scale: 1;
+
+      @starting-style {
+        scale: var(--enter-scale);
+      }
+    }
+
+    :where([popover="hint"]) {
+      scale: var(--tooltip-scale);
+    }
+
+    :where([popover="hint"]:popover-open) {
+      scale: 1;
+
+      @starting-style {
+        scale: var(--tooltip-scale);
+      }
+    }
+  }
+
+  @supports (overlay: auto) {
+    :where([popover]) {
+      transition-property: opacity, display, overlay;
+      transition-behavior: allow-discrete;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      :where([popover]) {
+        transition-property: opacity, scale, display, overlay;
+      }
+    }
+  }
+
+  /* ---------------------------------------------------------------- media */
+
+  :where(svg:not([fill])) {
+    fill: currentColor;
+  }
+
+  /* A hairline inside photos keeps them from bleeding into the surface: pure black or white at
+     10%, never a tinted neutral (the token turns to the canvas color in forced colors, so photos
+     get no frame there). SVG sources are usually icons and are left alone. */
+  :where(img:not([src$=".svg" i]), video) {
+    outline: 1px solid var(--color-border-image);
+    outline-offset: -1px;
+  }
+
+  :where(iframe) {
+    border: 0;
+  }
+
+  /* ---------------------------------------------------------------- forced colors
+     The palette shrinks to system colors: fills turn into the canvas (the solid tokens are
+     ButtonFace), shadows and gradients disappear. So no state may rest on a fill alone: checked
+     and selected take Highlight, disabled takes GrayText at full opacity (--opacity-disabled is 1
+     here), invalid a heavier border, focus the Highlight ring (--focus-ring-color). */
+
+  @media (forced-colors: active) {
+    /* Checked, on and filled are information, so the custom controls paint themselves in
+       system colors instead of being forced to the canvas (where their fills would vanish). */
+    :where(input:is([type="checkbox"], [type="radio"])) {
+      border-color: CanvasText;
+      background-color: Canvas;
+      color: HighlightText;
+      forced-color-adjust: none;
+
+      &:where(:checked, :indeterminate) {
+        border-color: Highlight;
+        background-color: Highlight;
+      }
+
+      &:where(:user-invalid, [aria-invalid="true"]) {
+        border-width: 2px;
+      }
+
+      &:where(:disabled) {
+        border-color: GrayText;
+      }
+
+      &:where(:disabled:is(:checked, :indeterminate)) {
+        background-color: GrayText;
+      }
+    }
+
+    :where(input[type="checkbox"]:is([role="switch"], [switch])) {
+      border-color: CanvasText;
+      color: CanvasText;
+
+      &:where(:checked) {
+        border-color: Highlight;
+        color: HighlightText;
+      }
+
+      &:where(:disabled) {
+        border-color: GrayText;
+        color: GrayText;
+      }
+    }
+
+    :where(progress, meter) {
+      border: 1px solid CanvasText;
+      background-color: Canvas;
+      color: Highlight;
+      forced-color-adjust: none;
+    }
+
+    :where(progress:indeterminate) {
+      background-image: linear-gradient(to right, transparent, Highlight, transparent);
+    }
+
+    :where(meter)::-webkit-meter-optimum-value,
+    :where(meter)::-webkit-meter-suboptimum-value,
+    :where(meter)::-webkit-meter-even-less-good-value,
+    :where(meter)::-moz-meter-bar {
+      background: Highlight;
+    }
+
+    /* The accent token is ButtonFace here (fills behind ButtonText labels); native widgets
+       such as range paint their filled part with accent-color, so they get the system one. */
+    :where(:root, [data-color-scheme], [data-theme], input) {
+      accent-color: auto;
+    }
+
+    :where(select:not([multiple], [size])) {
+      appearance: auto;
+      background-image: none;
+    }
+
+    /* A disabled button would keep its label color (the tokens map to CanvasText or ButtonText
+       here) and no longer fades, so its label and edge turn GrayText. */
+    :where(button:not(select > *), input:is([type="button"], [type="submit"], [type="reset"])):where(:disabled, [aria-disabled="true"]),
+    :where(input[type="file"]:disabled)::file-selector-button {
+      border-color: GrayText;
+      color: GrayText;
+    }
+
+    :where(
+      input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="hidden"], [type="image"], [type="button"], [type="submit"], [type="reset"]),
+      textarea,
+      select
+    ) {
+      /* Invalid can't be red here: a heavier border is the cue next to the message. */
+      &:where(:user-invalid, [aria-invalid="true"]) {
+        border-width: 2px;
+        border-color: CanvasText;
+      }
+
+      /* The danger ring would be ButtonFace, which vanishes on the canvas: focus stays Highlight,
+         border and ring, as on any focused field (the heavier border keeps the invalid cue). */
+      &:where(:user-invalid, [aria-invalid="true"]):where(:focus-visible) {
+        border-color: var(--focus-ring-color);
+        outline-color: var(--focus-ring-color);
+      }
+
+      &:where(:disabled) {
+        border-color: GrayText;
+      }
+    }
+
+    :where(mark) {
+      background-color: Mark;
+      color: MarkText;
+      forced-color-adjust: none;
+    }
+
+    :where(kbd, dialog, [popover]) {
+      border-color: CanvasText;
+    }
+  }
+
+  /* ---------------------------------------------------------------- page */
+
+  /* Coarse pointers need no rules here: the control-height tokens grow to the 44px touch target
+     and --text-control to 16px, so buttons and fields follow on their own. */
+  :where(body) {
+    min-block-size: 100dvh;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Smooth only once focus is in the page, so find-in-page and scroll restoration stay instant. */
+    :where(html:focus-within) {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+/* Cross-document view transitions: a document-level opt-in, kept outside the layers. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+/* Shared by spinners, loading buttons and indeterminate rings. */
+@keyframes ui-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes ui-progress-sweep {
+  from {
+    background-position: -40% 0;
+  }
+
+  to {
+    background-position: 140% 0;
+  }
+}
+
+@keyframes ui-progress-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}

@@ -1,0 +1,174 @@
+/*
+  Segmented control: one choice out of a few, as native radios.
+    <fieldset class="segmented-control">
+      <legend>View</legend>                                  visually hidden, names the group
+      <label><input type="radio" name="view" value="list" checked> List</label>
+      <label><input type="radio" name="view" value="grid"> Grid</label>
+    </fieldset>
+    data-size="sm|md|lg"
+  Keyboard is the native radio group (arrows move and select). The selected segment is marked
+  by a raised thumb that slides between segments with anchor positioning (250ms,
+  --duration-tab); it jumps when the change comes from the keyboard or under reduced motion.
+  Without anchor positioning the checked segment draws the thumb itself.
+*/
+@layer ui.components {
+  :where(.segmented-control) {
+    --segmented-height: var(--segmented-height-override, var(--control-height-md));
+    --segmented-padding: var(--segmented-padding-override, 0.1875rem);
+    --segmented-radius: var(--segmented-radius-override, var(--radius-lg));
+    position: relative;
+    display: inline-grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    margin: 0;
+    padding: var(--segmented-padding);
+    border: 1px solid transparent;
+    border-radius: var(--segmented-radius);
+    background-color: var(--color-bg-active);
+    anchor-scope: --segment;
+
+    & > :where(legend) {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    & > :where(label) {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      inline-size: auto;
+      min-block-size: calc(var(--segmented-height) - 2 * var(--segmented-padding) - 2px);
+      padding-inline: var(--space-3);
+      border-radius: calc(var(--segmented-radius) - var(--segmented-padding));
+      color: var(--color-text-secondary);
+      font-size: var(--text-control);
+      font-weight: var(--weight-medium);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      transition: color var(--duration-hover) ease, background-color var(--duration-hover) ease;
+    }
+
+    /* The radio covers its segment, invisible: clicks, labels and forms stay native. */
+    & > :where(label) > :where(input[type="radio"]) {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      margin: 0;
+      border: 0;
+      border-radius: inherit;
+      background: none;
+      opacity: 0;
+      cursor: inherit;
+    }
+
+    & > :where(label:has(:checked)) {
+      color: var(--color-text-primary);
+      anchor-name: --segment;
+      background-color: var(--color-bg-surface);
+      box-shadow: var(--shadow-border);
+    }
+
+    & > :where(label:has(:focus-visible)) {
+      outline: var(--focus-ring-width) solid var(--focus-ring-color);
+      outline-offset: 0;
+    }
+
+    & > :where(label:has(:disabled)) {
+      color: var(--color-text-disabled);
+      cursor: not-allowed;
+    }
+
+    /* Press: the segment tints under the finger; the thumb follows on release. */
+    & > :where(label:active:not(:has(:checked, :disabled))) {
+      background-color: var(--color-bg-hover);
+    }
+
+    &:where([data-size="sm"]) {
+      --segmented-height: var(--control-height-sm);
+      --segmented-radius: var(--segmented-radius-override, var(--radius-md));
+    }
+
+    &:where([data-size="lg"]) {
+      --segmented-height: var(--control-height-lg);
+    }
+  }
+
+  @media (hover: hover) {
+    :where(.segmented-control) > :where(label:hover:not(:has(:checked, :disabled))) {
+      color: var(--color-text-primary);
+    }
+  }
+
+  /* The sliding thumb. */
+  @supports (anchor-name: --segment) {
+    :where(.segmented-control:has(:checked))::before {
+      content: "";
+      position: absolute;
+      position-anchor: --segment;
+      top: anchor(top);
+      right: anchor(right);
+      bottom: anchor(bottom);
+      left: anchor(left);
+      border-radius: calc(var(--segmented-radius) - var(--segmented-padding));
+      background-color: var(--color-bg-surface);
+      box-shadow: var(--shadow-border), var(--shadow-1);
+    }
+
+    :where(.segmented-control) > :where(label:has(:checked)) {
+      background-color: transparent;
+      box-shadow: none;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      :where(.segmented-control)::before {
+        transition:
+          top var(--duration-tab) var(--ease-in-out),
+          right var(--duration-tab) var(--ease-in-out),
+          bottom var(--duration-tab) var(--ease-in-out),
+          left var(--duration-tab) var(--ease-in-out);
+      }
+
+      /* Keyboard moves are instant: nothing animates for keyboard-initiated changes. */
+      :where(.segmented-control:has(:focus-visible))::before {
+        transition: none;
+      }
+    }
+  }
+
+  /* The thumb is a fill and a shadow, both gone here: the checked segment takes the selection
+     colors, and the focus ring moves out by a gap so it still reads on top of them. */
+  @media (forced-colors: active) {
+    :where(.segmented-control) {
+      border-color: CanvasText;
+    }
+
+    :where(.segmented-control) > :where(label:has(:checked)) {
+      background-color: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+
+    :where(.segmented-control) > :where(label:has(:checked:disabled)) {
+      background-color: GrayText;
+      color: Canvas;
+    }
+
+    :where(.segmented-control) > :where(label:has(:focus-visible)) {
+      outline-offset: 2px;
+    }
+  }
+}

@@ -1,0 +1,80 @@
+/*
+  Field: a label, its control, a hint and an error, laid out and wired by CSS alone.
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" type="email" required autocomplete="email" aria-describedby="email-hint">
+      <small data-part="hint" id="email-hint">We'll send a confirmation link.</small>
+      <small data-part="error">Enter an email address like name@example.com.</small>
+    </div>
+  The error shows once the control is invalid after interaction (:user-invalid) or marked
+  aria-invalid="true", with an icon so color is never the only cue. Required fields get a
+  marker after the label. For announced errors and counters use the form-field element.
+    data-part="counter"    right-aligned, tabular digits
+*/
+@layer ui.components {
+  :where(.field) {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+    min-inline-size: 0;
+
+    & > :where(*) {
+      margin: 0;
+    }
+
+    & > :where(label) {
+      color: var(--color-text-primary);
+      font-size: var(--text-control);
+      font-weight: var(--weight-medium);
+      line-height: var(--leading-snug);
+    }
+
+    & > :where([data-part="hint"], [data-part="counter"]) {
+      color: var(--color-text-secondary);
+      font-size: var(--text-caption);
+      line-height: var(--leading-caption);
+    }
+
+    & > :where([data-part="counter"]) {
+      justify-self: end;
+      font-variant-numeric: tabular-nums;
+    }
+
+    & > :where([data-part="error"]) {
+      display: none;
+      align-items: flex-start;
+      gap: var(--space-1);
+      color: var(--color-danger-text);
+      font-size: var(--text-caption);
+      font-weight: var(--weight-medium);
+      line-height: var(--leading-caption);
+
+      &::before {
+        content: "";
+        flex: none;
+        inline-size: 1.125em;
+        block-size: 1.125em;
+        margin-block-start: calc((1lh - 1.125em) / 2);
+        background-color: currentColor;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23000' d='M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1Zm0 9.25a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8Zm0-6a.75.75 0 0 0-.75.75v3.5a.75.75 0 0 0 1.5 0V5A.75.75 0 0 0 8 4.25Z'/%3E%3C/svg%3E") center / contain no-repeat;
+      }
+    }
+
+    &:where(:has(:user-invalid, [aria-invalid="true"])) > :where([data-part="error"]) {
+      display: flex;
+    }
+
+    &:where(:has(:is(input, select, textarea):required)) > :where(label)::after {
+      content: " *" / "";
+      color: var(--color-danger-text);
+    }
+  }
+
+  /* The error icon is a mask painted with currentColor, and forced colors turn a currentColor
+     background into the canvas (Chromium): paint it in the text color instead. */
+  @media (forced-colors: active) {
+    :where(.field) > :where([data-part="error"])::before {
+      background-color: CanvasText;
+    }
+  }
+}

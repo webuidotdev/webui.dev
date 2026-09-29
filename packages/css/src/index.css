@@ -1,0 +1,38 @@
+@layer ui.reset, ui.tokens, ui.base, ui.layouts, ui.components, ui.skins, ui.utilities, ui.mechanics;
+
+/*
+  webui.dev/css: the design system in one file, in cascade-layer order. Unlayered CSS always
+  wins over every layer, so your own styles need no specificity tricks. Themes are separate:
+  add webui.dev/css/themes/<name>.css. The components and skins lists are generated from their
+  folders by scripts/build.mjs; don't edit between the markers.
+*/
+@import "@ui/tokens/tokens.css";
+@import "./reset.css";
+@import "./base.css";
+@import "./layouts.css";
+
+/* components: generated */
+@import "./components/avatar.css";
+@import "./components/badge.css";
+@import "./components/breadcrumbs.css";
+@import "./components/button.css";
+@import "./components/callout.css";
+@import "./components/card.css";
+@import "./components/divider.css";
+@import "./components/empty-state.css";
+@import "./components/field.css";
+@import "./components/kbd.css";
+@import "./components/navbar.css";
+@import "./components/pagination.css";
+@import "./components/progress-ring.css";
+@import "./components/segmented-control.css";
+@import "./components/skeleton.css";
+@import "./components/spinner.css";
+@import "./components/switch.css";
+@import "./components/table.css";
+/* end components */
+
+/* skins: generated */
+/* end skins */
+
+@import "./utilities.css";

@@ -1,0 +1,175 @@
+/*
+  Utilities: a small set of single-purpose classes and attributes. They sit above components
+  and skins, so they win over both; your own unlayered CSS still wins over them.
+
+    .visually-hidden         hidden on screen, read by screen readers; shown while it holds focus
+                             (skip links)
+    .hit-area                extends the target to 24px, 44px on coarse pointers, without
+                             moving anything (uses ::after)
+    .safe-area, .safe-area-top, .safe-area-bottom, .safe-area-inline
+                             padding that clears the notch and home indicator
+                             (viewport-fit=cover); --safe-area-min is the least padding
+    .scroll-fade, .scroll-fade-inline
+                             fade the edges of a scroller; where scroll-driven animations exist
+                             an edge fades only while there is more to scroll that way
+    [data-reveal]            fade in while entering the viewport (scroll-driven, progressive
+                             only): data-reveal, data-reveal="fade", data-reveal="scale"
+    [data-transitions="none"] on <html> while switching themes: suspends every transition
+*/
+@property --scroll-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --scroll-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@layer ui.utilities {
+  :where(.visually-hidden:not(:focus-within, :active)) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Physical centering: the hit area is symmetric in both directions. */
+  :where(.hit-area) {
+    --hit-area-size: var(--target-min);
+    position: relative;
+  }
+
+  :where(.hit-area)::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    inline-size: max(100%, var(--hit-area-size));
+    block-size: max(100%, var(--hit-area-size));
+    translate: -50% -50%;
+  }
+
+  @media (pointer: coarse) {
+    :where(.hit-area) {
+      --hit-area-size: var(--target-touch);
+    }
+  }
+
+  :where(.safe-area, .safe-area-top) {
+    padding-top: max(var(--safe-area-min, 0px), env(safe-area-inset-top, 0px));
+  }
+
+  :where(.safe-area, .safe-area-bottom) {
+    padding-bottom: max(var(--safe-area-min, 0px), env(safe-area-inset-bottom, 0px));
+  }
+
+  :where(.safe-area, .safe-area-inline) {
+    padding-left: max(var(--safe-area-min, 0px), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--safe-area-min, 0px), env(safe-area-inset-right, 0px));
+  }
+
+  :where(.scroll-fade, .scroll-fade-inline) {
+    --scroll-fade-size: var(--scroll-fade-size-override, var(--space-6));
+    --scroll-fade-start: var(--scroll-fade-size);
+    --scroll-fade-end: var(--scroll-fade-size);
+    overscroll-behavior: contain;
+  }
+
+  :where(.scroll-fade) {
+    mask-image: linear-gradient(to bottom, transparent, #000 var(--scroll-fade-start), #000 calc(100% - var(--scroll-fade-end)), transparent);
+  }
+
+  :where(.scroll-fade-inline) {
+    mask-image: linear-gradient(to right, transparent, #000 var(--scroll-fade-start), #000 calc(100% - var(--scroll-fade-end)), transparent);
+  }
+
+  :where(.scroll-fade-inline):dir(rtl) {
+    mask-image: linear-gradient(to left, transparent, #000 var(--scroll-fade-start), #000 calc(100% - var(--scroll-fade-end)), transparent);
+  }
+
+  @supports (animation-timeline: scroll()) {
+    /* No overflow means an inactive timeline, and no fade. */
+    :where(.scroll-fade, .scroll-fade-inline) {
+      --scroll-fade-start: 0px;
+      --scroll-fade-end: 0px;
+      animation: ui-scroll-fade linear both;
+      animation-timeline: scroll(self block);
+    }
+
+    :where(.scroll-fade-inline) {
+      animation-timeline: scroll(self inline);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      :where([data-reveal]) {
+        animation: ui-reveal-up var(--ease-out) both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 30%;
+      }
+
+      :where([data-reveal="fade"]) {
+        animation-name: ui-reveal-fade;
+      }
+
+      :where([data-reveal="scale"]) {
+        animation-name: ui-reveal-scale;
+      }
+    }
+  }
+
+  :where([data-transitions="none"]),
+  :where([data-transitions="none"]) *,
+  :where([data-transitions="none"]) ::before,
+  :where([data-transitions="none"]) ::after {
+    transition: none !important;
+  }
+}
+
+@keyframes ui-scroll-fade {
+  0% {
+    --scroll-fade-start: 0px;
+    --scroll-fade-end: var(--scroll-fade-size);
+  }
+
+  10%,
+  90% {
+    --scroll-fade-start: var(--scroll-fade-size);
+    --scroll-fade-end: var(--scroll-fade-size);
+  }
+
+  100% {
+    --scroll-fade-start: var(--scroll-fade-size);
+    --scroll-fade-end: 0px;
+  }
+}
+
+@keyframes ui-reveal-up {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+    filter: blur(4px);
+  }
+}
+
+@keyframes ui-reveal-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ui-reveal-scale {
+  from {
+    opacity: 0;
+    scale: var(--enter-scale);
+  }
+}

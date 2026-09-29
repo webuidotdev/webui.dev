@@ -1,0 +1,127 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "eslint",
+    "typescript",
+    "unicorn",
+    "oxc",
+    "import",
+    "vue",
+    "vitest"
+  ],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "env": {
+    "browser": true,
+    "node": true,
+    "es2024": true
+  },
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/.nuxt/**",
+    "**/.output/**",
+    "**/.data/**",
+    "tooling/generated/**",
+    "coverage/**",
+    "playwright-report/**",
+    "test-results/**",
+    // A template with %placeholders%, rendered into each starter by starters/scripts/build.mjs.
+    "starters/src/vite.config.js"
+  ],
+  "rules": {
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "vue",
+            "importNames": [
+              "defineCustomElement",
+              "defineSSRCustomElement",
+              "useHost",
+              "useShadowRoot"
+            ],
+            "message": "Elements are classes from defineElement() in @ui/core; Vue only powers their behavior."
+          },
+          {
+            "name": "motion-v",
+            "message": "Use vanilla `motion`."
+          },
+          {
+            "name": "@dnd-kit/vue",
+            "message": "Use `@dnd-kit/dom`."
+          }
+        ]
+      }
+    ],
+    "no-restricted-globals": [
+      "error",
+      {
+        "name": "defineEmits",
+        "message": "Vue emit is banned: dispatch events with useElement().dispatch()."
+      }
+    ],
+    "no-restricted-properties": [
+      "error",
+      {
+        "property": "innerHTML",
+        "message": "Build DOM with document.createElement; never parse dynamic strings."
+      },
+      {
+        "property": "outerHTML",
+        "message": "Build DOM with document.createElement; never parse dynamic strings."
+      },
+      {
+        "property": "insertAdjacentHTML",
+        "message": "Build DOM with document.createElement; never parse dynamic strings."
+      },
+      {
+        "object": "document",
+        "property": "write",
+        "message": "Build DOM with document.createElement."
+      }
+    ],
+    "unicorn/consistent-function-scoping": "off",
+    // Side-effect imports that are the point: stylesheets and the package's side-effect entries
+    // (polyfills, autoloader, hotkeys, element definitions).
+    "import/no-unassigned-import": [
+      "warn",
+      {
+        "allow": ["**/*.css", "webui.dev/*", "@ui/core/polyfills", "@ui/core/hotkeys"]
+      }
+    ],
+    "vitest/require-mock-type-parameters": "off",
+    "vitest/no-conditional-expect": "off",
+    "vitest/require-to-throw-message": "warn",
+    "no-unused-vars": [
+      "error",
+      {
+        "ignoreRestSiblings": true,
+        "argsIgnorePattern": "^_",
+        "varsIgnorePattern": "^_",
+        "caughtErrors": "none"
+      }
+    ],
+    "vitest/valid-expect": [
+      "error",
+      {
+        "maxArgs": 2
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "**/*.test.ts",
+        "**/*.spec.ts",
+        "tooling/test/**"
+      ],
+      "rules": {
+        "vitest/expect-expect": "off"
+      }
+    }
+  ]
+}

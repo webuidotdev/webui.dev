@@ -1,0 +1,39 @@
+/*
+  Switch: the base styles every checkbox with role="switch" (or Safari's native `switch`
+  attribute) as a switch. This adds sizes and the settings-row layout.
+    <label class="switch-row">Wi-Fi <input type="checkbox" role="switch" checked></label>
+    data-size="sm|md|lg" on the input          32×20, 40×24, 48×28
+    data-tone on the input                      the "on" color (accent by default)
+  A switch acts immediately; use a checkbox when the choice is submitted with a form.
+*/
+@layer ui.components {
+  :where(input[type="checkbox"]:is([role="switch"], [switch])) {
+    &:where([data-size="sm"]) {
+      --switch-width: 2rem;
+      --switch-height: 1.25rem;
+    }
+
+    &:where([data-size="lg"]) {
+      --switch-width: 3rem;
+      --switch-height: 1.75rem;
+      --switch-inset: 0.1875rem;
+    }
+  }
+
+  /* A settings row: the label text first, the switch at the far end. */
+  :where(label.switch-row) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    inline-size: auto;
+    min-block-size: var(--control-height-md);
+    font-size: var(--text-control);
+    cursor: pointer;
+
+    & > :where(input) {
+      order: 1;
+      margin-block-start: 0;
+    }
+  }
+}

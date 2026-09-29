@@ -1,0 +1,5 @@
+# Every crawler may read every page. Add Disallow lines for anything private.
+User-agent: *
+Allow: /
+
+Sitemap: https://example.com/sitemap.xml

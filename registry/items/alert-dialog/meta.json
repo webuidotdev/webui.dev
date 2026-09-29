@@ -1,0 +1,20 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "alert-dialog",
+  "type": "registry:pattern",
+  "title": "Alert dialog",
+  "description": "A modal that interrupts to confirm a destructive action, built on the native dialog, invoker commands and the requestClose flow.",
+  "files": [
+    { "path": "alert-dialog.html", "target": "alert-dialog/alert-dialog.html" },
+    { "path": "alert-dialog.css", "target": "alert-dialog/alert-dialog.css" }
+  ],
+  "categories": ["overlays"],
+  "docs": "The dialog opens with `command=\"show-modal\"` and closes in two ways. **Keep editing** and Escape send a close request, which fires a cancelable `cancel` event first; **Discard draft** submits the `method=\"dialog\"` form. Read the choice when it closes: `returnValue` is `\"discard\"` or `\"keep\"`, and Escape leaves the previous value, so reset it each time.\n\n```js\nconst dialog = document.getElementById('discard-draft')\ndialog.addEventListener('close', () => {\n  const choice = dialog.returnValue\n  dialog.returnValue = ''\n  if (choice === 'discard') discardDraft()\n})\n```\n\nFocus starts on the least destructive action (`autofocus`). Browsers without invoker commands need `webui.dev/polyfills`.",
+  "meta": {
+    "platform": ["dialog", "invoker-commands", "requestclose", "starting-style", "transition-behavior", "overlay"],
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/",
+    "wave": "W1",
+    "status": "experimental",
+    "demo": "alert-dialog.html"
+  }
+}

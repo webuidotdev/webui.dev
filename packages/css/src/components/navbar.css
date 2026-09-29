@@ -1,0 +1,110 @@
+/*
+  Navbar: the bar across the top of a page or app.
+    <header class="navbar" data-sticky>
+      <a href="/">Product</a>
+      <nav aria-label="Main"><ul><li><a href="/docs" aria-current="page">Docs</a></li>…</ul></nav>
+      <button data-variant="solid">Sign in</button>
+    </header>
+    data-sticky      sticks to the top: a glass bar that blurs what scrolls under it, with a
+                     structural border in the default and mono themes and a scroll-edge fade
+                     in the glass theme
+  Groups spread across the bar; the current page is marked with aria-current="page".
+*/
+@layer ui.components {
+  :where(.navbar) {
+    --navbar-height: var(--navbar-height-override, 3.5rem);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    min-block-size: var(--navbar-height);
+    padding-block: var(--space-2);
+    padding-left: max(var(--space-4), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--space-4), env(safe-area-inset-right, 0px));
+    border-block-end: var(--bar-border-width) solid var(--color-border-separator);
+    background-color: var(--material-glass);
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    box-shadow: var(--glass-edge);
+    color: var(--color-text-primary);
+
+    & > :where(*),
+    & :where(ul, ol, li) {
+      margin: 0;
+    }
+
+    & :where(ul, ol) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-1);
+      padding: 0;
+      list-style: none;
+    }
+
+    /* The first link is the product: text-primary and heavier. */
+    & > :where(a:first-child:not([data-variant])) {
+      color: var(--color-text-primary);
+      font-weight: var(--weight-semibold);
+      text-decoration: none;
+    }
+
+    & :where(nav a:not([data-variant]), ul a:not([data-variant])) {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: var(--control-height-sm);
+      padding-inline: var(--space-3);
+      border-radius: var(--radius-md);
+      color: var(--color-text-secondary);
+      font-size: var(--text-control);
+      font-weight: var(--weight-medium);
+      text-decoration: none;
+      transition: color var(--duration-hover) ease, background-color var(--duration-hover) ease;
+
+      &:where([aria-current="page"]) {
+        background-color: var(--color-bg-hover);
+        color: var(--color-text-primary);
+      }
+
+      &:where(:active) {
+        opacity: 1;
+        background-color: var(--color-bg-active);
+      }
+    }
+  }
+
+  @media (hover: hover) {
+    :where(.navbar) :where(nav a:not([data-variant]), ul a:not([data-variant])):where(:hover) {
+      background-color: var(--color-bg-hover);
+      color: var(--color-text-primary);
+    }
+  }
+
+  :where(.navbar[data-sticky]) {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--z-sticky);
+    padding-top: max(var(--space-2), env(safe-area-inset-top, 0px));
+
+    /* Scroll edge: content fades out under the bar (glass theme; 0px elsewhere). */
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      inset-block-start: 100%;
+      block-size: var(--scroll-edge-size);
+      background: linear-gradient(to bottom, var(--scroll-edge-color), transparent);
+      pointer-events: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    :where(.navbar) {
+      border-block-end: 1px solid CanvasText;
+    }
+
+    :where(.navbar) :where(a[aria-current="page"]) {
+      text-decoration: underline;
+    }
+  }
+}

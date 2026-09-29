@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" dir="ltr" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="text-scale" content="scale">
+  <title>Example</title>
+  <script>
+    (() => {
+      document.documentElement.classList.replace('no-js', 'js')
+      let scheme
+      try {
+        scheme = localStorage.getItem('color-scheme')
+      } catch {}
+      const colorScheme = document.querySelector('meta[name="color-scheme"]')
+      if (!colorScheme || (scheme !== 'light' && scheme !== 'dark')) return
+      colorScheme.content = scheme
+      document.addEventListener('DOMContentLoaded', () => {
+        for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+          meta.dataset.media ??= meta.media
+          meta.media = meta.dataset.media.includes(scheme) ? 'all' : 'not all'
+        }
+      })
+    })()
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/webui.dev@0/dist/css/index.css">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/webui.dev@0/dist/cdn/autoloader.js">
+  <script type="module" src="https://cdn.jsdelivr.net/npm/webui.dev@0/dist/cdn/autoloader.js"></script>
+  <script type="speculationrules">
+    {
+      "prerender": [
+        {
+          "where": {
+            "and": [
+              { "href_matches": "/*" },
+              { "not": { "selector_matches": "[rel~=nofollow], [data-no-prerender]" } }
+            ]
+          },
+          "eagerness": "moderate"
+        }
+      ]
+    }
+  </script>
+  <meta name="description" content="A page on the recommended HTML boilerplate.">
+  <link rel="canonical" href="https://example.com/">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#fcfdfe" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d0e12" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://example.com/">
+  <meta property="og:title" content="Example">
+  <meta property="og:description" content="A page on the recommended HTML boilerplate.">
+  <meta property="og:image" content="https://example.com/og-image.png">
+  <meta property="og:image:alt" content="The Example icon">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/print.css" media="print">
+</head>
+<body>
+  <main id="main">
+    <h1>Hello</h1>
+    <p>This page is the boilerplate and nothing more: an ordered head, a color scheme that follows your device without a flash, icons, a web app manifest and security headers.</p>
+    <p>Start editing <code>index.html</code> and <code>styles.css</code>. The README explains every file.</p>
+  </main>
+</body>
+</html>

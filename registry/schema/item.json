@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://webui.dev/r/schema/item.json",
+  "title": "Registry item",
+  "description": "Source metadata of a registry item: registry/items/<name>/meta.json next to the item's files. The build (registry/scripts/build.mjs) inlines the file contents and publishes /r/<name>.json in the shadcn registry item format: pattern becomes registry:block, skin registry:style, theme registry:theme and template registry:item, while the original type stays in meta.type.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "type", "title", "description", "files"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "name": {
+      "description": "Plain UI id, named for what the item is. It is the folder name, the file name under /r/ and what people type after `npx webui.dev add`.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "type": {
+      "description": "What the item is. Patterns are HTML + CSS recipes, skins the look of one element, themes token overrides and templates the starters.",
+      "enum": ["registry:pattern", "registry:skin", "registry:theme", "registry:template"]
+    },
+    "title": {
+      "description": "Human-readable name in sentence case.",
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "description": "One sentence: what it is and what it is built from.",
+      "type": "string",
+      "minLength": 1
+    },
+    "files": {
+      "description": "Files of the item, in the order they should be read.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "target"],
+        "properties": {
+          "path": {
+            "description": "File name inside the item folder.",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._/-]*$"
+          },
+          "target": {
+            "description": "Where `add` writes the file, relative to the folder configured in ui.json (paths.ui for patterns, paths.skins for skins, paths.themes for themes).",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._/-]*$"
+          }
+        }
+      }
+    },
+    "dependencies": {
+      "description": "Custom element tags the item uses, for example \"sheet-view\". The build publishes them as meta.elements and adds the npm package that provides them to the published dependencies.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)+$"
+      }
+    },
+    "registryDependencies": {
+      "description": "Other items this one needs; `add` installs them first, each once.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      }
+    },
+    "categories": {
+      "description": "Gallery groups, for example overlays, forms, navigation.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      }
+    },
+    "docs": {
+      "description": "Markdown notes shown after `add` and on the website: how to wire the item up.",
+      "type": "string"
+    },
+    "meta": {
+      "description": "Extra data for the website.",
+      "type": "object",
+      "properties": {
+        "platform": {
+          "description": "web-features ids of the platform features the item relies on, for tier badges.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "apg": {
+          "description": "The ARIA Authoring Practices pattern the item follows.",
+          "type": "string",
+          "format": "uri"
+        },
+        "wave": {
+          "type": "string",
+          "enum": ["W1", "W2", "W3", "lab"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["experimental", "stable"]
+        },
+        "demo": {
+          "description": "The file the website renders as the live demo.",
+          "type": "string"
+        }
+      }
+    }
+  }
+}

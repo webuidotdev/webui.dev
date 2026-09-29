@@ -1,0 +1,87 @@
+/*
+  Pagination: move between pages of results.
+    <nav class="pagination" aria-label="Pagination">
+      <ul>
+        <li><a href="?page=1" aria-label="Previous page">‹</a></li>
+        <li><a href="?page=1">1</a></li>
+        <li><a href="?page=2" aria-current="page">2</a></li>
+        <li><span>…</span></li>
+        <li><a aria-disabled="true" aria-label="Next page">›</a></li>
+      </ul>
+    </nav>
+  Items are square ghost buttons with tabular digits; the current page takes the selected
+  tint. A link without href, or with aria-disabled="true", is unavailable.
+*/
+@layer ui.components {
+  :where(.pagination) {
+    --pagination-size: var(--pagination-size-override, var(--control-height-sm));
+
+    & :where(ul, ol) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-1);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    & :where(li) {
+      margin: 0;
+    }
+
+    & :where(a, button:not([data-variant]), li > span) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-inline-size: var(--pagination-size);
+      min-block-size: var(--pagination-size);
+      padding-inline: var(--space-2);
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      background-color: transparent;
+      box-shadow: none;
+      color: var(--color-text-primary);
+      font-size: var(--text-control);
+      font-weight: var(--weight-medium);
+      font-variant-numeric: tabular-nums;
+      text-decoration: none;
+      transition: background-color var(--duration-hover) ease, color var(--duration-hover) ease;
+    }
+
+    & :where(li > span) {
+      color: var(--color-text-secondary);
+    }
+
+    & :where(a:active, button:active) {
+      opacity: 1;
+      background-color: var(--color-bg-active);
+    }
+
+    & :where([aria-current="page"]) {
+      background-color: var(--color-bg-selected);
+      color: var(--color-accent-text);
+    }
+
+    & :where(a:not([href]), [aria-disabled="true"]) {
+      color: var(--color-text-disabled);
+      pointer-events: none;
+    }
+  }
+
+  @media (hover: hover) {
+    :where(.pagination) :where(a[href]:not([aria-current="page"], [aria-disabled="true"]):hover, button:not([data-variant], :disabled):hover) {
+      background-color: var(--color-bg-hover);
+      box-shadow: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    :where(.pagination) :where([aria-current="page"]) {
+      border-color: Highlight;
+      background-color: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+  }
+}

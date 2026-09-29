@@ -6,6 +6,9 @@
   "exports": {
     "./*": "./*"
   },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
   "dependencies": {
     "axe-core": "4.13.0"
   }

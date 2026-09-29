@@ -1,0 +1,71 @@
+/*
+  Progress ring: a determinate progress indicator drawn as a ring.
+    <progress class="progress-ring" value="64" max="100" aria-label="Upload"></progress>
+    data-size="sm|md|lg"      data-tone="accent|success|…"
+  The fill reads the value and max attributes (typed attr()); set --value (0–100) instead
+  where attr() is missing or the value lives elsewhere. Without a value it spins like a
+  spinner (--duration-spinner, slower under reduced motion). Changes animate only without a
+  reduced-motion preference.
+*/
+@property --progress-ring-value {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@layer ui.components {
+  :where(.progress-ring) {
+    --progress-ring-size: var(--progress-ring-size-override, 2.5rem);
+    --progress-ring-thickness: var(--progress-ring-thickness-override, calc(var(--progress-ring-size) / 10));
+    --progress-ring-value: var(--value, calc(attr(value type(<number>), 0) / attr(max type(<number>), 1) * 100));
+    appearance: none;
+    display: inline-block;
+    flex: none;
+    inline-size: var(--progress-ring-size);
+    block-size: var(--progress-ring-size);
+    border: 0;
+    border-radius: var(--radius-full);
+    background: conic-gradient(var(--tone-solid, var(--color-accent-solid)) calc(var(--progress-ring-value) * 1%), var(--color-bg-active) 0);
+    mask: radial-gradient(farthest-side, transparent calc(100% - var(--progress-ring-thickness) - 0.5px), #000 calc(100% - var(--progress-ring-thickness)));
+    vertical-align: middle;
+
+    &:where([data-size="sm"]) {
+      --progress-ring-size: 1.5rem;
+    }
+
+    &:where([data-size="lg"]) {
+      --progress-ring-size: 4rem;
+    }
+
+    &:where(:indeterminate) {
+      --progress-ring-value: 28;
+      animation: ui-spin var(--duration-spinner) linear infinite;
+    }
+  }
+
+  :where(.progress-ring)::-webkit-progress-bar,
+  :where(.progress-ring)::-webkit-progress-value {
+    background: transparent;
+  }
+
+  :where(.progress-ring)::-moz-progress-bar {
+    background: transparent;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(.progress-ring) {
+      transition: --progress-ring-value var(--duration-menu) var(--ease-out);
+    }
+  }
+
+  /* The value is the state: a CanvasText arc on the canvas, with a hairline for the track.
+     (GrayText, which reads as disabled, sits too close to CanvasText to tell them apart.) */
+  @media (forced-colors: active) {
+    :where(.progress-ring) {
+      background: conic-gradient(CanvasText calc(var(--progress-ring-value) * 1%), Canvas 0);
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+      forced-color-adjust: none;
+    }
+  }
+}

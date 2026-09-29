@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .tile { fill: #3963e2 }
+    .box { fill: #ffffff }
+    @media (prefers-color-scheme: dark) {
+      .tile { fill: #7ba1fc }
+      .box { fill: #0d0e12 }
+    }
+  </style>
+  <rect class="tile" width="32" height="32" rx="8"/>
+  <rect class="box" x="9" y="9" width="14" height="14" rx="3.5"/>
+</svg>

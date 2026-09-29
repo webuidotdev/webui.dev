@@ -1,0 +1,17 @@
+# Security and caching headers for static hosts that read a _headers file.
+# On other hosts, set the same headers in the server or CDN configuration.
+# `nuxt generate` adds the hashes of the inline scripts (the color-scheme script and Nuxt's config)
+# to script-src in .output/public/_headers.
+# HSTS: on a new domain start with max-age=300 and raise it once HTTPS works everywhere.
+
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+
+# Hashed build output never changes.
+/_nuxt/*
+  Cache-Control: public, max-age=31536000, immutable

@@ -15,12 +15,19 @@ coverage/
 .mcp.json
 .claude/settings.local.json
 
-# test artifacts
+# test artifacts (Vitest writes attachments, failure screenshots and blob reports to .vitest/)
 test-results/
 playwright-report/
 __screenshots__/**/actual/
+.vitest/
 .vitest-attachments/
 
 # generated
 apps/website/public/ui/
-tooling/generated/
+tooling/generated/*
+# The element API is committed: the semver guard diffs it against the base branch, and CI
+# fails when it is out of date (run `pnpm manifest` and commit it).
+!tooling/generated/custom-elements.json
+
+# reviewers' throwaway tests
+packages/elements/*/review-*.test.ts

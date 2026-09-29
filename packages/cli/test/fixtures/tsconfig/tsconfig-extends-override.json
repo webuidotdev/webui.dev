@@ -1,0 +1,9 @@
+{
+  "extends": ["./base/tsconfig.base.json"],
+  "compilerOptions": {
+    "baseUrl": "./lib",
+    "paths": {
+      "#ui/*": ["ui/*"]
+    }
+  }
+}

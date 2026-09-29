@@ -1,0 +1,13 @@
+{
+  "$description": "Default theme: calm neutrals with a slight cool hue and one expressive blue-violet accent. Its values are also the base values in tokens.css; themes/default.css restores them inside another theme.",
+  "accent": {
+    "$type": "number",
+    "hue": { "$description": "Accent hue in OKLCH degrees. The whole accent ramp follows it.", "$value": 266 },
+    "chroma": { "$description": "Accent chroma at the solid step (9); the other steps scale from it. Keep it inside sRGB for your hue (the contrast script reports clipping).", "$value": 0.2 }
+  },
+  "gray": {
+    "$type": "number",
+    "hue": { "$description": "Neutral hue in OKLCH degrees.", "$value": 262 },
+    "chroma": { "$description": "Neutral chroma at the solid step: 0 is pure gray, around 0.01 is a trace of tint.", "$value": 0.012 }
+  }
+}

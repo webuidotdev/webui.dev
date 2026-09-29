@@ -1,0 +1,20 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "segmented-control",
+  "type": "registry:pattern",
+  "title": "Segmented control",
+  "description": "A row of exclusive options made of native radio buttons, with a selection surface that slides between segments through anchor positioning.",
+  "files": [
+    { "path": "segmented-control.html", "target": "segmented-control/segmented-control.html" },
+    { "path": "segmented-control.css", "target": "segmented-control/segmented-control.css" }
+  ],
+  "categories": ["forms", "navigation"],
+  "docs": "Native radios give the control its keyboard map (arrow keys move the selection), its form value and its screen reader semantics, so it works without JavaScript. Listen for `change` on the fieldset to react to a new choice. Keep the labels short; beyond five options a select or tabs fit better.\n\nThe sliding surface needs anchor positioning with `anchor-scope`; elsewhere the selected segment gets the same surface without the slide. Changes made with the keyboard move instantly.",
+  "meta": {
+    "platform": ["has", "focus-visible", "anchor-positioning", "anchor-positioning-animations"],
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/radio/",
+    "wave": "W1",
+    "status": "experimental",
+    "demo": "segmented-control.html"
+  }
+}

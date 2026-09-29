@@ -1,0 +1,277 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      legacy-webkit:
+        description: Also run the smoke test in the pinned older WebKit (Safari 18.5)
+        type: boolean
+        default: true
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  CI: true
+  SKIP_SIMPLE_GIT_HOOKS: '1'
+
+jobs:
+  checks:
+    name: Lint, types, build, metadata, size
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # commitlint and the semver guard read the pull request's commits
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+      - name: Commit messages
+        if: github.event_name == 'pull_request'
+        run: pnpm exec commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }} --verbose
+      - name: Type check
+        run: pnpm typecheck
+
+      # Builds every package; webui.dev fails on any missing part (--strict is on in CI). It also
+      # regenerates tooling/generated (the element manifest and editor data).
+      - name: Build
+        run: pnpm build
+      - name: Generated sources are up to date
+        run: |
+          pnpm --filter @ui/tokens check          # generated token sections, contrast gate
+          pnpm --filter @ui/css check             # src/index.css lists every component and skin
+          node starters/scripts/build.mjs --check # the nine starters match starters/src
+          node registry/scripts/build.mjs --check # registry items validate and build
+      # The element API is committed, so reviews see API changes and the semver guard can diff it.
+      - name: Element manifest is committed and current
+        run: |
+          if [ -n "$(git status --porcelain -- tooling/generated/custom-elements.json)" ]; then
+            git --no-pager diff -- tooling/generated/custom-elements.json
+            echo "::error file=tooling/generated/custom-elements.json::The element manifest is missing or out of date. Run \`pnpm manifest\` and commit tooling/generated/custom-elements.json."
+            exit 1
+          fi
+      # The smallest version bump the element API change needs, checked against the commits:
+      # a breaking change needs `!` or a BREAKING CHANGE footer, an addition needs `feat`.
+      - name: Semver guard
+        if: github.event_name == 'pull_request'
+        run: >-
+          pnpm semver
+          --base ${{ github.event.pull_request.base.sha }}
+          --commits ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}
+      - name: Platform feature data
+        run: pnpm features --strict
+      - name: Manifest validation
+        run: pnpm validate
+      - name: Size budgets
+        run: pnpm size
+      - name: Package lint (publint, attw)
+        run: pnpm check:package
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: packages/ui/dist
+          retention-days: 7
+
+  test:
+    name: Browser tests (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Every browser project reads UI_TEST_BROWSERS, so each job needs only its engine.
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      # Some suites check build output (tokens, CSS); the published package isn't needed.
+      - name: Build workspace packages
+        run: pnpm -r --filter "./packages/**" --filter "!webui.dev" run build
+      # Every project on one engine: core, tokens, css, elements (native + polyfill mode), test
+      # tooling, plus the Node projects (cli, nuxt, website).
+      - name: Vitest
+        run: pnpm test
+        env:
+          UI_TEST_BROWSERS: ${{ matrix.browser }}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: vitest-attachments-${{ matrix.browser }}
+          path: .vitest/attachments
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # Visual regression of the CSS kitchen sink (tooling/visual). Screenshots depend on the OS,
+  # fonts and the engine build, so CI compares against Linux references made in this exact
+  # image, the same Playwright version as package.json. Make or update them with Docker:
+  #
+  #   docker run --rm --ipc=host -v "$PWD":/work -v /work/node_modules -w /work \
+  #     mcr.microsoft.com/playwright:v1.63.0-noble bash -c \
+  #     'corepack enable && pnpm install --frozen-lockfile && pnpm build && pnpm test:visual --update'
+  #
+  # (the anonymous volume keeps the container's node_modules apart from the host's), then review
+  # and commit tooling/visual/__screenshots__/**/*-chromium-linux.png. Until those exist, the job
+  # only reports that they are missing.
+  visual:
+    name: Visual regression (Chromium, pinned image)
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Linux references
+        id: references
+        run: echo "count=$(find tooling/visual/__screenshots__ -name '*-chromium-linux.png' 2>/dev/null | wc -l)" >> "$GITHUB_OUTPUT"
+      - name: No Linux references yet
+        if: steps.references.outputs.count == '0'
+        run: echo "::notice::No tooling/visual/__screenshots__/**/*-chromium-linux.png yet. Make them in mcr.microsoft.com/playwright:v1.63.0-noble (see the visual job in ci.yml)."
+      - uses: pnpm/action-setup@v4
+        if: steps.references.outputs.count != '0'
+      - uses: actions/setup-node@v5
+        if: steps.references.outputs.count != '0'
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - if: steps.references.outputs.count != '0'
+        run: pnpm install --frozen-lockfile
+      - name: Build tokens and CSS
+        if: steps.references.outputs.count != '0'
+        run: pnpm --filter @ui/css... run build
+      - name: Compare screenshots
+        if: steps.references.outputs.count != '0'
+        run: pnpm test:visual
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: visual-diffs
+          path: tooling/visual/.vitest/attachments
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # Optional: the built package in a pinned older WebKit (Safari 18.5), the engine that needs
+  # webui.dev/polyfills most. Playwright ships one WebKit build per release, so the older engine
+  # comes from Playwright 1.53.2, installed outside the workspace (tooling/scripts/legacy-webkit.mjs
+  # has the local steps). It runs on manual dispatch (Actions → CI → Run workflow) and on
+  # release-please pull requests, before each release; it doesn't block merging. Release pull
+  # requests trigger workflows only when release-please opens them with an app or personal token
+  # (see release.yml). To make the job required, drop `continue-on-error` and list it in the
+  # branch protection rules.
+  legacy-webkit:
+    name: Legacy WebKit (Safari 18.5, optional)
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.legacy-webkit) ||
+      (github.event_name == 'pull_request' && startsWith(github.head_ref, 'release-please--'))
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    env:
+      LEGACY_PLAYWRIGHT: 1.53.2 # bundles WebKit 18.5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build
+        run: pnpm build
+      - name: Install the older Playwright and its WebKit
+        run: |
+          npm install --prefix "$RUNNER_TEMP/legacy-webkit" --no-save --no-audit --no-fund "playwright@$LEGACY_PLAYWRIGHT"
+          npx --prefix "$RUNNER_TEMP/legacy-webkit" playwright install --with-deps webkit
+      - name: Smoke test
+        run: pnpm test:legacy --playwright "$RUNNER_TEMP/legacy-webkit"
+
+  e2e:
+    name: End-to-end (playground)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      # The playground loads elements and CSS from source; tokens and CSS need their build.
+      - name: Build workspace packages
+        run: pnpm -r --filter "./packages/**" --filter "!webui.dev" run build
+      - name: Playwright
+        run: pnpm test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
+
+  website:
+    name: Website build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm metadata
+      # The site serves the registry at /r (what `npx webui.dev new` downloads).
+      - name: Registry
+        run: node registry/scripts/build.mjs
+      - name: Generate the website
+        run: pnpm --filter website generate
+
+  preview:
+    name: Package preview (pkg.pr.new)
+    # Needs the pkg.pr.new GitHub App on the repository.
+    if: github.event_name == 'pull_request'
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Publish a preview
+        run: pnpm dlx pkg-pr-new publish --pnpm ./packages/ui

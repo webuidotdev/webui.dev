@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "declaration": false,
+    "sourceMap": false,
+    "types": ["vite/client", "node"],
+    "paths": {
+      "@ui/test/*": ["../../tooling/test/*"]
+    }
+  },
+  "include": ["src/**/*.ts", "e2e/**/*.ts", "pages.ts", "vite.config.ts", "../../tooling/test/env.d.ts"]
+}

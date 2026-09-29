@@ -1,0 +1,93 @@
+@layer ui.components {
+  .validated-form {
+    display: grid;
+    gap: var(--space-5);
+    max-inline-size: var(--container-md);
+
+    & > button[type="submit"] {
+      justify-self: start;
+      min-block-size: var(--control-height-md);
+    }
+  }
+
+  /* Label, hint, control and message sit closer to each other than to the next field. */
+  .validated-form .field {
+    display: grid;
+    gap: var(--space-1);
+
+    & > label {
+      font-weight: var(--weight-medium);
+    }
+  }
+
+  .validated-form .field-hint {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+    text-wrap: pretty;
+  }
+
+  /* Messages appear only once the person has left the field or tried to submit. */
+  .validated-form .field-error {
+    display: none;
+    margin: 0;
+    color: var(--color-danger-text);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+    font-weight: var(--weight-medium);
+    text-wrap: pretty;
+  }
+
+  .validated-form .field:has(:user-invalid) .field-error {
+    display: block;
+  }
+
+  .validated-form :is(input, select, textarea):user-invalid {
+    border-color: var(--color-danger-border);
+  }
+
+  .error-summary {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    border: 2px solid var(--color-danger-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-danger-subtle-bg);
+    color: var(--color-text-primary);
+
+    &[hidden] {
+      display: none;
+    }
+
+    &:focus-visible {
+      outline: var(--focus-ring-width) solid var(--focus-ring-color);
+      outline-offset: var(--focus-ring-offset);
+    }
+  }
+
+  .error-summary-title {
+    margin: 0;
+    font-size: var(--text-heading);
+    line-height: var(--leading-heading);
+    font-weight: var(--weight-semibold);
+  }
+
+  .error-summary-list {
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+    padding-inline-start: var(--space-5);
+
+    & a {
+      color: var(--color-danger-text);
+      font-weight: var(--weight-medium);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .error-summary {
+      border-color: CanvasText;
+    }
+  }
+}

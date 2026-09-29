@@ -1,0 +1,9 @@
+/*
+  Shadow-root mechanics only: display mode, positioning mode, overflow/snap, touch-action,
+  overscroll-behavior and UA chrome resets. No colors, shadows, fonts, radii or spacing:
+  the look lives in packages/css/src/skins/<tag>.css. Authors override any rule here,
+  because outer styles beat :host rules. This file may be empty.
+*/
+:host {
+  display: block;
+}

@@ -1,0 +1,91 @@
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="app-shell">
+  <header class="app-header">
+    <button type="button" class="icon-button nav-toggle" commandfor="nav" command="toggle-popover" aria-label="Navigation">
+      %icon:menu%
+    </button>
+    <a class="app-name" href="/">Example</a>
+    <!-- Extension point: the command-palette pattern upgrades the dialog below to <combo-box inline> with groups and keywords. -->
+    <search class="app-search">
+      <button type="button" class="search-button" commandfor="command-palette" command="show-modal" aria-label="Search" aria-keyshortcuts="Meta+K Control+K">
+        %icon:search%
+        <span>Search</span>
+        <kbd>⌘K</kbd>
+      </button>
+    </search>
+    <button type="button" class="icon-button settings-button" commandfor="settings" command="show-modal" aria-label="Settings">
+      %icon:settings%
+    </button>
+  </header>
+
+  <!-- A drawer on phones and tablets, a sticky sidebar from 64rem. Without the popover API it stays in the page.
+       Extension point: the drawer pattern moves it into <dialog><sheet-view side="start"> to swipe it closed. -->
+  <nav id="nav" class="app-nav" popover aria-label="Main">
+    <ul role="list">
+      <li><a href="/">%icon:home% Home</a></li>
+      <li><a href="/projects.html">%icon:folder% Projects</a></li>
+    </ul>
+  </nav>
+
+  <!-- page -->
+
+  <!-- Phones only. Extension point: the minimizing-tab-bar pattern shrinks it while you scroll down. -->
+  <nav class="tab-bar" aria-label="Tabs">
+    <a href="/">%icon:home%<span>Home</span></a>
+    <a href="/projects.html">%icon:folder%<span>Projects</span></a>
+    <button type="button" commandfor="command-palette" command="show-modal">%icon:search%<span>Search</span></button>
+    <button type="button" commandfor="settings" command="show-modal">%icon:settings%<span>Settings</span></button>
+  </nav>
+</div>
+
+<dialog id="command-palette" class="command-palette" aria-label="Search" closedby="any">
+  <search>
+    <label class="visually-hidden" for="command-query">Search pages</label>
+    <input id="command-query" type="search" placeholder="Search pages" autocomplete="off" enterkeyhint="go" autofocus>
+  </search>
+  <ul class="command-results" role="list">
+    <li><a href="/">Home</a></li>
+    <li><a href="/projects.html">Projects</a></li>
+  </ul>
+  <p class="command-empty" hidden>No page matches your search.</p>
+</dialog>
+
+<!-- Extension point: wrap the panel in <sheet-view detents="medium large"> to drag the sheet (the sheet pattern). -->
+<dialog id="settings" class="panel-dialog" aria-labelledby="settings-title" closedby="any">
+  <div class="panel">
+    <div class="panel-header">
+      <h2 id="settings-title">Settings</h2>
+      <button type="button" class="icon-button" commandfor="settings" command="close" aria-label="Close">
+        %icon:close%
+      </button>
+    </div>
+    <div class="setting">
+      <div>
+        <p class="setting-label">Appearance</p>
+        <p class="setting-hint">Follows your device until you switch.</p>
+      </div>
+      <button type="button" class="scheme-toggle" aria-pressed="false" hidden>Dark theme</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="new-project" class="panel-dialog" aria-labelledby="new-project-title">
+  <form method="dialog" class="panel">
+    <div class="panel-header">
+      <h2 id="new-project-title">New project</h2>
+      <button type="button" class="icon-button" commandfor="new-project" command="close" aria-label="Close">
+        %icon:close%
+      </button>
+    </div>
+    <div class="field">
+      <label for="project-name">Name</label>
+      <input id="project-name" name="name" required autocomplete="off" enterkeyhint="done">
+    </div>
+    <div class="panel-actions">
+      <button type="button" commandfor="new-project" command="close">Cancel</button>
+      <button type="submit" value="create" data-variant="solid">Create project</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Extension point: <toast-region> goes here to confirm actions such as "Project created" (the toast-stack pattern). -->

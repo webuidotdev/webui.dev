@@ -1,0 +1,11 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "badge",
+  "type": "registry:block",
+  "title": "Badge",
+  "description": "A small status label.",
+  "files": [
+    { "path": "items/badge/badge.css", "type": "registry:file", "target": "badge/badge.css", "content": "@layer ui.components {\n  .badge { border-radius: var(--radius-full); }\n}\n" }
+  ],
+  "meta": { "type": "registry:pattern", "elements": [] }
+}

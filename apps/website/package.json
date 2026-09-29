@@ -8,6 +8,8 @@
     "build": "nuxt build",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
+    "test": "vitest run",
+    "typecheck": "vue-tsc -b --noEmit",
     "postinstall": "nuxt prepare || true"
   },
   "dependencies": {
@@ -20,5 +22,8 @@
     "@ui/elements": "workspace:*",
     "@ui/nuxt": "workspace:*",
     "web-features": "3.40.0"
+  },
+  "devDependencies": {
+    "webui.dev": "workspace:*"
   }
 }

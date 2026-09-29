@@ -6,10 +6,17 @@
   "exports": {
     "./tokens.css": "./dist/tokens.css",
     "./tokens.json": "./dist/tokens.json",
-    "./themes/*": "./dist/themes/*"
+    "./tokens.meta.json": "./dist/tokens.meta.json",
+    "./themes/*": "./dist/themes/*",
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "node scripts/build.mjs"
+    "build": "node scripts/build.mjs",
+    "contrast": "node scripts/contrast.mjs",
+    "check": "node scripts/build.mjs --check && node scripts/contrast.mjs",
+    "test": "vitest run --config vitest.config.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "devDependencies": {
     "culori": "4.0.2",

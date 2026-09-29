@@ -1,0 +1,40 @@
+/*
+  Divider: a separator line, optionally with a label. <hr> is styled in the base; use this when
+  the line carries a label or runs vertically.
+    <div class="divider" role="separator">or</div>
+    <div class="divider" role="separator" aria-orientation="vertical"></div>
+*/
+@layer ui.components {
+  :where(.divider) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+    white-space: nowrap;
+
+    &::before,
+    &::after {
+      content: "";
+      flex: 1 1 0;
+      border-block-start: 1px solid var(--color-border-separator);
+    }
+
+    &:where(:empty) {
+      gap: 0;
+    }
+
+    &:where([aria-orientation="vertical"]) {
+      flex-direction: column;
+      align-self: stretch;
+      min-block-size: 1lh;
+
+      &::before,
+      &::after {
+        border-block-start: 0;
+        border-inline-start: 1px solid var(--color-border-separator);
+      }
+    }
+  }
+}

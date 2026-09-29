@@ -1,0 +1,14 @@
+# Security and caching headers for static hosts that read a _headers file.
+# On other hosts, set the same headers in the server or CDN configuration.
+# The two script hashes match the inline scripts: the color-scheme script and the speculation rules.
+# Change a script and its hash must change too; `npx webui.dev new` computes them when it creates the project.
+# (A hash, not 'inline-speculation-rules': browsers ignore that keyword once a policy has hashes.)
+# HSTS: on a new domain start with max-age=300 and raise it once HTTPS works everywhere.
+
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-nsgnLyqRJzgkEuggUQjPGV3LaUIWg98UjuEVJZ5YThs=' 'sha256-xj2x0iES7Sq2cLEjRobNoM+5D5OG2hhYIosFck6KT00=' https://cdn.jsdelivr.net/npm/webui.dev@0/; style-src 'self' https://cdn.jsdelivr.net/npm/webui.dev@0/; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin-allow-popups

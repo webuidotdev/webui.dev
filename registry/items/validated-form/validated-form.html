@@ -1,0 +1,28 @@
+<form class="validated-form" action="/account" method="post">
+  <section id="account-errors" class="error-summary" aria-labelledby="account-errors-title" tabindex="-1" hidden>
+    <h2 id="account-errors-title" class="error-summary-title">There is a problem</h2>
+    <ul class="error-summary-list"></ul>
+  </section>
+
+  <div class="field">
+    <label for="account-name">Full name</label>
+    <input id="account-name" name="name" autocomplete="name" required>
+    <p id="account-name-error" class="field-error">Enter your full name</p>
+  </div>
+
+  <div class="field">
+    <label for="account-email">Email</label>
+    <p id="account-email-hint" class="field-hint">We'll send a confirmation link to this address.</p>
+    <input id="account-email" name="email" type="email" autocomplete="email" spellcheck="false" required aria-describedby="account-email-hint">
+    <p id="account-email-error" class="field-error">Enter an email address like name@example.com</p>
+  </div>
+
+  <div class="field">
+    <label for="account-password">Password</label>
+    <p id="account-password-hint" class="field-hint">Use 12 or more characters.</p>
+    <input id="account-password" name="password" type="password" autocomplete="new-password" minlength="12" required aria-describedby="account-password-hint">
+    <p id="account-password-error" class="field-error">Enter a password with 12 or more characters</p>
+  </div>
+
+  <button type="submit">Create account</button>
+</form>

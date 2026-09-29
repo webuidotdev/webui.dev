@@ -1,0 +1,47 @@
+/*
+  Table: the base styles every <table> (separators between rows, tabular digits). This adds:
+    data-variant="striped"     alternating row tint
+    data-variant="grid"        a line around every cell
+    data-size="sm|lg"          denser or roomier cells
+    data-numeric on th/td      numbers aligned to the end
+  Wide tables scroll in their own box, with the header kept in view:
+    <div class="table-scroll" role="region" aria-label="Invoices" tabindex="0"><table>…</table></div>
+*/
+@layer ui.components {
+  :where(table) {
+    &:where([data-variant="striped"]) > :where(tbody) > :where(tr:nth-child(even)) > :where(td, th) {
+      background-color: var(--color-bg-hover);
+    }
+
+    &:where([data-variant="grid"]) :where(th, td) {
+      border: 1px solid var(--color-border-separator);
+    }
+
+    &:where([data-size="sm"]) :where(th, td) {
+      padding: calc(var(--space-1) * var(--density)) calc(var(--space-2) * var(--density));
+    }
+
+    &:where([data-size="lg"]) :where(th, td) {
+      padding: calc(var(--space-3) * var(--density)) calc(var(--space-4) * var(--density));
+    }
+
+    & :where(th, td):where([data-numeric]) {
+      text-align: end;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  :where(.table-scroll) {
+    --table-header-bg: var(--table-header-bg-override, var(--color-bg-page));
+    max-inline-size: 100%;
+    overflow: auto;
+    overscroll-behavior-x: contain;
+
+    & > :where(table) :where(thead th) {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: var(--z-sticky);
+      background-color: var(--table-header-bg);
+    }
+  }
+}

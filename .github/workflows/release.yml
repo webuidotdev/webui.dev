@@ -1,0 +1,113 @@
+name: Release
+
+# release-please keeps a release pull request up to date from Conventional Commits. Merging it
+# tags the version, writes packages/ui/CHANGELOG.md and publishes `webui.dev` to npm.
+#
+# npm trusted publishing (OIDC), set up once on npmjs.com → webui.dev → Settings → Trusted
+# publisher: GitHub Actions, repository qruto/webui, workflow `release.yml`, environment `npm`.
+# No npm token is stored; `npm publish` exchanges the workflow's OIDC token and attaches
+# provenance. It needs npm 11.5.1 or newer (Node 24 ships it) and `id-token: write`.
+#
+# Channels: 0.x and pre-releases publish to `next`, 1.0 and later to `latest`; `canary`
+# publishes the current main on demand (Actions → Release → Run workflow).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: Publish the current commit to this npm channel
+        type: choice
+        options: [canary]
+        default: canary
+
+permissions:
+  contents: read
+
+env:
+  CI: true
+  SKIP_SIMPLE_GIT_HOOKS: '1'
+
+jobs:
+  release-please:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      released: ${{ steps.release.outputs['packages/ui--release_created'] }}
+      version: ${{ steps.release.outputs['packages/ui--version'] }}
+    steps:
+      # Pull requests opened with the default GITHUB_TOKEN don't trigger other workflows, so CI
+      # (and its legacy WebKit job) skips the release pull request. To run it there, pass
+      # `token: ${{ secrets.RELEASE_PLEASE_TOKEN }}` (a GitHub App or fine-grained token with
+      # contents and pull-requests write access).
+      - uses: googleapis/release-please-action@v4
+        id: release
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  publish:
+    needs: release-please
+    if: needs.release-please.outputs.released == 'true'
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Build and verify
+        run: |
+          pnpm build
+          pnpm validate
+          pnpm size
+          pnpm check:package
+      - name: Test (Chromium, native and polyfill mode)
+        run: pnpm test
+        env:
+          UI_TEST_BROWSERS: chromium
+      - name: Publish
+        working-directory: packages/ui
+        run: |
+          version="${{ needs.release-please.outputs.version }}"
+          tag=latest
+          case "$version" in 0.*|*-*) tag=next ;; esac
+          pnpm pack --out webui.dev.tgz
+          npm publish webui.dev.tgz --provenance --access public --tag "$tag"
+
+  canary:
+    if: github.event_name == 'workflow_dispatch' && inputs.channel == 'canary'
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Publish canary
+        working-directory: packages/ui
+        run: |
+          base=$(node -p "require('./package.json').version")
+          npm version "${base}-canary.$(date -u +%Y%m%d).${GITHUB_SHA::7}" --no-git-tag-version
+          pnpm pack --out webui.dev.tgz
+          npm publish webui.dev.tgz --provenance --access public --tag canary

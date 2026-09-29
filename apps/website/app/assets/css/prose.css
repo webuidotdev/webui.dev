@@ -1,0 +1,267 @@
+/*
+  Page content rendered from Markdown. The classless base already styles every element; this
+  file only sets the rhythm between blocks and the few things docs add: heading links, callouts,
+  steps, cards and tables that scroll.
+*/
+
+.prose {
+  --flow-space: var(--space-4);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  overflow-wrap: break-word;
+
+  & > * {
+    margin-block: 0;
+  }
+
+  & > * + * {
+    margin-block-start: var(--flow-space);
+  }
+
+  & > h2 {
+    margin-block-start: var(--space-9);
+  }
+
+  & > h3 {
+    margin-block-start: var(--space-7);
+  }
+
+  & > h4 {
+    margin-block-start: var(--space-6);
+  }
+
+  & > :is(h2, h3, h4) + * {
+    margin-block-start: var(--space-3);
+  }
+
+  /* Framed blocks get more room than text around them. */
+  & > * + :is(.demo, .code-block, .tabs, .prose-callout, .table-scroll, .tiers, .anatomy, .card-grid, .pattern-grid, .steps, .annotated, .theme-previews, .token-ramps, .token-colors, .token-type, .token-scale, .token-curves, .token-durations, .tier-legend, .api) {
+    margin-block-start: var(--space-5);
+  }
+
+  & > :is(.demo, .code-block, .tabs, .prose-callout, .table-scroll, .tiers, .anatomy, .card-grid, .pattern-grid, .steps, .annotated, .theme-previews, .token-type, .token-scale, .token-curves, .token-durations, .tier-legend, .api) + :not(h2, h3, h4) {
+    margin-block-start: var(--space-5);
+  }
+
+  & :is(p, li, dd, blockquote) {
+    max-inline-size: 72ch;
+  }
+
+  & > p,
+  & li {
+    text-wrap: pretty;
+  }
+
+  & :is(ul, ol):not([role="list"]) > li + li {
+    margin-block-start: var(--space-2);
+  }
+
+  & li > :is(ul, ol) {
+    margin-block-start: var(--space-2);
+  }
+
+  & img {
+    border-radius: var(--radius-lg);
+  }
+
+  & hr {
+    margin-block: var(--space-8);
+  }
+
+  /* Headings link to themselves (the anchor wraps the text). */
+  & :is(h2, h3, h4) > a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  & :is(h2, h3, h4) > a::after {
+    content: "#";
+    content: "#" / "";
+    margin-inline-start: 0.3em;
+    color: var(--color-text-secondary);
+    font-weight: var(--weight-regular);
+    opacity: 0;
+    transition: opacity var(--duration-press) ease;
+  }
+
+  & :is(h2, h3, h4) > a:focus-visible::after {
+    opacity: 1;
+  }
+}
+
+@media (hover: hover) {
+  .prose :is(h2, h3, h4) > a:hover::after {
+    opacity: 1;
+  }
+}
+
+.prose > h2 {
+  padding-block-start: var(--space-2);
+}
+
+/* ------------------------------------------------------------------ callouts */
+
+/* The design system spans the icon over nine grid rows, and the gaps between the empty rows add
+   space under a short callout (packages/css/src/components/callout.css). The icon is shorter than
+   a line, so the first row is enough. */
+.callout > svg:first-child {
+  grid-row: 1;
+}
+
+.prose-callout {
+  font-size: var(--text-body);
+
+  & > .prose-callout-body > * {
+    margin: 0;
+  }
+
+  & > .prose-callout-body > * + * {
+    margin-block-start: var(--space-2);
+  }
+
+  & code {
+    background-color: color-mix(in oklab, currentColor 8%, transparent);
+  }
+}
+
+/* ------------------------------------------------------------------ steps */
+
+.steps {
+  counter-reset: step;
+  display: grid;
+  padding-inline-start: var(--space-8);
+  border-inline-start: 1px solid var(--color-border-separator);
+  margin-inline-start: var(--space-3);
+
+  & > * {
+    margin: 0;
+  }
+
+  & > * + * {
+    margin-block-start: var(--space-3);
+  }
+
+  & > h3 {
+    position: relative;
+    counter-increment: step;
+    font-size: var(--text-heading);
+  }
+
+  & > * + h3 {
+    margin-block-start: var(--space-7);
+  }
+
+  & > h3::before {
+    content: counter(step);
+    position: absolute;
+    inset-inline-start: calc(var(--space-8) * -1 - 0.9375rem);
+    inset-block-start: 0;
+    display: grid;
+    place-items: center;
+    inline-size: 1.875rem;
+    block-size: 1.875rem;
+    border-radius: var(--radius-full);
+    background-color: var(--color-bg-surface);
+    box-shadow: var(--shadow-border);
+    color: var(--color-text-primary);
+    font-size: var(--text-control);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ------------------------------------------------------------------ tables */
+
+.table-scroll {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.prose-table > table {
+  inline-size: 100%;
+  font-size: var(--text-control);
+}
+
+.prose :is(td, th) code:not(.reference-type) {
+  white-space: nowrap;
+}
+
+/* Tokens and names stay whole on wide screens; phones may break them rather than overflow. */
+.prose :is(p, li, dd) > code {
+  white-space: nowrap;
+}
+
+@media (width < 40rem) {
+  .prose :is(p, li, dd) > code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* ------------------------------------------------------------------ cards */
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-3);
+}
+
+.link-card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-xl);
+  background-color: var(--color-bg-surface);
+  box-shadow: var(--shadow-border);
+  transition: box-shadow var(--duration-press) ease;
+
+  &:has(a:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+@media (hover: hover) {
+  .link-card:hover {
+    box-shadow: var(--shadow-border-hover), var(--shadow-1);
+  }
+}
+
+.link-card-icon {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  color: var(--color-accent-text);
+}
+
+.link-card-title {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-heading);
+
+  & a {
+    color: var(--color-text-primary);
+    text-decoration: none;
+
+    /* The whole card is the link's target. */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+    }
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+}
+
+.link-card-description {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-control);
+  line-height: var(--leading-snug);
+}

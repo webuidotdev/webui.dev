@@ -15,10 +15,15 @@ This repository builds **webui.dev**: headless native custom elements, a CSS des
 - **Vue** (3.5, `<script setup lang="ts">`) powers element behavior inside our own element class (`@ui/core` `defineElement`). Never use Vue's `defineCustomElement`, `emit` or `shadowRoot: false`.
 - **Prefer type inference.** Add an explicit type only when inference can't express intent, with a short `// explicit: <reason>` comment.
 - **Motion:** `motion` (vanilla), never `motion-v`. **Drag and drop:** `@dnd-kit/dom`, never `@dnd-kit/vue`.
-- **Security:** no `innerHTML` with dynamic strings. Build DOM with `document.createElement`. CSS goes through constructable stylesheets.
+- **Security:** no `innerHTML` with dynamic strings. Build DOM with `document.createElement`. CSS goes through constructable stylesheets, never `<style>` elements, `style` attributes or `cssText` (`docs/contracts/element-api.md` §3.9).
+- **CSP:** starters send a strict CSP as response headers. Inline scripts (the color-scheme script, the speculation rules) are allowed by hash, never by keywords such as `'inline-speculation-rules'`, so changing one changes its hash; `npx webui.dev new` and the starter builds recompute them. Details in `DESIGN.md` (Starters, patterns and CSP).
 - **Imports inside the monorepo:** internal workspace packages are named `@ui/<name>` (`@ui/core`, `@ui/css`, `@ui/tokens`, `@ui/elements`). The only published package is `packages/ui` (npm name `webui.dev`).
-- **Tests:** Vitest 5 browser mode with the Playwright provider. Tests must not import skins; behavior must work without CSS.
-- **Commits:** Conventional Commits. Don't create summary markdown files unless asked.
+- **Tests:** Vitest 5 browser mode with the Playwright provider, on Chromium, Firefox and WebKit (`UI_TEST_BROWSERS=chromium` narrows them). Tests must not import skins; behavior must work without CSS.
+  - `vitest/browser` has no `page.mouse`: drive gestures with `@ui/test/gestures` or `userEvent.dragAndDrop(…, { steps })`.
+  - Firefox drops real input to test pages that run in parallel, so it runs one file at a time. Prefer dispatched events unless a test needs trusted input.
+  - More in `docs/contracts/element-api.md` §9.
+- **Generated sources:** rebuild after editing, and use each build's `--check` mode in CI: the ramp and spring sections of `packages/tokens/src`, the component and skin sections of `packages/css/src/index.css`, `starters/` (from `starters/src`) and `registry/dist`. `dist/` is gitignored; `pnpm build` builds the tokens before the CSS.
+- **Commits:** Conventional Commits, checked by commitlint. simple-git-hooks installs the hooks on `pnpm install`; CI sets `SKIP_SIMPLE_GIT_HOOKS`. Don't create summary markdown files unless asked.
 
 ## Design quality workflow
 

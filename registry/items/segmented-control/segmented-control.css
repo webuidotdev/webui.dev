@@ -1,0 +1,127 @@
+@layer ui.components {
+  .segmented-control {
+    --segmented-control-inset: var(--space-1);
+    --segmented-control-radius: var(--radius-lg);
+
+    position: relative;
+    display: inline-grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    min-inline-size: 0;
+    margin: 0;
+    padding: var(--segmented-control-inset);
+    border: 0;
+    border-radius: var(--segmented-control-radius);
+    background: var(--color-bg-sunken);
+    isolation: isolate;
+    anchor-scope: --segment;
+
+    /* The legend names the group for assistive tech; show it by removing this rule. */
+    & > legend {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    & > label {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      min-block-size: var(--control-height-md);
+      padding-inline: calc(var(--space-3) * var(--density));
+      border-radius: calc(var(--segmented-control-radius) - var(--segmented-control-inset));
+      color: var(--color-text-secondary);
+      font-size: var(--text-control);
+      font-weight: var(--weight-medium);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    /* The radio stays in the page for keyboard, forms and screen readers; the label is its hit area. */
+    & input {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      opacity: 0;
+      cursor: inherit;
+    }
+
+    & > label:has(:checked) {
+      color: var(--color-text-primary);
+      anchor-name: --segment;
+    }
+
+    & > label:has(:focus-visible) {
+      outline: var(--focus-ring-width) solid var(--focus-ring-color);
+      outline-offset: calc(var(--focus-ring-width) * -1);
+    }
+
+    & > label:has(:disabled) {
+      color: var(--color-text-disabled);
+      cursor: not-allowed;
+    }
+  }
+
+  @media (hover: hover) {
+    .segmented-control > label:not(:has(:checked, :disabled)):hover {
+      color: var(--color-text-primary);
+    }
+  }
+
+  @media (pointer: coarse) {
+    .segmented-control > label {
+      min-block-size: var(--target-touch);
+    }
+  }
+
+  /* Without anchor positioning the selected segment carries the surface itself. */
+  .segmented-control > label:has(:checked) {
+    background: var(--color-bg-raised);
+    box-shadow: var(--shadow-border);
+  }
+
+  /* With it, one surface slides between segments. */
+  @supports (anchor-name: --segment) and (anchor-scope: all) {
+    .segmented-control > label:has(:checked) {
+      background: none;
+      box-shadow: none;
+    }
+
+    .segmented-control::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      position-anchor: --segment;
+      inset-block: anchor(start) anchor(end);
+      inset-inline: anchor(start) anchor(end);
+      border-radius: calc(var(--segmented-control-radius) - var(--segmented-control-inset));
+      background: var(--color-bg-raised);
+      box-shadow: var(--shadow-border);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .segmented-control::before {
+        transition: inset var(--duration-tab) var(--ease-in-out);
+      }
+
+      /* Arrow-key changes move instantly: keyboard-initiated actions do not animate. */
+      .segmented-control:has(:focus-visible)::before {
+        transition: none;
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    .segmented-control > label:has(:checked) {
+      outline: 2px solid Highlight;
+    }
+  }
+}

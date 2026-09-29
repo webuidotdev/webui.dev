@@ -1,0 +1,98 @@
+/*
+  Card: a surface that groups related content.
+    <article class="card">…</article>          any element
+    <a class="card" href="…">…</a>              the whole card is a link
+    data-variant="raised|sunken"                 lifted with a shadow, or recessed
+    data-size="sm|md|lg"                         padding and radius
+  Children are spaced by the card's gap. Media inside keeps concentric corners
+  (inner radius = card radius − padding).
+*/
+@layer ui.components {
+  :where(.card) {
+    --card-radius: var(--card-radius-override, var(--radius-xl));
+    --card-padding: var(--card-padding-override, var(--space-5));
+    --card-gap: var(--card-gap-override, var(--space-3));
+    display: flex;
+    flex-direction: column;
+    gap: var(--card-gap);
+    padding: var(--card-padding);
+    border: 1px solid transparent;
+    border-radius: var(--card-radius);
+    background-color: var(--material-surface);
+    backdrop-filter: blur(var(--material-blur)) saturate(var(--material-saturate));
+    box-shadow: var(--material-edge), var(--shadow-border);
+    color: var(--color-text-primary);
+
+    & > :where(*) {
+      margin-block: 0;
+    }
+
+    & > :where(img, picture, video, [data-media]) {
+      border-radius: max(var(--radius-sm), var(--card-radius) - var(--card-padding));
+    }
+
+    /* Full-bleed media at the top edge follows the card's own corners. */
+    & > :where(img, picture, video, [data-media]):first-child:where([data-bleed]) {
+      margin: calc(var(--card-padding) * -1) calc(var(--card-padding) * -1) 0;
+      inline-size: calc(100% + 2 * var(--card-padding));
+      max-inline-size: none;
+      border-radius: var(--card-radius) var(--card-radius) 0 0;
+    }
+
+    &:where([data-variant="raised"]) {
+      background-color: var(--material-raised);
+      box-shadow: var(--material-edge), var(--shadow-2), var(--shadow-border);
+    }
+
+    &:where([data-variant="sunken"]) {
+      background-color: var(--color-bg-sunken);
+      backdrop-filter: none;
+      box-shadow: none;
+    }
+
+    &:where([data-size="sm"]) {
+      --card-radius: var(--card-radius-override, var(--radius-lg));
+      --card-padding: var(--card-padding-override, var(--space-4));
+      --card-gap: var(--card-gap-override, var(--space-2));
+    }
+
+    &:where([data-size="lg"]) {
+      --card-radius: var(--card-radius-override, var(--radius-2xl));
+      --card-padding: var(--card-padding-override, var(--space-6));
+      --card-gap: var(--card-gap-override, var(--space-4));
+    }
+  }
+
+  /* A card that is a link: the surface reacts, the text stays text. */
+  :where(a.card[href]) {
+    color: var(--color-text-primary);
+    text-decoration: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    transition:
+      box-shadow var(--duration-hover) ease,
+      background-color var(--duration-hover) ease,
+      scale var(--duration-press) var(--ease-out);
+
+    &:where(:active) {
+      opacity: 1;
+    }
+
+    &:where(:active:not([data-press="static"])) {
+      scale: var(--press-scale);
+    }
+  }
+
+  @media (hover: hover) {
+    :where(a.card[href]:hover) {
+      box-shadow: var(--material-edge), var(--shadow-1), var(--shadow-border-hover);
+    }
+  }
+
+  @media (forced-colors: active) {
+    :where(.card) {
+      border-color: CanvasText;
+    }
+  }
+}

@@ -1,0 +1,149 @@
+// webui.dev: the documentation site. Nuxt 4 + Nuxt Content 3; the chrome dogfoods the design
+// system (the CSS from source, all three themes) through the webui.dev Nuxt module.
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { codeTheme } from './shared/code-theme'
+
+const root = fileURLToPath(new URL('../..', import.meta.url))
+const ui = join(root, 'packages/ui/dist')
+const paths = {
+  // Demo assets: the published package build, or the CSS build alone before elements exist.
+  css: existsSync(join(ui, 'css/index.css')) ? join(ui, 'css') : join(root, 'packages/css/dist'),
+  cdn: join(ui, 'cdn'),
+  // Element metadata (manifest, tags, web-features digest) from `pnpm metadata`.
+  generated: process.env.UI_GENERATED_DIR ? resolve(process.env.UI_GENERATED_DIR) : join(root, 'tooling/generated'),
+  registry: join(root, 'registry/dist/r'),
+  tokens: join(root, 'packages/tokens/dist'),
+}
+
+const inputs = [
+  { file: join(paths.css, 'index.css'), what: 'the design system CSS (node packages/css/scripts/build.mjs)' },
+  { file: join(paths.cdn, 'autoloader.js'), what: 'the element build (pnpm build:ui)' },
+  { file: join(paths.tokens, 'tokens.meta.json'), what: 'the token catalog (node packages/tokens/scripts/build.mjs)' },
+  { file: join(paths.registry, 'index.json'), what: 'the registry (node registry/scripts/build.mjs)' },
+]
+for (const { file, what } of inputs) {
+  if (!existsSync(file)) console.warn(`[website] Missing ${what}. Pages that use it show a notice until it is built.`)
+}
+
+// Prerendered JSON: the registry and each pattern's standalone demo page.
+const registryFiles = existsSync(paths.registry)
+  ? readdirSync(paths.registry, { recursive: true, encoding: 'utf8' }).filter((file) => file.endsWith('.json'))
+  : []
+const isPattern = (file: string) => {
+  try {
+    return JSON.parse(readFileSync(join(paths.registry, file), 'utf8'))?.meta?.type === 'registry:pattern'
+  } catch {
+    return false
+  }
+}
+const patternNames = registryFiles
+  .filter((file) => !file.includes('/') && file !== 'index.json' && isPattern(file))
+  .map((file) => file.replace(/\.json$/, ''))
+
+export default defineNuxtConfig({
+  compatibilityDate: '2026-09-29',
+  modules: ['@ui/nuxt', '@nuxt/content'],
+  devtools: { enabled: false },
+
+  // The webui.dev module: exact custom element tags, polyfills, the autoloader, hotkeys and
+  // types. The site reads the CSS from source so edits show up live.
+  elements: {
+    css: '@ui/css/src/index.css',
+    themes: ['default', 'glass', 'mono'],
+    hotkeys: true,
+  },
+
+  // Element and pattern pages are generated from these at startup (content.config.ts): restart the
+  // dev server when the manifest is regenerated or the registry is rebuilt.
+  watch: [join(paths.generated, 'custom-elements.json'), join(paths.registry, 'index.json')],
+
+  css: ['~/assets/css/site.css', '~/assets/css/prose.css', '~/assets/css/code.css', '~/assets/css/components.css', '~/assets/css/home.css'],
+  // Stylesheets stay files: cacheable, and no 'unsafe-inline' for styles in a CSP.
+  features: { inlineStyles: false },
+
+  app: {
+    head: {
+      htmlAttrs: { lang: 'en', dir: 'ltr' },
+      titleTemplate: '%s · webui.dev',
+      meta: [
+        { charset: 'utf-8' },
+        { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
+        // Right after the viewport, as in the boilerplate: type follows the OS text size.
+        { name: 'text-scale', content: 'scale', tagPriority: -13 },
+        { name: 'description', content: 'Headless custom elements and a CSS design system built on the latest web platform.' },
+        { property: 'og:site_name', content: 'webui.dev' },
+        { property: 'og:type', content: 'website' },
+        { property: 'og:image', content: 'https://webui.dev/og-image.png' },
+        { property: 'og:image:alt', content: 'webui.dev: extended HTML and CSS' },
+        { name: 'twitter:card', content: 'summary_large_image' },
+      ],
+      link: [
+        { rel: 'icon', href: '/favicon.ico', sizes: '32x32' },
+        { rel: 'icon', href: '/icon.svg', type: 'image/svg+xml' },
+        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+        { rel: 'manifest', href: '/manifest.webmanifest' },
+      ],
+    },
+  },
+
+  content: {
+    // Node's built-in SQLite (node:sqlite): no native addon to build.
+    experimental: { sqliteConnector: 'native' },
+    build: {
+      markdown: {
+        toc: { depth: 3, searchDepth: 2 },
+        // Colors are CSS variables mapped to design tokens (shared/code-theme.ts, app/assets/css/code.css).
+        highlight: {
+          theme: { default: codeTheme },
+          langs: ['html', 'css', 'js', 'ts', 'json', 'jsonc', 'vue', 'jsx', 'tsx', 'svelte', 'bash', 'shellscript', 'yaml', 'md', 'mdc', 'diff'],
+        },
+      },
+    },
+  },
+
+  runtimeConfig: {
+    public: {
+      site: { url: 'https://webui.dev' },
+    },
+  },
+
+  nitro: {
+    publicAssets: [
+      { dir: paths.css, baseURL: '/ui/css', maxAge: 60 * 60 },
+      { dir: paths.cdn, baseURL: '/ui/cdn', maxAge: 60 * 60 },
+    ],
+    // Read by server routes: bundled into production builds, read live in development.
+    serverAssets: [
+      { baseName: 'generated', dir: paths.generated },
+      { baseName: 'registry', dir: paths.registry },
+      { baseName: 'tokens', dir: paths.tokens },
+    ],
+    prerender: {
+      crawlLinks: true,
+      routes: [
+        '/',
+        '/404.html',
+        '/api/search.json',
+        '/sitemap.xml',
+        ...registryFiles.map((file) => `/r/${file}`),
+        ...patternNames.map((name) => `/demos/${name}`),
+      ],
+      failOnError: false,
+    },
+  },
+
+  routeRules: {
+    '/r/**': { headers: { 'access-control-allow-origin': '*' } },
+  },
+
+  vite: {
+    // The monorepo links packages from outside the app root.
+    server: { fs: { allow: [root] } },
+  },
+
+  typescript: {
+    tsConfig: { compilerOptions: { noUncheckedIndexedAccess: true } },
+  },
+})

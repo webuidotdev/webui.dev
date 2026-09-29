@@ -1,0 +1,83 @@
+import { afterEach, describe, expect, it } from 'vitest'
+import { useLiveRegion } from '../../../src/controllers/live-region'
+import { h, inScope } from './harness'
+
+// The regions are stable for the life of the document, so they are not removed between tests.
+afterEach(() => {
+  for (const dialog of document.querySelectorAll('dialog')) dialog.remove()
+  // A static list: removing nodes while walking the live `children` collection would skip some.
+  for (const node of document.body.querySelectorAll(':scope > *')) if (!node.querySelector('[role=status]')) node.remove()
+})
+
+const status = () => document.querySelectorAll<HTMLElement>('[role=status]')
+const alert = () => document.querySelectorAll<HTMLElement>('[role=alert]')
+
+describe('useLiveRegion', () => {
+  it('creates one stable, empty, visually hidden status and alert region per document', () => {
+    inScope(() => useLiveRegion())
+    inScope(() => useLiveRegion())
+    expect(status()).toHaveLength(1)
+    expect(alert()).toHaveLength(1)
+    const [region] = status()
+    expect(region!.textContent).toBe('')
+    expect(region!.getAttribute('aria-live')).toBe('polite')
+    expect(region!.getAttribute('aria-atomic')).toBe('true')
+    const root = region!.parentElement!
+    expect(root.getBoundingClientRect().width).toBeLessThanOrEqual(1)
+    expect(root.checkVisibility()).toBe(true)
+    expect(getComputedStyle(root).position).toBe('absolute')
+  })
+
+  it('clears, then writes, so a repeated message is announced again', async () => {
+    const { result } = inScope(() => useLiveRegion())
+    const [region] = status()
+    const seen: string[] = []
+    const observer = new MutationObserver(() => seen.push(region!.textContent ?? ''))
+    observer.observe(region!, { childList: true, characterData: true, subtree: true })
+
+    result.announce('Saved')
+    await expect.poll(() => region!.textContent).toBe('Saved')
+    result.announce('Saved')
+    expect(region!.textContent).toBe('')
+    await expect.poll(() => region!.textContent).toBe('Saved')
+    observer.disconnect()
+    expect(seen.filter((text) => text === 'Saved')).toHaveLength(2)
+    expect(seen).toContain('')
+  })
+
+  it('speaks only the last message of a burst', async () => {
+    const { result } = inScope(() => useLiveRegion())
+    const [region] = status()
+    result.announce('1 result')
+    result.announce('2 results')
+    result.announce('3 results')
+    await expect.poll(() => region!.textContent).toBe('3 results')
+    await new Promise((resolve) => setTimeout(resolve, 150))
+    expect(region!.textContent).toBe('3 results')
+  })
+
+  it('uses the alert region for assertive messages', async () => {
+    const { result } = inScope(() => useLiveRegion())
+    result.announce('Connection lost', 'assertive')
+    await expect.poll(() => alert()[0]!.textContent).toBe('Connection lost')
+    expect(status()[0]!.textContent).not.toBe('Connection lost')
+    result.clear()
+    expect(alert()[0]!.textContent).toBe('')
+  })
+
+  it('moves into the modal dialog that has focus, and back out after it closes', async () => {
+    const { result } = inScope(() => useLiveRegion())
+    const button = h('button', {}, 'Search')
+    const dialog = h('dialog', { 'aria-label': 'Command palette' }, button)
+    document.body.append(dialog)
+    dialog.showModal()
+    button.focus()
+    result.announce('4 results')
+    expect(dialog.contains(status()[0]!)).toBe(true)
+    await expect.poll(() => status()[0]!.textContent).toBe('4 results')
+    dialog.close()
+    result.announce('Closed')
+    expect(status()[0]!.parentElement!.parentElement).toBe(document.body)
+    expect(status()).toHaveLength(1)
+  })
+})
