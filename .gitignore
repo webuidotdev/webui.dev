@@ -1,0 +1,26 @@
+node_modules/
+dist/
+.output/
+.nuxt/
+.data/
+.cache/
+coverage/
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+
+# local assistant configuration (may contain private connector links)
+.mcp.json
+.claude/settings.local.json
+
+# test artifacts
+test-results/
+playwright-report/
+__screenshots__/**/actual/
+.vitest-attachments/
+
+# generated
+apps/website/public/ui/
+tooling/generated/

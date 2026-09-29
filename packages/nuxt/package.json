@@ -1,0 +1,12 @@
+{
+  "name": "@ui/nuxt",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/module.ts"
+  },
+  "dependencies": {
+    "@nuxt/kit": "4.5.2"
+  }
+}

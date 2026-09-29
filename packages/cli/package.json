@@ -1,0 +1,13 @@
+{
+  "name": "@ui/cli",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "ui": "./dist/index.mjs"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "test": "vitest run"
+  }
+}

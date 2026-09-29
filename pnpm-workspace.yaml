@@ -1,0 +1,12 @@
+packages:
+  - packages/*
+  - apps/*
+  - tooling/*
+allowBuilds:
+  better-sqlite3: false
+  esbuild: true
+  simple-git-hooks: false
+minimumReleaseAgeExclude:
+  - framer-motion@13.4.6
+  - motion-dom@13.4.5
+  - motion@13.4.6

@@ -1,0 +1,19 @@
+{
+  "name": "@ui/tokens",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./tokens.css": "./dist/tokens.css",
+    "./tokens.json": "./dist/tokens.json",
+    "./themes/*": "./dist/themes/*"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "culori": "4.0.2",
+    "@types/culori": "4.0.1",
+    "motion": "13.4.6"
+  }
+}

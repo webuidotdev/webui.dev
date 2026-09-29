@@ -1,0 +1,12 @@
+{
+  "name": "@ui/test",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./*"
+  },
+  "dependencies": {
+    "axe-core": "4.13.0"
+  }
+}

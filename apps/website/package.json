@@ -1,0 +1,24 @@
+{
+  "name": "website",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare || true"
+  },
+  "dependencies": {
+    "nuxt": "4.5.2",
+    "@nuxt/content": "3.16.1",
+    "vue": "3.5.43",
+    "@ui/core": "workspace:*",
+    "@ui/css": "workspace:*",
+    "@ui/tokens": "workspace:*",
+    "@ui/elements": "workspace:*",
+    "@ui/nuxt": "workspace:*",
+    "web-features": "3.40.0"
+  }
+}

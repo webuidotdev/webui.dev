@@ -1,0 +1,17 @@
+{
+  "name": "@ui/elements",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@ui/core": "workspace:*",
+    "vue": "3.5.43",
+    "motion": "13.4.6",
+    "@dnd-kit/dom": "0.5.0",
+    "@dnd-kit/abstract": "0.5.0"
+  }
+}
