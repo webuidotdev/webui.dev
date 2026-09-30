@@ -1,0 +1,253 @@
+<!--
+  Playground page for <sheet-view>: an HTML fragment, not a full document.
+  apps/playground wraps it in a page shell that loads the CSS and this folder's define.ts
+  from source, and adds toolbar toggles (theme, direction, no CSS, polyfills).
+  Playwright e2e tests open this page at /elements/sheet-view/.
+  Try it in a phone-sized window with touch emulation too: touch and trackpads move the sheet
+  through native scrolling, the mouse through the element's drag.
+-->
+<style>
+  .pg-grid { display: grid; gap: var(--space-7, 2.5rem); padding: var(--space-5, 1.5rem); max-inline-size: 64rem; }
+  .pg-grid section { display: grid; gap: var(--space-3, 0.75rem); justify-items: start; }
+  .pg-grid h2 { margin: 0; font-size: var(--text-heading, 1.125rem); }
+  .pg-grid > section > p { margin: 0; max-inline-size: 60ch; color: var(--color-text-secondary, GrayText); }
+  .pg-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3, 0.75rem); }
+  .pg-panel { display: grid; align-content: start; gap: var(--space-4, 1rem); }
+  .pg-panel h2, .pg-panel h3, .pg-panel p { margin: 0; }
+  .pg-panel header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3, 0.75rem); }
+  .pg-list { display: grid; gap: var(--space-2, 0.5rem); margin: 0; padding: 0; list-style: none; }
+  .pg-list li { margin: 0; padding: var(--space-3, 0.75rem) var(--space-4, 1rem); border-radius: var(--radius-lg, 0.5rem); background: var(--color-bg-hover, transparent); }
+  .pg-scroller { max-block-size: 16rem; overflow: auto; }
+  .pg-log { margin: 0; padding-inline-start: 1.25rem; font: var(--text-caption, 0.8125rem) / 1.4 var(--font-mono, monospace); }
+  .pg-drawer { display: grid; align-content: start; gap: var(--space-2, 0.5rem); }
+  .pg-drawer a { padding: var(--space-2, 0.5rem) var(--space-3, 0.75rem); border-radius: var(--radius-md, 0.375rem); text-decoration: none; }
+  .pg-drawer a:hover { background: var(--color-bg-hover, transparent); }
+  .pg-form { display: grid; gap: var(--space-4, 1rem); }
+</style>
+
+<div class="pg-grid">
+  <section aria-labelledby="bottom-heading">
+    <h2 id="bottom-heading">Bottom sheet, medium and large</h2>
+    <p>Opens at half height. Drag the panel or the grabber, scroll with a wheel, or press the grabber (↑, ↓, Home, End). Drag below half height, press Escape or tap the dimmed page to close. The log shows the events.</p>
+    <div class="pg-row">
+      <button type="button" data-variant="solid" commandfor="pg-share" command="show-modal">Open sheet</button>
+      <label><input type="checkbox" data-control="dismissible" checked> Dismissible</label>
+      <label><input type="checkbox" data-control="cancel"> Cancel close requests</label>
+    </div>
+    <ol class="pg-log" data-log aria-live="polite"></ol>
+    <dialog id="pg-share" closedby="any" aria-labelledby="pg-share-title" autofocus>
+      <sheet-view id="pg-share-sheet" detents="medium large">
+        <article class="pg-panel">
+          <button type="button" data-part="handle" aria-label="Resize sheet"></button>
+          <header>
+            <h2 id="pg-share-title">Share</h2>
+            <button type="button" commandfor="pg-share" command="close" value="done">Done</button>
+          </header>
+          <div class="pg-row">
+            <button type="button" commandfor="pg-share-sheet" command="--collapse">Collapse</button>
+            <button type="button" commandfor="pg-share-sheet" command="--expand">Expand</button>
+            <button type="button" commandfor="pg-share-sheet" command="--detent" data-detent="large">Large</button>
+            <button type="button" commandfor="pg-share" command="request-close" value="later">Ask to close</button>
+          </div>
+          <form method="dialog" class="pg-row">
+            <button type="submit" value="sent" data-variant="solid">Send (method=dialog)</button>
+          </form>
+          <p>Scroll the list: at its top, a downward swipe goes on to the sheet.</p>
+          <ul class="pg-list pg-scroller">
+            <li>Copy link</li><li>Messages</li><li>Mail</li><li>Save to files</li><li>Print</li>
+            <li>Add to reading list</li><li>Add bookmark</li><li>Find on page</li><li>Save as PDF</li><li>Hide</li>
+          </ul>
+        </article>
+      </sheet-view>
+    </dialog>
+  </section>
+
+  <section aria-labelledby="content-heading">
+    <h2 id="content-heading">Content height and custom detents</h2>
+    <p><code>detents="content"</code> sizes the sheet to the panel. Lengths and percentages work too.</p>
+    <div class="pg-row">
+      <button type="button" commandfor="pg-content" command="show-modal">Content height</button>
+      <button type="button" commandfor="pg-custom" command="show-modal">12rem, 60%, large</button>
+      <button type="button" commandfor="pg-locked" command="show-modal">Not dismissible</button>
+    </div>
+    <dialog id="pg-content" closedby="any" aria-label="Content height">
+      <sheet-view detents="content">
+        <article class="pg-panel">
+          <h2>Delete 3 photos?</h2>
+          <p>They'll be in Recently deleted for 30 days.</p>
+          <div class="pg-row">
+            <button type="button" commandfor="pg-content" command="close" data-variant="solid" data-tone="danger">Delete photos</button>
+            <button type="button" commandfor="pg-content" command="close">Keep</button>
+          </div>
+        </article>
+      </sheet-view>
+    </dialog>
+    <dialog id="pg-custom" closedby="any" aria-label="Custom detents">
+      <sheet-view detents="12rem 60% large">
+        <article class="pg-panel">
+          <button type="button" data-part="handle" aria-label="Resize sheet"></button>
+          <h2>Three detents</h2>
+          <p>12rem, 60% of the viewport, and the full height.</p>
+        </article>
+      </sheet-view>
+    </dialog>
+    <dialog id="pg-locked" aria-label="Not dismissible">
+      <sheet-view detents="medium large" dismissible="false">
+        <article class="pg-panel">
+          <button type="button" data-part="handle" aria-label="Resize sheet"></button>
+          <h2>Swipes spring back</h2>
+          <p>Only the button closes this one: no <code>closedby</code>, and <code>dismissible="false"</code>.</p>
+          <button type="button" commandfor="pg-locked" command="close">Close</button>
+        </article>
+      </sheet-view>
+    </dialog>
+  </section>
+
+  <section aria-labelledby="sides-heading">
+    <h2 id="sides-heading">Sides</h2>
+    <p><code>start</code> and <code>end</code> follow the writing direction: switch to right to left in the toolbar.</p>
+    <div class="pg-row">
+      <button type="button" commandfor="pg-start" command="show-modal">Start drawer</button>
+      <button type="button" commandfor="pg-end" command="show-modal">End drawer</button>
+      <button type="button" commandfor="pg-top" command="show-modal">Top sheet</button>
+      <button type="button" commandfor="pg-floating" command="show-modal">Floating</button>
+    </div>
+    <dialog id="pg-start" closedby="any" aria-label="Navigation">
+      <sheet-view side="start" detents="content">
+        <nav class="pg-drawer">
+          <a href="#bottom-heading">Bottom sheet</a><a href="#content-heading">Content height</a><a href="#sides-heading">Sides</a>
+          <a href="#nested-heading">Nested</a><a href="#popover-heading">Non-modal</a><a href="#form-heading">Form</a>
+        </nav>
+      </sheet-view>
+    </dialog>
+    <dialog id="pg-end" closedby="any" aria-label="Filters">
+      <sheet-view side="end" detents="content">
+        <article class="pg-panel">
+          <h2>Filters</h2>
+          <label><input type="checkbox" checked> In stock</label>
+          <label><input type="checkbox"> On sale</label>
+          <button type="button" commandfor="pg-end" command="close" data-variant="solid">Show results</button>
+        </article>
+      </sheet-view>
+    </dialog>
+    <dialog id="pg-top" closedby="any" aria-label="Notifications">
+      <sheet-view side="top" detents="content">
+        <article class="pg-panel">
+          <button type="button" data-part="handle" aria-label="Resize sheet"></button>
+          <h2>Notifications</h2>
+          <ul class="pg-list"><li>Build finished</li><li>2 new comments</li></ul>
+        </article>
+      </sheet-view>
+    </dialog>
+    <dialog id="pg-floating" closedby="any" aria-label="Floating">
+      <sheet-view detents="content">
+        <article class="pg-panel" data-variant="floating">
+          <h2>Floating sheet</h2>
+          <p>Detached from the edges, rounded all round.</p>
+          <button type="button" commandfor="pg-floating" command="close" data-variant="solid">Got it</button>
+        </article>
+      </sheet-view>
+    </dialog>
+  </section>
+
+  <section aria-labelledby="nested-heading">
+    <h2 id="nested-heading">Nested sheets</h2>
+    <p>The lower sheet gets <code>:state(covered)</code> and <code>--nested-count</code>, and steps back.</p>
+    <button type="button" commandfor="pg-outer" command="show-modal">Settings</button>
+    <dialog id="pg-outer" closedby="any" aria-labelledby="pg-outer-title">
+      <sheet-view detents="large">
+        <article class="pg-panel">
+          <header><h2 id="pg-outer-title">Settings</h2><button type="button" commandfor="pg-outer" command="close">Done</button></header>
+          <button type="button" commandfor="pg-inner" command="show-modal">Account</button>
+          <dialog id="pg-inner" closedby="any" aria-labelledby="pg-inner-title">
+            <sheet-view detents="medium large">
+              <article class="pg-panel">
+                <button type="button" data-part="handle" aria-label="Resize sheet"></button>
+                <header><h2 id="pg-inner-title">Account</h2><button type="button" commandfor="pg-inner" command="close">Back</button></header>
+                <button type="button" commandfor="pg-third" command="show-modal">Sign out</button>
+                <dialog id="pg-third" closedby="any" aria-label="Sign out">
+                  <sheet-view detents="content">
+                    <article class="pg-panel" data-variant="floating">
+                      <h2>Sign out on this device?</h2>
+                      <button type="button" commandfor="pg-third" command="close" data-variant="solid">Sign out</button>
+                      <button type="button" commandfor="pg-third" command="close">Cancel</button>
+                    </article>
+                  </sheet-view>
+                </dialog>
+              </article>
+            </sheet-view>
+          </dialog>
+        </article>
+      </sheet-view>
+    </dialog>
+  </section>
+
+  <section aria-labelledby="popover-heading">
+    <h2 id="popover-heading">Non-modal, persistent</h2>
+    <p>A <code>popover="manual"</code> dialog: the page stays usable, there is no scrim, and swiping it down doesn't close it.</p>
+    <button type="button" commandfor="pg-places" command="toggle-popover">Toggle places</button>
+    <dialog id="pg-places" popover="manual" aria-labelledby="pg-places-title">
+      <sheet-view detents="7rem medium large" dismissible="false">
+        <article class="pg-panel">
+          <button type="button" data-part="handle" aria-label="Resize places"></button>
+          <h2 id="pg-places-title">Places nearby</h2>
+          <input type="search" placeholder="Search places" aria-label="Search places">
+          <ul class="pg-list"><li>Coffee · 3 min</li><li>Bakery · 6 min</li><li>Park · 9 min</li><li>Library · 12 min</li></ul>
+        </article>
+      </sheet-view>
+    </dialog>
+  </section>
+
+  <section aria-labelledby="form-heading">
+    <h2 id="form-heading">Form and the keyboard</h2>
+    <p>On a phone the sheet stays above the on-screen keyboard (<code>--keyboard-inset</code>).</p>
+    <div class="pg-row">
+      <button type="button" commandfor="pg-form" command="show-modal">Add comment</button>
+      <button type="button" commandfor="pg-morph" command="show-modal">Morph from this button</button>
+    </div>
+    <dialog id="pg-form" closedby="closerequest" aria-labelledby="pg-form-title">
+      <sheet-view detents="content">
+        <form method="dialog" class="pg-panel pg-form">
+          <h2 id="pg-form-title">Add comment</h2>
+          <label for="pg-comment">Comment</label>
+          <textarea id="pg-comment" rows="3" required autofocus></textarea>
+          <div class="pg-row">
+            <button type="submit" value="post" data-variant="solid">Post</button>
+            <button type="submit" value="cancel" formnovalidate>Cancel</button>
+          </div>
+        </form>
+      </sheet-view>
+    </dialog>
+    <dialog id="pg-morph" closedby="any" aria-label="Morph">
+      <sheet-view detents="content" morph>
+        <article class="pg-panel">
+          <h2>Grew out of its button</h2>
+          <p>A view transition from the invoker to the panel; instant under reduced motion.</p>
+          <button type="button" commandfor="pg-morph" command="close">Close</button>
+        </article>
+      </sheet-view>
+    </dialog>
+  </section>
+</div>
+
+<script type="module">
+  const log = document.querySelector('[data-log]')
+  const dialog = document.getElementById('pg-share')
+  const sheet = document.getElementById('pg-share-sheet')
+  const write = (text) => {
+    const item = document.createElement('li')
+    item.textContent = text
+    log.prepend(item)
+    while (log.children.length > 8) log.lastElementChild.remove()
+  }
+  sheet.addEventListener('detentchange', (event) => write(`detentchange: ${event.detail.detent} (${event.detail.index})`))
+  dialog.addEventListener('toggle', (event) => write(`toggle: ${event.newState}`))
+  dialog.addEventListener('cancel', (event) => {
+    if (document.querySelector('[data-control="cancel"]').checked) event.preventDefault()
+    write(`cancel${event.defaultPrevented ? ' (prevented)' : ''}`)
+  })
+  dialog.addEventListener('close', () => write(`close: returnValue "${dialog.returnValue}"`))
+  document.querySelector('[data-control="dismissible"]').addEventListener('change', (event) => {
+    sheet.dismissible = event.target.checked
+  })
+</script>

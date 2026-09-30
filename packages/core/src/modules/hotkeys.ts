@@ -34,7 +34,6 @@ import {
 } from '../controllers/hotkeys'
 
 export {
-  formatShortcut,
   isApplePlatform,
   matchesShortcut,
   parseShortcut,
@@ -42,6 +41,7 @@ export {
   type KeyShortcut,
   type ShortcutPlatform,
 } from '../controllers/hotkeys'
+export { formatShortcut } from '../controllers/hotkeys-format'
 
 export interface HotkeysInit {
   /** Where to look for `aria-keyshortcuts`. Default `document`. */

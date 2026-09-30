@@ -1,0 +1,48 @@
+<button type="button" data-variant="solid" commandfor="new-event" command="show-modal">New event</button>
+
+<dialog id="new-event" class="page-sheet" closedby="closerequest" aria-labelledby="new-event-title">
+  <sheet-view detents="large">
+    <form class="page-sheet-panel" method="dialog">
+      <header class="page-sheet-header">
+        <button type="submit" value="cancel" formnovalidate data-variant="ghost">Cancel</button>
+        <h2 id="new-event-title">New event</h2>
+        <button type="submit" value="add" data-variant="solid">Add</button>
+      </header>
+
+      <div class="page-sheet-body">
+        <div class="field">
+          <label for="new-event-name">Title</label>
+          <input id="new-event-name" name="title" required autocomplete="off" autofocus enterkeyhint="next">
+          <small data-part="error">Give the event a title.</small>
+        </div>
+        <div class="field">
+          <label for="new-event-place">Location</label>
+          <input id="new-event-place" name="location" autocomplete="off" placeholder="Room, address or video link">
+        </div>
+        <div class="page-sheet-row">
+          <div class="field">
+            <label for="new-event-start">Starts</label>
+            <input id="new-event-start" name="start" type="datetime-local" required value="2026-10-14T09:30">
+          </div>
+          <div class="field">
+            <label for="new-event-end">Ends</label>
+            <input id="new-event-end" name="end" type="datetime-local" required value="2026-10-14T10:30">
+          </div>
+        </div>
+        <div class="field">
+          <label for="new-event-repeat">Repeat</label>
+          <select id="new-event-repeat" name="repeat">
+            <option>Never</option>
+            <option>Every day</option>
+            <option>Every week</option>
+            <option>Every month</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="new-event-notes">Notes</label>
+          <textarea id="new-event-notes" name="notes" rows="4"></textarea>
+        </div>
+      </div>
+    </form>
+  </sheet-view>
+</dialog>

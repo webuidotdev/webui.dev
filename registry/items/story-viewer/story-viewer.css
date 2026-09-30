@@ -1,0 +1,347 @@
+/*
+  Story viewer: full-screen stories. Tap the end of a story (or press →) for the next one, the
+  start for the one before; swipe to the next person; press and hold to pause. Progress bars at
+  the top fill while each story plays.
+
+    .story-viewer-people     the row of avatars that open the viewer
+    .story-viewer            the <dialog>, full screen and pinned to the dark scheme
+    .story-viewer-carousel   <scroll-carousel>: one slide per person, centered, the neighbors
+                             peeking on wide screens
+    .story-viewer-scene      <scroll-scene axis="inline">: its --scene timeline tracks the
+                             person across the carousel and drives the depth between people
+    .story-viewer-frame      one story; the script shows one at a time (hidden)
+    .story-viewer-progress   one bar per story: data-state="done|current" from the script
+    --story-viewer-duration  how long a story plays (5s)
+
+  States from the script on the dialog: data-paused (the pause button, a hidden page) and
+  data-holding (a press and hold, which also hides the chrome).
+
+  Motion (DESIGN.md): the progress fills linearly, and keeps doing so under reduced motion: it
+  is information, not decoration. Between people the leaving one recedes (scale 0.9, dimmed)
+  along the scroll; under reduced motion that effect is off and programmatic moves jump. The
+  chrome hides in 150ms while you hold.
+*/
+@layer ui.components {
+  /* ------------------------------------------------------------ avatars */
+  .story-viewer-people {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    & li {
+      margin: 0;
+    }
+  }
+
+  .story-viewer-avatar {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    min-block-size: 0;
+    padding: var(--space-1);
+    border: 0;
+    border-radius: var(--radius-xl);
+    background: none;
+    box-shadow: none;
+    color: var(--color-text-primary);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-medium);
+    -webkit-tap-highlight-color: transparent;
+
+    /* The ring says there is something to watch. */
+    & .avatar {
+      box-shadow: 0 0 0 2px var(--color-bg-page), 0 0 0 4px var(--color-accent-solid);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .story-viewer-avatar {
+      transition: scale var(--duration-press) var(--ease-out);
+    }
+
+    .story-viewer-avatar:active {
+      scale: 0.97;
+    }
+  }
+
+  /* ------------------------------------------------------------ the viewer
+     A modal dialog that covers the screen. The base draws dialogs as centered cards (sheets on
+     phones); here the surface is the whole screen and it fades in. */
+  .story-viewer {
+    --story-viewer-duration: 5s;
+    /* The dialog is dark, so its primary text is the light ink over the stories. */
+    --story-viewer-light: var(--color-text-primary);
+    inline-size: 100%;
+    block-size: 100dvh;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background-color: var(--color-bg-page);
+    backdrop-filter: none;
+    box-shadow: none;
+    translate: none;
+    overflow: hidden;
+  }
+
+  .story-viewer-controls {
+    position: absolute;
+    inset-block-start: max(var(--space-2), env(safe-area-inset-top, 0px));
+    inset-inline-end: max(var(--space-2), env(safe-area-inset-right, 0px));
+    z-index: 1;
+    display: flex;
+    gap: var(--space-1);
+
+    & svg {
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    & .story-viewer-icon-play {
+      fill: currentColor;
+      stroke: none;
+    }
+  }
+
+  /* One icon at a time: pause while it plays, play while it is paused. */
+  .story-viewer-pause[aria-pressed="true"] > .story-viewer-icon-pause,
+  .story-viewer-pause:not([aria-pressed="true"]) > .story-viewer-icon-play {
+    display: none;
+  }
+
+  /* People: a 9:16 card as tall as the screen allows, centered, neighbors peeking. */
+  .story-viewer-carousel {
+    --slide-size: min(100%, (100dvh - 2 * var(--space-4)) * 9 / 16);
+    --scroll-carousel-gap-override: var(--space-3);
+    --scroll-carousel-bleed-override: var(--space-4);
+    block-size: 100%;
+    grid-template-rows: minmax(0, 100%);
+  }
+
+  /* Phones: every person fills the screen. */
+  @media (width < 40rem) {
+    .story-viewer-carousel {
+      --slide-size: 100%;
+      --scroll-carousel-gap-override: 0px;
+      --scroll-carousel-bleed-override: 0px;
+      --scroll-carousel-radius-override: 0px;
+    }
+  }
+
+  .story-viewer-scene,
+  .story-viewer-stage {
+    block-size: 100%;
+  }
+
+  .story-viewer-stage {
+    position: relative;
+    overflow: clip;
+    /* Its own corners: it shrinks inside the slide's while it recedes. */
+    border-radius: var(--scroll-carousel-radius);
+    /* A press and hold pauses: no callout, no selection. */
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* ------------------------------------------------------------ stories */
+  .story-viewer-frames {
+    position: absolute;
+    inset: 0;
+    display: grid;
+  }
+
+  .story-viewer-frame {
+    --story-viewer-art: var(--color-accent-solid);
+    grid-area: 1 / 1;
+    display: grid;
+    align-content: end;
+    gap: var(--space-2);
+    padding: var(--space-8) var(--space-5) max(var(--space-8), env(safe-area-inset-bottom, 0px) + var(--space-5));
+    background:
+      radial-gradient(circle at 70% 28%, oklch(from var(--story-viewer-art) 0.82 calc(c * 0.7) calc(h + 50) / 0.9), transparent 42%),
+      linear-gradient(160deg, oklch(from var(--story-viewer-art) 0.55 c calc(h - 20)), oklch(from var(--story-viewer-art) 0.28 calc(c * 0.8) calc(h + 30)));
+    color: var(--story-viewer-light);
+
+    & > * {
+      margin: 0;
+    }
+
+    & h3 {
+      color: inherit;
+      font-size: var(--text-title);
+      line-height: var(--leading-title);
+      text-wrap: balance;
+    }
+
+    & p {
+      text-wrap: pretty;
+    }
+  }
+
+  .story-viewer-frame[data-art="2"] { --story-viewer-art: oklch(from var(--color-accent-solid) l c calc(h + 40)); }
+  .story-viewer-frame[data-art="3"] { --story-viewer-art: oklch(from var(--color-accent-solid) l c calc(h + 80)); }
+  .story-viewer-frame[data-art="4"] { --story-viewer-art: oklch(from var(--color-accent-solid) l c calc(h + 150)); }
+  .story-viewer-frame[data-art="5"] { --story-viewer-art: oklch(from var(--color-accent-solid) l c calc(h + 190)); }
+  .story-viewer-frame[data-art="6"] { --story-viewer-art: oklch(from var(--color-accent-solid) l c calc(h - 60)); }
+  .story-viewer-frame[data-art="7"] { --story-viewer-art: oklch(from var(--color-accent-solid) l c calc(h - 100)); }
+  .story-viewer-frame[data-art="8"] { --story-viewer-art: oklch(from var(--color-accent-solid) l c calc(h - 140)); }
+
+  /* ------------------------------------------------------------ progress */
+  .story-viewer-progress {
+    position: absolute;
+    inset-block-start: calc(var(--space-3) + env(safe-area-inset-top, 0px));
+    inset-inline: var(--space-3);
+    display: flex;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    & li {
+      position: relative;
+      flex: 1;
+      block-size: 3px;
+      margin: 0;
+      border-radius: var(--radius-full);
+      background-color: oklch(from var(--story-viewer-light) l c h / 0.35);
+      overflow: hidden;
+    }
+
+    & li::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-color: var(--story-viewer-light);
+      scale: 0 1;
+      transform-origin: left;
+    }
+
+    &:dir(rtl) li::after {
+      transform-origin: right;
+    }
+
+    & li[data-state="done"]::after {
+      scale: 1 1;
+    }
+  }
+
+  /* The current bar fills over the story's time. Its end moves the story on (the script listens
+     for animationend), so pausing the animation pauses the story. */
+  .story-viewer-person[data-active] .story-viewer-progress li[data-state="current"]::after {
+    animation: story-viewer-fill var(--story-viewer-duration) linear both;
+  }
+
+  .story-viewer:is([data-paused], [data-holding]) .story-viewer-person[data-active] .story-viewer-progress li[data-state="current"]::after {
+    animation-play-state: paused;
+  }
+
+  .story-viewer-header {
+    position: absolute;
+    inset-block-start: calc(var(--space-6) + env(safe-area-inset-top, 0px));
+    inset-inline: var(--space-3) calc(var(--space-3) + 2 * var(--control-height-md));
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--story-viewer-light);
+    font-size: var(--text-control);
+
+    & strong {
+      font-weight: var(--weight-semibold);
+    }
+  }
+
+  .story-viewer-time {
+    opacity: 0.7;
+  }
+
+  /* ------------------------------------------------------------ tap zones
+     Invisible buttons over the story: the start third goes back, the rest goes on. */
+  .story-viewer-back,
+  .story-viewer-forward {
+    position: absolute;
+    inset-block: 0;
+    min-block-size: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .story-viewer-back {
+    inset-inline-start: 0;
+    inline-size: 30%;
+  }
+
+  .story-viewer-forward {
+    inset-inline-end: 0;
+    inline-size: 70%;
+  }
+
+  .story-viewer-back:focus-visible,
+  .story-viewer-forward:focus-visible {
+    outline-offset: calc(-1 * var(--focus-ring-width) - var(--space-1));
+  }
+
+  /* Holding hides the chrome, so the story shows whole. */
+  .story-viewer :is(.story-viewer-progress, .story-viewer-header, .story-viewer-controls) {
+    transition: opacity 150ms var(--ease-out);
+  }
+
+  .story-viewer[data-holding] :is(.story-viewer-progress, .story-viewer-header, .story-viewer-controls) {
+    opacity: 0;
+  }
+
+  /* ------------------------------------------------------------ between people
+     The scene's view timeline follows each person across the carousel: centered is 50%, so a
+     neighbor recedes as it leaves the middle. Motion only. */
+  @media (prefers-reduced-motion: no-preference) {
+    .story-viewer-stage {
+      animation: story-viewer-depth linear both;
+      animation-timeline: --scene;
+      animation-range: cover;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .story-viewer-progress li {
+      border: 1px solid CanvasText;
+    }
+
+    .story-viewer-progress li::after {
+      background-color: CanvasText;
+    }
+  }
+}
+
+@keyframes story-viewer-fill {
+  to {
+    scale: 1 1;
+  }
+}
+
+@keyframes story-viewer-depth {
+  0%,
+  100% {
+    scale: 0.9;
+    filter: brightness(0.6);
+  }
+
+  50% {
+    scale: 1;
+    filter: brightness(1);
+  }
+}

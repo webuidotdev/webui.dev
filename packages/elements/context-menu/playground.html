@@ -1,0 +1,117 @@
+<!--
+  Playground page for <context-menu>: an HTML fragment, not a full document.
+  apps/playground wraps it in a page shell that loads the CSS and this folder's define.ts from
+  source, and adds toolbar toggles (theme, direction, no CSS, polyfills). The "Move to" submenu
+  is a <dropdown-menu>, loaded below. Playwright e2e tests open this page at /elements/context-menu/.
+  Long-press needs touch: use a phone, or the device toolbar of the browser's developer tools.
+-->
+<h1>Context menu</h1>
+
+<section aria-labelledby="files-heading">
+  <h2 id="files-heading">File list</h2>
+  <p>Right-click a file, or focus one and press Shift+F10 or the Menu key. On a touch screen, press and hold.</p>
+  <ul id="files" class="pg-files" aria-label="Files">
+    <li tabindex="0" data-name="Launch plan.pdf"><span class="pg-icon" aria-hidden="true">PDF</span><span>Launch plan.pdf</span><small>2.4 MB</small></li>
+    <li tabindex="0" data-name="Budget 2027.xlsx"><span class="pg-icon" aria-hidden="true">XLS</span><span>Budget 2027.xlsx</span><small>88 KB</small></li>
+    <li tabindex="0" data-name="Team photo.jpg"><span class="pg-icon" aria-hidden="true">JPG</span><span>Team photo.jpg</span><small>4.1 MB</small></li>
+    <li tabindex="0" data-name="Notes.md"><span class="pg-icon" aria-hidden="true">MD</span><span>Notes.md</span><small>3 KB</small></li>
+  </ul>
+
+  <context-menu for="files" popover>
+    <div data-part="preview"></div>
+    <button type="button" value="open"><span>Open</span><kbd aria-hidden="true">↵</kbd></button>
+    <button type="button" value="rename" aria-keyshortcuts="F2"><span>Rename</span><kbd aria-hidden="true">F2</kbd></button>
+    <button type="button" value="duplicate"><span>Duplicate</span></button>
+    <button type="button" commandfor="pg-move" command="toggle-popover"><span>Move to</span></button>
+    <hr>
+    <button type="button" role="menuitemcheckbox" aria-checked="false" value="star" data-keep-open><span>Starred</span></button>
+    <button type="button" value="share" aria-disabled="true"><span>Share…</span></button>
+    <hr>
+    <button type="button" value="delete" data-tone="danger" aria-keyshortcuts="Delete"><span>Delete</span><kbd aria-hidden="true">⌫</kbd></button>
+  </context-menu>
+
+  <dropdown-menu id="pg-move" popover>
+    <button type="button" value="projects"><span>Projects</span></button>
+    <button type="button" value="archive"><span>Archive</span></button>
+    <button type="button" value="shared"><span>Shared with me</span></button>
+  </dropdown-menu>
+</section>
+
+<section aria-labelledby="editor-heading">
+  <h2 id="editor-heading">Text editor</h2>
+  <p>A region without items: the menu acts on the editor and the selection.</p>
+  <div id="editor" class="pg-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Draft">
+    Right-click anywhere in this draft. Select a few words first to see the menu act on the selection.
+  </div>
+
+  <context-menu for="editor" popover>
+    <button type="button" value="cut" aria-keyshortcuts="Meta+X"><span>Cut</span><kbd aria-hidden="true">⌘X</kbd></button>
+    <button type="button" value="copy" aria-keyshortcuts="Meta+C"><span>Copy</span><kbd aria-hidden="true">⌘C</kbd></button>
+    <button type="button" value="paste" aria-keyshortcuts="Meta+V"><span>Paste</span><kbd aria-hidden="true">⌘V</kbd></button>
+    <hr>
+    <div role="group">
+      <span>Format</span>
+      <button type="button" role="menuitemcheckbox" aria-checked="false" value="bold" data-keep-open><span>Bold</span></button>
+      <button type="button" role="menuitemcheckbox" aria-checked="false" value="italic" data-keep-open><span>Italic</span></button>
+    </div>
+  </context-menu>
+</section>
+
+<section aria-labelledby="photos-heading">
+  <h2 id="photos-heading">Photos with a preview</h2>
+  <p>Press and hold a photo on a touch screen: it lifts above the dimmed page, and the menu opens beside it. Slide onto an action and let go to pick it.</p>
+  <ul id="photos" class="pg-photos" aria-label="Photos">
+    <li tabindex="0">Dunes</li>
+    <li tabindex="0">Harbor</li>
+    <li tabindex="0">Forest</li>
+    <li tabindex="0">Dusk</li>
+    <li tabindex="0">Fields</li>
+    <li tabindex="0">Bloom</li>
+  </ul>
+
+  <context-menu for="photos" popover>
+    <div data-part="preview"></div>
+    <button type="button" value="share"><span>Share</span></button>
+    <button type="button" value="favorite"><span>Favorite</span></button>
+    <button type="button" value="copy"><span>Copy</span></button>
+    <hr>
+    <button type="button" value="delete" data-tone="danger"><span>Delete</span></button>
+  </context-menu>
+</section>
+
+<section aria-labelledby="events-heading">
+  <h2 id="events-heading">Events</h2>
+  <ol data-log aria-live="polite"></ol>
+</section>
+
+<style>
+  .pg-files { display: grid; gap: 2px; max-inline-size: 28rem; margin: 0; padding: 4px; list-style: none; border-radius: 12px; box-shadow: var(--shadow-border); }
+  .pg-files li { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 8px; cursor: default; user-select: none; }
+  .pg-files li:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: -2px; }
+  @media (hover: hover) {
+    .pg-files li:hover { background: var(--color-bg-hover); }
+  }
+  .pg-files small { margin-inline-start: auto; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+  .pg-icon { display: grid; place-items: center; inline-size: 2.25rem; block-size: 1.75rem; border-radius: 6px; background: var(--color-accent-subtle-bg); color: var(--color-accent-text); font-size: 0.6875rem; font-weight: 600; }
+  .pg-editor { max-inline-size: 36rem; min-block-size: 8rem; padding: 16px; border-radius: 12px; box-shadow: var(--shadow-border); }
+  .pg-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 8rem)); gap: 4px; margin: 0; padding: 0; list-style: none; }
+  .pg-photos li:nth-child(1) { --hue: 20; }
+  .pg-photos li:nth-child(2) { --hue: 200; }
+  .pg-photos li:nth-child(3) { --hue: 140; }
+  .pg-photos li:nth-child(4) { --hue: 280; }
+  .pg-photos li:nth-child(5) { --hue: 50; }
+  .pg-photos li:nth-child(6) { --hue: 330; }
+  .pg-photos li { display: grid; place-items: end start; aspect-ratio: 1; padding: 8px; border-radius: 10px; background: linear-gradient(135deg, oklch(0.78 0.12 var(--hue)), oklch(0.5 0.14 calc(var(--hue) + 40))); color: white; font-weight: 600; text-shadow: 0 1px 2px oklch(0 0 0 / 0.4); user-select: none; -webkit-user-select: none; }
+</style>
+
+<script type="module">
+  import '@ui/elements/dropdown-menu/define.ts'
+
+  const log = document.querySelector('[data-log]')
+  document.addEventListener('select', (event) => {
+    const { value, target } = event.detail
+    const item = document.createElement('li')
+    item.textContent = `select: ${value} on ${target?.dataset.name ?? target?.textContent?.trim() ?? 'the region'}`
+    log.prepend(item)
+  })
+</script>

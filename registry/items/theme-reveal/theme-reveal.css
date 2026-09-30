@@ -1,0 +1,74 @@
+/*
+  Theme reveal: a switch between light and dark whose new colors spread out in a circle from the
+  button. The script runs the switch inside a view transition of type `theme-reveal` and grows
+  a clip-path circle on the new page snapshot, from the button's center to the farthest corner.
+
+    .theme-reveal         the switch (an icon button with aria-pressed); it shows the moon while
+                          the page is light and the sun while it is dark (data-next)
+    .theme-reveal-card    the demo's card around it
+*/
+@layer ui.components {
+  .theme-reveal-card {
+    inline-size: min(100%, 26rem);
+
+    & p {
+      color: var(--color-text-secondary);
+      text-wrap: pretty;
+    }
+  }
+
+  .theme-reveal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+
+    & h2 {
+      margin: 0;
+      font-size: var(--text-heading);
+      line-height: var(--leading-heading);
+      text-wrap: balance;
+    }
+  }
+
+  .theme-reveal-note {
+    font-size: var(--text-caption);
+  }
+
+  .theme-reveal > svg {
+    inline-size: 1.25em;
+    block-size: 1.25em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* The icon names what the button switches to. */
+  .theme-reveal:not([data-next="light"]) > .theme-reveal-sun,
+  .theme-reveal[data-next="light"] > .theme-reveal-moon {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------ the reveal
+   Outside the layers: view-transition pseudo-elements belong to the document root. The old
+   page stays still underneath while the new one is uncovered by the script's clip-path
+   animation. [data-theme-reveal] stands in for the type where transition types are missing. */
+:root:is(:active-view-transition-type(theme-reveal), [data-theme-reveal]) {
+  &::view-transition-old(root),
+  &::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  /* Other named elements switch with the page instead of crossfading on their own. */
+  &::view-transition-group(*) {
+    animation-duration: 0s;
+  }
+
+  &::view-transition-group(root) {
+    animation: none;
+  }
+}

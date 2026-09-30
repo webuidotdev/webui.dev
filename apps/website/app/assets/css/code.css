@@ -94,7 +94,7 @@ pre .line.highlight {
 @media (hover: hover) and (pointer: fine) {
   .code-block-copy .copy-button {
     opacity: 0;
-    transition: opacity var(--duration-press) ease;
+    transition: opacity var(--duration-hover) ease;
   }
 
   .code-block:hover .code-block-copy .copy-button,

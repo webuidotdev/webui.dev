@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { shallowRef } from 'vue'
-import { useSnapEngine } from '../../../src/controllers/snap-engine'
-import { cleanup, css, h, hide, inScope, stubMatchMedia } from './harness'
+import { useSnapEngine, type SnapChangeInfo, type SnapEngineOptions } from '../../../src/controllers/snap-engine'
+import { cleanup, css, frame, h, hide, inScope, stubMatchMedia } from './harness'
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -113,5 +113,139 @@ describe('useSnapEngine', () => {
     result.snapTo(1)
     await expect.poll(() => result.index.value, { timeout: 3000 }).toBe(1)
     expect(scroller.scrollTop).toBe(100)
+  })
+})
+
+/** The same carousel, with engine options and the reasons of every change. */
+function row(options: Partial<SnapEngineOptions> = {}) {
+  css(`
+    .snap { display: flex; width: 200px; height: 80px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+    .snap > div { flex: 0 0 100%; height: 80px; scroll-snap-align: start; }
+    .snap.free { scroll-snap-type: none; }
+  `)
+  const scroller = h('div', { class: 'snap' }, ...[1, 2, 3, 4].map((n) => h('div', {}, `Slide ${n}`)))
+  document.body.append(scroller)
+  const targets = [...scroller.children]
+  const changes: [number, number, SnapChangeInfo][] = []
+  const { result } = inScope(() =>
+    useSnapEngine(scroller, { targets, axis: 'inline', onChange: (index, previous, info) => changes.push([index, previous, info]), ...options }),
+  )
+  return { ...result, scroller, targets, changes }
+}
+
+describe('useSnapEngine: what moved the scroller', () => {
+  it('reports its own moves as `engine`', () => {
+    const { changes, snapTo } = row()
+    snapTo(2, { instant: true })
+    expect(changes).toEqual([[2, 0, { reason: 'engine' }]])
+  })
+
+  it('reports a scroll that follows input as `user`', async () => {
+    const { scroller, index, changes } = row()
+    // A sideways wheel reached the scroller, then it scrolled.
+    scroller.dispatchEvent(new WheelEvent('wheel', { deltaX: 120, bubbles: true }))
+    scroller.scrollTo({ left: 200 })
+    await expect.poll(() => index.value, { timeout: 3000 }).toBe(1)
+    expect(changes).toEqual([[1, 0, { reason: 'user' }]])
+  })
+
+  it('reports a scroll nobody asked for as `layout`', async () => {
+    const { scroller, index, changes } = row()
+    scroller.scrollTo({ left: 400 })
+    await expect.poll(() => index.value, { timeout: 3000 }).toBe(2)
+    expect(changes).toEqual([[2, 0, { reason: 'layout' }]])
+  })
+
+  it('undoes a `layout` scroll with userOnly', async () => {
+    const { scroller, index, changes, snapTo } = row({ userOnly: true })
+    snapTo(1, { instant: true })
+    changes.length = 0
+    // The browser (or a script) moved it without any input: it goes back.
+    scroller.scrollTo({ left: 600 })
+    await expect.poll(() => scroller.scrollLeft, { timeout: 3000 }).toBe(200)
+    await frame()
+    expect(index.value).toBe(1)
+    expect(changes).toEqual([])
+    // A person's scroll still counts.
+    scroller.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }))
+    scroller.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch' }))
+    scroller.scrollTo({ left: 400 })
+    await expect.poll(() => index.value, { timeout: 3000 }).toBe(2)
+    expect(changes).toEqual([[2, 1, { reason: 'user' }]])
+  })
+
+  it('marks its own smooth scroll', async () => {
+    const { isOwnScroll, source, snapTo, index } = row()
+    expect(isOwnScroll()).toBe(false)
+    snapTo(3)
+    expect(isOwnScroll()).toBe(true)
+    expect(source()).toBe('engine')
+    await expect.poll(() => index.value, { timeout: 3000 }).toBe(3)
+    expect(isOwnScroll()).toBe(false)
+    expect(source()).toBe(null)
+  })
+
+  it('reports the target a scroll is heading for (scrollsnapchanging)', () => {
+    const pending: number[] = []
+    const { scroller, targets } = row({ onPending: (index) => pending.push(index) })
+    if (!('onscrollsnapchanging' in scroller)) return
+    const event = new Event('scrollsnapchanging')
+    Object.defineProperty(event, 'snapTargetInline', { value: targets[2] })
+    Object.defineProperty(event, 'snapTargetBlock', { value: null })
+    scroller.dispatchEvent(event)
+    scroller.dispatchEvent(event)
+    expect(pending).toEqual([2])
+  })
+})
+
+describe('useSnapEngine: glides and layout positions', () => {
+  it('glides with snapping off, past `scroll-snap-stop: always`', async () => {
+    css(`.stop > div { scroll-snap-stop: always; }`)
+    const calls: boolean[] = []
+    let scroller!: HTMLElement
+    const engine = row({
+      setSnapping: (on) => {
+        calls.push(on)
+        scroller.classList.toggle('free', !on)
+      },
+    })
+    scroller = engine.scroller
+    scroller.classList.add('stop')
+    expect(engine.snapTo(3, { velocity: 0.5 })).toBe(3)
+    expect(calls).toEqual([false])
+    expect(scroller.classList.contains('free')).toBe(true)
+    await expect.poll(() => engine.index.value, { timeout: 3000 }).toBe(3)
+    expect(scroller.scrollLeft).toBe(600)
+    expect(calls).toEqual([false, true])
+    expect(engine.changes).toEqual([[3, 0, { reason: 'engine' }]])
+  })
+
+  it('stops a glide when a person takes over', async () => {
+    let scroller!: HTMLElement
+    const engine = row({ setSnapping: (on) => scroller.classList.toggle('free', !on) })
+    scroller = engine.scroller
+    engine.snapTo(3, { glide: true })
+    await frame()
+    await frame()
+    scroller.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+    expect(scroller.classList.contains('free')).toBe(false)
+    expect(engine.isOwnScroll()).toBe(false)
+  })
+
+  it('reads positions from layout, ignoring transforms, with `measure: layout`', () => {
+    css(`.snap > div:nth-child(2) { transform: translateX(37px) scale(0.8); }`)
+    const rendered = row()
+    const layout = row({ measure: 'layout' })
+    expect(layout.positions()).toEqual([0, 200, 400, 600])
+    expect(rendered.positions()[1]).not.toBe(200)
+  })
+
+  it('handles right-to-left rows in layout mode', () => {
+    css(`.rtl { direction: rtl; }`)
+    const engine = row({ measure: 'layout' })
+    engine.scroller.classList.add('rtl')
+    expect(engine.positions()).toEqual([0, -200, -400, -600])
+    engine.snapTo(2, { instant: true })
+    expect(engine.scroller.scrollLeft).toBe(-400)
   })
 })

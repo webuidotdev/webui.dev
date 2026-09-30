@@ -161,6 +161,8 @@ export function useListbox<T>(options: ListboxOptions<T>) {
   const bindActiveDescendant = (target: MaybeRefOrGetter<Element | null | undefined>) => {
     // explicit: no option highlighted yet
     let previous: Element | undefined
+    // explicit: the element that carries aria-activedescendant, once there is one
+    let owner: Element | undefined
     return watchEffect(
       () => {
         const host = toValue(target)
@@ -168,6 +170,9 @@ export function useListbox<T>(options: ListboxOptions<T>) {
         const option = item instanceof Element ? item : undefined
         if (previous && previous !== option) previous.removeAttribute('data-highlighted')
         previous = option
+        // The target changed (or went away): the old one must not keep pointing at an option.
+        if (owner && owner !== host) owner.removeAttribute('aria-activedescendant')
+        owner = host ?? undefined
         if (!host) return
         if (!option) return host.removeAttribute('aria-activedescendant')
         if (!option.id) option.id = idBase ? `${idBase}-option-${++optionCount}` : `ui-option-${++optionCount}`

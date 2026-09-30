@@ -1,0 +1,39 @@
+/*
+  Document mechanics of <pop-over>, adopted once per document inside @layer ui.mechanics. They
+  cover what must beat the design system's base `[popover]` look (a padded, bordered surface) for
+  the sheet presentation to work: the host becomes a transparent full-viewport scroll-snap
+  container, and your panel is the only surface. Unlayered author CSS still wins.
+*/
+:where(pop-over:state(sheet)) {
+  position-area: none;
+  position-try-fallbacks: none;
+  inset: 0;
+  inline-size: auto;
+  block-size: auto;
+  min-inline-size: 0;
+  min-block-size: 0;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  opacity: 1;
+  scale: none;
+  translate: none;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  -webkit-tap-highlight-color: transparent;
+  /* Progress from closed (0) to open (1), for effects that follow the drag. */
+  scroll-timeline: --pop-over-sheet block;
+}
+
+/* A mouse drag writes the scroll position 1:1; snapping would fight every write. */
+:where(pop-over:state(sheet):state(dragging)) {
+  scroll-snap-type: none;
+}

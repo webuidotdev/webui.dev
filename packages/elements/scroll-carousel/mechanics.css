@@ -1,0 +1,38 @@
+/*
+  Shadow-root mechanics of <scroll-carousel>: the host is the scroll-snap container and every
+  slotted element a snap target. Slide layout (grid columns, peeking, gaps) belongs to the author
+  and the skin. No colors, shadows, fonts, radii or spacing here; outer styles beat :host rules.
+*/
+:host {
+  display: block;
+  /* A containing block for the slides' offsets: the scroll-driven fallback measures from it. */
+  position: relative;
+  /* The row of slides scrolls: its width never widens the layout around it (grid blowout). */
+  contain: inline-size;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+}
+
+/* The controls are the visible way through; the scrollbar only competes with them. */
+:host(:state(controls)) {
+  scrollbar-width: none;
+}
+
+/* A mouse drag writes scrollLeft on every move: with snapping on, the browser would re-snap
+   each write. The release snaps by itself, then the state clears. */
+:host(:state(dragging)) {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+::slotted(*) {
+  scroll-snap-align: start;
+}
+
+:host([snap-align="center"]) ::slotted(*) {
+  scroll-snap-align: center;
+}

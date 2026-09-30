@@ -1,9 +1,12 @@
 <script setup lang="ts">
 // ::api{tag="sheet-view"} — the element's API from the Custom Elements Manifest
 // (tooling/generated/custom-elements.json, written by `pnpm manifest` from each schema.ts).
+// Descriptions show wherever the manifest has them (a schema can describe commands, states and
+// timelines too); a table whose entries have none drops its Description column.
 interface Entry {
   name: string
   description?: string
+  summary?: string
   type?: { text?: string }
   default?: string
   attribute?: string
@@ -12,7 +15,7 @@ interface Entry {
   readonly?: boolean
   kind?: string
   static?: boolean
-  parameters?: { name: string; type?: { text?: string } }[]
+  parameters?: { name: string; type?: { text?: string }; optional?: boolean; rest?: boolean }[]
   return?: { type?: { text?: string } }
 }
 
@@ -55,7 +58,11 @@ const properties = computed(() => {
 })
 const methods = computed(() => (element.value?.members ?? []).filter((member) => member.kind === 'method' && !member.static))
 const signature = (method: Entry) =>
-  `${method.name}(${(method.parameters ?? []).map((parameter) => `${parameter.name}${parameter.type?.text ? `: ${parameter.type.text}` : ''}`).join(', ')})${method.return?.type?.text ? `: ${method.return.type.text}` : ''}`
+  `${method.name}(${(method.parameters ?? []).map((parameter) => `${parameter.rest ? '...' : ''}${parameter.name}${parameter.optional ? '?' : ''}${parameter.type?.text ? `: ${parameter.type.text}` : ''}`).join(', ')})${method.return?.type?.text ? `: ${method.return.type.text}` : ''}`
+
+/** An entry's description: the manifest's `description`, else its `summary`. */
+const describe = (entry: Entry) => (entry.description ?? entry.summary ?? '').trim()
+const described = (entries: Entry[]) => entries.some((entry) => describe(entry) !== '')
 
 const lists = computed(() => {
   const declaration = element.value
@@ -68,7 +75,9 @@ const lists = computed(() => {
     { id: 'css-variables', title: 'CSS variables', entries: declaration.cssProperties ?? [], format: (entry: Entry) => entry.name, type: false },
     { id: 'timelines', title: 'Timelines', entries: declaration.timelines ?? [], format: (entry: Entry) => entry.name, type: false },
     { id: 'slots', title: 'Slots', entries: declaration.slots ?? [], format: (entry: Entry) => (entry.name ? `slot="${entry.name}"` : 'default'), type: false },
-  ].filter((list) => list.entries.length)
+  ]
+    .filter((list) => list.entries.length)
+    .map((list) => ({ ...list, described: described(list.entries) }))
 })
 </script>
 
@@ -100,7 +109,7 @@ const lists = computed(() => {
                 <th scope="col">Attribute</th>
                 <th scope="col">Type</th>
                 <th scope="col">Default</th>
-                <th scope="col">Description</th>
+                <th v-if="described(properties)" scope="col">Description</th>
               </tr>
             </thead>
             <tbody>
@@ -113,7 +122,7 @@ const lists = computed(() => {
                 </td>
                 <td><code class="reference-type">{{ entry.type?.text ?? 'string' }}</code></td>
                 <td><code v-if="entry.default">{{ entry.default }}</code><span v-else>—</span></td>
-                <td>{{ entry.description }}</td>
+                <td v-if="described(properties)" class="reference-description">{{ describe(entry) }}</td>
               </tr>
             </tbody>
           </table>
@@ -127,13 +136,13 @@ const lists = computed(() => {
             <thead>
               <tr>
                 <th scope="col">Method</th>
-                <th scope="col">Description</th>
+                <th v-if="described(methods)" scope="col">Description</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="method in methods" :key="method.name">
                 <th scope="row"><code>{{ signature(method) }}</code></th>
-                <td>{{ method.description }}</td>
+                <td v-if="described(methods)" class="reference-description">{{ describe(method) }}</td>
               </tr>
             </tbody>
           </table>
@@ -148,14 +157,14 @@ const lists = computed(() => {
               <tr>
                 <th scope="col">Name</th>
                 <th v-if="list.type" scope="col">Type</th>
-                <th scope="col">Description</th>
+                <th v-if="list.described" scope="col">Description</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="entry in list.entries" :key="entry.name">
                 <th scope="row"><code>{{ list.format(entry) }}</code></th>
                 <td v-if="list.type"><code class="reference-type">{{ entry.type?.text ?? 'Event' }}</code></td>
-                <td>{{ entry.description }}</td>
+                <td v-if="list.described" class="reference-description">{{ describe(entry) }}</td>
               </tr>
             </tbody>
           </table>

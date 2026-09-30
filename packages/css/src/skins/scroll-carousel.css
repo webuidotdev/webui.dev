@@ -1,0 +1,504 @@
+/*
+  The default look of <scroll-carousel>: rounded slides in a snapping row (peeking through
+  --slide-size and an inset), round arrows on a raised material, dot markers that stretch into a
+  pill for the active slide, thumbnail markers, the native ::scroll-button and ::scroll-marker
+  controls (native-controls), and an optional scale effect bound to each slide's view timeline.
+*/
+@layer ui.skins {
+  /* ------------------------------------------------------------ component tokens
+     Set a token on the carousel, or its -override on any ancestor. --slide-size is read with a
+     fallback and never declared here, so it can be set on the carousel or any ancestor too. */
+  :where(scroll-carousel) {
+    --scroll-carousel-gap: var(--scroll-carousel-gap-override, var(--space-3));
+    --scroll-carousel-inset: var(--scroll-carousel-inset-override, 0px);
+    --scroll-carousel-bleed: var(--scroll-carousel-bleed-override, var(--space-1));
+    --scroll-carousel-radius: var(--scroll-carousel-radius-override, var(--radius-2xl));
+
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: var(--slide-size, 100%);
+    gap: var(--scroll-carousel-gap);
+    /* A scroller clips both axes: the bleed keeps the slides' shadows and rings in view. */
+    padding-block: var(--scroll-carousel-bleed);
+    padding-inline: var(--scroll-carousel-inset);
+    scroll-padding-inline: var(--scroll-carousel-inset);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Centered slides: the padding makes room to center the first and last slide, and with it the
+     slides take --slide-size (of the carousel's container) exactly. */
+  :where(scroll-carousel[snap-align="center"]) {
+    grid-auto-columns: 100%;
+    padding-inline: calc((100% - var(--slide-size, 100%)) / 2);
+    scroll-padding-inline: 0;
+  }
+
+  /* ------------------------------------------------------------ before definition
+     The same row as a plain CSS scroll-snap carousel, so nothing shifts when behavior arrives and
+     it still scrolls without script. Until behavior mounts the scrollbar stays hidden, as it is
+     once controls exist (the common case), so the row keeps its height. */
+  :where(scroll-carousel:not(:defined)) {
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+  }
+
+  :where(scroll-carousel:not(:defined)) > * {
+    scroll-snap-align: start;
+  }
+
+  :where(scroll-carousel[snap-align="center"]:not(:defined)) > * {
+    scroll-snap-align: center;
+  }
+
+  :where(scroll-carousel:not(:state(at-start), :state(at-end), :state(overflow))) {
+    scrollbar-width: none;
+  }
+
+  /* ------------------------------------------------------------ slides */
+  :where(scroll-carousel) > * {
+    min-inline-size: 0;
+    /* Slides sit side by side: the base's flow space between adjacent blocks doesn't apply. */
+    margin: 0;
+    /* A page per swipe: flicks and fast drags stop at the next slide. */
+    scroll-snap-stop: always;
+    border-radius: var(--scroll-carousel-radius);
+    overflow: clip;
+  }
+
+  /* Photos, video and artwork fill their slide (the base draws the photos' hairline). */
+  :where(scroll-carousel) > :where(img, video, svg[role="img"]),
+  :where(scroll-carousel) > :where(picture, figure) > :where(img, video, svg[role="img"]),
+  :where(scroll-carousel) > :where(figure) > :where(picture) > :where(img) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  /* A figure keeps its caption under the photo: the photo is the rounded surface. */
+  :where(scroll-carousel) > :where(figure) {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: var(--space-2);
+    border-radius: 0;
+    overflow: visible;
+  }
+
+  :where(scroll-carousel) > :where(figure) > :where(img, video, picture, svg[role="img"]) {
+    border-radius: var(--scroll-carousel-radius);
+    overflow: clip;
+  }
+
+  :where(scroll-carousel) > :where(figure) > :where(figcaption) {
+    padding-inline: var(--space-1);
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+    text-wrap: pretty;
+  }
+
+  /* ------------------------------------------------------------ the scroller */
+
+  /* The keyboard ring follows the slides' corners. */
+  :where(scroll-carousel:focus-visible) {
+    border-radius: var(--scroll-carousel-radius);
+  }
+
+  /* A mouse can drag the row: show it where a mouse is the pointer and there is somewhere to go. */
+  @media (hover: hover) and (pointer: fine) {
+    :where(scroll-carousel:state(overflow)) {
+      cursor: grab;
+    }
+  }
+
+  :where(scroll-carousel:state(dragging)) {
+    cursor: grabbing;
+  }
+
+  /* ------------------------------------------------------------ arrows and pause
+     Invokers are yours, anywhere on the page. --prev, --next and --go are verbs other elements
+     share, so only the controls a carousel manages (it writes their aria-controls) are styled here,
+     and only icon buttons (an svg child and an aria-label or aria-labelledby) become round buttons
+     on the raised material; a "Next" button with text keeps the base button look. They read over
+     photos and over the page, and turn to glass in the glass theme. */
+  :where(button[command="--prev"][aria-controls], button[command="--next"][aria-controls], button[command="--toggle-autoplay"][aria-controls]):where(:is([aria-label], [aria-labelledby]):has(> svg)) {
+    --scroll-carousel-control-size: var(--scroll-carousel-control-size-override, var(--control-height-md));
+    --button-height: var(--scroll-carousel-control-size);
+    flex: none;
+    inline-size: var(--scroll-carousel-control-size);
+    block-size: var(--scroll-carousel-control-size);
+    padding: 0;
+    border-radius: var(--radius-full);
+    background-color: var(--material-raised);
+    backdrop-filter: blur(var(--material-blur)) saturate(var(--material-saturate));
+    box-shadow: var(--material-edge), var(--shadow-2), var(--shadow-border);
+    color: var(--color-text-primary);
+  }
+
+  :where(button[command="--prev"][aria-controls], button[command="--next"][aria-controls], button[command="--toggle-autoplay"][aria-controls]):where(:is([aria-label], [aria-labelledby]):has(> svg)) > :where(svg) {
+    inline-size: 1.25em;
+    block-size: 1.25em;
+  }
+
+  /* Arrows point the way the slides move: mirrored right to left. */
+  :where(button[command="--prev"][aria-controls], button[command="--next"][aria-controls]):where(:is([aria-label], [aria-labelledby]):has(> svg)):dir(rtl) > :where(svg) {
+    scale: -1 1;
+  }
+
+  @media (hover: hover) {
+    :where(button[command="--prev"][aria-controls], button[command="--next"][aria-controls], button[command="--toggle-autoplay"][aria-controls]):where(:is([aria-label], [aria-labelledby]):has(> svg)):where(:hover:not([aria-disabled="true"])) {
+      background-color: color-mix(in oklab, var(--material-raised), var(--color-text-primary) 5%);
+      box-shadow: var(--material-edge), var(--shadow-3), var(--shadow-border-hover);
+    }
+  }
+
+  :where(button[command="--prev"][aria-controls], button[command="--next"][aria-controls], button[command="--toggle-autoplay"][aria-controls]):where(:is([aria-label], [aria-labelledby]):has(> svg)):where(:active:not([aria-disabled="true"])) {
+    background-color: color-mix(in oklab, var(--material-raised), var(--color-text-primary) 9%);
+  }
+
+  /* Over a photo the ring alone can vanish into the art: an opaque halo of the button's own
+     surface runs under and around it, so the ring always sits on a known color. */
+  :where(button[command="--prev"][aria-controls], button[command="--next"][aria-controls], button[command="--toggle-autoplay"][aria-controls]):where(:is([aria-label], [aria-labelledby]):has(> svg)):focus-visible {
+    box-shadow:
+      0 0 0 calc(var(--focus-ring-offset) + var(--focus-ring-width) * 2) var(--color-bg-raised),
+      var(--shadow-2);
+  }
+
+  /* At an edge the arrow stays in place and focusable, only fainter. */
+  :where(button[command="--prev"][aria-controls], button[command="--next"][aria-controls]):where(:is([aria-label], [aria-labelledby]):has(> svg))[aria-disabled="true"] {
+    box-shadow: var(--shadow-border);
+    cursor: default;
+  }
+
+  /* ------------------------------------------------------------ markers
+     A --go button with a data-index is a marker: a 24px target with an 8px dot; the active one
+     stretches into a pill across its own box, so the row never shifts. Its text stays for screen
+     readers only. A resting dot is 50% of the text color, about 3:1 on the page (WCAG 1.4.11). */
+  :where(button[command="--go"][data-index][aria-controls]) {
+    --scroll-carousel-marker-size: var(--scroll-carousel-marker-size-override, 0.5rem);
+    --button-height: var(--target-min);
+    position: relative;
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--target-min);
+    block-size: var(--target-min);
+    padding: 0;
+    /* No edge: forced colors would paint the base button's transparent border around each dot. */
+    border: 0;
+    border-radius: var(--radius-full);
+    background: none;
+    box-shadow: none;
+    color: transparent;
+    font-size: 0;
+  }
+
+  /* Centered on its own: the marker's hidden text would otherwise take a grid row of its own. */
+  :where(button[command="--go"][data-index][aria-controls])::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    inline-size: var(--scroll-carousel-marker-size);
+    block-size: var(--scroll-carousel-marker-size);
+    border-radius: var(--radius-full);
+    background-color: var(--color-text-primary);
+    opacity: 0.5;
+    transition: opacity var(--duration-hover) ease;
+  }
+
+  :where(button[command="--go"][data-index][aria-controls][aria-current="true"])::before {
+    inline-size: calc(var(--scroll-carousel-marker-size) * 3);
+    opacity: 1;
+  }
+
+  @media (hover: hover) {
+    :where(button[command="--go"][data-index][aria-controls]:not([aria-current="true"]):hover)::before {
+      opacity: 0.75;
+    }
+
+    :where(button[command="--go"][data-index][aria-controls]:hover) {
+      background: none;
+      box-shadow: none;
+    }
+  }
+
+  :where(button[command="--go"][data-index][aria-controls]:active) {
+    background: none;
+  }
+
+  /* Touch: a 44px-tall target without overlapping the markers beside it. */
+  @media (pointer: coarse) {
+    :where(button[command="--go"][data-index][aria-controls])::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      inset-block: calc((var(--target-touch) - var(--target-min)) / -2);
+    }
+  }
+
+  /* Thumbnails: a marker with an image (or an svg with role img) is a small photo, framed while it
+     is the active one. */
+  :where(button[command="--go"][data-index][aria-controls]:has(> img, > picture, > svg[role="img"])) {
+    --scroll-carousel-thumbnail-size: var(--scroll-carousel-thumbnail-size-override, 3.5rem);
+    --button-height: var(--scroll-carousel-thumbnail-size);
+    inline-size: var(--scroll-carousel-thumbnail-size);
+    block-size: var(--scroll-carousel-thumbnail-size);
+    padding: 3px;
+    border: 2px solid transparent;
+    border-radius: var(--radius-lg);
+    opacity: 0.72;
+    transition:
+      opacity var(--duration-hover) ease,
+      border-color var(--duration-hover) ease,
+      scale var(--duration-press) var(--ease-out);
+  }
+
+  :where(button[command="--go"][data-index][aria-controls]:has(> img, > picture, > svg[role="img"]))::before {
+    content: none;
+  }
+
+  :where(button[command="--go"][data-index][aria-controls]:has(> img, > picture, > svg[role="img"])) > :where(img, picture, svg) {
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: calc(var(--radius-lg) - 5px);
+    object-fit: cover;
+  }
+
+  :where(button[command="--go"][data-index][aria-controls][aria-current="true"]:has(> img, > picture, > svg[role="img"])) {
+    border-color: var(--color-text-primary);
+    opacity: 1;
+  }
+
+  @media (hover: hover) {
+    :where(button[command="--go"][data-index][aria-controls]:not([aria-current="true"]):has(> img, > picture, > svg[role="img"]):hover) {
+      opacity: 1;
+    }
+  }
+
+  /* ------------------------------------------------------------ native controls (Soon)
+     native-controls lets the browser draw the arrows and markers where it can
+     (::scroll-button and ::scroll-marker, Chromium): the element then leaves invokers alone.
+     Labels come from label-prev and label-next, in English otherwise. Chromium generates no
+     ::scroll-marker-group for a carousel whose parent is a flex container (checked in Chrome 154):
+     give it a block or grid parent. */
+  @supports selector(::scroll-button(*)) {
+    :where(scroll-carousel[native-controls]) {
+      anchor-name: --scroll-carousel;
+      anchor-scope: --scroll-carousel;
+      scroll-marker-group: after;
+    }
+
+    /* Over the carousel's edges: the anchor's own cell, aligned to each button's side. */
+    :where(scroll-carousel[native-controls])::scroll-button(*) {
+      position: fixed;
+      position-anchor: --scroll-carousel;
+      position-area: center;
+      align-self: center;
+      inline-size: var(--control-height-md);
+      block-size: var(--control-height-md);
+      margin: var(--space-3);
+      border: 1px solid transparent;
+      border-radius: var(--radius-full);
+      background-color: var(--material-raised);
+      backdrop-filter: blur(var(--material-blur)) saturate(var(--material-saturate));
+      box-shadow: var(--material-edge), var(--shadow-2), var(--shadow-border);
+      color: var(--color-text-primary);
+      font-size: var(--text-title);
+      line-height: 1;
+      cursor: pointer;
+      transition:
+        background-color var(--duration-hover) ease,
+        opacity var(--duration-hover) ease,
+        scale var(--duration-press) var(--ease-out);
+    }
+
+    :where(scroll-carousel[native-controls])::scroll-button(inline-start) {
+      content: "‹" / attr(label-prev, "Previous slide");
+      justify-self: self-start;
+    }
+
+    :where(scroll-carousel[native-controls])::scroll-button(inline-end) {
+      content: "›" / attr(label-next, "Next slide");
+      justify-self: self-end;
+    }
+
+    :where(scroll-carousel[native-controls])::scroll-button(*):disabled {
+      opacity: var(--opacity-disabled);
+      box-shadow: var(--shadow-border);
+      cursor: default;
+    }
+
+    :where(scroll-carousel[native-controls])::scroll-button(*):focus-visible {
+      outline: var(--focus-ring-width) solid var(--focus-ring-color);
+      outline-offset: var(--focus-ring-offset);
+    }
+
+    :where(scroll-carousel[native-controls])::scroll-marker-group {
+      display: flex;
+      justify-content: center;
+      padding-block-start: var(--space-3);
+    }
+
+    :where(scroll-carousel[native-controls]) > ::scroll-marker {
+      content: "" / attr(aria-label);
+      inline-size: var(--target-min);
+      block-size: var(--target-min);
+      border-radius: var(--radius-full);
+      background:
+        radial-gradient(circle, var(--color-text-primary) 0 calc(0.25rem - 0.5px), transparent 0.25rem) center / 100% 100% no-repeat;
+      opacity: 0.5;
+      cursor: pointer;
+      transition: opacity var(--duration-hover) ease;
+    }
+
+    :where(scroll-carousel[native-controls]) > ::scroll-marker:target-current {
+      opacity: 1;
+    }
+
+    :where(scroll-carousel[native-controls]) > ::scroll-marker:focus-visible {
+      outline: var(--focus-ring-width) solid var(--focus-ring-color);
+      outline-offset: calc(var(--focus-ring-width) * -1);
+    }
+
+    @media (hover: hover) {
+      :where(scroll-carousel[native-controls])::scroll-button(*):hover:not(:disabled) {
+        background-color: color-mix(in oklab, var(--material-raised), var(--color-text-primary) 5%);
+      }
+
+      :where(scroll-carousel[native-controls]) > ::scroll-marker:hover {
+        opacity: 0.75;
+      }
+    }
+
+    :where(scroll-carousel[native-controls])::scroll-button(*):active:not(:disabled) {
+      scale: var(--press-scale);
+    }
+  }
+
+  /* ------------------------------------------------------------ higher contrast
+     Resting dots at 70%, so the ones that aren't current still stand out clearly. */
+  @media (prefers-contrast: more) {
+    :where(button[command="--go"][data-index][aria-controls]:not([aria-current="true"]))::before {
+      opacity: 0.7;
+    }
+
+    @supports selector(::scroll-marker) {
+      :where(scroll-carousel[native-controls]) > ::scroll-marker {
+        opacity: 0.7;
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------ motion
+     The marker pill stretches on the same curve as a tab indicator; under reduced motion it
+     changes in place and only its opacity fades. Nothing here runs on first paint. */
+  @media (prefers-reduced-motion: no-preference) {
+    :where(button[command="--go"][data-index][aria-controls])::before {
+      transition:
+        inline-size var(--duration-tab) var(--ease-in-out),
+        opacity var(--duration-hover) ease;
+    }
+
+    /* Keyboard-initiated changes don't animate (DESIGN.md): a marker chosen from the keyboard
+       moves the pill at once. */
+    :where(:has(> button[command="--go"][data-index][aria-controls]:focus-visible)) > :where(button[command="--go"][data-index][aria-controls])::before {
+      transition-duration: 0s;
+    }
+  }
+
+  /* Optional slide effect: data-effect="scale" shrinks and dims slides as they leave the middle
+     of the carousel, bound to each slide's view timeline (scrubbed from scroll where timelines
+     are missing). Best with snap-align="center" and peeking slides. Under reduced motion the
+     slides only dim: the dimming shows which slide is current, and it doesn't move anything. */
+  :where(scroll-carousel[data-effect="scale"]:state(overflow)) > * {
+    animation: scroll-carousel-scale linear both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(scroll-carousel[data-effect="scale"]:state(overflow)) > * {
+      animation-name: scroll-carousel-dim;
+    }
+  }
+
+  @supports (animation-timeline: view()) and (animation-range: entry) {
+    :where(scroll-carousel[data-effect="scale"]:state(overflow)) > * {
+      animation-timeline: view(inline);
+    }
+  }
+
+  /* ------------------------------------------------------------ forced colors
+     Shadows and fills vanish: arrows keep their transparent border (painted here), markers draw
+     their dot in CanvasText and the active one in Highlight, thumbnails frame in Highlight. */
+  @media (forced-colors: active) {
+    :where(button[command="--go"][data-index][aria-controls])::before {
+      background-color: CanvasText;
+      forced-color-adjust: none;
+      opacity: 1;
+    }
+
+    :where(button[command="--go"][data-index][aria-controls]:not([aria-current="true"]))::before {
+      background-color: GrayText;
+    }
+
+    :where(button[command="--go"][data-index][aria-controls][aria-current="true"])::before {
+      background-color: Highlight;
+    }
+
+    :where(button[command="--go"][data-index][aria-controls][aria-current="true"]:has(> img, > picture, > svg[role="img"])) {
+      border-color: Highlight;
+    }
+
+    :where(button[command="--prev"][aria-controls], button[command="--next"][aria-controls], button[command="--toggle-autoplay"][aria-controls]):where(:is([aria-label], [aria-labelledby]):has(> svg)) {
+      border-color: ButtonText;
+    }
+
+    :where(button[command="--prev"][aria-controls], button[command="--next"][aria-controls]):where(:is([aria-label], [aria-labelledby]):has(> svg))[aria-disabled="true"] {
+      border-color: GrayText;
+      color: GrayText;
+    }
+
+    @supports selector(::scroll-button(*)) {
+      :where(scroll-carousel[native-controls])::scroll-button(*) {
+        border-color: ButtonText;
+      }
+
+      :where(scroll-carousel[native-controls]) > ::scroll-marker {
+        background: none;
+        border: 2px solid GrayText;
+        forced-color-adjust: none;
+      }
+
+      :where(scroll-carousel[native-controls]) > ::scroll-marker:target-current {
+        border-color: Highlight;
+        background-color: Highlight;
+      }
+    }
+  }
+}
+
+@keyframes scroll-carousel-dim {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes scroll-carousel-scale {
+  0%,
+  100% {
+    scale: 0.88;
+    opacity: 0.55;
+  }
+
+  50% {
+    scale: 1;
+    opacity: 1;
+  }
+}

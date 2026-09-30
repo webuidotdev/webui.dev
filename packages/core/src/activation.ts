@@ -61,8 +61,21 @@ export function cancelIdle(wake: Wake) {
 
 const visibleTargets = new Map<Element, Wake>()
 let visibleObserver: IntersectionObserver | undefined
+let visibleFocus = false
+
+// Focus inside a dormant element wakes it even far from the viewport (a script focus with
+// `preventScroll`, or a skip link): the element must handle the focus it holds.
+function seekFocus(event: Event) {
+  for (const node of event.composedPath()) {
+    if (node instanceof Element) visibleTargets.get(node)?.()
+  }
+}
 
 export function whenVisible(element: Element, wake: Wake) {
+  if (!visibleFocus && typeof document !== 'undefined') {
+    visibleFocus = true
+    document.addEventListener('focusin', seekFocus, { capture: true, passive: true })
+  }
   visibleObserver ??= new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
@@ -87,6 +100,7 @@ export function cancelVisible(element: Element) {
 const interestTargets = new Map<Element, Wake>()
 let interestListening = false
 const INVOKER = '[commandfor],[interestfor],[popovertarget]'
+const INTEREST_EVENTS = ['pointerover', 'pointerdown', 'focusin'] as const
 
 type Invoker = Element & {
   commandForElement?: Element | null
@@ -105,7 +119,9 @@ function wakeTarget(target: Element | null | undefined) {
   if (target) interestTargets.get(target)?.()
 }
 
-// Pointer or focus over a dormant element, or over an invoker that targets one, wakes it.
+// Pointer or focus over a dormant element, or over an invoker that targets one, wakes it. A press
+// counts too: a pointer already resting on an invoker at load sends no pointerover, and the press
+// comes 50 ms or more before its click.
 function seekInterest(event: Event) {
   const path = event.composedPath()
   for (const node of path) {
@@ -123,13 +139,11 @@ export function whenInterested(element: Element, wake: Wake) {
   interestTargets.set(element, wake)
   if (interestListening) return
   interestListening = true
-  document.addEventListener('pointerover', seekInterest, { capture: true, passive: true })
-  document.addEventListener('focusin', seekInterest, { capture: true, passive: true })
+  for (const type of INTEREST_EVENTS) document.addEventListener(type, seekInterest, { capture: true, passive: true })
 }
 
 export function cancelInterest(element: Element) {
   if (!interestTargets.delete(element) || interestTargets.size || !interestListening) return
   interestListening = false
-  document.removeEventListener('pointerover', seekInterest, { capture: true })
-  document.removeEventListener('focusin', seekInterest, { capture: true })
+  for (const type of INTEREST_EVENTS) document.removeEventListener(type, seekInterest, { capture: true })
 }

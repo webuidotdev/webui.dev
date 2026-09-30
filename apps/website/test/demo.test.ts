@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyDemoState, demoDocument, type DemoDocumentOptions } from '#shared/demo'
+import { applyDemoState, demoAssetError, demoDocument, demoRuntime, type DemoDocumentOptions } from '#shared/demo'
 
 const options = (overrides: Partial<DemoDocumentOptions> = {}): DemoDocumentOptions => ({
   title: 'Buttons',
@@ -48,6 +48,35 @@ describe('demoDocument', () => {
 
   it('adds no base without an origin', () => {
     expect(demoDocument(options())).not.toContain('<base')
+  })
+
+  it('centers the stage without taking the centering margins of dialogs and popovers', () => {
+    const html = demoDocument(options({ center: true }))
+    expect(html).toContain(':where(body[data-center] > :not(dialog, [popover])) { margin: 0; }')
+    expect(html).not.toMatch(/body\[data-center\] > \* \{/)
+  })
+
+  it('marks the fit on the root, so a viewport-fit page fills its window', () => {
+    expect(demoDocument(options({ fit: 'viewport' }))).toContain('data-fit="viewport"')
+  })
+})
+
+describe('demoRuntime', () => {
+  it('is a script that parses', () => {
+    expect(() => new Function(demoRuntime)).not.toThrow()
+  })
+
+  it('keeps forms on the page after a submit nobody handled, except dialog forms', () => {
+    expect(demoRuntime).toContain("addEventListener('submit'")
+    expect(demoRuntime).toContain('event.defaultPrevented')
+    expect(demoRuntime).toContain("method === 'dialog'")
+    expect(demoRuntime).toContain('event.preventDefault()')
+    expect(demoRuntime).toContain("setAttribute('role', 'status')")
+  })
+
+  it('reports assets that failed to load to the page around the frame', () => {
+    expect(demoRuntime).toContain(`type: '${demoAssetError}'`)
+    expect(demoRuntime).toContain("addEventListener('unhandledrejection'")
   })
 })
 

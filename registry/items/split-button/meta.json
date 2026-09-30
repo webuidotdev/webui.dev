@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "split-button",
+  "type": "registry:pattern",
+  "title": "Split button",
+  "description": "A primary action attached to a menu of its alternatives, where choosing one makes it the primary action: a button group and dropdown-menu radio items.",
+  "files": [
+    { "path": "split-button.html", "target": "split-button/split-button.html" },
+    { "path": "split-button.css", "target": "split-button/split-button.css" },
+    { "path": "split-button.js", "target": "split-button/split-button.js" }
+  ],
+  "dependencies": ["dropdown-menu"],
+  "categories": ["overlays", "forms"],
+  "docs": "The two buttons share a `.button-group`, so they read as one control with a seam. The main button runs the current action; the arrow button opens a menu of the alternatives as radio items, and the checked one is the current action.\n\nThe optional script keeps them in sync: choosing an item copies its label and `value` onto the main button. Listen for `click` on the main button and read its `value` to run the action. Load it after the markup:\n\n```html\n<script type=\"module\" src=\"/ui/split-button/split-button.js\"></script>\n```\n\nGive the arrow button a name that says what it opens (\"Merge options\"). Pages that support Firefox and Safari without invoker commands also load `webui.dev/polyfills`.",
+  "meta": {
+    "platform": ["popover", "invoker-commands", "anchor-positioning"],
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/",
+    "wave": "W2",
+    "status": "experimental",
+    "demo": "split-button.html"
+  }
+}

@@ -1,0 +1,217 @@
+/*
+  Parallax hero: a full-screen opening scene whose layers drift at different speeds as you
+  scroll past it, while the headline fades and lifts away. <scroll-scene range="exit"> is the
+  hero: its --scene timeline runs from the moment it starts to leave to the moment it's gone, so
+  nothing is offset while the hero is still in place at the top of the page. Each layer is an
+  ordinary CSS animation on that timeline; where scroll-driven animations are missing, the
+  element scrubs the same animations from the scroll position.
+
+    .parallax-hero            the <scroll-scene>: 100svh, clips the drifting layers. It pins the
+                              dark scheme (data-color-scheme), because the scenery is dusk in
+                              either scheme and the text sits on it.
+    .parallax-hero-scenery    the drawing (aria-hidden): sky, sun and three ridges
+    .parallax-hero-content    the headline, lede and action, on the same column as what follows
+    --parallax-hero-depth     how far the farthest layers (the sky and its sun) drift, as a length
+                              of the screen; nearer layers drift a share of it, so they seem to
+                              pass faster. Every layer measures against the same screen height,
+                              so the depth order holds whatever each layer's size.
+*/
+@layer ui.components {
+  .parallax-hero {
+    --parallax-hero-depth: 36svh;
+    position: relative;
+    display: grid;
+    align-content: start;
+    min-block-size: 100svh;
+    overflow: clip;
+    background-color: var(--color-bg-page);
+    color: var(--color-text-primary);
+  }
+
+  /* ------------------------------------------------------------ scenery
+     Layers are larger than the hero by their drift, so no edge ever shows. */
+  .parallax-hero-scenery,
+  .parallax-hero-scenery > * {
+    position: absolute;
+    inset: 0;
+  }
+
+  .parallax-hero-sky {
+    inset-block-end: -20%;
+    background: linear-gradient(
+      to bottom,
+      oklch(from var(--color-accent-solid) 0.26 calc(c * 0.5) h),
+      oklch(from var(--color-accent-solid) 0.42 calc(c * 0.7) calc(h + 40)) 45%,
+      oklch(from var(--color-accent-solid) 0.72 calc(c * 0.7) calc(h + 120)) 78%
+    );
+  }
+
+  .parallax-hero-sun {
+    inset: auto;
+    inset-block-start: 58%;
+    inset-inline-start: 62%;
+    inline-size: 18vmin;
+    aspect-ratio: 1;
+    border-radius: var(--radius-full);
+    background: radial-gradient(circle, oklch(from var(--color-accent-solid) 0.93 calc(c * 0.4) calc(h + 140)), oklch(from var(--color-accent-solid) 0.82 calc(c * 0.6) calc(h + 130)));
+    box-shadow: 0 0 12vmin 4vmin oklch(from var(--color-accent-solid) 0.8 calc(c * 0.6) calc(h + 130) / 0.45);
+  }
+
+  .parallax-hero-far,
+  .parallax-hero-mid,
+  .parallax-hero-near {
+    inset-block: auto -30%;
+    block-size: 80%;
+  }
+
+  .parallax-hero-far {
+    background: oklch(from var(--color-accent-solid) 0.48 calc(c * 0.55) calc(h + 20));
+    clip-path: polygon(0 24%, 12% 10%, 24% 20%, 38% 4%, 52% 18%, 64% 8%, 78% 20%, 90% 9%, 100% 17%, 100% 100%, 0 100%);
+  }
+
+  .parallax-hero-mid {
+    background: oklch(from var(--color-accent-solid) 0.36 calc(c * 0.5) calc(h + 10));
+    clip-path: polygon(0 36%, 16% 26%, 30% 34%, 46% 20%, 60% 32%, 76% 24%, 100% 34%, 100% 100%, 0 100%);
+  }
+
+  .parallax-hero-near {
+    background: oklch(from var(--color-accent-solid) 0.2 calc(c * 0.35) h);
+    clip-path: polygon(0 50%, 20% 42%, 42% 52%, 58% 44%, 80% 54%, 100% 46%, 100% 100%, 0 100%);
+  }
+
+  /* ------------------------------------------------------------ content */
+  /* The same 40rem column as the section that follows, so both share one left edge. */
+  .parallax-hero-content {
+    position: relative;
+    display: grid;
+    gap: var(--space-3);
+    justify-items: start;
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: 40rem;
+    margin-inline: auto;
+    padding: max(var(--space-9), env(safe-area-inset-top, 0px) + var(--space-8)) max(var(--space-5), env(safe-area-inset-right, 0px)) var(--space-6) max(var(--space-5), env(safe-area-inset-left, 0px));
+  }
+
+  .parallax-hero-content > * {
+    margin: 0;
+  }
+
+  .parallax-hero-eyebrow {
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+  }
+
+  .parallax-hero h1 {
+    font-size: clamp(var(--text-display), 8vw, var(--text-4xl));
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+  }
+
+  .parallax-hero-lede {
+    max-inline-size: 32ch;
+    color: var(--color-text-secondary);
+    text-wrap: pretty;
+  }
+
+  .parallax-hero-action {
+    margin-block-start: var(--space-2);
+  }
+
+  /* ------------------------------------------------------------ what follows */
+  .parallax-hero-after {
+    display: grid;
+    gap: var(--space-4);
+    box-sizing: border-box;
+    max-inline-size: 40rem;
+    margin-inline: auto;
+    padding: var(--space-7) max(var(--space-5), env(safe-area-inset-right, 0px)) var(--space-9) max(var(--space-5), env(safe-area-inset-left, 0px));
+  }
+
+  .parallax-hero-after h2 {
+    margin: 0;
+    font-size: var(--text-title);
+  }
+
+  .parallax-hero-after ul {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .parallax-hero-after li {
+    display: grid;
+    gap: var(--space-1);
+    padding-block: var(--space-4);
+    border-block-end: 1px solid var(--color-border-separator);
+  }
+
+  .parallax-hero-after li span {
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+  }
+
+  /* ------------------------------------------------------------ motion
+     Linear: the layers follow the finger exactly. Farther layers drift further down while the
+     page moves up, so they seem to move slower. The sun belongs to the sky and moves with it.
+     Each line of the headline block fades and lifts on its own view timeline, as it crosses the
+     top of the screen, so nothing is faded while it can still be read. Linear too: an exit
+     follows the element leaving. Reduced motion stills the layers and keeps the fade. */
+  @media (prefers-reduced-motion: no-preference) {
+    .parallax-hero-sky,
+    .parallax-hero-sun,
+    .parallax-hero-far,
+    .parallax-hero-mid,
+    .parallax-hero-near {
+      animation: parallax-hero-drift linear both;
+      animation-timeline: --scene;
+      animation-range: exit;
+    }
+
+    .parallax-hero-sky,
+    .parallax-hero-sun { --parallax-hero-drift: var(--parallax-hero-depth); }
+    .parallax-hero-far { --parallax-hero-drift: calc(var(--parallax-hero-depth) * 0.6); }
+    .parallax-hero-mid { --parallax-hero-drift: calc(var(--parallax-hero-depth) * 0.35); }
+    .parallax-hero-near { --parallax-hero-drift: calc(var(--parallax-hero-depth) * 0.12); }
+  }
+
+  /* The custom properties repeat the timeline and range where they don't parse (the element
+     reads them there). */
+  .parallax-hero-content > * {
+    --animation-timeline: view();
+    --animation-range: exit-crossing;
+    animation: parallax-hero-fade linear both;
+    animation-timeline: view();
+    animation-range: exit-crossing;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .parallax-hero-content > * {
+      animation-name: parallax-hero-leave;
+    }
+  }
+}
+
+@keyframes parallax-hero-drift {
+  to {
+    translate: 0 var(--parallax-hero-drift);
+  }
+}
+
+@keyframes parallax-hero-leave {
+  to {
+    opacity: 0;
+    translate: 0 calc(var(--space-5) * -1);
+  }
+}
+
+@keyframes parallax-hero-fade {
+  to {
+    opacity: 0;
+  }
+}

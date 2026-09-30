@@ -1,0 +1,239 @@
+<!--
+  Playground page for <scroll-area>: an HTML fragment, not a full document.
+  apps/playground wraps it in a page shell that loads the CSS and this folder's define.ts
+  from source, and adds toolbar toggles (theme, direction, no CSS, polyfills).
+  Playwright e2e tests open this page at /elements/scroll-area/.
+  The style element below is demo layout only (sizes, cards, bubbles); the fades, scrollbars
+  and focus ring come from the skin.
+-->
+<style>
+  .demo-page { display: grid; gap: var(--space-8); max-inline-size: 60rem; margin-inline: auto; padding: var(--space-5); }
+  .demo-page > section { display: grid; gap: var(--space-3); min-inline-size: 0; }
+  .demo-page h2 { margin: 0; }
+  .demo-note { margin: 0; color: var(--color-text-secondary); font-size: var(--text-caption); }
+  .demo-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--space-4); }
+
+  /* The frame carries the surface: the area's mask fades everything it paints. */
+  .frame { overflow: hidden; border-radius: var(--radius-xl); background: var(--color-bg-surface); box-shadow: var(--shadow-border); }
+
+  /* Activity feed */
+  .feed { block-size: 18rem; padding-inline: var(--space-4); }
+  .feed ol { margin: 0; padding: var(--space-2) 0; list-style: none; }
+  .feed li { display: grid; grid-template-columns: auto 1fr; gap: var(--space-3); align-items: center; padding-block: var(--space-3); border-block-end: 1px solid var(--color-border-separator); }
+  .feed li:last-child { border-block-end: 0; }
+  .feed p { margin: 0; font-size: var(--text-control); line-height: var(--leading-snug); }
+  .feed time { color: var(--color-text-secondary); font-size: var(--text-caption); }
+
+  /* Shelf */
+  .shelf-row { padding: var(--space-2) var(--space-5) var(--space-3); scroll-snap-type: x mandatory; --scroll-fade-size-override: var(--space-5); --scroll-area-peek-override: var(--space-5); }
+  .shelf-row ul { display: flex; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+  .shelf-row li { flex: none; inline-size: 10rem; scroll-snap-align: start; }
+  .shelf-row a { display: grid; gap: var(--space-1); color: var(--color-text-primary); text-decoration: none; font-size: var(--text-control); font-weight: var(--weight-medium); }
+  .shelf-art { aspect-ratio: 1; border-radius: var(--radius-lg); background: linear-gradient(150deg, oklch(from var(--color-accent-solid) 0.78 calc(c * 0.6) calc(h + var(--hue, 0))), oklch(from var(--color-accent-solid) 0.5 c calc(h + var(--hue, 0) + 30))); }
+  .shelf-row li:nth-child(3n + 2) { --hue: 70; }
+  .shelf-row li:nth-child(3n) { --hue: 150; }
+
+  /* Chat */
+  .chat { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; block-size: 26rem; }
+  .chat header, .chat footer { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-3) var(--space-4); }
+  .chat header { border-block-end: 1px solid var(--color-border-separator); }
+  .chat header strong { font-size: var(--text-control); }
+  .chat-log { padding: var(--space-4); }
+  .chat-log > p { max-inline-size: 80%; margin: 0 0 var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius-lg); background: var(--color-bg-sunken); font-size: var(--text-control); line-height: var(--leading-snug); text-wrap: pretty; }
+  .chat-log > p[data-from="me"] { margin-inline-start: auto; background: var(--color-accent-solid); color: var(--color-text-on-accent); }
+  .chat-body { position: relative; display: grid; min-block-size: 0; }
+  .chat-body > scroll-area { grid-area: 1 / 1; }
+  .chat-jump { grid-area: 1 / 1; align-self: end; justify-self: center; z-index: 1; margin-block-end: var(--space-3); border-radius: var(--radius-full); box-shadow: var(--shadow-3), var(--shadow-border); }
+  .chat-body:not(:has(> scroll-area:state(detached))) > .chat-jump { visibility: hidden; opacity: 0; }
+
+  /* Minimizing header */
+  .reader { display: grid; block-size: 22rem; }
+  .reader > * { grid-area: 1 / 1; }
+  .reader-bar { align-self: start; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: var(--space-3) var(--space-4); background: var(--material-glass); backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)); box-shadow: var(--glass-edge); transition: translate var(--duration-menu) var(--ease-out); }
+  /* Back when keyboard focus reaches it; lets taps through while away. */
+  .reader:has(> scroll-area:state(direction-down):not(:state(at-end))) > .reader-bar:not(:has(:focus-visible)) { translate: 0 -100%; pointer-events: none; }
+  .reader > scroll-area { padding: 4rem var(--space-5) var(--space-5); }
+  .reader p { max-inline-size: 60ch; text-wrap: pretty; }
+
+  /* Reading progress */
+  .progress { position: sticky; inset-block-start: 0; z-index: 1; block-size: 3px; margin-inline: calc(var(--space-5) * -1); background: var(--color-accent-solid); transform-origin: 0 50%; scale: 0 1; animation: scroll-area-demo-progress linear both; animation-timeline: --scroll; --animation-timeline: --scroll; }
+  .progress:dir(rtl) { transform-origin: 100% 50%; }
+  @keyframes scroll-area-demo-progress { to { scale: 1 1; } }
+
+  /* Both axes */
+  .sheet { block-size: 16rem; }
+  .sheet table { border-collapse: collapse; font-size: var(--text-control); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sheet th, .sheet td { padding: var(--space-2) var(--space-4); border-block-end: 1px solid var(--color-border-separator); text-align: start; }
+  .sheet thead th { position: sticky; inset-block-start: 0; background: var(--color-bg-surface); }
+
+  /* State readout */
+  .states { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+  .states li { padding: 0 var(--space-2); border-radius: var(--radius-full); background: var(--color-bg-sunken); color: var(--color-text-secondary); font-family: var(--font-mono); font-size: var(--text-caption); }
+  .states li[data-on] { background: var(--color-bg-selected); color: var(--color-accent-text); }
+</style>
+
+<div class="demo-page">
+  <h1>Scroll area</h1>
+
+  <section aria-labelledby="feed-heading">
+    <h2 id="feed-heading">Vertical list with fades</h2>
+    <p class="demo-note">The edges fade only where there is more to scroll. Nothing inside takes focus, so the area does: press Tab, then the arrow keys.</p>
+    <div class="frame">
+      <scroll-area id="feed" class="feed" aria-labelledby="feed-heading" data-states>
+        <ol>
+          <li><span class="avatar" aria-hidden="true">GH</span><p>Grace Hopper merged <strong>Compiler notes</strong><br><time>2 minutes ago</time></p></li>
+          <li><span class="avatar" aria-hidden="true">AL</span><p>Ada Lovelace commented on <strong>Engine plans</strong><br><time>12 minutes ago</time></p></li>
+          <li><span class="avatar" aria-hidden="true">KJ</span><p>Katherine Johnson approved <strong>Trajectory review</strong><br><time>1 hour ago</time></p></li>
+          <li><span class="avatar" aria-hidden="true">AT</span><p>Alan Turing opened <strong>Halting problem</strong><br><time>3 hours ago</time></p></li>
+          <li><span class="avatar" aria-hidden="true">MH</span><p>Margaret Hamilton pushed <strong>Guidance fixes</strong><br><time>Yesterday</time></p></li>
+          <li><span class="avatar" aria-hidden="true">DR</span><p>Dennis Ritchie released <strong>Version 7</strong><br><time>Yesterday</time></p></li>
+          <li><span class="avatar" aria-hidden="true">BL</span><p>Barbara Liskov renamed <strong>Substitution</strong><br><time>2 days ago</time></p></li>
+          <li><span class="avatar" aria-hidden="true">LT</span><p>Linus Torvalds tagged <strong>v0.01</strong><br><time>Last week</time></p></li>
+        </ol>
+      </scroll-area>
+    </div>
+    <ul class="states" data-for="feed" aria-label="States of the feed"></ul>
+  </section>
+
+  <section aria-labelledby="shelf-heading">
+    <h2 id="shelf-heading">Horizontal shelf with peeking cards</h2>
+    <div class="frame">
+      <scroll-area id="shelf" class="shelf-row" axis="x" aria-labelledby="shelf-heading">
+        <ul role="list">
+          <li><a href="#1"><span class="shelf-art"></span>Night Drive</a></li>
+          <li><a href="#2"><span class="shelf-art"></span>Paper Moons</a></li>
+          <li><a href="#3"><span class="shelf-art"></span>Low Tide</a></li>
+          <li><a href="#4"><span class="shelf-art"></span>Golden Hour</a></li>
+          <li><a href="#5"><span class="shelf-art"></span>Red Shift</a></li>
+          <li><a href="#6"><span class="shelf-art"></span>Field Notes</a></li>
+          <li><a href="#7"><span class="shelf-art"></span>Afterglow</a></li>
+          <li><a href="#8"><span class="shelf-art"></span>Slow Rivers</a></li>
+        </ul>
+      </scroll-area>
+    </div>
+    <ul class="states" data-for="shelf" aria-label="States of the shelf"></ul>
+  </section>
+
+  <section aria-labelledby="chat-heading">
+    <h2 id="chat-heading">Chat that sticks to the bottom</h2>
+    <p class="demo-note">New text keeps the latest line in view. Scroll up and it stops following; "Jump to latest" brings it back.</p>
+    <div class="frame chat">
+      <header>
+        <strong>Assistant</strong>
+        <button type="button" data-size="sm" data-stream>Stream a reply</button>
+      </header>
+      <div class="chat-body">
+        <scroll-area id="chat" class="chat-log" stick-to-bottom role="log" aria-label="Conversation">
+          <p data-from="me">Can you summarize the release notes?</p>
+          <p>Sure. The release adds offline drafts, faster search and a new sharing sheet.</p>
+          <p data-from="me">What changed in search?</p>
+          <p>Results now appear as you type, ranked by how recently you opened each item. Filters stay when you come back.</p>
+          <p data-from="me">And offline drafts?</p>
+          <p>Drafts save on the device while you're offline and sync as soon as you reconnect. Conflicts keep both versions.</p>
+        </scroll-area>
+        <button type="button" class="chat-jump" data-size="sm" commandfor="chat" command="--jump">Jump to latest</button>
+      </div>
+      <footer>
+        <button type="button" data-size="sm" commandfor="chat" command="--jump" data-to="start">Back to start</button>
+        <label><input type="checkbox" data-sticky checked> Stick to bottom</label>
+      </footer>
+    </div>
+    <ul class="states" data-for="chat" aria-label="States of the chat"></ul>
+    <ol class="demo-note" data-log aria-live="polite"></ol>
+  </section>
+
+  <section aria-labelledby="reader-heading">
+    <h2 id="reader-heading">Minimizing header and reading progress</h2>
+    <p class="demo-note">The bar slides away while you scroll down and returns when you scroll up. The progress line runs on the <code>--scroll</code> timeline.</p>
+    <div class="frame reader">
+      <div class="reader-bar"><strong>Field notes</strong><span class="badge">6 min read</span></div>
+      <scroll-area id="reader" aria-labelledby="reader-heading">
+        <div class="progress" aria-hidden="true"></div>
+        <p>Cities are learning to cool themselves. Where streets once shed heat into the night, planners now plant trees that shade the pavement by noon and let the breeze through after dark.</p>
+        <p>The first step is measuring. Sensors on lamp posts log the temperature every minute, and the maps they build show where the heat pools: car parks, wide roads, roofs without plants.</p>
+        <p>The second is surfaces. Light-colored roofs reflect more of the sun, and porous paving lets rain soak in and evaporate, which cools the air above it.</p>
+        <p>The third is water. Small fountains, open channels and misting stations take the edge off the hottest afternoons, and they bring people outside when the day turns mild.</p>
+        <p>None of this is new. Old towns in hot climates built narrow streets, thick walls and shaded courtyards for the same reasons. What changed is the data, and the will to use it.</p>
+        <p>The results add up. Neighborhoods with a third of their streets shaded run several degrees cooler on summer nights, and that is when heat does the most harm.</p>
+      </scroll-area>
+    </div>
+    <ul class="states" data-for="reader" aria-label="States of the article"></ul>
+  </section>
+
+  <section aria-labelledby="both-heading">
+    <h2 id="both-heading">Both axes</h2>
+    <div class="frame">
+      <scroll-area id="sheet" class="sheet" axis="both" aria-labelledby="both-heading">
+        <table>
+          <thead><tr><th>Region</th><th>January</th><th>February</th><th>March</th><th>April</th><th>May</th><th>June</th><th>July</th><th>August</th></tr></thead>
+          <tbody data-rows></tbody>
+        </table>
+      </scroll-area>
+    </div>
+    <ul class="states" data-for="sheet" aria-label="States of the table"></ul>
+  </section>
+</div>
+
+<script type="module">
+  const names = ['overflow-x', 'overflow-y', 'at-start', 'at-end', 'scrolled', 'scrolling', 'direction-up', 'direction-down', 'direction-left', 'direction-right', 'detached']
+
+  // Live state chips, refreshed once per frame.
+  const readouts = [...document.querySelectorAll('.states[data-for]')].map((list) => {
+    const area = document.getElementById(list.dataset.for)
+    const chips = names.map((name) => {
+      const chip = document.createElement('li')
+      chip.textContent = name
+      list.append(chip)
+      return [name, chip]
+    })
+    return { area, chips }
+  })
+  const paint = () => {
+    for (const { area, chips } of readouts) {
+      for (const [name, chip] of chips) chip.toggleAttribute('data-on', area.matches(`:state(${name})`))
+    }
+    requestAnimationFrame(paint)
+  }
+  customElements.whenDefined('scroll-area').then(paint)
+
+  // Table rows for the two-axis sheet.
+  const rows = document.querySelector('[data-rows]')
+  for (const region of ['North', 'North east', 'East', 'South east', 'South', 'South west', 'West', 'North west', 'Center', 'Islands']) {
+    const row = document.createElement('tr')
+    const head = document.createElement('th')
+    head.textContent = region
+    row.append(head)
+    for (let month = 0; month < 8; month++) {
+      const cell = document.createElement('td')
+      cell.textContent = (1200 + ((region.length * 97 + month * 131) % 900)).toLocaleString()
+      row.append(cell)
+    }
+    rows.append(row)
+  }
+
+  // Chat: stream a reply word by word, and log detachedchange.
+  const chat = document.getElementById('chat')
+  const log = document.querySelector('[data-log]')
+  const words = 'Here is the full list. Offline drafts save while you have no connection. Search shows results as you type and remembers your filters. The sharing sheet suggests the people you share with most, and you can copy a link in one step. Every change is listed in the release notes, with a short video for each.'.split(' ')
+  document.querySelector('[data-stream]').addEventListener('click', async () => {
+    const question = document.createElement('p')
+    question.dataset.from = 'me'
+    question.textContent = 'Anything else?'
+    const reply = document.createElement('p')
+    chat.append(question, reply)
+    for (const word of words) {
+      reply.append(`${reply.textContent ? ' ' : ''}${word}`)
+      await new Promise((resolve) => setTimeout(resolve, 60))
+    }
+  })
+  document.querySelector('[data-sticky]').addEventListener('change', (event) => {
+    chat.stickToBottom = event.target.checked
+  })
+  chat.addEventListener('detachedchange', (event) => {
+    // The jump button hides once the chat follows again: keep its focus in the conversation.
+    if (!event.detail.detached && document.activeElement === document.querySelector('.chat-jump')) chat.focus({ preventScroll: true })
+    const item = document.createElement('li')
+    item.textContent = `detachedchange: ${event.detail.detached ? 'detached' : 'attached'}`
+    log.prepend(item)
+  })
+</script>

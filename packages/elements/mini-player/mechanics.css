@@ -1,0 +1,66 @@
+/*
+  Shadow-root mechanics of <mini-player>. Inline, the host is a plain block around your content.
+  Floating, it is a manual popover pinned to a corner of the viewport, clear of the safe areas.
+  No colors, shadows, fonts, radii or spacing: the look (and the gap from the viewport's edge)
+  lives in packages/css/src/skins/mini-player.css. Outer rules beat these :host rules.
+*/
+:host {
+  display: block;
+}
+
+/* The placeholder slot shows only while the content is in the window. */
+:host(:not(:state(window))) slot[name="placeholder"] {
+  display: none;
+}
+
+/* A grabber moves the floating card only: hidden before activation too, without any skin. */
+:host(:not(:state(floating))) ::slotted(button[data-part="handle"]) {
+  display: none;
+}
+
+/* Floating but not open (the host was removed and put back, which closes a popover without a
+   toggle event): the box collapses, so the element notices and shows it again. */
+:host(:state(floating):not(:popover-open)) {
+  display: none;
+}
+
+/* Floating: the UA popover chrome goes, the host is fixed to its corner. */
+:host(:state(floating)) {
+  --mini-player-safe-inline: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  overflow: visible;
+  /* A size of its own, so the card never collapses around content without one (media, aspect-ratio boxes). */
+  inline-size: var(--player-width, min(20rem, 100%));
+  block-size: var(--player-height, auto);
+  max-inline-size: calc(100% - 2 * var(--mini-player-safe-inline));
+  max-block-size: calc(100% - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  /* The card is dragged, not panned; scrollers inside it still scroll. */
+  touch-action: none;
+  overscroll-behavior: contain;
+}
+
+:host(:state(floating):state(corner-start-start)),
+:host(:state(floating):state(corner-start-end)) {
+  inset-block-start: env(safe-area-inset-top, 0px);
+}
+
+:host(:state(floating):state(corner-end-start)),
+:host(:state(floating):state(corner-end-end)) {
+  inset-block-end: env(safe-area-inset-bottom, 0px);
+}
+
+:host(:state(floating):state(corner-start-start)),
+:host(:state(floating):state(corner-end-start)) {
+  inset-inline-start: var(--mini-player-safe-inline);
+}
+
+:host(:state(floating):state(corner-start-end)),
+:host(:state(floating):state(corner-end-end)) {
+  inset-inline-end: var(--mini-player-safe-inline);
+}

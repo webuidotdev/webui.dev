@@ -1,0 +1,260 @@
+/*
+  The default look of <scroll-scene>. The scene itself paints nothing: it is a block your content
+  flows in, and its --scene timeline is what effects run on. The skin adds ready-made effects for
+  the content, each an ordinary CSS animation bound to --scene, so they follow the scroll natively
+  and are scrubbed by the element where scroll-driven animations are missing. Tokens only; rules
+  in src/skins/README.md.
+
+  Ranges: entrances (rise, fade, scale, clip) settle early, while the content is still low on the
+  screen, so it sits still and sharp while you read it: `entry 0% cover 40%` by default, or the
+  scene's own `range` when it sets one. Parallax spans the whole cover range; progress follows
+  the scene's range.
+
+  Effects, set on any element inside a scene:
+    data-scene="rise"      fades in and rises into place (the default reveal)
+    data-scene="fade"      fades in
+    data-scene="scale"     fades in from var(--enter-scale)
+    data-scene="clip"      wipes open downward from its top edge, for photos (clips outer shadows)
+    data-scene="parallax"  drifts against the scroll across the whole cover range; give it room
+                           to move (a clipping frame, and the layer larger than the frame)
+    data-scene="progress"  a bar that fills along the scene's range: reading progress
+  Component tokens, each with an -override hook set on the effect itself or any ancestor:
+    --scroll-scene-distance   how far "rise" travels (--space-6, 32px)
+    --scroll-scene-blur       the blur "rise" starts from (4px; 0px turns it off)
+    --scroll-scene-depth      how far "parallax" drifts each way (12% of the layer)
+    --scroll-scene-bar-size   the progress bar's thickness (3px)
+    --scroll-scene-bar-color  the progress bar's color (--color-accent-solid)
+    --scroll-scene-reveal-range  where entrances run in a scene without `range` (entry 0% cover 40%)
+
+  Axis: in an `axis="inline"` or `axis="x"` scene, rise and parallax move along the inline axis
+  (mirrored right to left).
+
+  Reduced motion: rise, scale and clip become a plain fade, and parallax stops. The progress bar
+  keeps filling, because it reports where you are rather than decorating.
+*/
+@layer ui.skins {
+  /* ------------------------------------------------------------ component tokens
+     Resolved on the scene and again on each effect, so an override set on one layer (a
+     parallax depth, say) applies to that layer only. */
+  :where(scroll-scene, scroll-scene [data-scene]) {
+    --scroll-scene-distance: var(--scroll-scene-distance-override, var(--space-6));
+    --scroll-scene-blur: var(--scroll-scene-blur-override, 4px);
+    --scroll-scene-depth: var(--scroll-scene-depth-override, 12%);
+    --scroll-scene-bar-size: var(--scroll-scene-bar-size-override, 3px);
+    --scroll-scene-bar-color: var(--scroll-scene-bar-color-override, var(--color-accent-solid));
+    --scroll-scene-reveal-range: var(--scroll-scene-reveal-range-override, entry 0% cover 40%);
+  }
+
+  /* Where entrances run: the scene's range when it sets one; otherwise (and reset for a nested
+     scene without one) the reveal range above. */
+  :where(scroll-scene) {
+    --scroll-scene-entrance-range: initial;
+  }
+
+  :where(scroll-scene[range]:not([range=""])) {
+    --scroll-scene-entrance-range: var(--scene-range);
+  }
+
+  /* Along the inline axis, movement follows the scroll: to the right, or to the left in RTL. */
+  :where(scroll-scene[axis="inline"], scroll-scene[axis="x"]) {
+    --scroll-scene-direction: 1;
+  }
+
+  :where(scroll-scene[axis="inline"]:dir(rtl), scroll-scene[axis="x"]:dir(rtl)) {
+    --scroll-scene-direction: -1;
+  }
+
+  /* ------------------------------------------------------------ before definition
+     The same block, with the same timeline and ranges the element's mechanics declare, so
+     effects already run natively while the script loads and nothing jumps when it upgrades.
+     Without script (or without scroll-driven animations, before the fallback loads) the
+     effects sit at their end: content is never hidden waiting for JavaScript. */
+  :where(scroll-scene:not(:defined)) {
+    display: block;
+    view-timeline-name: --scene;
+    view-timeline-axis: block;
+    --scene-range: cover 0% cover 100%;
+  }
+
+  :where(scroll-scene:not(:defined)[axis="inline"]) {
+    view-timeline-axis: inline;
+  }
+
+  :where(scroll-scene:not(:defined)[axis="x"]) {
+    view-timeline-axis: x;
+  }
+
+  :where(scroll-scene:not(:defined)[axis="y"]) {
+    view-timeline-axis: y;
+  }
+
+  :where(scroll-scene:not(:defined)[range="contain"]) {
+    --scene-range: contain 0% contain 100%;
+  }
+
+  :where(scroll-scene:not(:defined)[range="entry"]) {
+    --scene-range: entry 0% entry 100%;
+  }
+
+  :where(scroll-scene:not(:defined)[range="exit"]) {
+    --scene-range: exit 0% exit 100%;
+  }
+
+  :where(scroll-scene:not(:defined)[range="entry-crossing"]) {
+    --scene-range: entry-crossing 0% entry-crossing 100%;
+  }
+
+  :where(scroll-scene:not(:defined)[range="exit-crossing"]) {
+    --scene-range: exit-crossing 0% exit-crossing 100%;
+  }
+
+  /* ------------------------------------------------------------ progress bar
+     The bar's look is static; the fill is the animation below. */
+  :where(scroll-scene [data-scene="progress"]) {
+    display: block;
+    block-size: var(--scroll-scene-bar-size);
+    border-radius: var(--radius-full);
+    background-color: var(--scroll-scene-bar-color);
+    transform-origin: 0 50%;
+    animation: scroll-scene-progress-bar linear both;
+    animation-timeline: --scene;
+    animation-range: var(--scene-range);
+  }
+
+  :where(scroll-scene [data-scene="progress"]:dir(rtl)) {
+    transform-origin: 100% 50%;
+  }
+
+  /* ------------------------------------------------------------ effects
+     Scroll-linked: the finger drives them, so they never replay on their own and nothing
+     animates on first paint (content already in view shows at its place in the range).
+     Entrances ease out, so most of the change lands early in the range; drift is linear.
+
+     Entrances are a plain fade by default, which is what reduced motion keeps; the block below
+     gives each its movement when motion is welcome. `--animation-range` repeats the range for
+     engines without scroll-driven animations. */
+  :where(scroll-scene :is([data-scene="rise"], [data-scene="fade"], [data-scene="scale"], [data-scene="clip"])) {
+    --animation-range: var(--scroll-scene-entrance-range, var(--scroll-scene-reveal-range));
+    animation-name: scroll-scene-fade;
+    animation-timing-function: var(--ease-out);
+    animation-fill-mode: both;
+    animation-timeline: --scene;
+    animation-range: var(--scroll-scene-entrance-range, var(--scroll-scene-reveal-range));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(scroll-scene [data-scene="rise"]) {
+      animation-name: scroll-scene-rise;
+    }
+
+    :where(scroll-scene [data-scene="fade"]) {
+      animation-name: scroll-scene-fade;
+    }
+
+    :where(scroll-scene [data-scene="scale"]) {
+      animation-name: scroll-scene-scale;
+    }
+
+    :where(scroll-scene [data-scene="clip"]) {
+      animation-name: scroll-scene-clip;
+    }
+
+    :where(scroll-scene:is([axis="inline"], [axis="x"]) [data-scene="rise"]) {
+      animation-name: scroll-scene-rise-inline;
+    }
+
+    /* Parallax runs across the whole time the scene is visible, whatever the scene's range:
+       the layer lags behind the scroll by up to --scroll-scene-depth each way. The custom
+       property repeats the range for engines without scroll-driven animations. */
+    :where(scroll-scene [data-scene="parallax"]) {
+      --animation-range: cover;
+      animation: scroll-scene-parallax linear both;
+      animation-timeline: --scene;
+      animation-range: cover;
+    }
+
+    :where(scroll-scene:is([axis="inline"], [axis="x"]) [data-scene="parallax"]) {
+      animation-name: scroll-scene-parallax-inline;
+    }
+  }
+
+  /* ------------------------------------------------------------ forced colors
+     Opacity and movement survive; the bar's fill turns to Canvas, so it paints with Highlight
+     (the one fill that stays visible) and keeps its shape. */
+  @media (forced-colors: active) {
+    :where(scroll-scene [data-scene="progress"]) {
+      forced-color-adjust: none;
+      background-color: Highlight;
+    }
+  }
+}
+
+@keyframes scroll-scene-rise {
+  from {
+    opacity: 0;
+    translate: 0 var(--scroll-scene-distance);
+    filter: blur(var(--scroll-scene-blur));
+  }
+}
+
+@keyframes scroll-scene-rise-inline {
+  from {
+    opacity: 0;
+    translate: calc(var(--scroll-scene-distance) * var(--scroll-scene-direction, 1)) 0;
+    filter: blur(var(--scroll-scene-blur));
+  }
+}
+
+@keyframes scroll-scene-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes scroll-scene-scale {
+  from {
+    opacity: 0;
+    scale: var(--enter-scale);
+  }
+}
+
+/* From nothing showing to the full box; `inset(0)` at the end, since `none` doesn't interpolate. */
+@keyframes scroll-scene-clip {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes scroll-scene-parallax {
+  from {
+    translate: 0 calc(var(--scroll-scene-depth) * -1);
+  }
+
+  to {
+    translate: 0 var(--scroll-scene-depth);
+  }
+}
+
+@keyframes scroll-scene-parallax-inline {
+  from {
+    translate: calc(var(--scroll-scene-depth) * var(--scroll-scene-direction, 1) * -1) 0;
+  }
+
+  to {
+    translate: calc(var(--scroll-scene-depth) * var(--scroll-scene-direction, 1)) 0;
+  }
+}
+
+@keyframes scroll-scene-progress-bar {
+  from {
+    scale: 0 1;
+  }
+
+  to {
+    scale: 1 1;
+  }
+}

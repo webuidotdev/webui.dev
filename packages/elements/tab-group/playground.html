@@ -1,0 +1,140 @@
+<!--
+  Playground page for <tab-group>: an HTML fragment, not a full document.
+  apps/playground wraps it in a page shell that loads the CSS and this folder's define.ts
+  from source, and adds toolbar toggles (theme, direction, no CSS, polyfills).
+  Playwright e2e tests open this page at /elements/tab-group/.
+-->
+<style>
+  .playground-phone {
+    inline-size: min(100%, 23rem);
+    padding: var(--space-3) var(--space-4) var(--space-4);
+    border-radius: var(--radius-2xl);
+    background: var(--color-bg-surface);
+    box-shadow: var(--shadow-border);
+  }
+  .playground-phone ul { margin: 0; padding-inline-start: var(--space-5); line-height: 2.5; }
+</style>
+
+<h1>Tab group</h1>
+
+<section aria-labelledby="underline-heading">
+  <h2 id="underline-heading">Underline, with a sliding indicator</h2>
+  <p>Click a tab to see the panel shift in from the side you're heading to. Arrow keys switch instantly. Try find-in-page for "invoice history".</p>
+  <tab-group value="overview" id="project">
+    <div role="tablist" aria-label="Project">
+      <button type="button" data-value="overview">Overview</button>
+      <button type="button" data-value="activity">Activity <span data-part="count">12</span></button>
+      <button type="button" data-value="billing">Billing</button>
+      <button type="button" data-value="settings">Settings</button>
+    </div>
+    <div>
+      <h3>Overview</h3>
+      <p>Three services are running and the last deploy finished 4 minutes ago.</p>
+    </div>
+    <div hidden="until-found">
+      <h3>Activity</h3>
+      <p>Mara merged "Faster image uploads". Leo opened two issues about the search index.</p>
+    </div>
+    <div hidden="until-found">
+      <h3>Billing</h3>
+      <p>Your plan renews on 1 November. Download your invoice history as a CSV file.</p>
+    </div>
+    <div hidden="until-found">
+      <h3>Settings</h3>
+      <p>Rename the project, move it to another team or delete it.</p>
+    </div>
+  </tab-group>
+</section>
+
+<section aria-labelledby="segmented-heading">
+  <h2 id="segmented-heading">Segmented</h2>
+  <tab-group value="monthly" sync="hash">
+    <div role="tablist" aria-label="Billing period" data-variant="segmented">
+      <button type="button" data-value="monthly">Monthly</button>
+      <button type="button" data-value="yearly">Yearly</button>
+    </div>
+    <div><p><strong>$12</strong> per seat, billed every month. Cancel any time.</p></div>
+    <div hidden="until-found"><p><strong>$120</strong> per seat, billed once a year. Two months free.</p></div>
+  </tab-group>
+  <p>This one keeps the hash in sync (<code>sync="hash"</code>): reload the page on Yearly.</p>
+</section>
+
+<section aria-labelledby="vertical-heading">
+  <h2 id="vertical-heading">Vertical, manual activation</h2>
+  <tab-group orientation="vertical" activation="manual">
+    <div role="tablist" aria-label="Settings">
+      <button type="button">Profile</button>
+      <button type="button">Notifications</button>
+      <button type="button">Security</button>
+      <button type="button" disabled>Integrations</button>
+    </div>
+    <div>
+      <h3>Profile</h3>
+      <label>Display name <input value="Ada Park" autocomplete="name"></label>
+    </div>
+    <div hidden="until-found">
+      <h3>Notifications</h3>
+      <label><input type="checkbox" checked> Email me when someone mentions me</label>
+    </div>
+    <div hidden="until-found">
+      <h3>Security</h3>
+      <p>Two-factor authentication is on. You signed in from 2 devices this week.</p>
+    </div>
+    <div hidden="until-found">
+      <h3>Integrations</h3>
+      <p>Available on the team plan.</p>
+    </div>
+  </tab-group>
+</section>
+
+<section aria-labelledby="swipe-heading">
+  <h2 id="swipe-heading">Swipeable pages</h2>
+  <p>On a touch screen, swipe between the pages; here <code>swipe="always"</code> also lets a trackpad scroll them.</p>
+  <tab-group swipe="always" class="playground-phone">
+    <div role="tablist" aria-label="Library">
+      <button type="button">Songs</button>
+      <button type="button">Albums</button>
+      <button type="button">Artists</button>
+      <button type="button">Playlists</button>
+    </div>
+    <div data-part="panels">
+      <div><ul><li>Blue in Green</li><li>So What</li><li>Flamenco Sketches</li></ul></div>
+      <div hidden="until-found"><ul><li>Kind of Blue</li><li>Blue Train</li><li>Moanin'</li></ul></div>
+      <div hidden="until-found"><ul><li>Miles Davis</li><li>John Coltrane</li><li>Art Blakey</li></ul></div>
+      <div hidden="until-found"><ul><li>Late night</li><li>Sunday morning</li><li>Focus</li></ul></div>
+    </div>
+  </tab-group>
+</section>
+
+<section aria-labelledby="steps-heading">
+  <h2 id="steps-heading">Commands</h2>
+  <tab-group id="steps">
+    <div role="tablist" aria-label="Setup">
+      <button type="button">Account</button>
+      <button type="button">Team</button>
+      <button type="button">Done</button>
+    </div>
+    <div><p>Choose a workspace name.</p></div>
+    <div hidden="until-found"><p>Invite people by email.</p></div>
+    <div hidden="until-found"><p>You're all set.</p></div>
+  </tab-group>
+  <p>
+    <button type="button" commandfor="steps" command="--prev">Back</button>
+    <button type="button" commandfor="steps" command="--next" data-variant="solid">Continue</button>
+  </p>
+</section>
+
+<section aria-labelledby="events-heading">
+  <h2 id="events-heading">Events</h2>
+  <ol data-log aria-live="polite"></ol>
+</section>
+
+<script type="module">
+  const log = document.querySelector('[data-log]')
+  document.addEventListener('change', (event) => {
+    if (event.target.localName !== 'tab-group') return
+    const item = document.createElement('li')
+    item.textContent = `change: ${event.detail.previous} → ${event.detail.value}`
+    log.prepend(item)
+  })
+</script>

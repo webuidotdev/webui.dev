@@ -12,7 +12,7 @@
     "build:playground": "pnpm --filter playground build",
     "dev:website": "pnpm --filter ./apps/website dev",
     "dev:playground": "pnpm --filter ./apps/playground dev",
-    "test": "vitest run --max-workers=50%",
+    "test": "vitest run --max-workers=3",
     "test:watch": "vitest",
     "test:chromium": "UI_TEST_BROWSERS=chromium pnpm test",
     "test:firefox": "UI_TEST_BROWSERS=firefox pnpm test",

@@ -1,0 +1,30 @@
+/*
+  Shadow-root mechanics only. The host is the popover (pattern A): reset the UA popover chrome so
+  the anchoring the element writes into its :host rule (position-area, the facing margin, flip
+  fallbacks) places it, and let an arrow hang outside the box. The bubble itself (colors, radius,
+  padding, type, motion) is the skin's: packages/css/src/skins/hint-popover.css. Outer author
+  rules beat every rule here.
+*/
+:host {
+  inset: auto;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  overflow: visible;
+}
+
+/*
+  Until the behavior mounts (or if its chunk fails to load), a hint the platform opens through
+  interestfor still sits above its trigger, the implicit anchor, at the default placement and
+  offset, and 8px from the viewport's edges. The component's :host rule replaces all of it.
+*/
+@supports (position-area: block-start) {
+  :host {
+    position-area: block-start;
+    position-try-fallbacks: flip-block, flip-inline;
+    margin-block-end: 6px;
+    inset-inline: 8px;
+  }
+}

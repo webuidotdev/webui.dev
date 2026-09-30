@@ -1,0 +1,35 @@
+@layer ui.components {
+  .dropdown-menu-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    inline-size: min(100%, 28rem);
+    margin-inline: auto;
+    padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+    border-radius: var(--radius-xl);
+    background-color: var(--color-bg-surface);
+    box-shadow: var(--shadow-border);
+  }
+
+  .dropdown-menu-title {
+    overflow: hidden;
+    font-size: var(--text-control);
+    font-weight: var(--weight-medium);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The trigger's dots are filled; the menu's icons are strokes. */
+  .dropdown-menu-bar svg {
+    fill: currentColor;
+  }
+
+  .dropdown-menu-icons svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}

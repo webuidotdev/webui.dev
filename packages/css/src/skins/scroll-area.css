@@ -1,0 +1,212 @@
+/*
+  The default look of <scroll-area>: thin neutral scrollbars, soft edge fades that appear only
+  where there is more to scroll, a focus ring for the focusable region, and a peek inset for
+  sideways shelves. Tokens only; rules in src/skins/README.md.
+
+  Options, set on the element:
+    data-fade="end"      fade only the end edge (sticky headers stay crisp at the start)
+    data-fade="start"    fade only the start edge
+    data-fade="none"     no fades
+  Component tokens, each with an -override hook set on any ancestor:
+    --scroll-fade-size   fade length (--space-6, 32px), shared with the .scroll-fade utility
+    --scroll-area-peek   how far the next card shows past a sideways edge (--space-6, 32px, within 16–32)
+    --scroll-area-gutter scrollbar-gutter (auto; "stable" reserves the classic scrollbar's room)
+    --scroll-area-thumb, --scroll-area-track   scrollbar colors
+*/
+
+/* The fade lengths animate, so they are registered. */
+@property --scroll-area-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --scroll-area-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@layer ui.skins {
+  /* ------------------------------------------------------------ component tokens */
+  :where(scroll-area) {
+    --scroll-fade-size: var(--scroll-fade-size-override, var(--space-6));
+    --scroll-area-peek: var(--scroll-area-peek-override, var(--space-6));
+    --scroll-area-gutter: var(--scroll-area-gutter-override, auto);
+    --scroll-area-thumb: var(--scroll-area-thumb-override, var(--color-border-strong));
+    --scroll-area-track: var(--scroll-area-track-override, transparent);
+
+    /* Thin native scrollbars in the neutral palette. The track stays clear, so the thumb never
+       depends on it (macOS overlay scrollbars draw no track at all). Never transitioned:
+       WebKit flickers when scrollbar-color changes. */
+    scrollbar-width: thin;
+    scrollbar-color: var(--scroll-area-thumb) var(--scroll-area-track);
+    scrollbar-gutter: var(--scroll-area-gutter);
+
+    /* Content brought into view by focus or scrollIntoView() lands clear of the faded edge. */
+    scroll-padding-block: var(--scroll-fade-size);
+  }
+
+  /* Sideways: focused and snapped cards keep a peek-sized inset from the edge, so the next one
+     shows. The shelf pattern sizes its cards against --scroll-area-peek. */
+  :where(scroll-area[axis="x"]) {
+    scroll-padding-block: 0;
+    scroll-padding-inline: max(var(--scroll-area-peek), var(--scroll-fade-size));
+  }
+
+  /* ------------------------------------------------------------ before definition
+     The same scroller before the element upgrades (or without JavaScript): content stays
+     reachable, laid out as it will be. */
+  :where(scroll-area:not(:defined)) {
+    display: block;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  :where(scroll-area[axis="x"]:not(:defined)) {
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  :where(scroll-area[axis="both"]:not(:defined)) {
+    overflow: auto;
+  }
+
+  /* ------------------------------------------------------------ edge fades
+     A mask over the content: an alpha ramp at each edge that has more to scroll that way. The
+     states are the fallback for scroll-state() queries and drive the ramps everywhere; where
+     scroll-driven animations exist, the ramps follow the scroll position itself (below). The
+     mask reads alpha only, so any opaque color works as its ink.
+
+     A mask covers everything the area paints: give borders, shadows and backgrounds to a
+     wrapper, not to the scroll area itself. */
+  :where(scroll-area:state(overflow-y):not([axis="x"])) {
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      var(--color-text-primary) min(var(--scroll-area-fade-start), 20%),
+      var(--color-text-primary) calc(100% - min(var(--scroll-area-fade-end), 20%)),
+      transparent
+    );
+  }
+
+  :where(scroll-area[axis="x"]:state(overflow-x)) {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      var(--color-text-primary) min(var(--scroll-area-fade-start), 20%),
+      var(--color-text-primary) calc(100% - min(var(--scroll-area-fade-end), 20%)),
+      transparent
+    );
+  }
+
+  :where(scroll-area[axis="x"]:state(overflow-x):dir(rtl)) {
+    mask-image: linear-gradient(
+      to left,
+      transparent,
+      var(--color-text-primary) min(var(--scroll-area-fade-start), 20%),
+      var(--color-text-primary) calc(100% - min(var(--scroll-area-fade-end), 20%)),
+      transparent
+    );
+  }
+
+  /* Each ramp grows in when its edge has more content, and out as the edge is reached. The
+     change is an opacity crossfade at the edge, so it stays under reduced motion too. */
+  :where(scroll-area) {
+    transition:
+      --scroll-area-fade-start var(--duration-hover) var(--ease-out),
+      --scroll-area-fade-end var(--duration-hover) var(--ease-out);
+  }
+
+  :where(scroll-area:not(:state(at-start))) {
+    --scroll-area-fade-start: var(--scroll-fade-size);
+  }
+
+  :where(scroll-area:not(:state(at-end))) {
+    --scroll-area-fade-end: var(--scroll-fade-size);
+  }
+
+  :where(scroll-area[data-fade="end"], scroll-area[data-fade="none"]) {
+    --scroll-area-fade-start: 0px;
+  }
+
+  :where(scroll-area[data-fade="start"], scroll-area[data-fade="none"]) {
+    --scroll-area-fade-end: 0px;
+  }
+
+  /* Where scroll-driven animations exist, the ramps are tied to the scroll position: the start
+     ramp grows over the first fade-length of scrolling and the end ramp shrinks over the last,
+     so the edge answers the scroll directly. Firefox keeps the state-driven crossfade (the
+     animations are gated here, so the element's timeline fallback never picks them up). */
+  @supports (animation-timeline: scroll()) and (animation-range: 0px 1px) {
+    :where(scroll-area:state(overflow-y):not([axis="x"], [data-fade])) {
+      animation:
+        scroll-area-fade-start linear both,
+        scroll-area-fade-end linear both;
+      animation-timeline: scroll(self block), scroll(self block);
+      animation-range:
+        0px var(--scroll-fade-size),
+        calc(100% - var(--scroll-fade-size)) 100%;
+    }
+
+    :where(scroll-area[axis="x"]:state(overflow-x):not([data-fade])) {
+      animation:
+        scroll-area-fade-start linear both,
+        scroll-area-fade-end linear both;
+      animation-timeline: scroll(self inline), scroll(self inline);
+      animation-range:
+        0px var(--scroll-fade-size),
+        calc(100% - var(--scroll-fade-size)) 100%;
+    }
+  }
+
+  /* ------------------------------------------------------------ focus
+     The area takes focus only when nothing inside can (it then has tabindex=0). The ring sits
+     inside the edge, so a parent that clips can't hide it, and the fades step aside while it
+     shows: a mask would cut the ring. */
+  :where(scroll-area:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(var(--focus-ring-width) * -1);
+    mask-image: none;
+  }
+
+  /* ------------------------------------------------------------ more contrast
+     Faded edges lower the contrast of the text under them. */
+  @media (prefers-contrast: more) {
+    :where(scroll-area) {
+      mask-image: none;
+    }
+  }
+
+  /* ------------------------------------------------------------ forced colors
+     The palette shrinks to system colors: the fades go (content stays at full contrast) and
+     the scrollbars take the system look. The focus ring already follows --focus-ring-color,
+     which is Highlight here. */
+  @media (forced-colors: active) {
+    :where(scroll-area) {
+      scrollbar-color: auto;
+      mask-image: none;
+    }
+  }
+}
+
+@keyframes scroll-area-fade-start {
+  from {
+    --scroll-area-fade-start: 0px;
+  }
+
+  to {
+    --scroll-area-fade-start: var(--scroll-fade-size);
+  }
+}
+
+@keyframes scroll-area-fade-end {
+  from {
+    --scroll-area-fade-end: var(--scroll-fade-size);
+  }
+
+  to {
+    --scroll-area-fade-end: 0px;
+  }
+}

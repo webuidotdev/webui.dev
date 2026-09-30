@@ -1,0 +1,21 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "searchable-select",
+  "type": "registry:pattern",
+  "title": "Searchable select",
+  "description": "A time zone picker you can type into: a select that filters by city and country, keeps a checkmark on the choice and only accepts values from its list, built from combo-box.",
+  "files": [
+    { "path": "searchable-select.html", "target": "searchable-select/searchable-select.html" },
+    { "path": "searchable-select.css", "target": "searchable-select/searchable-select.css" }
+  ],
+  "dependencies": ["combo-box"],
+  "categories": ["forms"],
+  "docs": "A select that can be searched: `<combo-box>` is strict by default, so the value is always one of the options (`timezone` submits `Europe/Kyiv`, the field shows \"Kyiv\"). Typing \"lviv\" or \"ukraine\" finds Kyiv through its `data-keywords`; text that names no time zone goes back to the choice when you leave the field. `value` on the element is the default, which a form reset restores.\n\nThe chevron is a `[data-part=trigger]` button: it opens the whole list without taking focus from the field, so you can pick with the pointer or start typing. A click on the field opens the list too. The trigger is out of the tab order; the keys on the field (↓ opens, Alt+↓ opens without moving) do the same.\n\nWhen the list is short (a dozen options or so) and needs no search, use a native select with [select-picker](/elements/select-picker) instead.",
+  "meta": {
+    "platform": ["popover", "anchor-positioning", "form-associated-custom-elements", "state", "has"],
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-autocomplete-list/",
+    "wave": "W2",
+    "status": "experimental",
+    "demo": "searchable-select.html"
+  }
+}

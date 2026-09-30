@@ -1,0 +1,164 @@
+/*
+  Reading progress: a slim bar that stays at the top of an article and fills as you read, with the
+  share read beside the title. <scroll-scene range="contain"> wraps the article: its --scene
+  timeline covers exactly the reading, from the article's top reaching the top of the screen to
+  its end reaching the bottom. The line is a scale animation on that timeline (compositor-run);
+  the percentage reads --scene-progress, which progress-var publishes.
+
+    .reading-progress          the <scroll-scene>; the bar sticks inside it, so it leaves with
+                               the article instead of covering what follows
+    .reading-progress-bar      the sticky glass bar (aria-hidden: the article is the content)
+    .reading-progress-line     the line that fills
+    .reading-progress-percent  "42%", drawn with a counter from --scene-progress
+    .reading-progress-article  your article
+*/
+/* The share read, as a whole number for the counter. */
+@property --reading-progress-percent {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@layer ui.components {
+  .reading-progress {
+    --reading-progress-bar-height: calc(var(--target-touch) + env(safe-area-inset-top, 0px));
+    display: block;
+  }
+
+  /* ------------------------------------------------------------ the bar */
+  .reading-progress-bar {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--z-sticky);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-block-size: var(--reading-progress-bar-height);
+    padding: env(safe-area-inset-top, 0px) max(var(--space-4), env(safe-area-inset-right, 0px)) 0 max(var(--space-4), env(safe-area-inset-left, 0px));
+    background-color: var(--material-glass);
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    box-shadow: var(--glass-edge);
+    font-size: var(--text-caption);
+    /* The progress variable doesn't inherit (only the scene restyles each frame): pass it down. */
+    --scene-progress: inherit;
+  }
+
+  .reading-progress-title {
+    overflow: hidden;
+    font-weight: var(--weight-semibold);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .reading-progress-percent {
+    --scene-progress: inherit;
+    /* A registered integer rounds the product, which a counter needs. */
+    --reading-progress-percent: calc(var(--scene-progress) * 100);
+    flex: none;
+    color: var(--color-text-secondary);
+    font-variant-numeric: tabular-nums;
+    counter-reset: reading-progress var(--reading-progress-percent);
+
+    &::after {
+      content: counter(reading-progress) "%";
+    }
+  }
+
+  .reading-progress-line {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: 2px;
+    background-color: var(--color-accent-solid);
+    transform-origin: 0 50%;
+    scale: 0 1;
+    animation: reading-progress-fill linear both;
+    animation-timeline: --scene;
+    animation-range: var(--scene-range);
+  }
+
+  .reading-progress-line:dir(rtl) {
+    transform-origin: 100% 50%;
+  }
+
+  /* ------------------------------------------------------------ the article */
+  .reading-progress-article {
+    max-inline-size: 38rem;
+    margin-inline: auto;
+    padding: var(--space-6) var(--space-5) var(--space-9);
+    font-size: var(--text-body);
+    line-height: var(--leading-relaxed);
+
+    & > * {
+      margin: 0;
+    }
+
+    & > * + * {
+      margin-block-start: var(--flow-space);
+    }
+
+    & h2 {
+      margin-block-start: var(--space-7);
+      font-size: var(--text-heading);
+      line-height: var(--leading-heading);
+      scroll-margin-block-start: calc(var(--reading-progress-bar-height) + var(--space-4));
+    }
+
+    & p {
+      text-wrap: pretty;
+    }
+  }
+
+  .reading-progress-article header {
+    display: grid;
+    gap: var(--space-2);
+    margin-block-end: var(--space-6);
+
+    & > * {
+      margin: 0;
+    }
+
+    & h1 {
+      font-size: var(--text-display);
+      line-height: var(--leading-display);
+      letter-spacing: var(--tracking-display);
+      text-wrap: balance;
+    }
+  }
+
+  .reading-progress-eyebrow {
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+  }
+
+  .reading-progress-lede {
+    color: var(--color-text-secondary);
+    font-size: var(--text-heading);
+    line-height: var(--leading-heading);
+  }
+
+  /* ------------------------------------------------------------ forced colors
+     The fill vanishes (it becomes Canvas): paint the line with Highlight and give the bar an edge. */
+  @media (forced-colors: active) {
+    .reading-progress-bar {
+      border-block-end: 1px solid CanvasText;
+    }
+
+    .reading-progress-line {
+      forced-color-adjust: none;
+      background-color: Highlight;
+    }
+  }
+}
+
+/* The line reports where you are, so it keeps filling under reduced motion. */
+@keyframes reading-progress-fill {
+  from {
+    scale: 0 1;
+  }
+
+  to {
+    scale: 1 1;
+  }
+}

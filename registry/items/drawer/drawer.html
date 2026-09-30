@@ -1,0 +1,42 @@
+<header class="drawer-bar">
+  <button type="button" data-icon-only data-variant="ghost" aria-label="Open navigation" commandfor="navigation" command="show-modal">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+  </button>
+  <strong>Inbox</strong>
+</header>
+
+<dialog id="navigation" class="drawer" closedby="any" aria-label="Navigation">
+  <sheet-view side="start" detents="content">
+    <nav class="drawer-panel">
+      <header class="drawer-header">
+        <span class="avatar" data-size="lg" aria-hidden="true">SK</span>
+        <div>
+          <strong>Sam Keller</strong>
+          <span>sam@example.com</span>
+        </div>
+        <button type="button" class="drawer-close" data-icon-only data-variant="ghost" aria-label="Close navigation" commandfor="navigation" command="close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </header>
+
+      <ul class="drawer-links" role="list">
+        <li><a href="#inbox" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h4l1.5 3h5L16 13h4M5.5 6h13L20 13v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-5z"/></svg>Inbox<span class="drawer-count">12</span></a></li>
+        <li><a href="#starred"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 2.47 5 5.53.8-4 3.9.94 5.5L12 16.6l-4.94 2.6.94-5.5-4-3.9 5.53-.8z"/></svg>Starred</a></li>
+        <li><a href="#sent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 16-8-6 16-2.5-6.5z"/></svg>Sent</a></li>
+        <li><a href="#drafts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5l4 4M4 20l1-4.5L15.5 5a2 2 0 0 1 3 3L8 18.5z"/></svg>Drafts<span class="drawer-count">3</span></a></li>
+        <li><a href="#archive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v4H4zM5 9v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg>Archive</a></li>
+      </ul>
+
+      <h2 class="drawer-label" id="navigation-labels">Labels</h2>
+      <ul class="drawer-links" role="list" aria-labelledby="navigation-labels">
+        <li><a href="#travel"><span class="drawer-dot" data-tone="info" aria-hidden="true"></span>Travel</a></li>
+        <li><a href="#receipts"><span class="drawer-dot" data-tone="success" aria-hidden="true"></span>Receipts</a></li>
+        <li><a href="#family"><span class="drawer-dot" data-tone="warning" aria-hidden="true"></span>Family</a></li>
+      </ul>
+
+      <footer class="drawer-footer">
+        <a href="#settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68 1.65 1.65 0 0 0 10 3.17V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.32 9 1.65 1.65 0 0 0 20.83 10H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</a>
+      </footer>
+    </nav>
+  </sheet-view>
+</dialog>

@@ -1,0 +1,20 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "theme-reveal",
+  "type": "registry:pattern",
+  "title": "Theme reveal",
+  "description": "A light and dark switch whose new colors spread out in a circle from the button, built from a view transition, a clip-path animation and the color-scheme meta tag.",
+  "files": [
+    { "path": "theme-reveal.html", "target": "theme-reveal/theme-reveal.html" },
+    { "path": "theme-reveal.css", "target": "theme-reveal/theme-reveal.css" },
+    { "path": "theme-reveal.js", "target": "theme-reveal/theme-reveal.js" }
+  ],
+  "categories": ["motion"],
+  "docs": "The button has two states, like the platform: follow the device, or pin the opposite scheme (`aria-pressed=\"true\"`). The script writes the choice into `<meta name=\"color-scheme\">`, which the design system reads, and keeps it in localStorage under `color-scheme`. The starters' head script reads the same key before the first paint, so a pinned scheme never flashes; a page without it can copy that script from the starter (a strict CSP allows it by its hash).\n\nThe switch runs inside a view transition of type `theme-reveal`. The old page stays still and the new one is uncovered by a `clip-path` circle that grows from the button's center to the farthest corner, animated on `::view-transition-new(root)`. Transitions are suspended while the colors change (`data-transitions=\"none\"` on `<html>`), so hover colors don't fade on their own inside the snapshot.\n\nLoad the script after the markup:\n\n```html\n<script type=\"module\" src=\"/ui/theme-reveal/theme-reveal.js\"></script>\n```\n\nUnder reduced motion, and in browsers without view transitions, the colors switch at once. Without the script the button stays hidden and the page follows the device.",
+  "meta": {
+    "platform": ["view-transitions", "active-view-transition", "clip-path", "web-animations", "color-scheme", "light-dark", "localstorage"],
+    "wave": "W1",
+    "status": "experimental",
+    "demo": "theme-reveal.html"
+  }
+}

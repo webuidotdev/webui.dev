@@ -1,5 +1,10 @@
 import { scroll } from 'motion'
 import { getCurrentScope, onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter } from 'vue'
+import { claimScrub, releaseScrub } from './scroll-claims'
+import { supportsScrollTimelines } from './scroll-support'
+import { COVER_RANGE, describePort, parseRange, rangeProgress, measureView, type ViewRange } from './view-progress'
+
+export { supportsScrollTimelines }
 
 // Authors bind plain `@keyframes` to scroll with `animation-timeline` (a named timeline or
 // `view()`/`scroll()`). Where scroll-driven animations are missing (Firefox), this pauses those
@@ -21,6 +26,18 @@ export interface ScrollScrubOptions {
   subtree?: boolean
   /** Choose which CSS animations to scrub, for example by `animationName`. */
   filter?: (animation: CSSAnimation) => boolean
+  /**
+   * The part of the view timeline the animations run over, as `animation-range` would give it:
+   * `entry`, `contain`, `entry 0% cover 30%`, or a parsed range. The progress then comes from
+   * layout (`viewProgress`), which handles ranges whose bounds depend on the subject's size, and
+   * not from Motion. Only with `timeline: 'view'`.
+   */
+  range?: MaybeRefOrGetter<ViewRange | string | null | undefined>
+  /**
+   * Who claims the animations (`claimScrub`). Animations another owner already scrubs are left to
+   * it. Defaults to this controller; pass a shared owner when two scrubbers split one job.
+   */
+  owner?: object
 }
 
 type MotionScrollOptions = NonNullable<Parameters<typeof scroll>[1]>
@@ -30,11 +47,6 @@ const FALLBACK_DURATION = 1000
 
 /** `view()`'s default `cover` range: from the element's start meeting the scrollport's end to its end meeting the start. */
 const COVER: MotionScrollOptions['offset'] = ['start end', 'end start']
-
-/** Scroll-driven animations with ranges; partial implementations lack `animation-range`. */
-export function supportsScrollTimelines() {
-  return typeof CSS !== 'undefined' && CSS.supports('(animation-timeline: view()) and (animation-range: entry)')
-}
 
 /** The nearest ancestor that scrolls along `axis`, crossing shadow roots and slots; else the document scroller. */
 function scrollParent(el: Element, inline: boolean) {
@@ -65,6 +77,7 @@ function activeDuration(animation: Animation) {
 export function useScrollScrub(el: MaybeRefOrGetter<Element | null | undefined>, options: ScrollScrubOptions = {}) {
   const { timeline = 'view', subtree = false, filter } = options
   const inline = options.axis === 'inline' || options.axis === 'x'
+  const owner = options.owner ?? {}
   /** True while the fallback is scrubbing (false where the platform drives the animations). */
   const active = shallowRef(false)
   if (supportsScrollTimelines()) return { active, refresh: () => {}, stop: () => {} }
@@ -72,12 +85,15 @@ export function useScrollScrub(el: MaybeRefOrGetter<Element | null | undefined>,
   let refresh = () => {}
 
   const stop = watch(
-    [() => toValue(el), () => toValue(options.source)],
-    ([target, source], _, onCleanup) => {
+    [() => toValue(el), () => toValue(options.source), () => (timeline === 'view' ? toValue(options.range) : null)],
+    ([target, source, rangeValue], _, onCleanup) => {
       if (!target) return
       const container = source ?? scrollParent(target, inline)
       let animations: CSSAnimation[] = []
+      /** Every animation this scrubber claimed, to release on cleanup. */
+      const claimed = new Set<Animation>()
       let progress = 0
+      const range = rangeValue ? (typeof rangeValue === 'string' ? (parseRange(rangeValue) ?? COVER_RANGE) : rangeValue) : null
 
       const apply = () => {
         for (const animation of animations) {
@@ -87,8 +103,14 @@ export function useScrollScrub(el: MaybeRefOrGetter<Element | null | undefined>,
       }
 
       const collect = () => {
-        animations = target.getAnimations({ subtree }).filter(isCSSAnimation).filter((animation) => !filter || filter(animation))
+        animations = target
+          .getAnimations({ subtree })
+          .filter(isCSSAnimation)
+          .filter((animation) => !filter || filter(animation))
+          // Another scrubber has it (a scene inside a slide): it is theirs.
+          .filter((animation) => claimScrub(animation, owner))
         for (const animation of animations) {
+          claimed.add(animation)
           // Without scroll timelines, `animation-duration: auto` resolves to 0: give it a length to scrub.
           if (!Number(animation.effect?.getTiming().duration)) animation.effect?.updateTiming({ duration: FALLBACK_DURATION })
           if (animation.playState !== 'paused') animation.pause()
@@ -96,20 +118,36 @@ export function useScrollScrub(el: MaybeRefOrGetter<Element | null | undefined>,
         apply()
       }
 
-      const cancel = scroll(
-        (value: number) => {
-          progress = value
+      const controller = new AbortController()
+      let cancel: () => void
+      if (range) {
+        // A range: the progress comes from layout, read on every scroll and size change.
+        const read = () => {
+          progress = rangeProgress(range, measureView(target, describePort(container, inline)))
           apply()
-        },
-        {
-          container,
-          axis: inline ? 'x' : 'y',
-          ...(timeline === 'view' ? { target, offset: COVER } : {}),
-        },
-      )
+        }
+        const scrollSource: EventTarget = container === container.ownerDocument.scrollingElement ? container.ownerDocument : container
+        scrollSource.addEventListener('scroll', read, { passive: true, signal: controller.signal })
+        const sizes = new ResizeObserver(read)
+        sizes.observe(target)
+        sizes.observe(container)
+        read()
+        cancel = () => sizes.disconnect()
+      } else {
+        cancel = scroll(
+          (value: number) => {
+            progress = value
+            apply()
+          },
+          {
+            container,
+            axis: inline ? 'x' : 'y',
+            ...(timeline === 'view' ? { target, offset: COVER } : {}),
+          },
+        )
+      }
 
       // Animations that start later (a class toggles, content appears) join on `animationstart`.
-      const controller = new AbortController()
       target.addEventListener('animationstart', collect, { signal: controller.signal })
       refresh = collect
       collect()
@@ -118,6 +156,7 @@ export function useScrollScrub(el: MaybeRefOrGetter<Element | null | undefined>,
       onCleanup(() => {
         cancel()
         controller.abort()
+        for (const animation of claimed) releaseScrub(animation, owner)
         refresh = () => {}
         active.value = false
       })

@@ -49,8 +49,8 @@
     "disablePlugins": ["@size-limit/esbuild"]
   },
   {
-    "name": "Hotkeys module (CDN)",
-    "path": "packages/ui/dist/cdn/hotkeys.js",
+    "name": "Hotkeys module with its shared parse, match and label chunk (CDN)",
+    "path": ["packages/ui/dist/cdn/hotkeys.js", "packages/ui/dist/cdn/chunks/hotkeys-*.js"],
     "limit": "3 kB",
     "gzip": true,
     "disablePlugins": ["@size-limit/esbuild"]

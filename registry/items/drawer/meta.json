@@ -1,0 +1,42 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "drawer",
+  "type": "registry:pattern",
+  "title": "Drawer",
+  "description": "Navigation that slides in from the start edge and closes when swiped back, built from a native dialog and sheet-view with side=\"start\".",
+  "files": [
+    {
+      "path": "drawer.html",
+      "target": "drawer/drawer.html"
+    },
+    {
+      "path": "drawer.css",
+      "target": "drawer/drawer.css"
+    },
+    {
+      "path": "drawer.js",
+      "target": "drawer/drawer.js"
+    }
+  ],
+  "dependencies": [
+    "sheet-view"
+  ],
+  "categories": [
+    "overlays"
+  ],
+  "docs": "The menu button opens the dialog with `command=\"show-modal\"`. `side=\"start\"` slides it in from the left, or from the right in right-to-left pages, and `detents=\"content\"` makes it as wide as the panel. Swipe or drag it back, press Escape or tap the dimmed page to close it.\n\nThe optional script closes the drawer when a link in it is followed and moves `aria-current=\"page\"` to that link. A site that loads a new page on every link doesn't need it. Load it after the markup:\n\n```html\n<script type=\"module\" src=\"/ui/drawer/drawer.js\"></script>\n```",
+  "meta": {
+    "platform": [
+      "dialog",
+      "invoker-commands",
+      "dialog-closedby",
+      "requestclose",
+      "scroll-snap",
+      "scroll-driven-animations"
+    ],
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
+    "wave": "W1",
+    "status": "experimental",
+    "demo": "drawer.html"
+  }
+}

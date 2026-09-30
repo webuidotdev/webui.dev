@@ -1,0 +1,168 @@
+/* The stagger delay of each action, computed on its row. */
+@property --fab-menu-delay {
+  syntax: "<time>";
+  inherits: true;
+  initial-value: 0s;
+}
+
+@layer ui.components {
+  /* The button floats clear of the home indicator and the page's edge. */
+  .fab-menu-button {
+    position: fixed;
+    inset-block-end: calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+    inset-inline-end: calc(var(--space-5) + env(safe-area-inset-right, 0px));
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+    padding: 0;
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent-solid);
+    box-shadow: var(--shadow-3);
+    color: var(--color-text-on-accent);
+
+    & > svg {
+      inline-size: 1.5rem;
+      block-size: 1.5rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.25;
+      stroke-linecap: round;
+    }
+  }
+
+  /* In right-to-left pages the button sits on the left edge, clear of the left inset. */
+  .fab-menu-button:dir(rtl) {
+    inset-inline-end: calc(var(--space-5) + env(safe-area-inset-left, 0px));
+  }
+
+  @media (hover: hover) {
+    .fab-menu-button:hover {
+      background-color: var(--color-accent-solid-hover);
+    }
+  }
+
+  /* Plus turns into a close cross while the menu is open; from the keyboard it turns at once,
+     as the menu appears at once. */
+  @media (prefers-reduced-motion: no-preference) {
+    .fab-menu-button > svg {
+      transition: rotate var(--duration-menu) var(--ease-out);
+    }
+
+    .fab-menu-button:has(~ .fab-menu:state(instant)) > svg {
+      transition: none;
+    }
+  }
+
+  .fab-menu-button[aria-expanded="true"] > svg {
+    rotate: 45deg;
+  }
+
+  /*
+    No surface: the actions float on the page. The menu's skin tokens take the surface away, keep
+    the highlight off the row, and size the round icons so they line up above the button (a 3rem
+    circle, 0.25rem in from its edge).
+  */
+  .fab-menu {
+    --dropdown-menu-background-override: transparent;
+    --dropdown-menu-backdrop-filter-override: none;
+    --dropdown-menu-shadow-override: none;
+    --dropdown-menu-padding-override: 0px;
+    --dropdown-menu-min-inline-size-override: 0px;
+    --dropdown-menu-item-height-override: 3.5rem;
+    --dropdown-menu-item-padding-override: 0.25rem;
+    --dropdown-menu-item-padding-end-override: 0.25rem;
+    --dropdown-menu-highlight-override: transparent;
+    --dropdown-menu-highlight-text-override: var(--color-text-on-accent);
+    --dropdown-menu-icon-size-override: 1.25rem;
+    --dropdown-menu-icon-color-override: var(--color-accent-text);
+    --dropdown-menu-forced-border-override: none;
+    --dropdown-menu-forced-highlight-override: transparent;
+    overflow: visible;
+  }
+
+  /* A label pill, pushed to the end next to its icon. */
+  .fab-menu > button > span {
+    margin-inline-start: auto;
+    padding: 0.375rem var(--space-3);
+    line-height: var(--leading-tight);
+    border-radius: var(--radius-full);
+    background-color: var(--color-bg-raised);
+    box-shadow: var(--shadow-2), var(--shadow-border);
+    color: var(--color-text-primary);
+    font-weight: var(--weight-medium);
+  }
+
+  .fab-menu > button > svg {
+    box-sizing: content-box;
+    padding: 0.875rem;
+    border-radius: var(--radius-full);
+    background-color: var(--color-bg-raised);
+    box-shadow: var(--shadow-2), var(--shadow-border);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* The highlighted or pressed action fills its circle; the skin turns the icon to the text on the fill. */
+  .fab-menu > button:is(:focus, :active) > svg {
+    background-color: var(--color-accent-solid);
+  }
+
+  /* The actions rise out of the button, the nearest one first. The menu itself fades and scales
+     from the button (the skin); its label and icon add the rise. */
+  .fab-menu > button > :is(span, svg) {
+    transition:
+      opacity var(--duration-menu) var(--ease-out),
+      translate var(--duration-menu) var(--ease-out),
+      scale var(--duration-press) var(--ease-out);
+  }
+
+  .fab-menu > button:active > svg {
+    scale: var(--press-scale);
+  }
+
+  .fab-menu:is(:state(starting), :state(ending)):not(:state(instant)) > button > :is(span, svg) {
+    opacity: 0;
+  }
+
+  .fab-menu:state(ending) > button > :is(span, svg) {
+    transition-duration: calc(var(--duration-menu) * var(--duration-exit-factor));
+  }
+
+  .fab-menu:state(instant) > button > :is(span, svg) {
+    transition-duration: 0s;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .fab-menu:is(:state(starting), :state(ending)):not(:state(instant)) > button > :is(span, svg) {
+      translate: 0 0.75rem;
+    }
+
+    /* The delay is computed on the row (its place among the actions) and inherited by its parts. */
+    @supports (transition-delay: calc(sibling-index() * 1ms)) {
+      .fab-menu > button {
+        --fab-menu-delay: calc((sibling-count() - sibling-index()) * var(--stagger-step));
+      }
+
+      .fab-menu:not(:state(ending)) > button > :is(span, svg) {
+        transition-delay: var(--fab-menu-delay), var(--fab-menu-delay), 0s;
+      }
+    }
+  }
+
+  /* Forced colors: no menu border or row highlight (the skin tokens above); each pill and circle
+     keeps its own border, and the highlighted circle takes the system Highlight. */
+  @media (forced-colors: active) {
+    .fab-menu > button > :is(span, svg) {
+      forced-color-adjust: auto;
+      border: 1px solid CanvasText;
+    }
+
+    .fab-menu > button:is(:focus, :active) > svg {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+  }
+}

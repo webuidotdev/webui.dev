@@ -1,0 +1,20 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "parallax-hero",
+  "type": "registry:pattern",
+  "title": "Parallax hero",
+  "description": "A full-screen opening scene whose layers drift at different speeds as you scroll past, while the headline fades and lifts away, built on scroll-scene's --scene timeline.",
+  "files": [
+    { "path": "parallax-hero.html", "target": "parallax-hero/parallax-hero.html" },
+    { "path": "parallax-hero.css", "target": "parallax-hero/parallax-hero.css" }
+  ],
+  "dependencies": ["scroll-scene"],
+  "categories": ["scroll"],
+  "docs": "The hero is a `<scroll-scene range=\"exit\">`. Its `--scene` timeline runs from the moment the hero starts to leave the screen to the moment it's gone, so nothing is offset while it sits at the top of the page. Each layer is an ordinary CSS animation on that timeline:\n\n```css\n.parallax-hero-far {\n  animation: parallax-hero-drift linear both;\n  animation-timeline: --scene;\n  animation-range: exit;\n}\n```\n\nFarther layers drift further down while the page moves up, so they seem slower: set the depth with `--parallax-hero-depth`. Every layer is larger than the hero by its drift, and the hero clips them, so no edge ever shows.\n\nIn browsers without scroll-driven animations (Firefox), the element scrubs the same animations from the scroll position. The headline repeats its range in `--animation-range`, because `animation-range` doesn't parse there.\n\nThe drawing is `aria-hidden`: it's decoration, and the headline carries the meaning. The hero pins the dark scheme (`data-color-scheme=\"dark\"`), because the scenery is dusk in either scheme and the text sits on it. Replace the drawing with photos cut into layers, or with a single photo that drifts on its own. The list after the hero is sample content, so the page has somewhere to scroll.",
+  "meta": {
+    "platform": ["autonomous-custom-elements", "scroll-driven-animations", "web-animations", "clip-path", "relative-color", "prefers-reduced-motion"],
+    "wave": "W3",
+    "status": "experimental",
+    "demo": "parallax-hero.html"
+  }
+}

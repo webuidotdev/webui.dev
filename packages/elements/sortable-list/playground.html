@@ -1,0 +1,171 @@
+<!--
+  Playground page for <sortable-list>: an HTML fragment, not a full document.
+  apps/playground wraps it in a page shell that loads the CSS and this folder's define.ts
+  from source, and adds toolbar toggles (theme, direction, no CSS, polyfills).
+  Playwright e2e tests open this page at /elements/sortable-list/.
+-->
+<h1>Sortable list</h1>
+
+<section aria-labelledby="todo-heading">
+  <h2 id="todo-heading">Handles and move buttons</h2>
+  <p>Drag a grip, or focus it and press Space, the arrow keys, then Space again. The arrows move one step (WCAG 2.5.7).</p>
+  <sortable-list id="todo" name="todo" aria-labelledby="todo-heading" style="max-inline-size: 28rem">
+    <ul>
+      <li data-value="docs">
+        <button type="button" data-part="handle"></button>
+        <span>Write the release notes</span>
+        <button type="button" commandfor="todo" command="--move" data-to="up" aria-label="Move up">↑</button>
+        <button type="button" commandfor="todo" command="--move" data-to="down" aria-label="Move down">↓</button>
+      </li>
+      <li data-value="review">
+        <button type="button" data-part="handle"></button>
+        <span>Review the design tokens</span>
+        <button type="button" commandfor="todo" command="--move" data-to="up" aria-label="Move up">↑</button>
+        <button type="button" commandfor="todo" command="--move" data-to="down" aria-label="Move down">↓</button>
+      </li>
+      <li data-value="ship">
+        <button type="button" data-part="handle"></button>
+        <span>Ship version 1.0</span>
+        <button type="button" commandfor="todo" command="--move" data-to="up" aria-label="Move up">↑</button>
+        <button type="button" commandfor="todo" command="--move" data-to="down" aria-label="Move down">↓</button>
+      </li>
+      <li data-value="party">
+        <button type="button" data-part="handle"></button>
+        <span>Plan the launch party</span>
+        <button type="button" commandfor="todo" command="--move" data-to="up" aria-label="Move up">↑</button>
+        <button type="button" commandfor="todo" command="--move" data-to="down" aria-label="Move down">↓</button>
+      </li>
+    </ul>
+  </sortable-list>
+  <p>
+    <label><input type="checkbox" data-disable="todo"> Disabled</label>
+    <button type="button" commandfor="todo" command="--move" data-value="party" data-to="start">Party first</button>
+  </p>
+</section>
+
+<section aria-labelledby="chips-heading">
+  <h2 id="chips-heading">Horizontal chips</h2>
+  <sortable-list orientation="horizontal" aria-labelledby="chips-heading">
+    <div data-part="items">
+      <div data-value="design">Design</div>
+      <div data-value="engineering">Engineering</div>
+      <div data-value="research">Research</div>
+      <div data-value="marketing">Marketing</div>
+      <div data-value="support">Support</div>
+    </div>
+  </sortable-list>
+</section>
+
+<section aria-labelledby="grid-heading">
+  <h2 id="grid-heading">Grid</h2>
+  <sortable-list orientation="grid" aria-labelledby="grid-heading" style="max-inline-size: 32rem">
+    <div data-part="items">
+      <div data-value="1" aria-label="Dunes" style="aspect-ratio: 1; background: linear-gradient(160deg, oklch(0.85 0.1 70), oklch(0.6 0.13 45))"></div>
+      <div data-value="2" aria-label="Lake" style="aspect-ratio: 1; background: linear-gradient(160deg, oklch(0.8 0.08 220), oklch(0.5 0.12 250))"></div>
+      <div data-value="3" aria-label="Forest" style="aspect-ratio: 1; background: linear-gradient(160deg, oklch(0.78 0.1 150), oklch(0.45 0.1 160))"></div>
+      <div data-value="4" aria-label="Dusk" style="aspect-ratio: 1; background: linear-gradient(160deg, oklch(0.75 0.12 330), oklch(0.45 0.14 290))"></div>
+      <div data-value="5" aria-label="Snow" style="aspect-ratio: 1; background: linear-gradient(160deg, oklch(0.97 0.01 240), oklch(0.8 0.03 240))"></div>
+      <div data-value="6" aria-label="Canyon" style="aspect-ratio: 1; background: linear-gradient(160deg, oklch(0.72 0.13 40), oklch(0.42 0.1 30))"></div>
+    </div>
+  </sortable-list>
+</section>
+
+<section aria-labelledby="board-heading">
+  <h2 id="board-heading">Board: three lists, one group</h2>
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(12rem, 1fr)); gap: 1rem; align-items: start">
+    <sortable-list group="board" name="todo-column" aria-label="To do">
+      <ul>
+        <li data-value="a"><button type="button" data-part="handle"></button> Audit color contrast</li>
+        <li data-value="b"><button type="button" data-part="handle"></button> Draft the changelog</li>
+      </ul>
+    </sortable-list>
+    <sortable-list group="board" name="doing-column" aria-label="Doing">
+      <ul>
+        <li data-value="c"><button type="button" data-part="handle"></button> Sheet detents</li>
+      </ul>
+    </sortable-list>
+    <sortable-list group="board" name="done-column" aria-label="Done">
+      <ul></ul>
+    </sortable-list>
+  </div>
+</section>
+
+<section aria-labelledby="form-heading">
+  <h2 id="form-heading">Form value and reset</h2>
+  <form data-form>
+    <sortable-list name="rank" aria-labelledby="form-heading" style="max-inline-size: 20rem">
+      <ol>
+        <li data-value="coffee"><button type="button" data-part="handle"></button> Coffee</li>
+        <li data-value="tea"><button type="button" data-part="handle"></button> Tea</li>
+        <li data-value="cocoa"><button type="button" data-part="handle"></button> Cocoa</li>
+      </ol>
+    </sortable-list>
+    <p>
+      <button type="submit">Show form data</button>
+      <button type="reset">Reset</button>
+    </p>
+    <output data-output></output>
+  </form>
+</section>
+
+<section aria-labelledby="event-heading">
+  <h2 id="event-heading">Event mode (the page renders the order)</h2>
+  <sortable-list mode="event" aria-labelledby="event-heading" data-event-list style="max-inline-size: 20rem">
+    <ul></ul>
+  </sortable-list>
+</section>
+
+<section aria-labelledby="log-heading">
+  <h2 id="log-heading">Events</h2>
+  <label><input type="checkbox" data-veto> Refuse every move (cancel beforereorder)</label>
+  <ol data-log aria-live="polite"></ol>
+</section>
+
+<script type="module">
+  const log = document.querySelector('[data-log]')
+  const veto = document.querySelector('[data-veto]')
+
+  for (const type of ['beforereorder', 'reorder']) {
+    document.addEventListener(type, (event) => {
+      if (type === 'beforereorder' && veto.checked) event.preventDefault()
+      const { value, from, to, order, reason } = event.detail
+      const item = document.createElement('li')
+      const where = event.target.getAttribute('aria-label') ?? event.target.id ?? 'list'
+      item.textContent = `${type} on ${where}: ${value} ${from} → ${to} (${reason}) · [${order.join(', ')}]${event.defaultPrevented ? ' (refused)' : ''}`
+      log.prepend(item)
+    })
+  }
+
+  for (const checkbox of document.querySelectorAll('[data-disable]')) {
+    checkbox.addEventListener('change', () => {
+      document.getElementById(checkbox.dataset.disable).disabled = checkbox.checked
+    })
+  }
+
+  const form = document.querySelector('[data-form]')
+  form.addEventListener('submit', (event) => {
+    event.preventDefault()
+    form.querySelector('[data-output]').textContent = new FormData(form).getAll('rank').join(', ')
+  })
+
+  // Event mode: the page owns the order and renders it, like a framework would.
+  const eventList = document.querySelector('[data-event-list]')
+  let fruits = ['Apples', 'Pears', 'Plums', 'Cherries']
+  const render = () => {
+    const items = fruits.map((fruit) => {
+      const li = document.createElement('li')
+      li.dataset.value = fruit
+      const handle = document.createElement('button')
+      handle.type = 'button'
+      handle.dataset.part = 'handle'
+      li.append(handle, ` ${fruit}`)
+      return li
+    })
+    eventList.querySelector('ul').replaceChildren(...items)
+  }
+  render()
+  eventList.addEventListener('reorder', (event) => {
+    fruits = event.detail.order
+    render()
+  })
+</script>

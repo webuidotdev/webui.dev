@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "navigation-menu",
+  "type": "registry:pattern",
+  "title": "Navigation menu",
+  "description": "A site's top navigation whose buttons open large panels of links on hover or click, and whose panel resizes and slides toward the next button instead of closing, built from pop-over, interestfor and a view transition.",
+  "files": [
+    { "path": "navigation-menu.html", "target": "navigation-menu/navigation-menu.html" },
+    { "path": "navigation-menu.css", "target": "navigation-menu/navigation-menu.css" },
+    { "path": "navigation-menu.js", "target": "navigation-menu/navigation-menu.js" }
+  ],
+  "dependencies": ["pop-over"],
+  "categories": ["navigation", "overlays"],
+  "docs": "Each top-level button points at its panel twice: `commandfor` with `command=\"toggle-popover\"` opens it on click, Enter or Space, and `interestfor` opens it after a short hover. The panels are `<pop-over popover>` elements placed under their button, and `adaptive=\"(width < 40rem)\"` shows them as sheets on phones. It is disclosure navigation, not a menu: the buttons get `aria-expanded`, the panels hold ordinary links, and Tab moves through them in reading order. Escape and a press outside close the panel and return focus to its button.\n\nThe script adds three things. Moving from an open panel to another button switches panels in one view transition (types `navigation-menu` and `forward` or `back`): the surface resizes and moves under the new button while the links slide the way you went. Interest from keyboard focus is canceled, so tabbing along the bar doesn't open every panel. A click on a panel that hover opened pins it open instead of closing it. Load it after the markup:\n\n```html\n<script type=\"module\" src=\"/ui/navigation-menu/navigation-menu.js\"></script>\n```\n\nFirefox and Safari need `webui.dev/polyfills` for interest invokers. Without the script the buttons still open and close their panels.",
+  "meta": {
+    "platform": ["popover", "invoker-commands", "interest-invokers", "anchor-positioning", "view-transitions", "active-view-transition", "relative-color"],
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/",
+    "wave": "W2",
+    "status": "experimental",
+    "demo": "navigation-menu.html"
+  }
+}

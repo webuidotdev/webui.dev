@@ -1,0 +1,13 @@
+/*
+  Shadow-root mechanics only. The host is a plain block around your list: the list, its items and
+  their layout are yours (and the skin's). The rules drag feedback needs live in the schema's
+  documentMechanics, because they style light-DOM nodes. Authors override anything here, because
+  outer styles beat :host rules.
+*/
+:host {
+  display: block;
+}
+
+:host([hidden]) {
+  display: none;
+}

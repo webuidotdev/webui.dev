@@ -577,7 +577,7 @@ Release wave: **W1** = 0.2 elements preview (M2), **W2** = 0.3 (M3), **W3** = 0.
 | W1 | Overlays | **`<pop-over>`** ★ | A | host `popover` + anchor positioning | click (`commandfor`) or hover-card (`interestfor`) triggers; placement/flip/arrow; **adaptive → sheet on phones** (iPadOS-style adaptive presentation); `morph` out of its invoker |
 | W1 | Overlays | **`<hint-popover>`** ★ (tooltip) | A | host `popover="hint"` (🔮 → `manual`) + `interestfor` 🧩 | hover/focus/long-press; delay groups (after the first tooltip, the next ones open instantly); WCAG 1.4.13 hoverable/dismissible/persistent; description wiring; shortcut hints from `aria-keyshortcuts` |
 | W1 | Forms | **`<select-picker>`** ★ | B | native `<select>` + `appearance: base-select` 🔮 | rich options in Chrome and Safari 27; **fallback listbox picker** with the same markup where base-select is missing (Firefox); native picker on touch; async/empty/loading states; clear |
-| W1 | Forms | `<form-field>` | B | label + control + `data-part` hint/error | wires ids, `aria-describedby` and `ariaErrorMessageElements`; validation timing (`:user-invalid` ↔ `aria-invalid`); localized messages; counters |
+| W1 | Forms | `<form-field>` | B | label + control + `data-part` hint/error | wires ids, `aria-describedby` and `aria-errormessage` (an IDREF, contract §7); validation timing (`:user-invalid` ↔ `aria-invalid`); localized messages; counters |
 | W1 | Scroll | **`<scroll-carousel>`** ★ | B | host = scroll-snap container | invoker controls (`--prev`/`--next`/`--go`), markers, active-slide state, autoplay with WCAG pause, mouse drag, slide effects |
 | W1 | Scroll | `<scroll-area>` | B | host = scroller + shadow sentinels | overflow / at-start / at-end / **scroll-direction** states (for bars that minimize), edge fades, focusable region, `scrollbar-*` styling, stick-to-bottom mode (chat) |
 | W2 | Overlays | `<dropdown-menu>` | A | host `popover` + `role=menu` | APG menu, typeahead, submenus with safe-triangle hover intent, checkbox/radio items, close-on-select, `morph` |
@@ -658,6 +658,9 @@ Pattern ids are plain UI names and become the file and registry names. The "Lear
 2. `navigation-menu`, `menu-bar`, `tool-bar` (focusgroup), `tree-view`, `split-view` (resizable panes), floating panel, `pull-refresh` (overscroll reveal, morphing indicator), `zoom-pan` (pinch-zoom), `image-compare`.
 3. `virtual-list`, `data-table`, `media-player`, `color-picker`, `signature-pad`, `app-tour` (spotlight cut-out), `animated-number`, marquee.
 4. Paid-pack candidates: advanced combobox, date/range picker, data grid, charts, blocks/templates, Figma kit.
+
+Known gaps carried into the backlog:
+- **Localized live-region messages and filled-in names.** Some text the elements write themselves is English only: `combo-box`'s result counts ("5 results", "No results"), `sheet-view`'s filled-in handle label, `sortable-list`'s default announcements when the author gives no `announcements`, and the default toast's "Dismiss" label. Numbers are already localized (`Intl.NumberFormat`, `Intl.PluralRules`, the nearest `lang`), and `form-field` and `sortable-list` take translated strings through attributes. The gap: one shared way to supply strings per language (an attribute or a document-level catalog read by `useLiveRegion` callers), used by every element that speaks. Until then, apps pass their own text where an element accepts it.
 
 ### 5.5 Interaction & external-state matrix
 | Element | Hover / interest | Press / keyboard | Drag / swipe / scroll | Dismiss | External state (in → out, commands) | Motion / VT |
@@ -878,7 +881,7 @@ Before building each element, retrieve its modern-web-guidance guides (named per
   - Callbacks are idempotent under moves.
   - WCAG 2.5.7 move buttons in recipes.
 - **`form-field`:**
-  - Wires the label, the hint and error parts, `aria-describedby` and `ariaErrorMessageElements`.
+  - Wires the label, the hint and error parts, `aria-describedby` and `aria-errormessage`. `aria-errormessage` is an id reference, not `ariaErrorMessageElements`: assigning the property writes `aria-errormessage=""`, which axe reports as a critical violation, and the parts share one tree scope (contract §7).
   - Reveals errors after interaction via `:user-invalid`, announces them politely, and supports localized `validationMessage` overrides and counters.
   - Recipes follow `better-accessibility`/`better-writing`:
     - visible labels + `autocomplete`, `inputmode`, `enterkeyhint`;

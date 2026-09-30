@@ -1,0 +1,314 @@
+/*
+  The default look of <swipe-actions>: an opaque row over full-height action slabs, icons and
+  labels that grow in as the row opens (a view timeline on each action), the primary action that
+  paints the whole revealed length and takes over its side once a full swipe is armed, and inset
+  focus rings that the row's clipping can't cut. Colors come from each button's data-tone
+  (accent when it has none), so a destructive action is simply data-tone="danger".
+*/
+@layer ui.skins {
+  /* ------------------------------------------------------------ component tokens
+     Set a token on the row, or its -override on any ancestor (the list). */
+  :where(swipe-actions) {
+    /* What the row's content is painted on: it must be opaque, it covers the actions. */
+    --swipe-actions-row-bg: var(--swipe-actions-row-bg-override, var(--color-bg-surface));
+    /* The narrowest an action gets: a comfortable thumb target beside a long label. */
+    --swipe-actions-action-width: var(--swipe-actions-action-width-override, 4.75rem);
+    --swipe-actions-action-padding: var(--swipe-actions-action-padding-override, var(--space-3));
+    --swipe-actions-icon-size: var(--swipe-actions-icon-size-override, 1.375rem);
+
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ------------------------------------------------------------ before definition
+     The same row as a plain CSS scroll-snap swipe, so nothing shifts when behavior arrives, and
+     the trailing actions stay reachable without script. The leading actions wait before the row's
+     start, out of view but still in the accessibility tree, as they do until behavior mounts. */
+  :where(swipe-actions:not(:defined)) {
+    display: flex;
+    position: relative;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  :where(swipe-actions:not(:defined)) > :where(:not([slot])) {
+    flex: 0 0 100%;
+    min-inline-size: 0;
+    scroll-snap-align: start;
+  }
+
+  :where(swipe-actions:not(:defined)) > :where([slot="trailing"]) {
+    flex: none;
+    scroll-snap-align: end;
+  }
+
+  :where(swipe-actions:not(:defined)) > :where([slot="leading"]) {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 100%;
+  }
+
+  /* ------------------------------------------------------------ the row's content
+     Opaque, so it covers the actions until you swipe. Everything else about it is yours. */
+  :where(swipe-actions) > :where(:not([slot])) {
+    background-color: var(--swipe-actions-row-bg);
+    color: var(--color-text-primary);
+  }
+
+  /* The row clips both axes (it scrolls): rings sit inside the edges they would cross. */
+  :where(swipe-actions) :where(:focus-visible) {
+    outline-offset: calc(-1 * (var(--focus-ring-width) + var(--focus-ring-offset)));
+  }
+
+  /* A mouse can drag the row where a mouse is the pointer. */
+  :where(swipe-actions:state(dragging)) {
+    cursor: grabbing;
+  }
+
+  /* ------------------------------------------------------------ action groups
+     Full-height slabs side by side. Each side is clipped on its inner edge (where the content
+     is), so the primary action can paint outward through the full-swipe room, and inward over
+     its neighbors once armed, without ever painting over the content. Clip paths and border
+     images are physical, so each direction gets its own rule: the right side is the trailing
+     one in left-to-right text and the leading one in right-to-left text. */
+  :where(swipe-actions) > :where([slot="leading"], [slot="trailing"]) {
+    display: flex;
+    align-items: stretch;
+  }
+
+  :where(swipe-actions:dir(ltr)) > :where([slot="trailing"]),
+  :where(swipe-actions:dir(rtl)) > :where([slot="leading"]) {
+    clip-path: inset(0 -100vw 0 0);
+  }
+
+  :where(swipe-actions:dir(ltr)) > :where([slot="leading"]),
+  :where(swipe-actions:dir(rtl)) > :where([slot="trailing"]) {
+    clip-path: inset(0 0 0 -100vw);
+  }
+
+  /* ------------------------------------------------------------ actions
+     Any button or link in a group. The fill is the button's tone (data-tone), accent without one,
+     always paired with its own text color. */
+  :where(swipe-actions) > :where([slot]) > :where(button, a[href], [role="button"]) {
+    --swipe-actions-fill: var(--tone-solid, var(--color-accent-solid));
+    --swipe-actions-fill-hover: var(--tone-solid-hover, var(--color-accent-solid-hover));
+    --swipe-actions-on-fill: var(--tone-on-solid, var(--color-text-on-accent));
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    min-inline-size: var(--swipe-actions-action-width);
+    min-block-size: 100%;
+    margin: 0;
+    padding-block: var(--space-2);
+    padding-inline: var(--swipe-actions-action-padding);
+    /* Transparent, so forced colors draw an edge between neighbors. */
+    border: 0;
+    border-radius: 0;
+    background-color: var(--swipe-actions-fill);
+    box-shadow: none;
+    color: var(--swipe-actions-on-fill);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-caption);
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    /* The slab stays put when pressed; its label takes the press (below). */
+    scale: none;
+    transition:
+      background-color var(--duration-hover) ease,
+      color var(--duration-hover) ease;
+  }
+
+  /* Neutral is a secondary action: a quiet mid-tone slab, never the brightest thing in the row
+     (the tone's own fill is the inverse surface, near white in the dark scheme). Light labels on
+     it in both schemes, 4.5:1 or more. */
+  :where(swipe-actions) > :where([slot]) > :where([data-tone="neutral"]) {
+    --swipe-actions-fill: light-dark(
+      color-mix(in oklab, var(--color-bg-inverse) 72%, var(--swipe-actions-row-bg)),
+      color-mix(in oklab, var(--color-bg-inverse) 26%, var(--swipe-actions-row-bg))
+    );
+    --swipe-actions-fill-hover: light-dark(
+      color-mix(in oklab, var(--color-bg-inverse) 80%, var(--swipe-actions-row-bg)),
+      color-mix(in oklab, var(--color-bg-inverse) 32%, var(--swipe-actions-row-bg))
+    );
+    --swipe-actions-on-fill: light-dark(var(--color-text-inverse), var(--color-text-primary));
+  }
+
+  :where(swipe-actions) > :where([slot]) > :where(button, a[href], [role="button"]) > :where(svg) {
+    inline-size: var(--swipe-actions-icon-size);
+    block-size: var(--swipe-actions-icon-size);
+  }
+
+  /* An icon-only action is a little larger, and its name lives in aria-label. */
+  :where(swipe-actions) > :where([slot]) > :where(button, a[href], [role="button"]):where([aria-label]:has(> svg)) > :where(svg) {
+    inline-size: calc(var(--swipe-actions-icon-size) * 1.15);
+    block-size: calc(var(--swipe-actions-icon-size) * 1.15);
+  }
+
+  @media (hover: hover) {
+    :where(swipe-actions) > :where([slot]) > :where(button, a[href], [role="button"]):where(:hover:not(:disabled, [aria-disabled="true"])) {
+      background-color: var(--swipe-actions-fill-hover);
+    }
+  }
+
+  :where(swipe-actions) > :where([slot]) > :where(button, a[href], [role="button"]):where(:active:not(:disabled, [aria-disabled="true"])) {
+    background-color: var(--swipe-actions-fill-hover);
+  }
+
+  /* Press feedback on the label, since a full-height slab shrinking would open gaps. */
+  :where(swipe-actions) > :where([slot]) > :where(button, a[href], [role="button"]) > :where(*) {
+    transition: scale var(--duration-press) var(--ease-out), opacity var(--duration-hover) ease;
+  }
+
+  :where(swipe-actions) > :where([slot]) > :where(button, a[href], [role="button"]):where(:active:not(:disabled, [aria-disabled="true"], [data-press="static"])) > :where(*) {
+    scale: var(--press-scale);
+  }
+
+  /* The ring sits inside the slab in the label color, which contrasts with the fill. */
+  :where(swipe-actions) > :where([slot]) > :where(button, a[href], [role="button"]):where(:focus-visible) {
+    outline-color: var(--swipe-actions-on-fill);
+  }
+
+  :where(swipe-actions) > :where([slot]) > :where(button, a[href], [role="button"]):where(:disabled, [aria-disabled="true"]) {
+    opacity: 1;
+    color: color-mix(in oklab, var(--swipe-actions-on-fill) 55%, var(--swipe-actions-fill));
+    cursor: not-allowed;
+  }
+
+  /* ------------------------------------------------------------ the primary action
+     Painted through the full-swipe room beside it (border-image outset draws outside the box
+     without adding scroll range), so a long swipe shows one color from the actions to the edge. */
+  :where(swipe-actions:dir(ltr)) > :where([slot="trailing"]) > :where([data-primary]),
+  :where(swipe-actions:dir(rtl)) > :where([slot="leading"]) > :where([data-primary]) {
+    border-image: linear-gradient(var(--swipe-actions-fill) 0 0) fill 0 / 0 / 0 100vw 0 0;
+  }
+
+  :where(swipe-actions:dir(ltr)) > :where([slot="leading"]) > :where([data-primary]),
+  :where(swipe-actions:dir(rtl)) > :where([slot="trailing"]) > :where([data-primary]) {
+    border-image: linear-gradient(var(--swipe-actions-fill) 0 0) fill 0 / 0 / 0 0 0 100vw;
+  }
+
+  /* Armed: a release now runs the primary action. Its color sweeps inward over the rest of its
+     side (the width of the side's actions, published by the element, so the sweep covers just
+     that distance) and the other labels step back: the row says which action is about to run. */
+  :where(swipe-actions:dir(ltr):state(armed)) > :where([slot="trailing"]) > :where([data-primary]) {
+    border-image-outset: 0 100vw 0 var(--trailing-size, 100vw);
+  }
+
+  :where(swipe-actions:dir(rtl):state(armed)) > :where([slot="leading"]) > :where([data-primary]) {
+    border-image-outset: 0 100vw 0 var(--leading-size, 100vw);
+  }
+
+  :where(swipe-actions:dir(ltr):state(armed)) > :where([slot="leading"]) > :where([data-primary]) {
+    border-image-outset: 0 var(--leading-size, 100vw) 0 100vw;
+  }
+
+  :where(swipe-actions:dir(rtl):state(armed)) > :where([slot="trailing"]) > :where([data-primary]) {
+    border-image-outset: 0 var(--trailing-size, 100vw) 0 100vw;
+  }
+
+  :where(swipe-actions:state(armed)) > :where([slot]) > :where(:not([data-primary])) {
+    background-color: transparent;
+    color: transparent;
+  }
+
+  :where(swipe-actions:state(armed)) > :where([slot]) > :where(:not([data-primary])) > :where(*) {
+    opacity: 0;
+  }
+
+  /* ------------------------------------------------------------ motion
+     The row itself moves by native scrolling and the element's springs. Here: labels grow in as
+     each action enters the row, on a view timeline (the scroll position, never a timer), and
+     the armed sweep. Where scroll-driven animations are missing, labels simply sit still. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) and (animation-range: entry) {
+      :where(swipe-actions) > :where([slot]) > :where(button, a[href], [role="button"]) > :where(*) {
+        animation: swipe-actions-reveal linear both;
+        animation-timeline: view(inline);
+      }
+    }
+
+    :where(swipe-actions) > :where([slot]) > :where([data-primary]) {
+      transition:
+        background-color var(--duration-hover) ease,
+        color var(--duration-hover) ease,
+        border-image-outset var(--duration-menu) var(--ease-out);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    @supports (animation-timeline: view()) and (animation-range: entry) {
+      :where(swipe-actions) > :where([slot]) > :where(button, a[href], [role="button"]) > :where(*) {
+        animation: swipe-actions-fade linear both;
+        animation-timeline: view(inline);
+      }
+    }
+  }
+
+  /* Each side's actions enter from the edge they sit at: the trailing ones from the scrollport's
+     end (the view timeline's entry range), the leading ones from its start, where they come back
+     through the exit range, played backwards. */
+  @supports (animation-timeline: view()) and (animation-range: entry) {
+    :where(swipe-actions) > :where([slot="trailing"]) > :where(button, a[href], [role="button"]) > :where(*) {
+      animation-range: entry 10% entry 90%;
+    }
+
+    :where(swipe-actions) > :where([slot="leading"]) > :where(button, a[href], [role="button"]) > :where(*) {
+      animation-range: exit 10% exit 90%;
+      animation-direction: reverse;
+    }
+  }
+
+  /* ------------------------------------------------------------ forced colors
+     Fills flatten to ButtonFace: every action gets an edge, and the armed primary takes
+     Highlight, a cue that survives. The outward paint is a gradient, which this mode drops. */
+  @media (forced-colors: active) {
+    :where(swipe-actions) > :where([slot]) > :where(button, a[href], [role="button"]) {
+      border: 1px solid ButtonText;
+      border-image: none;
+    }
+
+    :where(swipe-actions) > :where([slot]) > :where(button, a[href], [role="button"]):where(:disabled, [aria-disabled="true"]) {
+      border-color: GrayText;
+      color: GrayText;
+    }
+
+    :where(swipe-actions:state(armed)) > :where([slot]) > :where([data-primary]) {
+      forced-color-adjust: none;
+      border-color: HighlightText;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+
+    /* The other actions step back while armed: no empty edged boxes beside the primary. */
+    :where(swipe-actions:state(armed)) > :where([slot]) > :where(:not([data-primary])) {
+      border-color: transparent;
+    }
+
+    :where(swipe-actions) > :where([slot]) > :where(button, a[href], [role="button"]):where(:focus-visible) {
+      outline-color: Highlight;
+    }
+  }
+}
+
+@keyframes swipe-actions-reveal {
+  from {
+    opacity: 0;
+    scale: 0.85;
+  }
+}
+
+@keyframes swipe-actions-fade {
+  from {
+    opacity: 0;
+  }
+}

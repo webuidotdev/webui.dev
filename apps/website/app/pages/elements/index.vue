@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Every element page, grouped by category, then what ships next.
+// The flagship elements live, then every element page grouped by category, then what ships next.
 const { data: elements } = await useAsyncData('elements-index', () =>
   queryCollection('elements').select('path', 'title', 'description', 'tag', 'category', 'status').all(),
   { default: () => [] },
@@ -43,6 +43,12 @@ useSeoMeta({
         </p>
       </div>
 
+      <section v-if="elements.length" class="index-section" aria-labelledby="elements-live">
+        <h2 id="elements-live">Try the flagships</h2>
+        <p class="index-section-lead">The real elements with the design system, running the first demo from each page. Open the comments and drag the sheet, reorder the list, search for an airport.</p>
+        <ElementShowcase />
+      </section>
+
       <section v-for="category in categories" :key="category.name" class="index-section" :aria-labelledby="`category-${category.name}`">
         <h2 :id="`category-${category.name}`">{{ category.name }}</h2>
         <div class="element-grid">
@@ -59,10 +65,10 @@ useSeoMeta({
 
       <section v-if="!elements.length" class="empty-state index-empty" data-variant="outline" aria-labelledby="elements-empty">
         <SiteIcon name="package" />
-        <h2 id="elements-empty">The first elements are on their way</h2>
+        <h2 id="elements-empty">No element pages to show</h2>
         <p>
-          The design system ships first. The 0.2 preview adds seven elements; each gets a page here with live demos, the API and its
-          platform support.
+          Element pages come from the Custom Elements Manifest. Run <code>pnpm metadata</code> to generate it, then reload. Meanwhile,
+          the CSS components work without any script.
         </p>
         <NuxtLink to="/design-system/components" data-variant="solid">See the CSS components</NuxtLink>
       </section>

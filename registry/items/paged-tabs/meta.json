@@ -1,0 +1,21 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "paged-tabs",
+  "type": "registry:pattern",
+  "title": "Paged tabs",
+  "description": "A full-screen feed whose sections are pages you swipe between on phones, with a scrolling tab strip that follows the page, built on tab-group's swipe mode and native scroll snap.",
+  "files": [
+    { "path": "paged-tabs.html", "target": "paged-tabs/paged-tabs.html" },
+    { "path": "paged-tabs.css", "target": "paged-tabs/paged-tabs.css" }
+  ],
+  "dependencies": ["tab-group"],
+  "categories": ["navigation", "scroll"],
+  "docs": "`swipe` turns the `[data-part=panels]` container into a horizontal scroll-snap pager. Native scrolling moves the pages, so the swipe has real momentum and snapping; the group selects the tab of the page you stop on and scrolls the tab strip to keep it in view. Tapping a tab scrolls to its page.\n\nThe value here, `(pointer: coarse), (width < 40rem)`, is a media query list: pages on touch screens and in narrow windows, ordinary tabs everywhere else. Plain `swipe` means touch screens only.\n\nThe group fills the screen and each page scrolls on its own, so a long page never makes its neighbors taller. Keep the tab labels short: the strip scrolls sideways when they don't fit, with its edges fading. Every page stays one tap away on its tab, the single-pointer alternative to the swipe.",
+  "meta": {
+    "platform": ["scroll-snap", "scrollend", "hidden-until-found", "anchor-positioning", "view-transitions"],
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/tabs/",
+    "wave": "W2",
+    "status": "experimental",
+    "demo": "paged-tabs.html"
+  }
+}

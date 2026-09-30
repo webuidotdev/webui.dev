@@ -21,6 +21,7 @@ From [`docs/contracts/element-api.md`](../../../../docs/contracts/element-api.md
 - **Every state.** Rest, hover (gated), active, focus-visible, disabled, invalid, loading, open, starting, ending, dragging, reduced motion, forced colors (see below), dark (automatic through `light-dark()` tokens), right-to-left.
 - **Sizes and states from tokens.** Control heights from `--control-height-*` (they grow to the 44px touch target on coarse pointers, so no pointer rules are needed); tinted fills step through `--color-*-subtle-bg`, `-subtle-bg-hover`, `-subtle-bg-active`; a disabled control that keeps its colors fades with `opacity: var(--opacity-disabled)`; photos take the `--color-border-image` hairline.
 - **Before definition.** `:not(:defined)` rules scoped to the tag that approximate the final layout.
+- **Pseudo-elements an engine may not know.** Never list `::picker(select)`, `::picker-icon` or `::checkmark` in a selector list with other selectors. A selector list is invalid as a whole when one selector in it is, so an engine without the customizable select (Firefox) drops the entire rule, the other selectors included (for example a `::part()` selector for a fallback). Write such rules in pairs: one for the pseudo-element, one for everything else. The same goes for any pseudo-element or pseudo-class that isn't in every engine yet, such as `::scroll-button()` and `::scroll-marker`.
 
 ## Forced colors
 
@@ -89,6 +90,22 @@ The classless base already styles native `dialog`, `[popover]`, `button`, form c
   }
 }
 ```
+
+### Option highlight in the customizable select
+
+The base gives the options of a customizable select (`appearance: base-select`) one highlight: a `--color-bg-hover` fill on the pointer's row (behind `(hover: hover)`) and the keyboard's row, a `--duration-hover` fade and an inset focus ring. A skin that draws its own highlight replaces all of it from its rest rule on the option, which wins over any base state because skins are a later layer:
+
+```css
+@layer ui.skins {
+  :where(my-picker) :where(option) {
+    background-color: transparent;   /* the base's hover and focus fill */
+    transition: none;                /* or the skin's own */
+    outline-offset: -2px;            /* the skin's own ring */
+  }
+}
+```
+
+The base can't scope its highlight away from wrapped selects: it doesn't know which elements wrap one. `select-picker`'s skin does exactly this.
 
 ## Tests
 

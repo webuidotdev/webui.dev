@@ -1,0 +1,37 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "floating-sheet",
+  "type": "registry:pattern",
+  "title": "Floating sheet",
+  "description": "A short prompt that floats clear of the screen edges, as tall as its content, built from a native dialog and sheet-view with the floating variant.",
+  "files": [
+    {
+      "path": "floating-sheet.html",
+      "target": "floating-sheet/floating-sheet.html"
+    },
+    {
+      "path": "floating-sheet.css",
+      "target": "floating-sheet/floating-sheet.css"
+    }
+  ],
+  "dependencies": [
+    "sheet-view"
+  ],
+  "categories": [
+    "overlays"
+  ],
+  "docs": "`data-variant=\"floating\"` on the panel detaches it from the edges and rounds every corner; `detents=\"content\"` sizes the sheet to what it says. Every button submits the `method=\"dialog\"` form, so the sheet animates out and `returnValue` tells you which one was pressed: `\"allow\"`, `\"later\"` or `\"close\"`. Swiping it down, Escape and a tap on the dimmed page close it without a value.\n\n```js\nconst prompt = document.getElementById('notifications-prompt')\nprompt.addEventListener('close', async () => {\n  if (prompt.returnValue === 'allow') await Notification.requestPermission()\n  prompt.returnValue = ''\n})\n```\n\nAsk for the browser permission only after the person chose to turn notifications on, as here.",
+  "meta": {
+    "platform": [
+      "dialog",
+      "invoker-commands",
+      "dialog-closedby",
+      "scroll-snap",
+      "scroll-driven-animations"
+    ],
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
+    "wave": "W1",
+    "status": "experimental",
+    "demo": "floating-sheet.html"
+  }
+}

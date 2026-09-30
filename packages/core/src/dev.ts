@@ -1,6 +1,6 @@
 // Development-only checks. Every call site is guarded by `import.meta.env.DEV`, so production builds drop them.
 import type { Definition } from './schema'
-import type { ElementSchema } from './types'
+import type { ElementSchema, NamedList } from './types'
 
 export function devWarn(tag: string, message: string, ...details: unknown[]) {
   console.warn(`[${tag}] ${message}`, ...details)
@@ -15,9 +15,15 @@ export function warnOnce(definition: Definition, tag: string, key: string, messa
 
 const POPOVER_COMMANDS = new Set(['toggle-popover', 'show-popover', 'hide-popover'])
 
+/** The names of a `commands`, `states` or `timelines` list: plain names or a `{ name: description }` record. */
+export function names(list: NamedList | undefined): readonly string[] {
+  if (!list) return []
+  return Array.isArray(list) ? list : Object.keys(list)
+}
+
 /** True when `name` is declared, directly or through a `prefix-*` family. */
-export function declared(list: readonly string[] | undefined, name: string) {
-  return !!list?.some((entry) => entry === name || (entry.endsWith('*') && name.startsWith(entry.slice(0, -1))))
+export function declared(list: NamedList | undefined, name: string) {
+  return names(list).some((entry) => entry === name || (entry.endsWith('*') && name.startsWith(entry.slice(0, -1))))
 }
 
 export const isPopoverCommand = (command: string) => POPOVER_COMMANDS.has(command)
@@ -34,9 +40,14 @@ export function checkSchema(schema: ElementSchema) {
   for (const name of Object.keys(schema.events ?? {})) {
     if (!/^[a-z]+$/.test(name)) devWarn(tag, `event "${name}" should be lowercase with no separators`)
   }
-  for (const command of schema.commands ?? []) {
+  for (const command of names(schema.commands)) {
     if (!command.startsWith('--') && !isPopoverCommand(command)) {
       devWarn(tag, `command "${command}" must start with "--" (custom commands) or be a popover command`)
+    }
+  }
+  for (const [field, list] of [['states', schema.states], ['commands', schema.commands], ['timelines', schema.timelines]] as const) {
+    if (list && !Array.isArray(list)) {
+      for (const [name, text] of Object.entries(list)) if (typeof text !== 'string') devWarn(tag, `${field}["${name}"] needs a description string`)
     }
   }
   for (const name of schema.cssVars ?? []) {

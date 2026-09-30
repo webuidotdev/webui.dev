@@ -1,0 +1,45 @@
+<form class="searchable-select">
+  <div class="field">
+    <label for="searchable-select-zone">Time zone</label>
+    <combo-box name="timezone" value="Europe/Kyiv" required>
+      <div data-part="field">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="5.75"/><path d="M2.25 8h11.5M8 2.25c1.6 1.55 2.4 3.47 2.4 5.75S9.6 12.2 8 13.75C6.4 12.2 5.6 10.28 5.6 8S6.4 3.8 8 2.25Z"/></svg>
+        <input id="searchable-select-zone" placeholder="Search time zones" autocomplete="off" autocapitalize="off" spellcheck="false" required aria-describedby="searchable-select-hint">
+        <button type="button" data-part="trigger" aria-label="Show time zones"></button>
+      </div>
+      <div data-part="popup">
+        <div data-part="listbox">
+          <div role="group" aria-labelledby="searchable-select-europe">
+            <div data-part="group-label" id="searchable-select-europe">Europe</div>
+            <div role="option" data-value="Europe/London" data-keywords="uk britain dublin lisbon gmt"><span data-part="label">London</span><span data-part="meta">UTC+1</span></div>
+            <div role="option" data-value="Europe/Paris" data-keywords="france berlin madrid rome amsterdam cet"><span data-part="label">Paris</span><span data-part="meta">UTC+2</span></div>
+            <div role="option" data-value="Europe/Warsaw" data-keywords="poland krakow prague vienna"><span data-part="label">Warsaw</span><span data-part="meta">UTC+2</span></div>
+            <div role="option" data-value="Europe/Kyiv" data-keywords="kiev ukraine lviv odesa eet"><span data-part="label">Kyiv</span><span data-part="meta">UTC+3</span></div>
+            <div role="option" data-value="Europe/Helsinki" data-keywords="finland tallinn riga vilnius"><span data-part="label">Helsinki</span><span data-part="meta">UTC+3</span></div>
+            <div role="option" data-value="Europe/Istanbul" data-keywords="turkey ankara"><span data-part="label">Istanbul</span><span data-part="meta">UTC+3</span></div>
+          </div>
+          <div role="group" aria-labelledby="searchable-select-americas">
+            <div data-part="group-label" id="searchable-select-americas">Americas</div>
+            <div role="option" data-value="America/Los_Angeles" data-keywords="pacific san francisco seattle vancouver pt"><span data-part="label">Los Angeles</span><span data-part="meta">UTC−7</span></div>
+            <div role="option" data-value="America/Denver" data-keywords="mountain phoenix calgary mt"><span data-part="label">Denver</span><span data-part="meta">UTC−6</span></div>
+            <div role="option" data-value="America/Chicago" data-keywords="central dallas mexico city ct"><span data-part="label">Chicago</span><span data-part="meta">UTC−5</span></div>
+            <div role="option" data-value="America/New_York" data-keywords="eastern toronto boston miami et"><span data-part="label">New York</span><span data-part="meta">UTC−4</span></div>
+            <div role="option" data-value="America/Sao_Paulo" data-keywords="brazil rio buenos aires"><span data-part="label">São Paulo</span><span data-part="meta">UTC−3</span></div>
+          </div>
+          <div role="group" aria-labelledby="searchable-select-asia">
+            <div data-part="group-label" id="searchable-select-asia">Asia and Pacific</div>
+            <div role="option" data-value="Asia/Dubai" data-keywords="uae abu dhabi gulf"><span data-part="label">Dubai</span><span data-part="meta">UTC+4</span></div>
+            <div role="option" data-value="Asia/Kolkata" data-keywords="india mumbai delhi bangalore ist"><span data-part="label">Kolkata</span><span data-part="meta">UTC+5:30</span></div>
+            <div role="option" data-value="Asia/Singapore" data-keywords="kuala lumpur manila"><span data-part="label">Singapore</span><span data-part="meta">UTC+8</span></div>
+            <div role="option" data-value="Asia/Tokyo" data-keywords="japan osaka seoul jst"><span data-part="label">Tokyo</span><span data-part="meta">UTC+9</span></div>
+            <div role="option" data-value="Australia/Sydney" data-keywords="melbourne canberra aest"><span data-part="label">Sydney</span><span data-part="meta">UTC+10</span></div>
+            <div role="option" data-value="Pacific/Auckland" data-keywords="new zealand wellington nzst"><span data-part="label">Auckland</span><span data-part="meta">UTC+12</span></div>
+          </div>
+        </div>
+        <p data-part="empty" hidden>No time zone by that name. Try a city nearby.</p>
+      </div>
+    </combo-box>
+    <small data-part="hint" id="searchable-select-hint">Search by city or country. Offsets are for today.</small>
+  </div>
+  <button type="submit" data-variant="solid">Save</button>
+</form>

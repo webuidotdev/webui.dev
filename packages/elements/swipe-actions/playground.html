@@ -1,0 +1,686 @@
+<!--
+  Playground page for <swipe-actions>: an HTML fragment, not a full document.
+  apps/playground wraps it in a page shell that loads the CSS and this folder's define.ts
+  from source, and adds toolbar toggles (theme, direction, no CSS, polyfills).
+  Playwright e2e tests open this page at /elements/swipe-actions/.
+  The style element below is demo layout only; the rows' look comes from the skin, and the
+  inbox is the swipe-list pattern (registry/items/swipe-list), inlined.
+-->
+<style>
+  .demo-page { display: grid; gap: var(--space-8); max-inline-size: 26rem; margin-inline: auto; padding: var(--space-5) 0; }
+  .demo-page > section { display: grid; gap: var(--space-3); }
+  .demo-page > section > h2 { margin: 0; padding-inline: var(--space-4); font-size: var(--text-heading); }
+  .demo-page > section > p { margin: 0; padding-inline: var(--space-4); color: var(--color-text-secondary); font-size: var(--text-caption); }
+  .demo-log { margin: 0; padding-inline: var(--space-4); color: var(--color-text-secondary); font-family: var(--font-mono); font-size: var(--text-xs); }
+  .demo-controls { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-inline: var(--space-4); }
+
+  /* A plain grouped list for the smaller examples. */
+  .demo-list { margin: 0; padding: 0; list-style: none; border-radius: var(--radius-2xl); background: var(--color-bg-surface); box-shadow: var(--shadow-border); overflow: clip; }
+  .demo-list li + li { border-block-start: 1px solid var(--color-border-separator); }
+  .demo-row { display: flex; align-items: center; gap: var(--space-3); min-block-size: 3.5rem; padding-inline: var(--space-4); }
+  .demo-row small { margin-inline-start: auto; color: var(--color-text-secondary); }
+
+/*
+  Swipe list: a mail-style list whose rows swipe. Leading: mark read or unread (a full swipe runs
+  it). Trailing: flag, archive and delete (a full swipe deletes). Every row also has a menu with
+  the same actions, the single-tap and keyboard alternative to swiping.
+*/
+.swipe-list {
+  --swipe-list-inset: var(--space-4);
+  --swipe-list-radius: var(--radius-2xl);
+
+  display: grid;
+  gap: var(--space-3);
+  inline-size: 100%;
+  /* An inset group: the list keeps a margin from the screen's edges, as grouped lists do. */
+  padding: var(--space-5) var(--space-3) var(--space-4);
+}
+
+.swipe-list-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-inline: calc(var(--swipe-list-inset) - var(--space-3) + var(--space-1));
+}
+
+.swipe-list-title {
+  margin: 0;
+  font-size: var(--text-title);
+  line-height: var(--leading-title);
+  letter-spacing: var(--tracking-display);
+}
+
+.swipe-list-count {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+/* An inset group: the rows sit on one rounded surface, separated by hairlines. */
+.swipe-list-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid transparent;
+  border-radius: var(--swipe-list-radius);
+  background-color: var(--color-bg-surface);
+  box-shadow: var(--shadow-border);
+  /* Rounds the first and last rows, and their actions, with the group. */
+  overflow: clip;
+}
+
+.swipe-list-item {
+  position: relative;
+}
+
+/* A row on its way out: the collapse clips it, and nothing in it takes input any more. */
+.swipe-list-item[inert] {
+  overflow: clip;
+}
+
+.swipe-list-row {
+  --swipe-actions-row-bg: var(--color-bg-surface);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+}
+
+/* Hairlines between rows, inset from the leading edge as in native lists. */
+.swipe-list-item + .swipe-list-item .swipe-list-row::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: calc(var(--swipe-list-inset) + var(--space-3)) 0;
+  border-block-start: 1px solid var(--color-border-separator);
+  pointer-events: none;
+}
+
+.swipe-list-link {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-2);
+  row-gap: 0.125rem;
+  padding-block: var(--space-3);
+  padding-inline: calc(var(--swipe-list-inset) + var(--space-3)) 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.swipe-list-link:active {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .swipe-list-row {
+    transition: background-color var(--duration-hover) ease;
+  }
+
+  .swipe-list-row:hover {
+    --swipe-actions-row-bg: color-mix(in oklab, var(--color-bg-surface), var(--color-text-primary) 3%);
+  }
+}
+
+.swipe-list-from {
+  overflow: hidden;
+  font-weight: var(--weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.swipe-list-item[data-unread] .swipe-list-from {
+  font-weight: var(--weight-semibold);
+}
+
+.swipe-list-time {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  line-height: var(--leading-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.swipe-list-subject {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  font-size: var(--text-control);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.swipe-list-preview {
+  grid-column: 1 / -1;
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: var(--text-control);
+  line-height: var(--leading-snug);
+  text-wrap: pretty;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* Unread and flagged marks in the leading margin, on the first line. The words are for screen
+   readers; the marks are hidden with them when the state is off. */
+.swipe-list-status-icons {
+  position: absolute;
+  inset-block-start: calc(var(--space-3) + 0.5lh - 0.3125rem);
+  inset-inline-start: calc(var(--swipe-list-inset) - 0.125rem);
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+}
+
+.swipe-list-unread,
+.swipe-list-flagged {
+  display: none;
+}
+
+.swipe-list-item[data-unread] .swipe-list-unread {
+  display: block;
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  border-radius: var(--radius-full);
+  background-color: var(--color-info-solid);
+}
+
+.swipe-list-item[data-flagged] .swipe-list-flagged {
+  display: block;
+  color: var(--color-warning-solid);
+}
+
+/* Forced colors drop fills: the unread dot draws in the text color. */
+@media (forced-colors: active) {
+  .swipe-list-item[data-unread] .swipe-list-unread {
+    background-color: CanvasText;
+  }
+}
+
+.swipe-list-flagged > svg {
+  display: block;
+  inline-size: 0.8125rem;
+  block-size: 0.8125rem;
+}
+
+/* The menu button: always there, because swiping must never be the only way (WCAG 2.5.7). */
+.swipe-list-more {
+  --button-height: var(--control-height-sm);
+  position: relative;
+  inline-size: var(--button-height);
+  margin-block-start: var(--space-2);
+  margin-inline: var(--space-1) var(--space-2);
+  padding: 0;
+  border-radius: var(--radius-full);
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--color-text-secondary);
+}
+
+.swipe-list-more > svg {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+}
+
+@media (hover: hover) {
+  .swipe-list-more:hover {
+    background-color: var(--color-bg-hover);
+    box-shadow: none;
+    color: var(--color-text-primary);
+  }
+}
+
+/* A 44px target on touch screens, without moving anything. */
+.swipe-list-more::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  inline-size: max(100%, var(--target-min));
+  block-size: max(100%, var(--target-min));
+  translate: -50% -50%;
+}
+
+@media (pointer: coarse) {
+  .swipe-list-more::after {
+    inline-size: var(--target-touch);
+    block-size: var(--target-touch);
+  }
+}
+
+/* The menu's destructive item reads as one. */
+.swipe-list dropdown-menu > [value="delete"] {
+  color: var(--color-danger-text);
+}
+
+.swipe-list-empty {
+  display: none;
+  margin: 0;
+  padding: var(--space-7) var(--swipe-list-inset);
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+.swipe-list-items:not(:has(> li)) {
+  display: none;
+}
+
+.swipe-list-items:not(:has(> li)) + .swipe-list-empty {
+  display: block;
+}
+
+</style>
+
+<div class="demo-page">
+  <section aria-labelledby="inbox-heading">
+    <h2 id="inbox-heading" class="visually-hidden">Inbox</h2>
+<section class="swipe-list" aria-labelledby="swipe-list-title">
+  <header class="swipe-list-header">
+    <h2 id="swipe-list-title" class="swipe-list-title">Inbox</h2>
+    <p class="swipe-list-count"><span class="swipe-list-unread-count">2</span> unread</p>
+  </header>
+
+  <ul class="swipe-list-items" role="list">
+    <li class="swipe-list-item" data-unread>
+      <swipe-actions name="inbox">
+        <div slot="leading">
+          <button type="button" data-action="read" data-tone="info" data-primary>
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="m3 9.5 9 6 9-6"/></svg>
+            <span data-label-read="Unread" data-label-unread="Read">Read</span>
+          </button>
+        </div>
+        <div class="swipe-list-row">
+          <a class="swipe-list-link" href="#message-1">
+            <span class="swipe-list-status-icons">
+              <span class="swipe-list-unread"><span class="visually-hidden">Unread, </span></span>
+              <span class="swipe-list-flagged"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4.5h13l-2.75 4.25L18 13H5"/></svg><span class="visually-hidden">Flagged, </span></span>
+            </span>
+            <span class="swipe-list-from" id="swipe-list-from-1">Maya Chen</span>
+            <time class="swipe-list-time" datetime="09:24">9:24</time>
+            <span class="swipe-list-subject">Lunch on Friday?</span>
+            <span class="swipe-list-preview">There’s a new ramen place two streets from the office. I booked a table for four at 12:30, tell me if that works.</span>
+          </a>
+          <button type="button" class="swipe-list-more" id="swipe-list-more-1" data-part="menu-button" commandfor="swipe-list-menu-1" command="toggle-popover" aria-label="Actions for" aria-labelledby="swipe-list-more-1 swipe-list-from-1">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5.5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="18.5" cy="12" r="1.75"/></svg>
+          </button>
+        </div>
+        <div slot="trailing">
+          <button type="button" data-action="flag" data-tone="warning">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4.5h12.5l-2.5 4 2.5 4H5"/></svg>
+            <span data-label-flagged="Unflag" data-label-unflagged="Flag">Flag</span>
+          </button>
+          <button type="button" data-action="archive" data-tone="accent">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4.5" rx="1"/><path d="M5 8.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8.5M10 12.5h4"/></svg>
+            <span>Archive</span>
+          </button>
+          <button type="button" data-action="delete" data-tone="danger" data-primary>
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg>
+            <span>Delete</span>
+          </button>
+        </div>
+      </swipe-actions>
+      <dropdown-menu id="swipe-list-menu-1" popover placement="block-end span-inline-start">
+        <button type="button" role="menuitem" value="read"><span data-label-read="Mark as unread" data-label-unread="Mark as read">Mark as read</span></button>
+        <button type="button" role="menuitem" value="flag"><span data-label-flagged="Unflag" data-label-unflagged="Flag">Flag</span></button>
+        <button type="button" role="menuitem" value="archive"><span>Archive</span></button>
+        <hr>
+        <button type="button" role="menuitem" value="delete" data-tone="danger"><span>Delete</span></button>
+      </dropdown-menu>
+    </li>
+    <li class="swipe-list-item" data-unread>
+      <swipe-actions name="inbox">
+        <div slot="leading">
+          <button type="button" data-action="read" data-tone="info" data-primary>
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="m3 9.5 9 6 9-6"/></svg>
+            <span data-label-read="Unread" data-label-unread="Read">Read</span>
+          </button>
+        </div>
+        <div class="swipe-list-row">
+          <a class="swipe-list-link" href="#message-2">
+            <span class="swipe-list-status-icons">
+              <span class="swipe-list-unread"><span class="visually-hidden">Unread, </span></span>
+              <span class="swipe-list-flagged"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4.5h13l-2.75 4.25L18 13H5"/></svg><span class="visually-hidden">Flagged, </span></span>
+            </span>
+            <span class="swipe-list-from" id="swipe-list-from-2">Northwind Billing</span>
+            <time class="swipe-list-time" datetime="08:02">8:02</time>
+            <span class="swipe-list-subject">Invoice 2041 is ready</span>
+            <span class="swipe-list-preview">Your September invoice for the Team plan is attached. The total of €96.00 will be charged on October 3.</span>
+          </a>
+          <button type="button" class="swipe-list-more" id="swipe-list-more-2" data-part="menu-button" commandfor="swipe-list-menu-2" command="toggle-popover" aria-label="Actions for" aria-labelledby="swipe-list-more-2 swipe-list-from-2">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5.5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="18.5" cy="12" r="1.75"/></svg>
+          </button>
+        </div>
+        <div slot="trailing">
+          <button type="button" data-action="flag" data-tone="warning">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4.5h12.5l-2.5 4 2.5 4H5"/></svg>
+            <span data-label-flagged="Unflag" data-label-unflagged="Flag">Flag</span>
+          </button>
+          <button type="button" data-action="archive" data-tone="accent">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4.5" rx="1"/><path d="M5 8.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8.5M10 12.5h4"/></svg>
+            <span>Archive</span>
+          </button>
+          <button type="button" data-action="delete" data-tone="danger" data-primary>
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg>
+            <span>Delete</span>
+          </button>
+        </div>
+      </swipe-actions>
+      <dropdown-menu id="swipe-list-menu-2" popover placement="block-end span-inline-start">
+        <button type="button" role="menuitem" value="read"><span data-label-read="Mark as unread" data-label-unread="Mark as read">Mark as read</span></button>
+        <button type="button" role="menuitem" value="flag"><span data-label-flagged="Unflag" data-label-unflagged="Flag">Flag</span></button>
+        <button type="button" role="menuitem" value="archive"><span>Archive</span></button>
+        <hr>
+        <button type="button" role="menuitem" value="delete" data-tone="danger"><span>Delete</span></button>
+      </dropdown-menu>
+    </li>
+    <li class="swipe-list-item" data-flagged>
+      <swipe-actions name="inbox">
+        <div slot="leading">
+          <button type="button" data-action="read" data-tone="info" data-primary>
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="m3 9.5 9 6 9-6"/></svg>
+            <span data-label-read="Unread" data-label-unread="Read">Unread</span>
+          </button>
+        </div>
+        <div class="swipe-list-row">
+          <a class="swipe-list-link" href="#message-3">
+            <span class="swipe-list-status-icons">
+              <span class="swipe-list-unread"><span class="visually-hidden">Unread, </span></span>
+              <span class="swipe-list-flagged"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4.5h13l-2.75 4.25L18 13H5"/></svg><span class="visually-hidden">Flagged, </span></span>
+            </span>
+            <span class="swipe-list-from" id="swipe-list-from-3">Jonas Weber</span>
+            <time class="swipe-list-time" datetime="2026-09-29">Yesterday</time>
+            <span class="swipe-list-subject">Re: Launch checklist</span>
+            <span class="swipe-list-preview">I moved the copy review to Thursday and left comments on the pricing page. Everything else looks good to go.</span>
+          </a>
+          <button type="button" class="swipe-list-more" id="swipe-list-more-3" data-part="menu-button" commandfor="swipe-list-menu-3" command="toggle-popover" aria-label="Actions for" aria-labelledby="swipe-list-more-3 swipe-list-from-3">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5.5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="18.5" cy="12" r="1.75"/></svg>
+          </button>
+        </div>
+        <div slot="trailing">
+          <button type="button" data-action="flag" data-tone="warning">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4.5h12.5l-2.5 4 2.5 4H5"/></svg>
+            <span data-label-flagged="Unflag" data-label-unflagged="Flag">Unflag</span>
+          </button>
+          <button type="button" data-action="archive" data-tone="accent">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4.5" rx="1"/><path d="M5 8.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8.5M10 12.5h4"/></svg>
+            <span>Archive</span>
+          </button>
+          <button type="button" data-action="delete" data-tone="danger" data-primary>
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg>
+            <span>Delete</span>
+          </button>
+        </div>
+      </swipe-actions>
+      <dropdown-menu id="swipe-list-menu-3" popover placement="block-end span-inline-start">
+        <button type="button" role="menuitem" value="read"><span data-label-read="Mark as unread" data-label-unread="Mark as read">Mark as unread</span></button>
+        <button type="button" role="menuitem" value="flag"><span data-label-flagged="Unflag" data-label-unflagged="Flag">Unflag</span></button>
+        <button type="button" role="menuitem" value="archive"><span>Archive</span></button>
+        <hr>
+        <button type="button" role="menuitem" value="delete" data-tone="danger"><span>Delete</span></button>
+      </dropdown-menu>
+    </li>
+    <li class="swipe-list-item">
+      <swipe-actions name="inbox">
+        <div slot="leading">
+          <button type="button" data-action="read" data-tone="info" data-primary>
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="m3 9.5 9 6 9-6"/></svg>
+            <span data-label-read="Unread" data-label-unread="Read">Unread</span>
+          </button>
+        </div>
+        <div class="swipe-list-row">
+          <a class="swipe-list-link" href="#message-4">
+            <span class="swipe-list-status-icons">
+              <span class="swipe-list-unread"><span class="visually-hidden">Unread, </span></span>
+              <span class="swipe-list-flagged"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4.5h13l-2.75 4.25L18 13H5"/></svg><span class="visually-hidden">Flagged, </span></span>
+            </span>
+            <span class="swipe-list-from" id="swipe-list-from-4">Priya Raman</span>
+            <time class="swipe-list-time" datetime="2026-09-28">Monday</time>
+            <span class="swipe-list-subject">Photos from the trip</span>
+            <span class="swipe-list-preview">Finally sorted through them. The ones from the lighthouse came out better than I expected.</span>
+          </a>
+          <button type="button" class="swipe-list-more" id="swipe-list-more-4" data-part="menu-button" commandfor="swipe-list-menu-4" command="toggle-popover" aria-label="Actions for" aria-labelledby="swipe-list-more-4 swipe-list-from-4">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5.5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="18.5" cy="12" r="1.75"/></svg>
+          </button>
+        </div>
+        <div slot="trailing">
+          <button type="button" data-action="flag" data-tone="warning">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4.5h12.5l-2.5 4 2.5 4H5"/></svg>
+            <span data-label-flagged="Unflag" data-label-unflagged="Flag">Flag</span>
+          </button>
+          <button type="button" data-action="archive" data-tone="accent">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4.5" rx="1"/><path d="M5 8.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8.5M10 12.5h4"/></svg>
+            <span>Archive</span>
+          </button>
+          <button type="button" data-action="delete" data-tone="danger" data-primary>
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg>
+            <span>Delete</span>
+          </button>
+        </div>
+      </swipe-actions>
+      <dropdown-menu id="swipe-list-menu-4" popover placement="block-end span-inline-start">
+        <button type="button" role="menuitem" value="read"><span data-label-read="Mark as unread" data-label-unread="Mark as read">Mark as unread</span></button>
+        <button type="button" role="menuitem" value="flag"><span data-label-flagged="Unflag" data-label-unflagged="Flag">Flag</span></button>
+        <button type="button" role="menuitem" value="archive"><span>Archive</span></button>
+        <hr>
+        <button type="button" role="menuitem" value="delete" data-tone="danger"><span>Delete</span></button>
+      </dropdown-menu>
+    </li>
+    <li class="swipe-list-item">
+      <swipe-actions name="inbox">
+        <div slot="leading">
+          <button type="button" data-action="read" data-tone="info" data-primary>
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="m3 9.5 9 6 9-6"/></svg>
+            <span data-label-read="Unread" data-label-unread="Read">Unread</span>
+          </button>
+        </div>
+        <div class="swipe-list-row">
+          <a class="swipe-list-link" href="#message-5">
+            <span class="swipe-list-status-icons">
+              <span class="swipe-list-unread"><span class="visually-hidden">Unread, </span></span>
+              <span class="swipe-list-flagged"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4.5h13l-2.75 4.25L18 13H5"/></svg><span class="visually-hidden">Flagged, </span></span>
+            </span>
+            <span class="swipe-list-from" id="swipe-list-from-5">City Library</span>
+            <time class="swipe-list-time" datetime="2026-09-27">Sunday</time>
+            <span class="swipe-list-subject">Your hold is ready</span>
+            <span class="swipe-list-preview">“The Left Hand of Darkness” is waiting for you at the front desk until October 4.</span>
+          </a>
+          <button type="button" class="swipe-list-more" id="swipe-list-more-5" data-part="menu-button" commandfor="swipe-list-menu-5" command="toggle-popover" aria-label="Actions for" aria-labelledby="swipe-list-more-5 swipe-list-from-5">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5.5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="18.5" cy="12" r="1.75"/></svg>
+          </button>
+        </div>
+        <div slot="trailing">
+          <button type="button" data-action="flag" data-tone="warning">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4.5h12.5l-2.5 4 2.5 4H5"/></svg>
+            <span data-label-flagged="Unflag" data-label-unflagged="Flag">Flag</span>
+          </button>
+          <button type="button" data-action="archive" data-tone="accent">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4.5" rx="1"/><path d="M5 8.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8.5M10 12.5h4"/></svg>
+            <span>Archive</span>
+          </button>
+          <button type="button" data-action="delete" data-tone="danger" data-primary>
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg>
+            <span>Delete</span>
+          </button>
+        </div>
+      </swipe-actions>
+      <dropdown-menu id="swipe-list-menu-5" popover placement="block-end span-inline-start">
+        <button type="button" role="menuitem" value="read"><span data-label-read="Mark as unread" data-label-unread="Mark as read">Mark as unread</span></button>
+        <button type="button" role="menuitem" value="flag"><span data-label-flagged="Unflag" data-label-unflagged="Flag">Flag</span></button>
+        <button type="button" role="menuitem" value="archive"><span>Archive</span></button>
+        <hr>
+        <button type="button" role="menuitem" value="delete" data-tone="danger"><span>Delete</span></button>
+      </dropdown-menu>
+    </li>
+  </ul>
+
+  <p class="swipe-list-empty">No messages. New mail shows up here.</p>
+  <p class="swipe-list-announcer visually-hidden" role="status"></p>
+</section>
+
+    <p class="demo-log" data-log aria-live="off">Events show up here.</p>
+  </section>
+
+  <section aria-labelledby="chats-heading">
+    <h2 id="chats-heading">Without a full swipe</h2>
+    <p>full-swipe="false": swiping stops at the actions, and nothing runs until you tap one.</p>
+    <ul class="demo-list" role="list">
+      <li>
+        <swipe-actions name="chats" full-swipe="false">
+          <div class="demo-row"><strong>Design team</strong><small>12 new</small></div>
+          <div slot="trailing">
+            <button type="button" data-action="pin" data-tone="neutral"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v4M8 3h8l-1 6 3 3v2H6v-2l3-3z"/></svg><span>Pin</span></button>
+            <button type="button" data-action="mute" data-tone="info"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4zM22 9l-6 6M16 9l6 6"/></svg><span>Mute</span></button>
+            <button type="button" data-action="delete" data-tone="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>Delete</span></button>
+          </div>
+        </swipe-actions>
+      </li>
+      <li>
+        <swipe-actions name="chats" full-swipe="false">
+          <div class="demo-row"><strong>Family</strong><small>3 new</small></div>
+          <div slot="trailing">
+            <button type="button" data-action="pin" data-tone="neutral"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v4M8 3h8l-1 6 3 3v2H6v-2l3-3z"/></svg><span>Pin</span></button>
+            <button type="button" data-action="mute" data-tone="info"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4zM22 9l-6 6M16 9l6 6"/></svg><span>Mute</span></button>
+          </div>
+        </swipe-actions>
+      </li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="rtl-heading" dir="rtl" lang="he">
+    <h2 id="rtl-heading">מימין לשמאל</h2>
+    <p>The leading actions sit on the right, the trailing ones on the left.</p>
+    <ul class="demo-list" role="list">
+      <li>
+        <swipe-actions>
+          <div class="demo-row"><strong>נועה לוי</strong><small>10:12</small></div>
+          <div slot="trailing">
+            <button type="button" data-action="delete" data-tone="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>מחיקה</span></button>
+          </div>
+        </swipe-actions>
+      </li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="control-heading">
+    <h2 id="control-heading">From outside</h2>
+    <p>The open attribute, and --open / --close from buttons anywhere.</p>
+    <div class="demo-controls">
+      <button type="button" commandfor="controlled" command="--open" data-side="trailing">Show actions</button>
+      <button type="button" commandfor="controlled" command="--close">Close</button>
+    </div>
+    <ul class="demo-list" role="list">
+      <li>
+        <swipe-actions id="controlled" open="trailing">
+          <div class="demo-row"><strong>Quarterly report.pdf</strong><small>2.4 MB</small></div>
+          <div slot="trailing">
+            <button type="button" data-action="delete" data-tone="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>Delete</span></button>
+          </div>
+        </swipe-actions>
+      </li>
+    </ul>
+  </section>
+</div>
+
+<script type="module">
+  import '@ui/elements/dropdown-menu/define.ts'
+  const log = document.querySelector('[data-log]')
+  for (const type of ['action', 'openchange']) {
+    document.addEventListener(type, (event) => {
+      const detail = { ...event.detail }
+      delete detail.button
+      log.textContent = `${type} ${JSON.stringify(detail)}`
+    })
+  }
+
+// Swipe list: runs a row's actions, whether they come from a swipe, a tap on an action or the
+// row's menu. Read and flag toggle the message and let the row close. Archive and delete keep the
+// row where it is (preventDefault), collapse it (height and opacity, 200 ms) and remove it, then
+// hand focus to the next message. Replace the bodies of `toggle` and `remove` with calls to your
+// server; the bookkeeping around them (labels, focus, announcements) stays the same.
+
+const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)'
+const COLLAPSE = 200
+
+for (const list of document.querySelectorAll('.swipe-list')) {
+  const announcer = list.querySelector('.swipe-list-announcer')
+  const unreadCount = list.querySelector('.swipe-list-unread-count')
+
+  const announce = (message) => {
+    if (!announcer) return
+    // A new node, so the same words twice in a row are spoken twice.
+    announcer.replaceChildren(document.createTextNode(message))
+  }
+
+  const countUnread = () => {
+    if (unreadCount) unreadCount.textContent = String(list.querySelectorAll('.swipe-list-item[data-unread]').length)
+  }
+
+  /** Swaps every label in the row that names the opposite of `attribute`'s new state. */
+  const relabel = (item, attribute, on) => {
+    const [whenOn, whenOff] = attribute === 'unread' ? ['data-label-unread', 'data-label-read'] : ['data-label-flagged', 'data-label-unflagged']
+    for (const label of item.querySelectorAll(`[${whenOn}]`)) label.textContent = label.getAttribute(on ? whenOn : whenOff)
+  }
+
+  const toggle = (item, attribute) => {
+    const on = item.toggleAttribute(`data-${attribute}`)
+    relabel(item, attribute, on)
+    if (attribute === 'unread') {
+      countUnread()
+      announce(on ? 'Marked as unread' : 'Marked as read')
+    } else {
+      announce(on ? 'Flagged' : 'Unflagged')
+    }
+  }
+
+  const remove = async (item, message) => {
+    const hadFocus = item.contains(document.activeElement)
+    const next = item.nextElementSibling ?? item.previousElementSibling
+    item.inert = true
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+    // Under reduced motion the row fades where it is, and the list closes up at once.
+    const keyframes = reduced
+      ? [{ opacity: 1 }, { opacity: 0 }]
+      : [{ blockSize: `${item.getBoundingClientRect().height}px`, opacity: 1 }, { blockSize: '0px', opacity: 0 }]
+    await item.animate(keyframes, { duration: COLLAPSE, easing: EASE_OUT }).finished.catch(() => {})
+    item.remove()
+    countUnread()
+    announce(message)
+    if (hadFocus) next?.querySelector('.swipe-list-link')?.focus()
+  }
+
+  /** Runs `action` on `item`. True when the row is going away. */
+  const run = (item, action) => {
+    switch (action) {
+      case 'read':
+        toggle(item, 'unread')
+        return false
+      case 'flag':
+        toggle(item, 'flagged')
+        return false
+      case 'archive':
+        remove(item, 'Message archived')
+        return true
+      case 'delete':
+        remove(item, 'Message deleted')
+        return true
+      default:
+        return false
+    }
+  }
+
+  // Swipes and taps on the actions.
+  list.addEventListener('action', (event) => {
+    const item = event.target.closest('.swipe-list-item')
+    // The row stays open (or swiped away) while it collapses, instead of sliding back first.
+    if (item && run(item, event.detail.action)) event.preventDefault()
+  })
+
+  // The menu: the same actions, one tap or one key away.
+  list.addEventListener('select', (event) => {
+    const item = event.target.closest('.swipe-list-item')
+    if (item) run(item, event.detail.item.value)
+  })
+}
+
+</script>

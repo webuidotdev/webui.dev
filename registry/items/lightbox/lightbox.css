@@ -1,0 +1,254 @@
+/*
+  Lightbox: a grid of thumbnails; a photo opens by growing out of its thumbnail into a dark,
+  full-screen viewer. Swipe (or use the arrows) between photos, drag down to close, or press
+  Escape and the photo shrinks back into the thumbnail of the one you are looking at.
+
+    .lightbox-grid     the thumbnails: buttons around square crops of the photos
+    .lightbox          the <dialog>, pinned to the dark scheme (data-color-scheme)
+    .lightbox-panel    the sheet's panel: full height and transparent
+    .lightbox-photos   the <scroll-carousel> of <figure> slides
+    .lightbox-photo    a photo, as large as fits, never cropped
+
+  Motion (DESIGN.md): the photo morphs between its thumbnail and the viewer on the default
+  spring (--spring-default, 750ms including the settle, no bounce), uncropping as it grows.
+  The page dims in 250ms and the controls fade in; closing shrinks the photo back and the
+  controls go at once. Dragging down is the sheet's own gesture. Under reduced motion there is
+  no morph and no slide.
+*/
+@layer ui.components {
+  /* ------------------------------------------------------------ thumbnails */
+  .lightbox-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-1);
+    inline-size: min(100%, 36rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    & li {
+      margin: 0;
+    }
+  }
+
+  .lightbox-thumb {
+    display: block;
+    inline-size: 100%;
+    min-block-size: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: none;
+    box-shadow: none;
+    cursor: zoom-in;
+    -webkit-tap-highlight-color: transparent;
+    /* Closing morphs the viewer back into this button: see the transition rules at the end. */
+    view-transition-class: lightbox-chrome;
+
+    & img {
+      inline-size: 100%;
+      aspect-ratio: 1;
+      border-radius: inherit;
+      object-fit: cover;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .lightbox-thumb {
+      transition: scale var(--duration-press) var(--ease-out);
+    }
+
+    .lightbox-thumb:active {
+      scale: 0.97;
+    }
+  }
+
+  /* ------------------------------------------------------------ the viewer
+     The sheet-view skin draws a sheet; here it is a transparent layer the size of the screen
+     over a near-black scrim. Only tokens change, so the skin's gestures and states still apply. */
+  .lightbox {
+    --sheet-gap-override: 0px;
+    --sheet-size-override: 100cqb;
+    --sheet-max-width-override: 100%;
+    --sheet-radius-override: 0px;
+    --sheet-edge-radius-override: 0px;
+    --sheet-padding-override: 0px;
+    /* An opaque scrim: its opacity still follows the sheet, so it lifts as you drag down. */
+    --color-bg-overlay: var(--color-bg-page);
+  }
+
+  .lightbox-panel {
+    --material-overlay: transparent;
+    --material-blur: 0px;
+    --material-saturate: 100%;
+    --material-edge: 0 0 transparent;
+    --shadow-border: 0 0 transparent;
+    --shadow-3: 0 0 transparent;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    border: 0;
+    color: var(--color-text-primary);
+    /* Morph snapshots and page names: see the transition rules at the end. */
+    view-transition-class: lightbox-chrome;
+  }
+
+  /* One row exactly as tall as the viewer, so a tall photo shrinks to fit instead of growing
+     the row. */
+  .lightbox-photos {
+    --scroll-carousel-gap-override: 0px;
+    --scroll-carousel-radius-override: 0px;
+    --scroll-carousel-bleed-override: 0px;
+    block-size: 100%;
+    grid-template-rows: minmax(0, 100%);
+  }
+
+  /* The ring of the focused viewer would outline the whole screen. */
+  .lightbox-photos:focus-visible {
+    outline-offset: calc(-1 * var(--focus-ring-width) - var(--space-1));
+  }
+
+  .lightbox-slide {
+    /* Native pinch-zoom stays on inside a slide, with the swipes that pan and page. */
+    touch-action: pan-x pan-y pinch-zoom;
+    padding-block-end: max(var(--space-4), env(safe-area-inset-bottom, 0px));
+
+    & figcaption {
+      text-align: center;
+      text-wrap: balance;
+    }
+  }
+
+  /* One cell as large as the frame: the photo's percentages resolve against it. */
+  .lightbox-frame {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    min-block-size: 0;
+    padding: calc(var(--space-8) + env(safe-area-inset-top, 0px)) var(--space-4) 0;
+  }
+
+  /* As large as fits, at the photo's own proportions: the box is the photo, which the morph
+     needs. */
+  .lightbox-photo {
+    inline-size: auto;
+    block-size: auto;
+    max-inline-size: 100%;
+    max-block-size: 100%;
+    border-radius: var(--radius-sm);
+  }
+
+  /* ------------------------------------------------------------ controls */
+  .lightbox-count {
+    position: absolute;
+    inset-block-start: calc(var(--space-4) + env(safe-area-inset-top, 0px));
+    inset-inline: 0;
+    margin: 0 auto;
+    inline-size: max-content;
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lightbox-close {
+    position: absolute;
+    inset-block-start: calc(var(--space-2) + env(safe-area-inset-top, 0px));
+    inset-inline-end: max(var(--space-2), env(safe-area-inset-right, 0px));
+    border-radius: var(--radius-full);
+
+    & > svg {
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
+  }
+
+  .lightbox-prev,
+  .lightbox-next {
+    position: absolute;
+    inset-block-start: 50%;
+    translate: 0 -50%;
+  }
+
+  .lightbox-prev {
+    inset-inline-start: max(var(--space-4), env(safe-area-inset-left, 0px));
+  }
+
+  .lightbox-next {
+    inset-inline-end: max(var(--space-4), env(safe-area-inset-right, 0px));
+  }
+
+  /* On touch screens people swipe. */
+  @media (pointer: coarse) {
+    .lightbox-prev,
+    .lightbox-next {
+      display: none;
+    }
+  }
+
+  /* Morph names: the thumbnail of the current photo while the viewer is closed, the current
+     slide's photo while it is open. One of each at a time, so the pair is always unique. */
+  :root:not(:has(.lightbox[open])) .lightbox-thumb[data-current] img,
+  .lightbox[open] .lightbox-slide[data-current] .lightbox-photo {
+    view-transition-name: lightbox-photo;
+  }
+}
+
+/* ------------------------------------------------------------ the morph
+   Outside the layers: view-transition pseudo-elements belong to the document root. These rules
+   hold only while the lightbox opens or closes itself (data-morphing, set by the script), on
+   top of sheet-view's own morph (type sheet-view) from the thumbnail to the panel. */
+:root:active-view-transition-type(sheet-view):has(.lightbox[data-morphing]) {
+  /* The photo: from the thumbnail's square crop to the whole photo, on the default spring. */
+  &::view-transition-group(lightbox-photo) {
+    animation-duration: var(--spring-default-duration);
+    animation-timing-function: var(--spring-default);
+  }
+
+  &::view-transition-old(lightbox-photo),
+  &::view-transition-new(lightbox-photo) {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    animation: none;
+  }
+
+  /* The page dims under it. */
+  &::view-transition-old(root),
+  &::view-transition-new(root) {
+    animation-duration: var(--duration-modal);
+  }
+
+  /* The rest of the viewer (caption, counter, buttons) doesn't stretch out of the thumbnail:
+     it stays where it ends, and fades in. (`morph` is the class the morph pair may carry.) */
+  &::view-transition-group(*.lightbox-chrome),
+  &::view-transition-group(*.morph) {
+    animation: none;
+  }
+
+  &::view-transition-new(*.lightbox-chrome),
+  &::view-transition-new(*.morph) {
+    animation-duration: var(--duration-modal);
+  }
+}
+
+/* Opening: only the large photo, cropped to the thumbnail at first; no stretched thumbnail
+   button under the controls. */
+:root:active-view-transition-type(sheet-view):has(.lightbox[data-morphing][open]) {
+  &::view-transition-old(lightbox-photo),
+  &::view-transition-old(*.lightbox-chrome),
+  &::view-transition-old(*.morph) {
+    opacity: 0;
+  }
+}
+
+/* Closing: the large photo shrinks into the thumbnail; the controls go at once. */
+:root:active-view-transition-type(sheet-view):has(.lightbox[data-morphing]:not([open])) {
+  &::view-transition-new(lightbox-photo),
+  &::view-transition-old(*.lightbox-chrome),
+  &::view-transition-old(*.morph) {
+    opacity: 0;
+  }
+}

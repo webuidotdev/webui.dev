@@ -1,0 +1,46 @@
+<form class="sortable" aria-labelledby="sortable-title">
+  <header class="sortable-header">
+    <h2 id="sortable-title">Roadmap priorities</h2>
+    <p id="sortable-hint">Drag to rank, or use the arrows. The top three ship this quarter.</p>
+  </header>
+
+  <sortable-list id="sortable-roadmap" class="sortable-list" name="priority">
+    <ol aria-labelledby="sortable-title" aria-describedby="sortable-hint">
+      <li data-value="search" data-label="Faster search">
+        <button type="button" data-part="handle"></button>
+        <span class="sortable-text"><strong>Faster search</strong><span>Results as you type, across every project</span></span>
+        <button type="button" commandfor="sortable-roadmap" command="--move" data-to="up" aria-label="Move Faster search up"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4"/></svg></button>
+        <button type="button" commandfor="sortable-roadmap" command="--move" data-to="down" aria-label="Move Faster search down"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+      </li>
+      <li data-value="offline" data-label="Offline mode">
+        <button type="button" data-part="handle"></button>
+        <span class="sortable-text"><strong>Offline mode</strong><span>Edit on the train, sync when you’re back</span></span>
+        <button type="button" commandfor="sortable-roadmap" command="--move" data-to="up" aria-label="Move Offline mode up"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4"/></svg></button>
+        <button type="button" commandfor="sortable-roadmap" command="--move" data-to="down" aria-label="Move Offline mode down"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+      </li>
+      <li data-value="sharing" data-label="Share links">
+        <button type="button" data-part="handle"></button>
+        <span class="sortable-text"><strong>Share links</strong><span>View-only links that expire</span></span>
+        <button type="button" commandfor="sortable-roadmap" command="--move" data-to="up" aria-label="Move Share links up"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4"/></svg></button>
+        <button type="button" commandfor="sortable-roadmap" command="--move" data-to="down" aria-label="Move Share links down"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+      </li>
+      <li data-value="themes" data-label="Custom themes">
+        <button type="button" data-part="handle"></button>
+        <span class="sortable-text"><strong>Custom themes</strong><span>Your brand colors in every workspace</span></span>
+        <button type="button" commandfor="sortable-roadmap" command="--move" data-to="up" aria-label="Move Custom themes up"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4"/></svg></button>
+        <button type="button" commandfor="sortable-roadmap" command="--move" data-to="down" aria-label="Move Custom themes down"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+      </li>
+      <li data-value="api" data-label="Public API">
+        <button type="button" data-part="handle"></button>
+        <span class="sortable-text"><strong>Public API</strong><span>Read and write access with scoped tokens</span></span>
+        <button type="button" commandfor="sortable-roadmap" command="--move" data-to="up" aria-label="Move Public API up"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4"/></svg></button>
+        <button type="button" commandfor="sortable-roadmap" command="--move" data-to="down" aria-label="Move Public API down"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+      </li>
+    </ol>
+  </sortable-list>
+
+  <footer class="sortable-actions">
+    <button type="reset">Undo changes</button>
+    <button type="submit" data-variant="solid">Save order</button>
+  </footer>
+</form>

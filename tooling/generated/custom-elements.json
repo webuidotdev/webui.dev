@@ -1,5 +1,4998 @@
 {
   "schemaVersion": "2.1.0",
   "readme": "README.md",
-  "modules": []
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/combo-box.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ComboBox",
+          "tagName": "combo-box",
+          "customElement": true,
+          "description": "Turns a native <input> and a list of options into an APG combobox: filtering with keywords and ranking, async search, a popup anchored to the field or an always-visible list for command palettes, and a form value.",
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "attributes": [
+            {
+              "name": "value",
+              "fieldName": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "The committed value: the chosen option’s data-value (or its label), or the typed text with free. The attribute is the default value, restored on form reset."
+            },
+            {
+              "name": "filter",
+              "fieldName": "filter",
+              "type": {
+                "text": "'contains' | 'startswith' | 'fuzzy' | 'none'"
+              },
+              "default": "\"contains\"",
+              "description": "How typing narrows the options: contains, startswith, fuzzy (characters in order), or none when you filter them yourself (a server)."
+            },
+            {
+              "name": "inline",
+              "fieldName": "inline",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Keep the list always visible, below the field, instead of a popup. For command palettes."
+            },
+            {
+              "name": "strict",
+              "fieldName": "strict",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "The value must be one of the options: text that matches none is reverted when the field commits. strict=\"false\" is the same as free."
+            },
+            {
+              "name": "free",
+              "fieldName": "free",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Accept any text as the value; the options are suggestions."
+            },
+            {
+              "name": "required",
+              "fieldName": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "The form can’t be submitted while the value is empty."
+            },
+            {
+              "name": "loading",
+              "fieldName": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Results are on their way: sets :state(loading) and aria-busy on the list, shows [data-part=loading] and holds back the empty message."
+            },
+            {
+              "name": "placement",
+              "fieldName": "placement",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"block-end span-inline-end\"",
+              "description": "Where the popup opens around the field, as position-area keywords. It flips when there is no room."
+            },
+            {
+              "name": "debounce",
+              "fieldName": "debounce",
+              "type": {
+                "text": "number"
+              },
+              "default": "150",
+              "description": "Milliseconds of quiet typing before the search event fires."
+            },
+            {
+              "name": "open",
+              "fieldName": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether the popup is showing. It shows only while it has something to show: options, or an empty or loading message inside it."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "The committed value: the chosen option’s data-value (or its label), or the typed text with free. The attribute is the default value, restored on form reset.",
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "filter",
+              "type": {
+                "text": "'contains' | 'startswith' | 'fuzzy' | 'none'"
+              },
+              "default": "\"contains\"",
+              "description": "How typing narrows the options: contains, startswith, fuzzy (characters in order), or none when you filter them yourself (a server).",
+              "attribute": "filter"
+            },
+            {
+              "kind": "field",
+              "name": "inline",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Keep the list always visible, below the field, instead of a popup. For command palettes.",
+              "attribute": "inline",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "strict",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "The value must be one of the options: text that matches none is reverted when the field commits. strict=\"false\" is the same as free.",
+              "attribute": "strict",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "free",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Accept any text as the value; the options are suggestions.",
+              "attribute": "free",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "The form can’t be submitted while the value is empty.",
+              "attribute": "required",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Results are on their way: sets :state(loading) and aria-busy on the list, shows [data-part=loading] and holds back the empty message.",
+              "attribute": "loading",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "placement",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"block-end span-inline-end\"",
+              "description": "Where the popup opens around the field, as position-area keywords. It flips when there is no room.",
+              "attribute": "placement"
+            },
+            {
+              "kind": "field",
+              "name": "debounce",
+              "type": {
+                "text": "number"
+              },
+              "default": "150",
+              "description": "Milliseconds of quiet typing before the search event fires.",
+              "attribute": "debounce"
+            },
+            {
+              "kind": "field",
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether the popup is showing. It shows only while it has something to show: options, or an empty or loading message inside it.",
+              "attribute": "open",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "defaultValue",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "value",
+              "description": "The default value: the `value` attribute. The `value` property is the current value."
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "type": {
+                "text": "HTMLFormElement | null"
+              },
+              "readonly": true,
+              "description": "The associated form."
+            },
+            {
+              "kind": "field",
+              "name": "labels",
+              "type": {
+                "text": "NodeList"
+              },
+              "readonly": true,
+              "description": "The associated labels."
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "readonly": true,
+              "description": "Validity state, as for native controls."
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "readonly": true,
+              "description": "The validation message."
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "readonly": true,
+              "description": "Whether the element takes part in constraint validation."
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "name",
+              "description": "The form field name."
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "name": "search",
+              "type": {
+                "text": "CustomEvent<{ query: string, signal: AbortSignal }>"
+              },
+              "description": "The typed query changed and typing paused (debounce). Load results for it, replace the options, and pass signal to fetch(): the next search aborts it. Bubbles and is composed."
+            },
+            {
+              "name": "select",
+              "type": {
+                "text": "CustomEvent<{ option: Element, value: string }>"
+              },
+              "description": "An option was chosen (Enter, a click, Tab after arrowing to it). Cancel it to keep the field and the value as they are, for example to run a command. Cancelable. Bubbles and is composed.",
+              "cancelable": true
+            },
+            {
+              "name": "change",
+              "type": {
+                "text": "Event"
+              },
+              "description": "Native Event. The committed value changed: after a choice, or when free text or a cleared field commits."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Author content. It stays in light DOM."
+            }
+          ],
+          "cssParts": [],
+          "cssStates": [
+            {
+              "name": "open",
+              "description": "The popup is showing (always on for `inline` lists)."
+            },
+            {
+              "name": "loading",
+              "description": "Results are on the way (`loading`, or a `search` handler still running)."
+            },
+            {
+              "name": "empty",
+              "description": "No option matches the text."
+            },
+            {
+              "name": "inline",
+              "description": "The list sits in flow and stays visible (`inline`, for command palettes)."
+            },
+            {
+              "name": "has-value",
+              "description": "The field has a committed value."
+            },
+            {
+              "name": "instant",
+              "description": "This open or close must not animate: keyboard-initiated, or open at load."
+            },
+            {
+              "name": "fallback",
+              "description": "No anchor positioning: the popup stays in flow below the field."
+            },
+            {
+              "name": "side-*",
+              "description": "The side of the field the popup ended up on, after flips: `side-top`, `side-bottom`."
+            },
+            {
+              "name": "anchor-*",
+              "description": "Internal: keys the document rule that places the popup."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--list-height"
+            },
+            {
+              "name": "--transform-origin"
+            },
+            {
+              "name": "--anchor-width"
+            },
+            {
+              "name": "--available-height"
+            }
+          ],
+          "commands": [
+            {
+              "name": "--open",
+              "description": "Opens the popup, with the chosen option highlighted."
+            },
+            {
+              "name": "--close",
+              "description": "Closes the popup."
+            },
+            {
+              "name": "--clear",
+              "description": "Closes the popup and clears the text and the value; from a button inside the element, focus goes back to the field."
+            }
+          ],
+          "timelines": [],
+          "platform": [
+            "popover",
+            "anchor-positioning",
+            "form-associated-custom-elements",
+            "invoker-commands",
+            "state",
+            "starting-style",
+            "transition-behavior",
+            "overlay",
+            "closewatcher",
+            "aria-attribute-reflection",
+            "datalist"
+          ],
+          "anatomy": [
+            {
+              "part": "input",
+              "selector": ":scope input:not([type=\"hidden\"])",
+              "required": true,
+              "multiple": false,
+              "description": "The native text field. It gets role=\"combobox\" and keeps focus; label it with <label for>."
+            },
+            {
+              "part": "listbox",
+              "selector": ":scope [data-part~=\"listbox\"]",
+              "multiple": false,
+              "description": "The list: [role=option] children, optionally in [role=group]s. It becomes the popup unless a popup part wraps it. Leave it out to use a <datalist>."
+            },
+            {
+              "part": "popup",
+              "selector": ":scope [data-part~=\"popup\"]",
+              "multiple": false,
+              "description": "Optional. A surface around the listbox, for a header, a footer or messages next to the options."
+            },
+            {
+              "part": "field",
+              "selector": ":scope [data-part~=\"field\"]",
+              "multiple": false,
+              "description": "Optional. A box around the input (icons, a clear button) that the popup anchors to and matches in width."
+            },
+            {
+              "part": "trigger",
+              "selector": ":scope [data-part~=\"trigger\"]",
+              "multiple": false,
+              "description": "Optional. A button that toggles the popup without taking focus from the input."
+            },
+            {
+              "part": "empty",
+              "selector": ":scope [data-part~=\"empty\"]",
+              "multiple": false,
+              "description": "Shown when a query matches nothing, and announced."
+            },
+            {
+              "part": "loading",
+              "selector": ":scope [data-part~=\"loading\"]",
+              "multiple": false,
+              "description": "Optional. Shown while loading is set."
+            }
+          ],
+          "status": "experimental",
+          "activate": "connect",
+          "formAssociated": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "ComboBox",
+          "declaration": {
+            "name": "ComboBox",
+            "module": "dist/elements/combo-box.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "ComboBox",
+            "module": "dist/elements/combo-box.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/combo-box.define.js",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "combo-box",
+          "declaration": {
+            "name": "ComboBox",
+            "module": "dist/elements/combo-box.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/context-menu.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ContextMenu",
+          "tagName": "context-menu",
+          "customElement": true,
+          "description": "A menu of actions for a region, opened by a right-click at the pointer, by Shift+F10 or the Menu key, or by a touch long-press that lifts a preview of the pressed item.",
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "attributes": [
+            {
+              "name": "for",
+              "fieldName": "htmlFor",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "The id of the region the menu serves, like `<label for>`. Without the attribute, the menu serves its parent element."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "htmlFor",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "The id of the region the menu serves, like `<label for>`. Without the attribute, the menu serves its parent element.",
+              "attribute": "for",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "target",
+              "type": {
+                "text": "Element | null"
+              },
+              "default": "null",
+              "description": "The item the menu acts on while it is open: the closest `[data-context-item]` under the pointer or focus, inside the region. A region that marks none falls back to the closest `li`, `tr`, `[role=row]`, `[role=option]`, `[role=gridcell]` or `[role=treeitem]`. `null` when there is none. Set it before calling `showPopover()` yourself."
+            }
+          ],
+          "events": [
+            {
+              "name": "select",
+              "type": {
+                "text": "CustomEvent<{ item: HTMLElement, value: string, target: Element | null, checked?: boolean }>"
+              },
+              "description": "An item was activated. `target` is the item the menu acts on, `value` the item's `value` attribute (else its label), and `checked` the new state of a checkbox or radio item. Cancel it to keep the menu open and the item unchanged; otherwise the menu closes, unless `data-keep-open` is on the item or an ancestor inside the menu. Cancelable. Bubbles and is composed.",
+              "cancelable": true
+            },
+            {
+              "name": "beforetoggle",
+              "type": {
+                "text": "ToggleEvent"
+              },
+              "description": "Native. Fires before the menu opens (cancelable) and before it closes. Does not bubble. Cancelable.",
+              "cancelable": true
+            },
+            {
+              "name": "toggle",
+              "type": {
+                "text": "ToggleEvent"
+              },
+              "description": "Native. Fires after the menu opened or closed. Does not bubble."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Author content. It stays in light DOM."
+            }
+          ],
+          "cssParts": [],
+          "cssStates": [
+            {
+              "name": "open",
+              "description": "The menu is showing."
+            },
+            {
+              "name": "starting",
+              "description": "The first frame of the entrance: style the closed look here, it transitions to the open one."
+            },
+            {
+              "name": "ending",
+              "description": "Closed, and still rendered in place while the exit animations run."
+            },
+            {
+              "name": "instant",
+              "description": "This open or close must not animate: keyboard-initiated, or moved by a second right-click."
+            },
+            {
+              "name": "pointer",
+              "description": "Placed at the pointer (a right-click): its corner sits on `--pointer-x` and `--pointer-y`."
+            },
+            {
+              "name": "preview",
+              "description": "Opened by a touch long-press, next to a lifted preview of the pressed item."
+            },
+            {
+              "name": "pressing",
+              "description": "A finger rests on the region: the skin can hint at the long press to come."
+            },
+            {
+              "name": "side-*",
+              "description": "The side of the point, anchor or preview the menu ended up on: `side-top`, `side-right`, `side-bottom`, `side-left`."
+            },
+            {
+              "name": "align-*",
+              "description": "How it lines up along that side: `align-start`, `align-center`, `align-end`."
+            },
+            {
+              "name": "anchor-*",
+              "description": "Internal: keys the document rule that names the anchor while the menu leaves."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--transform-origin"
+            },
+            {
+              "name": "--available-height"
+            },
+            {
+              "name": "--pointer-x"
+            },
+            {
+              "name": "--pointer-y"
+            },
+            {
+              "name": "--preview-top"
+            },
+            {
+              "name": "--preview-left"
+            },
+            {
+              "name": "--preview-width"
+            },
+            {
+              "name": "--preview-height"
+            },
+            {
+              "name": "--preview-x"
+            },
+            {
+              "name": "--preview-y"
+            },
+            {
+              "name": "--preview-fit"
+            },
+            {
+              "name": "--preview-radius"
+            }
+          ],
+          "commands": [],
+          "timelines": [],
+          "platform": [
+            "popover",
+            "anchor-positioning",
+            "invoker-commands",
+            "toggleevent-source",
+            "overlay",
+            "transition-behavior",
+            "backdrop-filter",
+            "state",
+            "has"
+          ],
+          "anatomy": [
+            {
+              "part": "preview",
+              "selector": ":scope > [data-part=\"preview\"]",
+              "multiple": false,
+              "description": "Optional. On a touch long-press, the element fills it with a copy of the pressed item and shows it lifted above the dimmed page, with the menu next to it."
+            },
+            {
+              "part": "item",
+              "selector": ":scope > :is(button, [role^=\"menuitem\"]), :scope > [role=\"group\"] > :is(button, [role^=\"menuitem\"])",
+              "required": true,
+              "multiple": true,
+              "description": "A `<button>` (it gets `role=\"menuitem\"`), or an element with `role=\"menuitem\"`, `menuitemcheckbox` or `menuitemradio`."
+            },
+            {
+              "part": "group",
+              "selector": ":scope > [role=\"group\"]",
+              "multiple": true,
+              "description": "Optional. Items that belong together, such as exclusive radio items. Named by `aria-label`, or by its first child that isn't an item."
+            },
+            {
+              "part": "separator",
+              "selector": ":scope > hr",
+              "multiple": true,
+              "description": "Optional. A line between groups of items."
+            }
+          ],
+          "status": "experimental",
+          "activate": "open",
+          "role": "menu"
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "ContextMenu",
+          "declaration": {
+            "name": "ContextMenu",
+            "module": "dist/elements/context-menu.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "ContextMenu",
+            "module": "dist/elements/context-menu.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/context-menu.define.js",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "context-menu",
+          "declaration": {
+            "name": "ContextMenu",
+            "module": "dist/elements/context-menu.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/dropdown-menu.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "DropdownMenu",
+          "tagName": "dropdown-menu",
+          "customElement": true,
+          "description": "A menu of actions on a native popover: arrow keys, typeahead, checkable items, submenus with a safe hover path, and focus that returns to its button.",
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "attributes": [
+            {
+              "name": "placement",
+              "fieldName": "placement",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Where the menu sits around the element that opened it: logical `position-area` keywords. Empty means `block-end span-inline-end`, and `inline-end span-block-end` for a submenu."
+            },
+            {
+              "name": "offset",
+              "fieldName": "offset",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Gap between the menu and the element that opened it, a CSS length. Empty means `6px`, and `2px` for a submenu."
+            },
+            {
+              "name": "morph",
+              "fieldName": "morph",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Grow out of the button that opens it and shrink back into it, with a view transition. Pointer opens only."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "placement",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Where the menu sits around the element that opened it: logical `position-area` keywords. Empty means `block-end span-inline-end`, and `inline-end span-block-end` for a submenu.",
+              "attribute": "placement"
+            },
+            {
+              "kind": "field",
+              "name": "offset",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Gap between the menu and the element that opened it, a CSS length. Empty means `6px`, and `2px` for a submenu.",
+              "attribute": "offset"
+            },
+            {
+              "kind": "field",
+              "name": "morph",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Grow out of the button that opens it and shrink back into it, with a view transition. Pointer opens only.",
+              "attribute": "morph",
+              "reflects": true
+            }
+          ],
+          "events": [
+            {
+              "name": "select",
+              "type": {
+                "text": "CustomEvent<{ item: HTMLElement, value: string, checked?: boolean }>"
+              },
+              "description": "An item was activated. `value` is the item's `value` attribute, else its label; `checked` is the new state of a checkbox or radio item. Cancel it to keep the menu open and the item unchanged. Then every level closes, unless `data-keep-open` is on the item or an ancestor inside the menu. Cancelable. Bubbles and is composed.",
+              "cancelable": true
+            },
+            {
+              "name": "beforetoggle",
+              "type": {
+                "text": "ToggleEvent"
+              },
+              "description": "Native. Fires before the menu opens (cancelable) and before it closes. Does not bubble. Cancelable.",
+              "cancelable": true
+            },
+            {
+              "name": "toggle",
+              "type": {
+                "text": "ToggleEvent"
+              },
+              "description": "Native. Fires after the menu opened or closed. Does not bubble."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Author content. It stays in light DOM."
+            }
+          ],
+          "cssParts": [],
+          "cssStates": [
+            {
+              "name": "open",
+              "description": "The menu is showing."
+            },
+            {
+              "name": "starting",
+              "description": "The first frame of the entrance: style the closed look here, it transitions to the open one."
+            },
+            {
+              "name": "ending",
+              "description": "Closed, and still rendered in place while the exit animations run."
+            },
+            {
+              "name": "instant",
+              "description": "This open or close must not animate: keyboard-initiated, a morph, or open before the behavior loaded."
+            },
+            {
+              "name": "submenu",
+              "description": "Opened from an item of another menu."
+            },
+            {
+              "name": "side-*",
+              "description": "The side of its opener the menu ended up on, after flips: `side-top`, `side-right`, `side-bottom`, `side-left`."
+            },
+            {
+              "name": "align-*",
+              "description": "How it lines up with its opener along that side: `align-start`, `align-center`, `align-end`."
+            },
+            {
+              "name": "anchor-*",
+              "description": "Internal: keys the document rule that names the anchor while the menu leaves."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--transform-origin"
+            },
+            {
+              "name": "--anchor-width"
+            },
+            {
+              "name": "--available-height"
+            }
+          ],
+          "commands": [],
+          "timelines": [],
+          "platform": [
+            "popover",
+            "invoker-commands",
+            "anchor-positioning",
+            "overlay",
+            "transition-behavior",
+            "view-transitions",
+            "state"
+          ],
+          "anatomy": [
+            {
+              "part": "item",
+              "selector": ":scope > :is(button, [role^=\"menuitem\"]), :scope > [role=\"group\"] > :is(button, [role^=\"menuitem\"])",
+              "required": true,
+              "multiple": true,
+              "description": "A `<button>` (it gets `role=\"menuitem\"`), or an element with `role=\"menuitem\"`, `menuitemcheckbox` or `menuitemradio`."
+            },
+            {
+              "part": "group",
+              "selector": ":scope > [role=\"group\"]",
+              "multiple": true,
+              "description": "Optional. Items that belong together, such as exclusive radio items. Named by `aria-label`, or by its first child that isn't an item."
+            },
+            {
+              "part": "separator",
+              "selector": ":scope > hr",
+              "multiple": true,
+              "description": "Optional. A line between groups of items."
+            }
+          ],
+          "status": "experimental",
+          "activate": "interest",
+          "role": "menu"
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DropdownMenu",
+          "declaration": {
+            "name": "DropdownMenu",
+            "module": "dist/elements/dropdown-menu.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "DropdownMenu",
+            "module": "dist/elements/dropdown-menu.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/dropdown-menu.define.js",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "dropdown-menu",
+          "declaration": {
+            "name": "DropdownMenu",
+            "module": "dist/elements/dropdown-menu.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/form-field.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "FormField",
+          "tagName": "form-field",
+          "customElement": true,
+          "description": "Wires a label, hints, an error and a counter to a native control, and shows messages after interaction.",
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "attributes": [
+            {
+              "name": "validate-on",
+              "fieldName": "validateOn",
+              "type": {
+                "text": "'blur' | 'input' | 'submit'"
+              },
+              "default": "\"blur\"",
+              "description": "When a message first shows: `blur` (after an edit), `input` or `submit`."
+            },
+            {
+              "name": "message-value-missing",
+              "fieldName": "messageValueMissing",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Message for `valueMissing`."
+            },
+            {
+              "name": "message-type-mismatch",
+              "fieldName": "messageTypeMismatch",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Message for `typeMismatch`."
+            },
+            {
+              "name": "message-pattern-mismatch",
+              "fieldName": "messagePatternMismatch",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Message for `patternMismatch`."
+            },
+            {
+              "name": "message-too-short",
+              "fieldName": "messageTooShort",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Message for `tooShort`."
+            },
+            {
+              "name": "message-too-long",
+              "fieldName": "messageTooLong",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Message for `tooLong`."
+            },
+            {
+              "name": "message-range-underflow",
+              "fieldName": "messageRangeUnderflow",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Message for `rangeUnderflow`."
+            },
+            {
+              "name": "message-range-overflow",
+              "fieldName": "messageRangeOverflow",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Message for `rangeOverflow`."
+            },
+            {
+              "name": "message-step-mismatch",
+              "fieldName": "messageStepMismatch",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Message for `stepMismatch`."
+            },
+            {
+              "name": "message-bad-input",
+              "fieldName": "messageBadInput",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Message for `badInput`."
+            },
+            {
+              "name": "label-counter",
+              "fieldName": "labelCounter",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"{count} of {max}\"",
+              "description": "Counter text: `{count}`, `{max}`, `{remaining}` (ICU)."
+            },
+            {
+              "name": "label-remaining",
+              "fieldName": "labelRemaining",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"{remaining, plural, one {# character left} other {# characters left}}\"",
+              "description": "Announced near and at `maxlength` (ICU)."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "validateOn",
+              "type": {
+                "text": "'blur' | 'input' | 'submit'"
+              },
+              "default": "\"blur\"",
+              "description": "When a message first shows: `blur` (after an edit), `input` or `submit`.",
+              "attribute": "validate-on"
+            },
+            {
+              "kind": "field",
+              "name": "messageValueMissing",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Message for `valueMissing`.",
+              "attribute": "message-value-missing"
+            },
+            {
+              "kind": "field",
+              "name": "messageTypeMismatch",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Message for `typeMismatch`.",
+              "attribute": "message-type-mismatch"
+            },
+            {
+              "kind": "field",
+              "name": "messagePatternMismatch",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Message for `patternMismatch`.",
+              "attribute": "message-pattern-mismatch"
+            },
+            {
+              "kind": "field",
+              "name": "messageTooShort",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Message for `tooShort`.",
+              "attribute": "message-too-short"
+            },
+            {
+              "kind": "field",
+              "name": "messageTooLong",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Message for `tooLong`.",
+              "attribute": "message-too-long"
+            },
+            {
+              "kind": "field",
+              "name": "messageRangeUnderflow",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Message for `rangeUnderflow`.",
+              "attribute": "message-range-underflow"
+            },
+            {
+              "kind": "field",
+              "name": "messageRangeOverflow",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Message for `rangeOverflow`.",
+              "attribute": "message-range-overflow"
+            },
+            {
+              "kind": "field",
+              "name": "messageStepMismatch",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Message for `stepMismatch`.",
+              "attribute": "message-step-mismatch"
+            },
+            {
+              "kind": "field",
+              "name": "messageBadInput",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Message for `badInput`.",
+              "attribute": "message-bad-input"
+            },
+            {
+              "kind": "field",
+              "name": "labelCounter",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"{count} of {max}\"",
+              "description": "Counter text: `{count}`, `{max}`, `{remaining}` (ICU).",
+              "attribute": "label-counter"
+            },
+            {
+              "kind": "field",
+              "name": "labelRemaining",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"{remaining, plural, one {# character left} other {# characters left}}\"",
+              "description": "Announced near and at `maxlength` (ICU).",
+              "attribute": "label-remaining"
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "description": "Checks again; updates a shown message.",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "description": "Checks and shows the message.",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "name": "validate",
+              "type": {
+                "text": "CustomEvent<{ control: HTMLElement, validity: ValidityState | undefined, setMessage(message: string): void }>"
+              },
+              "description": "Fires on every check. `setMessage()` sets an error that blocks the submit. Cancelable. Bubbles and is composed.",
+              "cancelable": true
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Author content. It stays in light DOM."
+            }
+          ],
+          "cssParts": [],
+          "cssStates": [
+            {
+              "name": "invalid",
+              "description": "A message shows: the control is invalid and the person has used it (or tried to submit)."
+            },
+            {
+              "name": "valid",
+              "description": "Revealed and valid, like `:user-valid`."
+            },
+            {
+              "name": "touched",
+              "description": "Focus has left the field at least once."
+            },
+            {
+              "name": "required",
+              "description": "The control is required."
+            },
+            {
+              "name": "disabled",
+              "description": "The control is disabled (its own attribute, or a disabled fieldset)."
+            },
+            {
+              "name": "near-limit",
+              "description": "The text is close to `maxlength`."
+            },
+            {
+              "name": "at-limit",
+              "description": "The text reached `maxlength`."
+            },
+            {
+              "name": "ready",
+              "description": "On from two frames after start: animate messages only in a ready field, so a message already on the page never animates in."
+            }
+          ],
+          "cssProperties": [],
+          "commands": [],
+          "timelines": [],
+          "platform": [
+            "autonomous-custom-elements",
+            "state",
+            "constraint-validation",
+            "user-pseudos",
+            "has",
+            "intl-plural-rules",
+            "starting-style"
+          ],
+          "anatomy": [
+            {
+              "part": "label",
+              "selector": ":scope label",
+              "description": "Names the control."
+            },
+            {
+              "part": "control",
+              "selector": ":scope :is(input:not([type=\"hidden\"]), select, textarea)",
+              "description": "The first form control inside."
+            },
+            {
+              "part": "hint",
+              "selector": ":scope [data-part=\"hint\"]",
+              "description": "Any number."
+            },
+            {
+              "part": "error",
+              "selector": ":scope [data-part=\"error\"]",
+              "required": true,
+              "multiple": false,
+              "description": "Gets the message."
+            },
+            {
+              "part": "counter",
+              "selector": ":scope [data-part=\"counter\"]",
+              "multiple": false,
+              "description": "Needs `maxlength`."
+            }
+          ],
+          "status": "experimental",
+          "activate": "connect"
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "FormField",
+          "declaration": {
+            "name": "FormField",
+            "module": "dist/elements/form-field.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "FormField",
+            "module": "dist/elements/form-field.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/form-field.define.js",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "form-field",
+          "declaration": {
+            "name": "FormField",
+            "module": "dist/elements/form-field.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/hint-popover.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "HintPopover",
+          "tagName": "hint-popover",
+          "customElement": true,
+          "description": "A tooltip for the buttons and links that point at it with interestfor: it opens on hover, keyboard focus and long-press, and stays anchored to its trigger.",
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "attributes": [
+            {
+              "name": "placement",
+              "fieldName": "placement",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"block-start\"",
+              "description": "Where the hint sits around its trigger, as `position-area` keywords. It flips when that side has no room."
+            },
+            {
+              "name": "offset",
+              "fieldName": "offset",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"6px\"",
+              "description": "Gap between the trigger and the hint, a CSS length (a bare number means pixels)."
+            },
+            {
+              "name": "delay",
+              "fieldName": "delay",
+              "type": {
+                "text": "number"
+              },
+              "default": "500",
+              "description": "Milliseconds the pointer rests on the trigger before the hint opens. Keyboard focus opens it at once, and so does hovering a trigger right after another hint."
+            },
+            {
+              "name": "close-delay",
+              "fieldName": "closeDelay",
+              "type": {
+                "text": "number"
+              },
+              "default": "150",
+              "description": "Milliseconds the hint stays after the pointer leaves the trigger and the hint."
+            },
+            {
+              "name": "open",
+              "fieldName": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether the hint is showing. Reflects `:popover-open`; setting it shows or hides the hint."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "placement",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"block-start\"",
+              "description": "Where the hint sits around its trigger, as `position-area` keywords. It flips when that side has no room.",
+              "attribute": "placement"
+            },
+            {
+              "kind": "field",
+              "name": "offset",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"6px\"",
+              "description": "Gap between the trigger and the hint, a CSS length (a bare number means pixels).",
+              "attribute": "offset"
+            },
+            {
+              "kind": "field",
+              "name": "delay",
+              "type": {
+                "text": "number"
+              },
+              "default": "500",
+              "description": "Milliseconds the pointer rests on the trigger before the hint opens. Keyboard focus opens it at once, and so does hovering a trigger right after another hint.",
+              "attribute": "delay"
+            },
+            {
+              "kind": "field",
+              "name": "closeDelay",
+              "type": {
+                "text": "number"
+              },
+              "default": "150",
+              "description": "Milliseconds the hint stays after the pointer leaves the trigger and the hint.",
+              "attribute": "close-delay"
+            },
+            {
+              "kind": "field",
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether the hint is showing. Reflects `:popover-open`; setting it shows or hides the hint.",
+              "attribute": "open",
+              "reflects": true
+            }
+          ],
+          "events": [
+            {
+              "name": "beforetoggle",
+              "type": {
+                "text": "ToggleEvent"
+              },
+              "description": "Native popover event, before the hint opens (cancelable) or closes. Cancelable.",
+              "cancelable": true
+            },
+            {
+              "name": "toggle",
+              "type": {
+                "text": "ToggleEvent"
+              },
+              "description": "Native popover event, after the hint opened or closed."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Author content. It stays in light DOM."
+            }
+          ],
+          "cssParts": [],
+          "cssStates": [
+            {
+              "name": "open"
+            },
+            {
+              "name": "starting"
+            },
+            {
+              "name": "ending"
+            },
+            {
+              "name": "instant"
+            },
+            {
+              "name": "side-*"
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--transform-origin"
+            },
+            {
+              "name": "--arrow-offset"
+            }
+          ],
+          "commands": [],
+          "timelines": [],
+          "platform": [
+            "interest-invokers",
+            "popover-hint",
+            "popover",
+            "anchor-positioning",
+            "starting-style",
+            "overlay",
+            "state"
+          ],
+          "anatomy": [
+            {
+              "part": "arrow",
+              "selector": ":scope > [data-part=arrow]",
+              "multiple": false,
+              "description": "Optional. An empty element the skin draws as a pointer to the trigger."
+            },
+            {
+              "part": "shortcut",
+              "selector": ":scope > [data-part=shortcut]",
+              "multiple": false,
+              "description": "Added by the element when the trigger has aria-keyshortcuts: the shortcut, formatted for the platform, in a <kbd>. Hidden from assistive technology, which announces the trigger's aria-keyshortcuts instead."
+            }
+          ],
+          "status": "experimental",
+          "activate": "interest",
+          "role": "tooltip"
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "HintPopover",
+          "declaration": {
+            "name": "HintPopover",
+            "module": "dist/elements/hint-popover.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "HintPopover",
+            "module": "dist/elements/hint-popover.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/hint-popover.define.js",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "hint-popover",
+          "declaration": {
+            "name": "HintPopover",
+            "module": "dist/elements/hint-popover.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/mini-player.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "MiniPlayer",
+          "tagName": "mini-player",
+          "customElement": true,
+          "description": "Pops its content out into an always-on-top picture-in-picture window, or into a floating card you can throw between the corners where that window is unavailable.",
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "attributes": [
+            {
+              "name": "width",
+              "fieldName": "width",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "Width in CSS pixels of the window, and of the floating card. `0` uses the current width for the window and the skin’s width for the card."
+            },
+            {
+              "name": "height",
+              "fieldName": "height",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "Height in CSS pixels of the window, and of the floating card. `0` keeps the content’s proportions."
+            },
+            {
+              "name": "corner",
+              "fieldName": "corner",
+              "type": {
+                "text": "MiniPlayerCorner"
+              },
+              "default": "\"end-end\"",
+              "description": "The floating card’s corner as `<block>-<inline>`: `start-start`, `start-end`, `end-start` or `end-end`. It follows the writing direction and changes when you drag the card."
+            },
+            {
+              "name": "prefer",
+              "fieldName": "prefer",
+              "type": {
+                "text": "'window' | 'floating'"
+              },
+              "default": "\"window\"",
+              "description": "`window` opens a picture-in-picture window where the browser can; `floating` always uses the in-page card."
+            },
+            {
+              "name": "label",
+              "fieldName": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"Mini player\"",
+              "description": "The accessible name of the floating card, used when the element has no `aria-label`."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "width",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "Width in CSS pixels of the window, and of the floating card. `0` uses the current width for the window and the skin’s width for the card.",
+              "attribute": "width"
+            },
+            {
+              "kind": "field",
+              "name": "height",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "Height in CSS pixels of the window, and of the floating card. `0` keeps the content’s proportions.",
+              "attribute": "height"
+            },
+            {
+              "kind": "field",
+              "name": "corner",
+              "type": {
+                "text": "MiniPlayerCorner"
+              },
+              "default": "\"end-end\"",
+              "description": "The floating card’s corner as `<block>-<inline>`: `start-start`, `start-end`, `end-start` or `end-end`. It follows the writing direction and changes when you drag the card.",
+              "attribute": "corner",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "prefer",
+              "type": {
+                "text": "'window' | 'floating'"
+              },
+              "default": "\"window\"",
+              "description": "`window` opens a picture-in-picture window where the browser can; `floating` always uses the in-page card.",
+              "attribute": "prefer"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"Mini player\"",
+              "description": "The accessible name of the floating card, used when the element has no `aria-label`.",
+              "attribute": "label"
+            },
+            {
+              "kind": "method",
+              "name": "popOut",
+              "description": "Pops the content out and resolves with the mode it got. A window needs a user gesture; without one, or where windows are unavailable, the floating card opens. `morph: false` skips the morph (it defaults to whether a person started the change). Calls made while a change runs wait for it.",
+              "parameters": [
+                {
+                  "name": "options",
+                  "type": {
+                    "text": "{ mode?: 'window' | 'floating', morph?: boolean }"
+                  },
+                  "optional": true
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "Promise<'inline' | 'floating' | 'window'>"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "popIn",
+              "description": "Brings the content back into the page and closes the window. Resolves once it is back. A pop-out still under way is called off.",
+              "parameters": [
+                {
+                  "name": "options",
+                  "type": {
+                    "text": "{ morph?: boolean }"
+                  },
+                  "optional": true
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "toggle",
+              "description": "Pops the content out when it is in the page or on its way back, otherwise brings it back.",
+              "return": {
+                "type": {
+                  "text": "Promise<'inline' | 'floating' | 'window'>"
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "name": "popchange",
+              "type": {
+                "text": "CustomEvent<{ mode: 'inline' | 'floating' | 'window' }>"
+              },
+              "description": "The content moved: into a window, into the floating card, or back into the page (also when the window is closed). Fires once per change. Bubbles and is composed."
+            },
+            {
+              "name": "cornerchange",
+              "type": {
+                "text": "CustomEvent<{ corner: 'start-start' | 'start-end' | 'end-start' | 'end-end' }>"
+              },
+              "description": "The floating card settled in another corner after a drag, an arrow key or `--corner`. Bubbles and is composed."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Author content. It stays in light DOM."
+            },
+            {
+              "name": "placeholder"
+            }
+          ],
+          "cssParts": [],
+          "cssStates": [
+            {
+              "name": "inline"
+            },
+            {
+              "name": "floating"
+            },
+            {
+              "name": "window"
+            },
+            {
+              "name": "dragging"
+            },
+            {
+              "name": "instant"
+            },
+            {
+              "name": "starting"
+            },
+            {
+              "name": "ending"
+            },
+            {
+              "name": "corner-*"
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--player-width"
+            },
+            {
+              "name": "--player-height"
+            }
+          ],
+          "commands": [
+            {
+              "name": "--pop-out"
+            },
+            {
+              "name": "--pop-in"
+            },
+            {
+              "name": "--toggle"
+            },
+            {
+              "name": "--corner"
+            }
+          ],
+          "timelines": [],
+          "platform": [
+            "document-picture-in-picture",
+            "popover",
+            "invoker-commands",
+            "view-transitions",
+            "web-animations",
+            "state"
+          ],
+          "anatomy": [
+            {
+              "part": "content",
+              "selector": ":scope > :not([slot], [data-part])",
+              "required": true,
+              "description": "Your content: a video, a timer, a chat. It moves into the window and back, and floats with the card."
+            },
+            {
+              "part": "handle",
+              "selector": ":scope [data-part=\"handle\"]",
+              "multiple": false,
+              "description": "Optional. Where the floating card is dragged from; without it, anywhere but a control. A `<button>` handle is a grabber: it moves the card to the next corner and is hidden unless the card floats. A grabber without a name gets \"Move to the next corner\"."
+            },
+            {
+              "part": "placeholder",
+              "selector": ":scope > [slot=\"placeholder\"]",
+              "multiple": false,
+              "description": "Optional. Shown in the page while the content is in the window, for example with a button that brings it back."
+            }
+          ],
+          "status": "experimental",
+          "activate": "interest",
+          "types": [
+            {
+              "name": "MiniPlayerMode",
+              "text": "/** Where the content is: in the page, in a floating card, or in a picture-in-picture window. */\nexport type MiniPlayerMode = 'inline' | 'floating' | 'window'"
+            },
+            {
+              "name": "MiniPlayerCorner",
+              "text": "/** The floating card's corner, `<block>-<inline>`: `end-end` is the bottom right in a left-to-right page. */\nexport type MiniPlayerCorner = 'start-start' | 'start-end' | 'end-start' | 'end-end'"
+            },
+            {
+              "name": "PopChangeDetail",
+              "text": "/** `detail` of `popchange`. */\nexport interface PopChangeDetail {\n  mode: MiniPlayerMode\n}"
+            },
+            {
+              "name": "CornerChangeDetail",
+              "text": "/** `detail` of `cornerchange`. */\nexport interface CornerChangeDetail {\n  corner: MiniPlayerCorner\n}"
+            },
+            {
+              "name": "PopOutOptions",
+              "text": "export interface PopOutOptions {\n  /** `window` (the default) tries a picture-in-picture window first; `floating` goes straight to the card. */\n  mode?: 'window' | 'floating'\n  /**\n   * Morph between the page and the corner with a view transition. By default only changes a person\n   * started (a click, a tap) morph; pass `false` for changes they didn't, such as floating on scroll.\n   */\n  morph?: boolean\n}"
+            },
+            {
+              "name": "PopInOptions",
+              "text": "export interface PopInOptions {\n  /** Morph back into the page with a view transition; see `PopOutOptions.morph`. */\n  morph?: boolean\n}"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "MiniPlayer",
+          "declaration": {
+            "name": "MiniPlayer",
+            "module": "dist/elements/mini-player.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "MiniPlayer",
+            "module": "dist/elements/mini-player.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "MiniPlayerMode",
+          "declaration": {
+            "name": "MiniPlayerMode",
+            "module": "dist/elements/mini-player.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "MiniPlayerCorner",
+          "declaration": {
+            "name": "MiniPlayerCorner",
+            "module": "dist/elements/mini-player.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "PopChangeDetail",
+          "declaration": {
+            "name": "PopChangeDetail",
+            "module": "dist/elements/mini-player.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "CornerChangeDetail",
+          "declaration": {
+            "name": "CornerChangeDetail",
+            "module": "dist/elements/mini-player.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "PopOutOptions",
+          "declaration": {
+            "name": "PopOutOptions",
+            "module": "dist/elements/mini-player.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "PopInOptions",
+          "declaration": {
+            "name": "PopInOptions",
+            "module": "dist/elements/mini-player.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/mini-player.define.js",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "mini-player",
+          "declaration": {
+            "name": "MiniPlayer",
+            "module": "dist/elements/mini-player.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/pop-over.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "PopOver",
+          "tagName": "pop-over",
+          "customElement": true,
+          "description": "An anchored popover that grows out of its invoker: click or hover triggers, flip and arrow, a sheet on phones and a morph out of its button.",
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "attributes": [
+            {
+              "name": "placement",
+              "fieldName": "placement",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"block-end span-inline-end\"",
+              "description": "Where the popover sits around its anchor: logical `position-area` keywords."
+            },
+            {
+              "name": "offset",
+              "fieldName": "offset",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"8px\"",
+              "description": "Gap between the anchor and the popover, a CSS length."
+            },
+            {
+              "name": "flip",
+              "fieldName": "flip",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Flip to the opposite side when the preferred one overflows. `flip=\"false\"` turns it off."
+            },
+            {
+              "name": "match-width",
+              "fieldName": "matchWidth",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Make the popover as wide as its anchor."
+            },
+            {
+              "name": "adaptive",
+              "fieldName": "adaptive",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "A media query. While it matches, the popover is presented as a sheet, e.g. `(width < 40rem)`."
+            },
+            {
+              "name": "morph",
+              "fieldName": "morph",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Open out of the invoker and close back into it with a view transition."
+            },
+            {
+              "name": "open",
+              "fieldName": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether the popover is showing. Reflects `:popover-open`; setting it shows or hides the popover."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "placement",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"block-end span-inline-end\"",
+              "description": "Where the popover sits around its anchor: logical `position-area` keywords.",
+              "attribute": "placement"
+            },
+            {
+              "kind": "field",
+              "name": "offset",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"8px\"",
+              "description": "Gap between the anchor and the popover, a CSS length.",
+              "attribute": "offset"
+            },
+            {
+              "kind": "field",
+              "name": "flip",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Flip to the opposite side when the preferred one overflows. `flip=\"false\"` turns it off.",
+              "attribute": "flip",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "matchWidth",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Make the popover as wide as its anchor.",
+              "attribute": "match-width",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "adaptive",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "A media query. While it matches, the popover is presented as a sheet, e.g. `(width < 40rem)`.",
+              "attribute": "adaptive"
+            },
+            {
+              "kind": "field",
+              "name": "morph",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Open out of the invoker and close back into it with a view transition.",
+              "attribute": "morph",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether the popover is showing. Reflects `:popover-open`; setting it shows or hides the popover.",
+              "attribute": "open",
+              "reflects": true
+            }
+          ],
+          "events": [
+            {
+              "name": "beforetoggle",
+              "type": {
+                "text": "ToggleEvent"
+              },
+              "description": "Native. Fires before the popover opens (cancelable) and before it closes. Does not bubble. Cancelable.",
+              "cancelable": true
+            },
+            {
+              "name": "toggle",
+              "type": {
+                "text": "ToggleEvent"
+              },
+              "description": "Native. Fires after the popover opened or closed. Does not bubble."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Author content. It stays in light DOM."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "sheet-backdrop"
+            },
+            {
+              "name": "sheet-track"
+            }
+          ],
+          "cssStates": [
+            {
+              "name": "open",
+              "description": "The popover is showing."
+            },
+            {
+              "name": "starting",
+              "description": "The first frame of the entrance: style the closed look here, it transitions to the open one."
+            },
+            {
+              "name": "ending",
+              "description": "Closed, and still rendered in place while the exit animations run."
+            },
+            {
+              "name": "instant",
+              "description": "This open or close must not animate: keyboard-initiated, a morph, or open at load."
+            },
+            {
+              "name": "sheet",
+              "description": "Presented as a sheet (`adaptive` matches, or no anchor positioning on a narrow screen)."
+            },
+            {
+              "name": "dragging",
+              "description": "The sheet follows a mouse drag."
+            },
+            {
+              "name": "side-*",
+              "description": "The side of the anchor the popover ended up on, after flips: `side-top`, `side-right`, `side-bottom`, `side-left`."
+            },
+            {
+              "name": "align-*",
+              "description": "How it lines up with the anchor along that side: `align-start`, `align-center`, `align-end`."
+            },
+            {
+              "name": "anchor-*",
+              "description": "Internal: keys the document rule that names the anchor while the popover leaves."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--transform-origin"
+            },
+            {
+              "name": "--anchor-width"
+            },
+            {
+              "name": "--anchor-height"
+            },
+            {
+              "name": "--available-height"
+            }
+          ],
+          "commands": [],
+          "timelines": [
+            {
+              "name": "--pop-over-sheet",
+              "description": "Sheet progress on the host, from closed (0) to open (1), for effects that follow the drag."
+            }
+          ],
+          "platform": [
+            "popover",
+            "invoker-commands",
+            "anchor-positioning",
+            "interest-invokers",
+            "popover-hint",
+            "overlay",
+            "transition-behavior",
+            "view-transitions",
+            "active-view-transition",
+            "scroll-snap",
+            "scroll-driven-animations",
+            "state"
+          ],
+          "anatomy": [
+            {
+              "part": "panel",
+              "selector": ":scope > :not([data-part])",
+              "required": true,
+              "multiple": false,
+              "description": "Your surface: the first element child. Any markup, any styles."
+            },
+            {
+              "part": "arrow",
+              "selector": ":scope > [data-part=\"arrow\"]",
+              "multiple": false,
+              "description": "Optional. Points at the anchor; the skin places it from the side and align states."
+            }
+          ],
+          "status": "experimental",
+          "activate": "interest"
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "PopOver",
+          "declaration": {
+            "name": "PopOver",
+            "module": "dist/elements/pop-over.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "PopOver",
+            "module": "dist/elements/pop-over.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/pop-over.define.js",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "pop-over",
+          "declaration": {
+            "name": "PopOver",
+            "module": "dist/elements/pop-over.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/scroll-area.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ScrollArea",
+          "tagName": "scroll-area",
+          "customElement": true,
+          "description": "Makes itself the scroll container for your content and reports edge, overflow and direction states, becomes focusable when nothing inside is, keeps chats and logs pinned to the latest content and publishes a --scroll timeline.",
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "attributes": [
+            {
+              "name": "axis",
+              "fieldName": "axis",
+              "type": {
+                "text": "'y' | 'x' | 'both'"
+              },
+              "default": "\"y\"",
+              "description": "Which way the area scrolls: `y` (default), `x`, or `both`. Edge and direction states follow the main axis: vertical for `y` and `both`, horizontal for `x`."
+            },
+            {
+              "name": "stick-to-bottom",
+              "fieldName": "stickToBottom",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Keeps the latest content in view as it arrives, for chats and logs, until the person scrolls back. `:state(detached)` marks that moment and `--jump` returns to the latest."
+            },
+            {
+              "name": "chain",
+              "fieldName": "chain",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lets scrolling continue to the page at the edges. By default the area contains overscroll on the axes that overflow."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "axis",
+              "type": {
+                "text": "'y' | 'x' | 'both'"
+              },
+              "default": "\"y\"",
+              "description": "Which way the area scrolls: `y` (default), `x`, or `both`. Edge and direction states follow the main axis: vertical for `y` and `both`, horizontal for `x`.",
+              "attribute": "axis",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "stickToBottom",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Keeps the latest content in view as it arrives, for chats and logs, until the person scrolls back. `:state(detached)` marks that moment and `--jump` returns to the latest.",
+              "attribute": "stick-to-bottom",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "chain",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lets scrolling continue to the page at the edges. By default the area contains overscroll on the axes that overflow.",
+              "attribute": "chain",
+              "reflects": true
+            }
+          ],
+          "events": [
+            {
+              "name": "detachedchange",
+              "type": {
+                "text": "CustomEvent<{ detached: boolean }>"
+              },
+              "description": "Stick to bottom: the person scrolled away from the latest content (`detached: true`) or came back to it (`false`). Bubbles and is composed."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Author content. It stays in light DOM."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "sentinel-start"
+            },
+            {
+              "name": "sentinel-end"
+            }
+          ],
+          "cssStates": [
+            {
+              "name": "overflow-x"
+            },
+            {
+              "name": "overflow-y"
+            },
+            {
+              "name": "at-start"
+            },
+            {
+              "name": "at-end"
+            },
+            {
+              "name": "scrolled"
+            },
+            {
+              "name": "scrolling"
+            },
+            {
+              "name": "direction-up"
+            },
+            {
+              "name": "direction-down"
+            },
+            {
+              "name": "direction-left"
+            },
+            {
+              "name": "direction-right"
+            },
+            {
+              "name": "detached"
+            }
+          ],
+          "cssProperties": [],
+          "commands": [
+            {
+              "name": "--jump"
+            }
+          ],
+          "timelines": [
+            {
+              "name": "--scroll"
+            }
+          ],
+          "platform": [
+            "autonomous-custom-elements",
+            "state",
+            "invoker-commands",
+            "intersection-observer",
+            "resize-observer",
+            "scrollend",
+            "overflow-anchor",
+            "overscroll-behavior",
+            "scroll-driven-animations",
+            "masks",
+            "scrollbar-color",
+            "scrollbar-width",
+            "scrollbar-gutter",
+            "container-scroll-state-queries"
+          ],
+          "anatomy": [],
+          "status": "experimental",
+          "activate": "connect",
+          "role": "region"
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "ScrollArea",
+          "declaration": {
+            "name": "ScrollArea",
+            "module": "dist/elements/scroll-area.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "ScrollArea",
+            "module": "dist/elements/scroll-area.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/scroll-area.define.js",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "scroll-area",
+          "declaration": {
+            "name": "ScrollArea",
+            "module": "dist/elements/scroll-area.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/scroll-carousel.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ScrollCarousel",
+          "tagName": "scroll-carousel",
+          "customElement": true,
+          "description": "Turns a scroll-snap row of slides into a carousel: prev, next and marker buttons through invoker commands, the active slide, keyboard, mouse drag and autoplay with a pause button.",
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "attributes": [
+            {
+              "name": "index",
+              "fieldName": "index",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "The active slide, from 0. Setting it scrolls to that slide, and scrolling updates it. The attribute sets the slide shown first."
+            },
+            {
+              "name": "loop",
+              "fieldName": "loop",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Next on the last slide goes to the first, and previous on the first goes to the last. No slides are cloned."
+            },
+            {
+              "name": "autoplay",
+              "fieldName": "autoplay",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Advances on its own at this interval, a CSS time such as \"6s\" (a bare number is milliseconds; an empty attribute means 6s). Pauses on hover, a hidden page or an off-screen carousel; keyboard focus inside stops it until the pause button starts it again, and it starts stopped under reduced motion."
+            },
+            {
+              "name": "snap-align",
+              "fieldName": "snapAlign",
+              "type": {
+                "text": "'start' | 'center'"
+              },
+              "default": "\"start\"",
+              "description": "Where slides snap: \"start\" or \"center\". (Not `align`: Chromium and WebKit read an align attribute on any element as a hint that centers its text.)"
+            },
+            {
+              "name": "native-controls",
+              "fieldName": "nativeControls",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lets the skin draw the controls with ::scroll-button() and ::scroll-marker where the browser supports them; the element then leaves invoker buttons alone."
+            },
+            {
+              "name": "label-slide",
+              "fieldName": "slideLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "The label template for slides without a name, with {index} and {count}. Defaults to the page language (\"{index} of {count}\")."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "index",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "The active slide, from 0. Setting it scrolls to that slide, and scrolling updates it. The attribute sets the slide shown first.",
+              "attribute": "index"
+            },
+            {
+              "kind": "field",
+              "name": "loop",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Next on the last slide goes to the first, and previous on the first goes to the last. No slides are cloned.",
+              "attribute": "loop",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "autoplay",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Advances on its own at this interval, a CSS time such as \"6s\" (a bare number is milliseconds; an empty attribute means 6s). Pauses on hover, a hidden page or an off-screen carousel; keyboard focus inside stops it until the pause button starts it again, and it starts stopped under reduced motion.",
+              "attribute": "autoplay"
+            },
+            {
+              "kind": "field",
+              "name": "snapAlign",
+              "type": {
+                "text": "'start' | 'center'"
+              },
+              "default": "\"start\"",
+              "description": "Where slides snap: \"start\" or \"center\". (Not `align`: Chromium and WebKit read an align attribute on any element as a hint that centers its text.)",
+              "attribute": "snap-align",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "nativeControls",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Lets the skin draw the controls with ::scroll-button() and ::scroll-marker where the browser supports them; the element then leaves invoker buttons alone.",
+              "attribute": "native-controls",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "slideLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "The label template for slides without a name, with {index} and {count}. Defaults to the page language (\"{index} of {count}\").",
+              "attribute": "label-slide"
+            }
+          ],
+          "events": [
+            {
+              "name": "slidechange",
+              "type": {
+                "text": "CustomEvent<{ index: number, previous: number }>"
+              },
+              "description": "The carousel came to rest on another slide, whatever moved it. Never fires mid-scroll. Bubbles and is composed."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Author content. It stays in light DOM."
+            }
+          ],
+          "cssParts": [],
+          "cssStates": [
+            {
+              "name": "at-start"
+            },
+            {
+              "name": "at-end"
+            },
+            {
+              "name": "overflow"
+            },
+            {
+              "name": "controls"
+            },
+            {
+              "name": "dragging"
+            },
+            {
+              "name": "playing"
+            }
+          ],
+          "cssProperties": [],
+          "commands": [
+            {
+              "name": "--prev"
+            },
+            {
+              "name": "--next"
+            },
+            {
+              "name": "--go"
+            },
+            {
+              "name": "--toggle-autoplay"
+            }
+          ],
+          "timelines": [
+            {
+              "name": "--carousel"
+            }
+          ],
+          "platform": [
+            "scroll-snap",
+            "scrollend",
+            "scroll-snap-events",
+            "scroll-driven-animations",
+            "invoker-commands",
+            "scroll-buttons",
+            "scroll-markers"
+          ],
+          "anatomy": [
+            {
+              "part": "slide",
+              "selector": ":scope > :not(template, script, style)",
+              "required": true,
+              "description": "Every element child is a slide, with data-active while it is the active one. A plain container slide (div, section, a figure without a caption) also gets role group, a slide role description and an \"n of N\" label when it has no name; links, images and articles keep their own role."
+            }
+          ],
+          "status": "experimental",
+          "activate": "visible",
+          "role": "region"
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "ScrollCarousel",
+          "declaration": {
+            "name": "ScrollCarousel",
+            "module": "dist/elements/scroll-carousel.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "ScrollCarousel",
+            "module": "dist/elements/scroll-carousel.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/scroll-carousel.define.js",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "scroll-carousel",
+          "declaration": {
+            "name": "ScrollCarousel",
+            "module": "dist/elements/scroll-carousel.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/scroll-scene.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ScrollScene",
+          "tagName": "scroll-scene",
+          "customElement": true,
+          "description": "Publishes a --scene view timeline for your own @keyframes, scrubs those same animations from the scroll position where scroll-driven animations are missing, and reports whether the scene is in view, before, inside or past its range.",
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "attributes": [
+            {
+              "name": "axis",
+              "fieldName": "axis",
+              "type": {
+                "text": "'block' | 'inline' | 'x' | 'y'"
+              },
+              "default": "\"block\"",
+              "description": "The scroll direction the timeline follows: `block` (default), `inline`, `x` or `y`, as in `view-timeline-axis`."
+            },
+            {
+              "name": "range",
+              "fieldName": "range",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"cover\"",
+              "description": "The part of the timeline the scene cares about, in `animation-range` syntax: `cover` (default), `contain`, `entry`, `exit`, `entry-crossing`, `exit-crossing`, or an explicit range such as `entry 0% cover 30%`. It drives `entered`, `before` and `after`, is published as `--scene-range`, and maps the scroll to your animations where scroll-driven animations are missing."
+            },
+            {
+              "name": "once",
+              "fieldName": "once",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Plays the scene once: `entered` stays set once the range completes, and each of the scene’s scroll-bound animations holds its end state from the moment it gets there, even when you scroll back. Animations that start after the range completed (new content) start at their end."
+            },
+            {
+              "name": "source",
+              "fieldName": "source",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "A selector for the scroll container, matched against the scene’s ancestors, when it isn’t the nearest one (a card with `overflow: hidden`, for example). Native view timelines always follow the nearest scroller, so with a different source the element scrubs the animations itself, in every engine."
+            },
+            {
+              "name": "progress-var",
+              "fieldName": "progressVar",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Also publishes the scene’s progress through its range as `--scene-progress`, a number from 0 to 1 on the scene itself (registered with `inherits: false`), for effects keyframes can’t express. It restyles the scene on every frame of scrolling: prefer keyframes on `--scene`."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "axis",
+              "type": {
+                "text": "'block' | 'inline' | 'x' | 'y'"
+              },
+              "default": "\"block\"",
+              "description": "The scroll direction the timeline follows: `block` (default), `inline`, `x` or `y`, as in `view-timeline-axis`.",
+              "attribute": "axis",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "range",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"cover\"",
+              "description": "The part of the timeline the scene cares about, in `animation-range` syntax: `cover` (default), `contain`, `entry`, `exit`, `entry-crossing`, `exit-crossing`, or an explicit range such as `entry 0% cover 30%`. It drives `entered`, `before` and `after`, is published as `--scene-range`, and maps the scroll to your animations where scroll-driven animations are missing.",
+              "attribute": "range",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "once",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Plays the scene once: `entered` stays set once the range completes, and each of the scene’s scroll-bound animations holds its end state from the moment it gets there, even when you scroll back. Animations that start after the range completed (new content) start at their end.",
+              "attribute": "once",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "source",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "A selector for the scroll container, matched against the scene’s ancestors, when it isn’t the nearest one (a card with `overflow: hidden`, for example). Native view timelines always follow the nearest scroller, so with a different source the element scrubs the animations itself, in every engine.",
+              "attribute": "source"
+            },
+            {
+              "kind": "field",
+              "name": "progressVar",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Also publishes the scene’s progress through its range as `--scene-progress`, a number from 0 to 1 on the scene itself (registered with `inherits: false`), for effects keyframes can’t express. It restyles the scene on every frame of scrolling: prefer keyframes on `--scene`.",
+              "attribute": "progress-var",
+              "reflects": true
+            }
+          ],
+          "events": [
+            {
+              "name": "inviewchange",
+              "type": {
+                "text": "CustomEvent<{ inView: boolean }>"
+              },
+              "description": "Any part of the scene came into view (`inView: true`), inside its scroller and on screen, or the whole scene left it (`false`). Bubbles and is composed."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Author content. It stays in light DOM."
+            }
+          ],
+          "cssParts": [],
+          "cssStates": [
+            {
+              "name": "inview"
+            },
+            {
+              "name": "entered"
+            },
+            {
+              "name": "before"
+            },
+            {
+              "name": "after"
+            },
+            {
+              "name": "reduced"
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--scene-range"
+            },
+            {
+              "name": "--scene-progress"
+            }
+          ],
+          "commands": [],
+          "timelines": [
+            {
+              "name": "--scene"
+            }
+          ],
+          "platform": [
+            "autonomous-custom-elements",
+            "state",
+            "scroll-driven-animations",
+            "web-animations",
+            "intersection-observer",
+            "resize-observer",
+            "registered-custom-properties",
+            "prefers-reduced-motion"
+          ],
+          "anatomy": [],
+          "status": "experimental",
+          "activate": "connect"
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "ScrollScene",
+          "declaration": {
+            "name": "ScrollScene",
+            "module": "dist/elements/scroll-scene.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "ScrollScene",
+            "module": "dist/elements/scroll-scene.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/scroll-scene.define.js",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "scroll-scene",
+          "declaration": {
+            "name": "ScrollScene",
+            "module": "dist/elements/scroll-scene.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/select-picker.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SelectPicker",
+          "tagName": "select-picker",
+          "customElement": true,
+          "description": "Makes a native <select> a customizable picker everywhere: the browser’s own where it supports appearance: base-select, an accessible fallback picker built from the same options elsewhere. The select stays the form control.",
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "attributes": [
+            {
+              "name": "native-on-touch",
+              "fieldName": "nativeOnTouch",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Keep the operating system’s picker on touch screens (coarse pointers). native-on-touch=\"false\" uses the customizable picker there too."
+            },
+            {
+              "name": "loading",
+              "fieldName": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Options are loading: sets :state(loading) and aria-busy on the select until it turns off."
+            },
+            {
+              "name": "placement",
+              "fieldName": "placement",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"block-end span-inline-end\"",
+              "description": "Where the fallback picker opens, as position-area keywords. It flips when there is no room."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "nativeOnTouch",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Keep the operating system’s picker on touch screens (coarse pointers). native-on-touch=\"false\" uses the customizable picker there too.",
+              "attribute": "native-on-touch",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Options are loading: sets :state(loading) and aria-busy on the select until it turns off.",
+              "attribute": "loading",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "placement",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"block-end span-inline-end\"",
+              "description": "Where the fallback picker opens, as position-area keywords. It flips when there is no room.",
+              "attribute": "placement"
+            }
+          ],
+          "events": [],
+          "slots": [
+            {
+              "name": "",
+              "description": "Author content. It stays in light DOM."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "trigger"
+            },
+            {
+              "name": "value"
+            },
+            {
+              "name": "picker-icon"
+            },
+            {
+              "name": "listbox"
+            },
+            {
+              "name": "option"
+            },
+            {
+              "name": "group"
+            },
+            {
+              "name": "group-label"
+            },
+            {
+              "name": "separator"
+            },
+            {
+              "name": "selected"
+            },
+            {
+              "name": "highlighted"
+            },
+            {
+              "name": "disabled"
+            }
+          ],
+          "cssStates": [
+            {
+              "name": "open",
+              "description": "The picker is showing."
+            },
+            {
+              "name": "native",
+              "description": "The browser draws the customizable select (`appearance: base-select`)."
+            },
+            {
+              "name": "fallback",
+              "description": "The element draws an accessible picker from the same options (engines without `base-select`)."
+            },
+            {
+              "name": "loading",
+              "description": "Options are on the way (`loading`)."
+            },
+            {
+              "name": "empty",
+              "description": "No option to choose from."
+            },
+            {
+              "name": "instant",
+              "description": "This open or close must not animate: keyboard-initiated."
+            },
+            {
+              "name": "above",
+              "description": "The picker flipped above the field, so the skin grows it from the field's top edge."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--transform-origin"
+            }
+          ],
+          "commands": [
+            {
+              "name": "--open",
+              "description": "Opens the picker (the native one, or the fallback)."
+            },
+            {
+              "name": "--close",
+              "description": "Closes the picker."
+            },
+            {
+              "name": "--clear",
+              "description": "Closes the picker and selects the option with an empty value (the placeholder), or nothing when there is none."
+            }
+          ],
+          "timelines": [],
+          "platform": [
+            "customizable-select",
+            "popover",
+            "anchor-positioning",
+            "invoker-commands",
+            "state",
+            "open-pseudo",
+            "user-pseudos"
+          ],
+          "anatomy": [
+            {
+              "part": "select",
+              "selector": ":scope > select",
+              "required": true,
+              "multiple": false,
+              "description": "The native select: its options, its value and the form data. Label it with <label for>."
+            },
+            {
+              "part": "button",
+              "selector": ":scope > select > button:first-child",
+              "description": "The customizable select’s trigger, with <selectedcontent> inside. Added when missing."
+            }
+          ],
+          "status": "experimental",
+          "activate": "connect"
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "SelectPicker",
+          "declaration": {
+            "name": "SelectPicker",
+            "module": "dist/elements/select-picker.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "SelectPicker",
+            "module": "dist/elements/select-picker.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/select-picker.define.js",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "select-picker",
+          "declaration": {
+            "name": "SelectPicker",
+            "module": "dist/elements/select-picker.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/sheet-view.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SheetView",
+          "tagName": "sheet-view",
+          "customElement": true,
+          "description": "Turns its parent <dialog> or [popover] into a sheet that rests on detents and follows the finger, the mouse, the wheel and the keyboard.",
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "attributes": [
+            {
+              "name": "side",
+              "fieldName": "side",
+              "type": {
+                "text": "SheetSide"
+              },
+              "default": "\"bottom\"",
+              "description": "The edge the sheet slides in from: `bottom`, `top`, `start` or `end`."
+            },
+            {
+              "name": "detents",
+              "fieldName": "detents",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"medium large\"",
+              "description": "Where the sheet can rest: `content`, `medium`, `large`, or lengths and percentages of the viewport (`40svh 90%`). The first one is where it opens."
+            },
+            {
+              "name": "detent",
+              "fieldName": "detent",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "The detent to open at, by name or index. While the sheet is open it names the detent it rests on; it goes back to the opening detent when the sheet closes."
+            },
+            {
+              "name": "morph",
+              "fieldName": "morph",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Open out of the invoker with a view transition."
+            },
+            {
+              "name": "dismissible",
+              "fieldName": "dismissible",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Swiping past the lowest detent closes the container. `dismissible=\"false\"` keeps it open."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "side",
+              "type": {
+                "text": "SheetSide"
+              },
+              "default": "\"bottom\"",
+              "description": "The edge the sheet slides in from: `bottom`, `top`, `start` or `end`.",
+              "attribute": "side"
+            },
+            {
+              "kind": "field",
+              "name": "detents",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"medium large\"",
+              "description": "Where the sheet can rest: `content`, `medium`, `large`, or lengths and percentages of the viewport (`40svh 90%`). The first one is where it opens.",
+              "attribute": "detents"
+            },
+            {
+              "kind": "field",
+              "name": "detent",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "The detent to open at, by name or index. While the sheet is open it names the detent it rests on; it goes back to the opening detent when the sheet closes.",
+              "attribute": "detent",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "morph",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Open out of the invoker with a view transition.",
+              "attribute": "morph",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "dismissible",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Swiping past the lowest detent closes the container. `dismissible=\"false\"` keeps it open.",
+              "attribute": "dismissible",
+              "reflects": true
+            }
+          ],
+          "events": [
+            {
+              "name": "detentchange",
+              "type": {
+                "text": "CustomEvent<{ detent: string, index: number }>"
+              },
+              "description": "The sheet came to rest on another detent after a gesture, a command or the handle. Setting `detent` does not fire it. Bubbles and is composed."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Author content. It stays in light DOM."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "backdrop"
+            },
+            {
+              "name": "track"
+            }
+          ],
+          "cssStates": [
+            {
+              "name": "open"
+            },
+            {
+              "name": "ending"
+            },
+            {
+              "name": "dragging"
+            },
+            {
+              "name": "snapped"
+            },
+            {
+              "name": "covered"
+            },
+            {
+              "name": "instant"
+            },
+            {
+              "name": "side-*"
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--detent-height"
+            },
+            {
+              "name": "--keyboard-inset"
+            },
+            {
+              "name": "--nested-count"
+            }
+          ],
+          "commands": [
+            {
+              "name": "--detent"
+            },
+            {
+              "name": "--expand"
+            },
+            {
+              "name": "--collapse"
+            }
+          ],
+          "timelines": [
+            {
+              "name": "--sheet"
+            }
+          ],
+          "platform": [
+            "dialog",
+            "popover",
+            "invoker-commands",
+            "requestclose",
+            "dialog-closedby",
+            "scroll-snap",
+            "scrollend",
+            "scroll-snap-events",
+            "scroll-driven-animations",
+            "view-transitions",
+            "virtual-keyboard"
+          ],
+          "anatomy": [
+            {
+              "part": "panel",
+              "selector": ":scope > *",
+              "required": true,
+              "multiple": false,
+              "description": "Your panel: the one element child, with any markup."
+            },
+            {
+              "part": "handle",
+              "selector": ":scope > * [data-part=\"handle\"]",
+              "description": "Optional button that steps through the detents: the keyboard and switch alternative to dragging."
+            }
+          ],
+          "status": "experimental",
+          "activate": "connect",
+          "types": [
+            {
+              "name": "SheetSide",
+              "text": "/** The edge a sheet slides in from. `start` and `end` follow the writing direction. */\nexport type SheetSide = 'bottom' | 'top' | 'start' | 'end'"
+            },
+            {
+              "name": "DetentChangeDetail",
+              "text": "/** `detail` of the `detentchange` event. */\nexport interface DetentChangeDetail {\n  /** The detent's name: `content`, `medium`, `large`, or the length as written in `detents`. */\n  detent: string\n  /** Its position in the `detents` list. */\n  index: number\n}"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "SheetView",
+          "declaration": {
+            "name": "SheetView",
+            "module": "dist/elements/sheet-view.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "SheetView",
+            "module": "dist/elements/sheet-view.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SheetSide",
+          "declaration": {
+            "name": "SheetSide",
+            "module": "dist/elements/sheet-view.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DetentChangeDetail",
+          "declaration": {
+            "name": "DetentChangeDetail",
+            "module": "dist/elements/sheet-view.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/sheet-view.define.js",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sheet-view",
+          "declaration": {
+            "name": "SheetView",
+            "module": "dist/elements/sheet-view.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/sortable-list.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SortableList",
+          "tagName": "sortable-list",
+          "customElement": true,
+          "description": "Makes the items of a native list reorderable with a pointer, touch and the keyboard, with screen-reader announcements, lists that exchange items, and the order as a form value.",
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "attributes": [
+            {
+              "name": "name",
+              "fieldName": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "The form field name. The form data gets one entry per item, in order, with the item’s data-value."
+            },
+            {
+              "name": "group",
+              "fieldName": "group",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Lists with the same group exchange items, like the columns of a board. An empty list of the group still takes items."
+            },
+            {
+              "name": "mode",
+              "fieldName": "mode",
+              "type": {
+                "text": "'dom' | 'event'"
+              },
+              "default": "\"dom\"",
+              "description": "dom moves your nodes (with moveBefore() where available, so focus and media survive). event puts the DOM back after the drop and only fires reorder, so a framework renders the new order."
+            },
+            {
+              "name": "orientation",
+              "fieldName": "orientation",
+              "type": {
+                "text": "'vertical' | 'horizontal' | 'grid'"
+              },
+              "default": "\"vertical\"",
+              "description": "How the items flow: the skin lays them out as a column, a wrapping row or a grid. The arrow keys follow what people see in every layout, right to left included."
+            },
+            {
+              "name": "disabled",
+              "fieldName": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Nothing can be dragged or moved, and the list leaves the form data. A disabled fieldset does the same."
+            },
+            {
+              "name": "announcements",
+              "fieldName": "announcements",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "JSON with the screen-reader messages: start, over, drop, cancel, move and instructions, with {item}, {position}, {total} and {list} placeholders. Keys can also be language tags ({\"de\": {…}}); the closest lang picks one."
+            },
+            {
+              "name": "handle",
+              "fieldName": "handle",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "A selector for the drag handle inside each item. Default: [data-part=handle]. Items without one drag as a whole."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "The form field name. The form data gets one entry per item, in order, with the item’s data-value.",
+              "attribute": "name",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "group",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Lists with the same group exchange items, like the columns of a board. An empty list of the group still takes items.",
+              "attribute": "group"
+            },
+            {
+              "kind": "field",
+              "name": "mode",
+              "type": {
+                "text": "'dom' | 'event'"
+              },
+              "default": "\"dom\"",
+              "description": "dom moves your nodes (with moveBefore() where available, so focus and media survive). event puts the DOM back after the drop and only fires reorder, so a framework renders the new order.",
+              "attribute": "mode"
+            },
+            {
+              "kind": "field",
+              "name": "orientation",
+              "type": {
+                "text": "'vertical' | 'horizontal' | 'grid'"
+              },
+              "default": "\"vertical\"",
+              "description": "How the items flow: the skin lays them out as a column, a wrapping row or a grid. The arrow keys follow what people see in every layout, right to left included.",
+              "attribute": "orientation",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Nothing can be dragged or moved, and the list leaves the form data. A disabled fieldset does the same.",
+              "attribute": "disabled",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "announcements",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "JSON with the screen-reader messages: start, over, drop, cancel, move and instructions, with {item}, {position}, {total} and {list} placeholders. Keys can also be language tags ({\"de\": {…}}); the closest lang picks one.",
+              "attribute": "announcements"
+            },
+            {
+              "kind": "field",
+              "name": "handle",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "A selector for the drag handle inside each item. Default: [data-part=handle]. Items without one drag as a whole.",
+              "attribute": "handle"
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "type": {
+                "text": "HTMLFormElement | null"
+              },
+              "readonly": true,
+              "description": "The associated form."
+            },
+            {
+              "kind": "field",
+              "name": "labels",
+              "type": {
+                "text": "NodeList"
+              },
+              "readonly": true,
+              "description": "The associated labels."
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "readonly": true,
+              "description": "Validity state, as for native controls."
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "readonly": true,
+              "description": "The validation message."
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "readonly": true,
+              "description": "Whether the element takes part in constraint validation."
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "name": "input",
+              "type": {
+                "text": "Event"
+              },
+              "description": "Like a native control: after a person’s drag or move changed the order, in mode=\"dom\". Fires right after reorder."
+            },
+            {
+              "name": "change",
+              "type": {
+                "text": "Event"
+              },
+              "description": "Like a native control: after a person’s drag or move changed the order, in mode=\"dom\", on every list whose order changed. Bubbles, not composed. In mode=\"event\" the order changes when your framework renders, so only reorder fires."
+            },
+            {
+              "name": "beforereorder",
+              "type": {
+                "text": "CustomEvent<{ item: Element, value: string, from: number, to: number, fromList: SortableList, toList: SortableList, order: string[], items: Element[], reason: \"drag\" | \"command\" }>"
+              },
+              "description": "Before a drop or a --move lands, on every list whose order would change (the list the item leaves first). Cancel it to put the item back. Cancelable. Bubbles and is composed.",
+              "cancelable": true
+            },
+            {
+              "name": "reorder",
+              "type": {
+                "text": "CustomEvent<{ item: Element, value: string, from: number, to: number, fromList: SortableList, toList: SortableList, order: string[], items: Element[], reason: \"drag\" | \"command\" }>"
+              },
+              "description": "After the order changed, on every list whose order changed. order is this list’s data-values in their new order; items are the item elements in that order. Bubbles and is composed."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Author content. It stays in light DOM."
+            }
+          ],
+          "cssParts": [],
+          "cssStates": [
+            {
+              "name": "dragging"
+            },
+            {
+              "name": "over"
+            },
+            {
+              "name": "instant"
+            },
+            {
+              "name": "disabled"
+            },
+            {
+              "name": "empty"
+            }
+          ],
+          "cssProperties": [],
+          "commands": [
+            {
+              "name": "--move"
+            }
+          ],
+          "timelines": [],
+          "platform": [
+            "autonomous-custom-elements",
+            "form-associated-custom-elements",
+            "state",
+            "invoker-commands",
+            "move-before",
+            "popover",
+            "pointer-events-api"
+          ],
+          "anatomy": [
+            {
+              "part": "items",
+              "selector": ":scope > :is(ul, ol), :scope [data-part=items]",
+              "required": true,
+              "description": "The list: the first <ul> or <ol> child, or any element marked data-part=\"items\". Its element children are the items."
+            },
+            {
+              "part": "handle",
+              "selector": ":scope [data-part=handle]",
+              "multiple": true,
+              "description": "Optional drag handles, one per item: a <button> named \"Move …\". Without them the whole item drags, and touch waits for a long press."
+            }
+          ],
+          "status": "experimental",
+          "activate": "connect",
+          "role": "group",
+          "formAssociated": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "SortableList",
+          "declaration": {
+            "name": "SortableList",
+            "module": "dist/elements/sortable-list.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "SortableList",
+            "module": "dist/elements/sortable-list.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/sortable-list.define.js",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "sortable-list",
+          "declaration": {
+            "name": "SortableList",
+            "module": "dist/elements/sortable-list.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/swipe-actions.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SwipeActions",
+          "tagName": "swipe-actions",
+          "customElement": true,
+          "description": "Turns a list row into a native scroll-snap swipe: leading and trailing action buttons, a full swipe that runs the primary action, one open row per group, and keyboard access to every action.",
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "attributes": [
+            {
+              "name": "name",
+              "fieldName": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Rows that share a name form a group, like `<details name>`: opening one closes the others."
+            },
+            {
+              "name": "open",
+              "fieldName": "open",
+              "type": {
+                "text": "'' | SwipeSide"
+              },
+              "default": "\"\"",
+              "description": "The side that is open: `leading`, `trailing`, or empty when the row is closed. Setting it moves the row; swiping, focus and commands update it. The attribute is removed when the row closes."
+            },
+            {
+              "name": "full-swipe",
+              "fieldName": "fullSwipe",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Swiping a side all the way runs its `data-primary` action. `full-swipe=\"false\"` stops the row at its actions."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "Rows that share a name form a group, like `<details name>`: opening one closes the others.",
+              "attribute": "name",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "open",
+              "type": {
+                "text": "'' | SwipeSide"
+              },
+              "default": "\"\"",
+              "description": "The side that is open: `leading`, `trailing`, or empty when the row is closed. Setting it moves the row; swiping, focus and commands update it. The attribute is removed when the row closes.",
+              "attribute": "open",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "fullSwipe",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Swiping a side all the way runs its `data-primary` action. `full-swipe=\"false\"` stops the row at its actions.",
+              "attribute": "full-swipe",
+              "reflects": true
+            }
+          ],
+          "events": [
+            {
+              "name": "action",
+              "type": {
+                "text": "CustomEvent<{ action: string, reason: 'click' | 'full-swipe', side: 'leading' | 'trailing', button: HTMLElement }>"
+              },
+              "description": "An action button was clicked, or a full swipe ran the primary action. `action` is the button's `data-action`. Afterwards the row closes; call `preventDefault()` to keep it where it is, for example while you remove the row. Cancelable. Bubbles and is composed.",
+              "cancelable": true
+            },
+            {
+              "name": "openchange",
+              "type": {
+                "text": "CustomEvent<{ side: '' | 'leading' | 'trailing' }>"
+              },
+              "description": "The row came to rest with another side open, or closed, whatever moved it. Never fires mid-swipe. Bubbles and is composed."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Author content. It stays in light DOM."
+            },
+            {
+              "name": "leading"
+            },
+            {
+              "name": "trailing"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "spacer-leading"
+            },
+            {
+              "name": "spacer-trailing"
+            }
+          ],
+          "cssStates": [
+            {
+              "name": "open-leading"
+            },
+            {
+              "name": "open-trailing"
+            },
+            {
+              "name": "swiping"
+            },
+            {
+              "name": "dragging"
+            },
+            {
+              "name": "moving"
+            },
+            {
+              "name": "armed"
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--leading-size"
+            },
+            {
+              "name": "--trailing-size"
+            }
+          ],
+          "commands": [
+            {
+              "name": "--open"
+            },
+            {
+              "name": "--close"
+            }
+          ],
+          "timelines": [
+            {
+              "name": "--swipe"
+            }
+          ],
+          "platform": [
+            "scroll-snap",
+            "scrollend",
+            "overscroll-behavior",
+            "scrollbar-width",
+            "scroll-driven-animations",
+            "invoker-commands"
+          ],
+          "anatomy": [
+            {
+              "part": "content",
+              "selector": ":scope > :not([slot])",
+              "required": true,
+              "multiple": false,
+              "description": "The row itself: one element, often a link. It fills the row and covers the actions until you swipe."
+            },
+            {
+              "part": "leading",
+              "selector": ":scope > [slot=\"leading\"]",
+              "multiple": false,
+              "description": "Actions revealed by swiping toward the end (right, in left-to-right text): a container of buttons with `data-action`."
+            },
+            {
+              "part": "trailing",
+              "selector": ":scope > [slot=\"trailing\"]",
+              "multiple": false,
+              "description": "Actions revealed by swiping toward the start (left, in left-to-right text)."
+            },
+            {
+              "part": "primary",
+              "selector": ":scope > [slot] > [data-primary]",
+              "description": "The action a full swipe runs, one per side. Put it at the outer edge: last in the trailing actions, first in the leading ones."
+            },
+            {
+              "part": "menu-button",
+              "selector": ":scope > :not([slot]) [data-part=\"menu-button\"]",
+              "description": "Optional button inside the content that opens a menu with the same actions, the single-pointer alternative to swiping."
+            }
+          ],
+          "status": "experimental",
+          "activate": "visible",
+          "types": [
+            {
+              "name": "SwipeSide",
+              "text": "export type SwipeSide = 'leading' | 'trailing'"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "SwipeActions",
+          "declaration": {
+            "name": "SwipeActions",
+            "module": "dist/elements/swipe-actions.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "SwipeActions",
+            "module": "dist/elements/swipe-actions.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SwipeSide",
+          "declaration": {
+            "name": "SwipeSide",
+            "module": "dist/elements/swipe-actions.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/swipe-actions.define.js",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "swipe-actions",
+          "declaration": {
+            "name": "SwipeActions",
+            "module": "dist/elements/swipe-actions.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/tab-group.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "TabGroup",
+          "tagName": "tab-group",
+          "customElement": true,
+          "description": "Turns a tab list and its panels into APG tabs: roles and ids filled in, arrow keys, automatic or manual activation, find-in-page panels, hash sync, directional view transitions and a swipeable pager on touch.",
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "attributes": [
+            {
+              "name": "value",
+              "fieldName": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "The selected tab: its data-value, or its index from 0 when it has none. The attribute sets the tab selected first; the property follows every change. Without either, the tab marked aria-selected=\"true\" (or the first enabled one) is selected."
+            },
+            {
+              "name": "activation",
+              "fieldName": "activation",
+              "type": {
+                "text": "'auto' | 'manual'"
+              },
+              "default": "\"auto\"",
+              "description": "auto selects a tab as soon as arrow keys focus it; manual moves focus only, and Enter or Space selects."
+            },
+            {
+              "name": "orientation",
+              "fieldName": "orientation",
+              "type": {
+                "text": "'horizontal' | 'vertical'"
+              },
+              "default": "\"horizontal\"",
+              "description": "vertical switches the arrow keys to ↑ and ↓, sets aria-orientation on the tab list and the vertical state."
+            },
+            {
+              "name": "swipe",
+              "fieldName": "swipe",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"none\"",
+              "description": "Turns the [data-part=panels] container into a horizontal scroll-snap pager whose page follows the selected tab. Empty or \"touch\": on coarse pointers only. \"always\": everywhere. Any other value is a media query. Absent or \"none\": off."
+            },
+            {
+              "name": "sync",
+              "fieldName": "sync",
+              "type": {
+                "text": "'' | 'hash'"
+              },
+              "default": "\"\"",
+              "description": "hash keeps location.hash in step with the selected tab (its data-value, else its panel id) without scrolling or adding history entries, and selects the tab the hash names on load and on hashchange."
+            },
+            {
+              "name": "instant",
+              "fieldName": "instant",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "instant switches panels without a transition. They also switch instantly under reduced motion, for keyboard-initiated changes and when --duration-tab is 0ms. (Not named `animate`, which would shadow Element.animate().)"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "The selected tab: its data-value, or its index from 0 when it has none. The attribute sets the tab selected first; the property follows every change. Without either, the tab marked aria-selected=\"true\" (or the first enabled one) is selected.",
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "activation",
+              "type": {
+                "text": "'auto' | 'manual'"
+              },
+              "default": "\"auto\"",
+              "description": "auto selects a tab as soon as arrow keys focus it; manual moves focus only, and Enter or Space selects.",
+              "attribute": "activation"
+            },
+            {
+              "kind": "field",
+              "name": "orientation",
+              "type": {
+                "text": "'horizontal' | 'vertical'"
+              },
+              "default": "\"horizontal\"",
+              "description": "vertical switches the arrow keys to ↑ and ↓, sets aria-orientation on the tab list and the vertical state.",
+              "attribute": "orientation"
+            },
+            {
+              "kind": "field",
+              "name": "swipe",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"none\"",
+              "description": "Turns the [data-part=panels] container into a horizontal scroll-snap pager whose page follows the selected tab. Empty or \"touch\": on coarse pointers only. \"always\": everywhere. Any other value is a media query. Absent or \"none\": off.",
+              "attribute": "swipe"
+            },
+            {
+              "kind": "field",
+              "name": "sync",
+              "type": {
+                "text": "'' | 'hash'"
+              },
+              "default": "\"\"",
+              "description": "hash keeps location.hash in step with the selected tab (its data-value, else its panel id) without scrolling or adding history entries, and selects the tab the hash names on load and on hashchange.",
+              "attribute": "sync"
+            },
+            {
+              "kind": "field",
+              "name": "instant",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "instant switches panels without a transition. They also switch instantly under reduced motion, for keyboard-initiated changes and when --duration-tab is 0ms. (Not named `animate`, which would shadow Element.animate().)",
+              "attribute": "instant",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "defaultValue",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "value",
+              "description": "The default value: the `value` attribute. The `value` property is the current value."
+            }
+          ],
+          "events": [
+            {
+              "name": "change",
+              "type": {
+                "text": "Event"
+              },
+              "description": "A person selected another tab: pointer, keyboard, swipe, a command, find-in-page or a hash change. Not fired when the value property or attribute changes. Bubbles like the native change event, so check event.target when panels hold form fields."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Author content. It stays in light DOM."
+            }
+          ],
+          "cssParts": [],
+          "cssStates": [
+            {
+              "name": "swipe"
+            },
+            {
+              "name": "swiping"
+            },
+            {
+              "name": "vertical"
+            },
+            {
+              "name": "transitioning"
+            }
+          ],
+          "cssProperties": [],
+          "commands": [
+            {
+              "name": "--next"
+            },
+            {
+              "name": "--prev"
+            },
+            {
+              "name": "--go"
+            }
+          ],
+          "timelines": [],
+          "platform": [
+            "autonomous-custom-elements",
+            "hidden-until-found",
+            "view-transitions",
+            "active-view-transition",
+            "view-transitions-element-scoped",
+            "anchor-positioning",
+            "scroll-snap",
+            "scrollend",
+            "invoker-commands",
+            "state"
+          ],
+          "anatomy": [
+            {
+              "part": "tablist",
+              "selector": "[role=\"tablist\"], [data-part=\"tablist\"]",
+              "required": true,
+              "multiple": false,
+              "description": "The tab list: role=\"tablist\" (or data-part=\"tablist\", which gets the role). It can sit inside a header of its own."
+            },
+            {
+              "part": "tab",
+              "selector": "[role=\"tab\"], [data-part=\"tablist\"] > button, [role=\"tablist\"] > button",
+              "required": true,
+              "multiple": true,
+              "description": "Tabs: role=\"tab\" elements inside the tab list, or its <button> children, which get the role. data-value names a tab; aria-selected, tabindex, an id and aria-controls are managed."
+            },
+            {
+              "part": "panels",
+              "selector": ":scope > [data-part=\"panels\"]",
+              "multiple": false,
+              "description": "Optional container of the panels. Required for swipe, where it becomes the pager."
+            },
+            {
+              "part": "panel",
+              "selector": ":scope > [role=\"tabpanel\"], :scope > [data-part=\"panels\"] > *",
+              "required": true,
+              "multiple": true,
+              "description": "Panels, in the order of their tabs: the element children after the tab list (only the role=\"tabpanel\" ones when some have the role). They get the role, an id, aria-labelledby and hidden=\"until-found\" while inactive."
+            }
+          ],
+          "status": "experimental",
+          "activate": "connect"
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "TabGroup",
+          "declaration": {
+            "name": "TabGroup",
+            "module": "dist/elements/tab-group.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "TabGroup",
+            "module": "dist/elements/tab-group.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/tab-group.define.js",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "tab-group",
+          "declaration": {
+            "name": "TabGroup",
+            "module": "dist/elements/tab-group.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/toast-region.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ToastRegion",
+          "tagName": "toast-region",
+          "customElement": true,
+          "description": "A stack of toasts in the top layer: shown from script or from any button, announced to screen readers, paused while you read them, and dismissed with a swipe.",
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "attributes": [
+            {
+              "name": "position",
+              "fieldName": "position",
+              "type": {
+                "text": "ToastPosition"
+              },
+              "default": "\"bottom-end\"",
+              "description": "Where the stack sits: `top-start`, `top-center`, `top-end`, `bottom-start`, `bottom-center` or `bottom-end`. Toasts enter from that edge and swipe away toward it."
+            },
+            {
+              "name": "max",
+              "fieldName": "max",
+              "type": {
+                "text": "number"
+              },
+              "default": "3",
+              "description": "How many toasts are visible at once. Older ones wait, paused, until a newer one closes."
+            },
+            {
+              "name": "duration",
+              "fieldName": "duration",
+              "type": {
+                "text": "number"
+              },
+              "default": "5000",
+              "description": "Milliseconds a toast stays, at least 5000. Timers pause while the pointer or focus is on the stack and while the page is hidden. Toasts with an action and errors stay until dismissed."
+            },
+            {
+              "name": "label",
+              "fieldName": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"Notifications\"",
+              "description": "The accessible name of the region. The hotkey is announced with it."
+            },
+            {
+              "name": "hotkey",
+              "fieldName": "hotkey",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"Alt+T\"",
+              "description": "Moves focus to the stack, in `aria-keyshortcuts` syntax. An empty value turns it off."
+            },
+            {
+              "name": "expand",
+              "fieldName": "expand",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Keeps the stack expanded instead of expanding it on hover and focus."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "position",
+              "type": {
+                "text": "ToastPosition"
+              },
+              "default": "\"bottom-end\"",
+              "description": "Where the stack sits: `top-start`, `top-center`, `top-end`, `bottom-start`, `bottom-center` or `bottom-end`. Toasts enter from that edge and swipe away toward it.",
+              "attribute": "position"
+            },
+            {
+              "kind": "field",
+              "name": "max",
+              "type": {
+                "text": "number"
+              },
+              "default": "3",
+              "description": "How many toasts are visible at once. Older ones wait, paused, until a newer one closes.",
+              "attribute": "max"
+            },
+            {
+              "kind": "field",
+              "name": "duration",
+              "type": {
+                "text": "number"
+              },
+              "default": "5000",
+              "description": "Milliseconds a toast stays, at least 5000. Timers pause while the pointer or focus is on the stack and while the page is hidden. Toasts with an action and errors stay until dismissed.",
+              "attribute": "duration"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"Notifications\"",
+              "description": "The accessible name of the region. The hotkey is announced with it.",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "hotkey",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"Alt+T\"",
+              "description": "Moves focus to the stack, in `aria-keyshortcuts` syntax. An empty value turns it off.",
+              "attribute": "hotkey"
+            },
+            {
+              "kind": "field",
+              "name": "expand",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Keeps the stack expanded instead of expanding it on hover and focus.",
+              "attribute": "expand",
+              "reflects": true
+            },
+            {
+              "kind": "method",
+              "name": "show",
+              "description": "Shows a toast and returns its id. With `promise`, the same toast goes from `loading` to `success` or `error`.",
+              "parameters": [
+                {
+                  "name": "options",
+                  "type": {
+                    "text": "ToastOptions"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "dismiss",
+              "description": "Dismisses one toast, or every toast (queued ones included) without an id.",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  },
+                  "optional": true
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "update",
+              "description": "Changes a toast that is on screen or waiting, and restarts its timer.",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "options",
+                  "type": {
+                    "text": "ToastOptions"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "name": "toastshow",
+              "type": {
+                "text": "CustomEvent<{ id: string }>"
+              },
+              "description": "A toast appeared in the stack. Bubbles and is composed."
+            },
+            {
+              "name": "toastclose",
+              "type": {
+                "text": "CustomEvent<{ id: string, reason: 'timeout' | 'swipe' | 'dismiss' | 'action' }>"
+              },
+              "description": "A toast started to leave: its time ran out, it was swiped away, dismissed (a button, Escape, `dismiss()`), or its action ran. Bubbles and is composed."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Author content. It stays in light DOM."
+            }
+          ],
+          "cssParts": [],
+          "cssStates": [
+            {
+              "name": "expanded"
+            },
+            {
+              "name": "swiping"
+            },
+            {
+              "name": "paused"
+            },
+            {
+              "name": "empty"
+            },
+            {
+              "name": "instant"
+            },
+            {
+              "name": "side-*"
+            },
+            {
+              "name": "align-*"
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--toast-count"
+            },
+            {
+              "name": "--front-height"
+            },
+            {
+              "name": "--stack-height"
+            },
+            {
+              "name": "--toast-index"
+            },
+            {
+              "name": "--toast-offset"
+            },
+            {
+              "name": "--toast-height"
+            }
+          ],
+          "commands": [
+            {
+              "name": "--toast"
+            },
+            {
+              "name": "--dismiss"
+            },
+            {
+              "name": "--expand"
+            }
+          ],
+          "timelines": [],
+          "platform": [
+            "popover",
+            "invoker-commands",
+            "starting-style",
+            "move-before",
+            "state",
+            "web-animations",
+            "aria-attribute-reflection"
+          ],
+          "anatomy": [
+            {
+              "part": "template",
+              "selector": ":scope > template",
+              "multiple": false,
+              "description": "Optional. The markup of one toast. Fields are filled by `data-field` (`title`, `description`, `action`) with text only; a `command=\"--dismiss\"` button closes its toast. Without it the region builds a default toast."
+            }
+          ],
+          "status": "experimental",
+          "activate": "idle",
+          "role": "region",
+          "types": [
+            {
+              "name": "ToastPosition",
+              "text": "/** Where the stack sits in the viewport. `start` and `end` follow the writing direction. */\nexport type ToastPosition = 'top-start' | 'top-center' | 'top-end' | 'bottom-start' | 'bottom-center' | 'bottom-end'"
+            },
+            {
+              "name": "ToastType",
+              "text": "/** The kind of message: the skin draws an icon for each; `loading` is a promise that hasn't settled. */\nexport type ToastType = 'default' | 'success' | 'error' | 'info' | 'warning' | 'loading'"
+            },
+            {
+              "name": "ToastCloseReason",
+              "text": "/** Why a toast closed (`toastclose`). */\nexport type ToastCloseReason = 'timeout' | 'swipe' | 'dismiss' | 'action'"
+            },
+            {
+              "name": "ToastAction",
+              "text": "/** A button in the toast. Clicking it runs `onClick`, then dismisses the toast unless the handler called `preventDefault()`. */\nexport interface ToastAction {\n  label: string\n  onClick?: (event: MouseEvent) => void\n}"
+            },
+            {
+              "name": "ToastOutcome",
+              "text": "/** What a promise settled into: a title, or a full set of options (`type` defaults to success or error). */\nexport type ToastOutcome<T> = string | ToastOptions | ((value: T) => string | ToastOptions)"
+            },
+            {
+              "name": "ToastOptions",
+              "text": "export interface ToastOptions {\n  /** Your own id. Showing an id that is already on screen updates that toast instead. */\n  id?: string\n  title?: string\n  description?: string\n  /** Default `default`. Errors stay until dismissed. */\n  type?: ToastType\n  /** A button, such as Undo. Toasts with an action stay until dismissed. */\n  action?: ToastAction\n  /** Milliseconds on screen, at least 5000. `Infinity` keeps the toast until it is dismissed. Default: the region's `duration`. */\n  duration?: number\n  /** Announce with `role=\"alert\"` (interrupting) instead of politely. Only for errors that need attention now. */\n  urgent?: boolean\n  /** Your own element to show instead of a clone of the template. It is moved into the region and removed when the toast closes. */\n  element?: HTMLElement\n  /** A promise: the toast shows `loading` until it settles, then `success` or `error`, in the same toast. */\n  promise?: Promise<unknown>\n  loading?: string\n  success?: ToastOutcome<unknown>\n  error?: ToastOutcome<unknown>\n}"
+            },
+            {
+              "name": "ToastShowDetail",
+              "text": "/** `detail` of `toastshow`. */\nexport interface ToastShowDetail {\n  id: string\n}"
+            },
+            {
+              "name": "ToastCloseDetail",
+              "text": "/** `detail` of `toastclose`. */\nexport interface ToastCloseDetail {\n  id: string\n  reason: ToastCloseReason\n}"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "ToastRegion",
+          "declaration": {
+            "name": "ToastRegion",
+            "module": "dist/elements/toast-region.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "ToastRegion",
+            "module": "dist/elements/toast-region.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ToastPosition",
+          "declaration": {
+            "name": "ToastPosition",
+            "module": "dist/elements/toast-region.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ToastType",
+          "declaration": {
+            "name": "ToastType",
+            "module": "dist/elements/toast-region.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ToastCloseReason",
+          "declaration": {
+            "name": "ToastCloseReason",
+            "module": "dist/elements/toast-region.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ToastAction",
+          "declaration": {
+            "name": "ToastAction",
+            "module": "dist/elements/toast-region.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ToastOutcome",
+          "declaration": {
+            "name": "ToastOutcome",
+            "module": "dist/elements/toast-region.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ToastOptions",
+          "declaration": {
+            "name": "ToastOptions",
+            "module": "dist/elements/toast-region.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ToastShowDetail",
+          "declaration": {
+            "name": "ToastShowDetail",
+            "module": "dist/elements/toast-region.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ToastCloseDetail",
+          "declaration": {
+            "name": "ToastCloseDetail",
+            "module": "dist/elements/toast-region.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/toast-region.define.js",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "toast-region",
+          "declaration": {
+            "name": "ToastRegion",
+            "module": "dist/elements/toast-region.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/view-stack.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ViewStack",
+          "tagName": "view-stack",
+          "customElement": true,
+          "description": "A navigation stack for author-owned views: --push and --back commands, slide or zoom transitions, an edge swipe to go back on touch, focus that follows the navigation, collapsing large titles and optional history entries.",
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "attributes": [
+            {
+              "name": "view",
+              "fieldName": "view",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "The data-view of the view on screen. The attribute picks the first view; the property follows every change. Setting it to a view already in the stack goes back to it; any other view is pushed. Property writes fire no viewchange."
+            },
+            {
+              "name": "history",
+              "fieldName": "history",
+              "type": {
+                "text": "ViewStackHistory"
+              },
+              "default": "\"none\"",
+              "description": "Adds a history entry for every push, so the browser back and forward buttons (and the back gesture) pop and push views. Empty or \"state\": the URL stays as it is. \"hash\": the URL also gets #<view>, and a page loaded with that hash opens the view. Needs an id. The edge swipe is off, because the browser gesture already goes back."
+            },
+            {
+              "name": "swipe-back",
+              "fieldName": "swipeBack",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Dragging a finger or a pen from the inline-start edge (a 20px zone, inset from the screen edge) reveals the previous view; letting go past half the width, or with a flick, goes back. swipe-back=\"false\" turns it off. Off while history is on."
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "view",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "The data-view of the view on screen. The attribute picks the first view; the property follows every change. Setting it to a view already in the stack goes back to it; any other view is pushed. Property writes fire no viewchange.",
+              "attribute": "view"
+            },
+            {
+              "kind": "field",
+              "name": "stack",
+              "type": {
+                "text": "readonly string[]"
+              },
+              "default": "[]",
+              "description": "The data-view names from the first view to the one on screen (a frozen copy). Set it to jump to a path, for example a deep link, without a transition or an event."
+            },
+            {
+              "kind": "field",
+              "name": "history",
+              "type": {
+                "text": "ViewStackHistory"
+              },
+              "default": "\"none\"",
+              "description": "Adds a history entry for every push, so the browser back and forward buttons (and the back gesture) pop and push views. Empty or \"state\": the URL stays as it is. \"hash\": the URL also gets #<view>, and a page loaded with that hash opens the view. Needs an id. The edge swipe is off, because the browser gesture already goes back.",
+              "attribute": "history"
+            },
+            {
+              "kind": "field",
+              "name": "swipeBack",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "description": "Dragging a finger or a pen from the inline-start edge (a 20px zone, inset from the screen edge) reveals the previous view; letting go past half the width, or with a flick, goes back. swipe-back=\"false\" turns it off. Off while history is on.",
+              "attribute": "swipe-back",
+              "reflects": true
+            },
+            {
+              "kind": "method",
+              "name": "push",
+              "description": "Shows the view on top of the stack, like --push. Resolves when the transition has finished.",
+              "parameters": [
+                {
+                  "name": "view",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "back",
+              "description": "Goes back one view, like --back. Resolves when the transition has finished.",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "reset",
+              "description": "Goes back to the first view, like --reset. Resolves when the transition has finished.",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "name": "viewchange",
+              "type": {
+                "text": "CustomEvent<{ view: string, previous: string, direction: \"push\" | \"pop\" }>"
+              },
+              "description": "Another view is on screen, after a command, a method, a swipe or a history traversal. Fires once the new view is shown, before its transition plays. Not fired for writes to view or stack. Bubbles and is composed."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Author content. It stays in light DOM."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "scrim"
+            }
+          ],
+          "cssStates": [
+            {
+              "name": "pushing"
+            },
+            {
+              "name": "popping"
+            },
+            {
+              "name": "swiping"
+            },
+            {
+              "name": "can-go-back"
+            },
+            {
+              "name": "collapsed"
+            },
+            {
+              "name": "zoom"
+            }
+          ],
+          "cssProperties": [],
+          "commands": [
+            {
+              "name": "--push"
+            },
+            {
+              "name": "--back"
+            },
+            {
+              "name": "--reset"
+            }
+          ],
+          "timelines": [],
+          "platform": [
+            "autonomous-custom-elements",
+            "invoker-commands",
+            "state",
+            "view-transitions",
+            "active-view-transition",
+            "view-transitions-element-scoped",
+            "navigation",
+            "web-animations",
+            "pointer-events",
+            "touch-action",
+            "intersection-observer"
+          ],
+          "anatomy": [
+            {
+              "part": "view",
+              "selector": ":scope > [data-view]",
+              "required": true,
+              "multiple": true,
+              "description": "The views: element children with a data-view name, usually <section>s. One is shown and the others are hidden. A view gets aria-labelledby pointing at its first heading when it has no name."
+            },
+            {
+              "part": "header",
+              "selector": ":scope > [data-view] [data-part=\"header\"]",
+              "multiple": true,
+              "description": "Optional bar at the top of a view, with its back button and small title."
+            },
+            {
+              "part": "title",
+              "selector": ":scope > [data-view] [data-part=\"title\"]",
+              "multiple": true,
+              "description": "Optional small title in the header. With a large title in the view, it appears once the large title scrolls under the header; mark it aria-hidden=\"true\" then."
+            },
+            {
+              "part": "large-title",
+              "selector": ":scope > [data-view] [data-part=\"large-title\"]",
+              "multiple": true,
+              "description": "Optional large heading at the top of a view. When it scrolls under the header the host gets :state(collapsed)."
+            }
+          ],
+          "status": "experimental",
+          "activate": "connect",
+          "types": [
+            {
+              "name": "ViewDirection",
+              "text": "/** How a view came in, and how it leaves again. */\nexport type ViewDirection = 'push' | 'pop'"
+            },
+            {
+              "name": "ViewChangeDetail",
+              "text": "export interface ViewChangeDetail {\n  /** The view now shown: its `data-view`. */\n  view: string\n  /** The view shown before. */\n  previous: string\n  direction: ViewDirection\n}"
+            },
+            {
+              "name": "ViewStackHistory",
+              "text": "/** `history`: absent or `none` keeps the stack in memory; `state` (or empty) adds entries; `hash` also writes `#view`. */\nexport type ViewStackHistory = 'none' | '' | 'state' | 'hash'"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "ViewStack",
+          "declaration": {
+            "name": "ViewStack",
+            "module": "dist/elements/view-stack.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "ViewStack",
+            "module": "dist/elements/view-stack.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ViewDirection",
+          "declaration": {
+            "name": "ViewDirection",
+            "module": "dist/elements/view-stack.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ViewChangeDetail",
+          "declaration": {
+            "name": "ViewChangeDetail",
+            "module": "dist/elements/view-stack.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ViewStackHistory",
+          "declaration": {
+            "name": "ViewStackHistory",
+            "module": "dist/elements/view-stack.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/view-stack.define.js",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "view-stack",
+          "declaration": {
+            "name": "ViewStack",
+            "module": "dist/elements/view-stack.js"
+          }
+        }
+      ]
+    }
+  ]
 }

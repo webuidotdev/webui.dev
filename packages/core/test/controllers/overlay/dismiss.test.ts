@@ -177,4 +177,38 @@ describe('useDismiss', () => {
     cleanup()
     expect(openLayers).toHaveLength(0)
   })
+
+  it("escape: 'focus-within' handles Escape on the element only, without joining the stack", { retry: 2 }, async () => {
+    const log: string[] = []
+    await focusPage()
+    const row = layer('row', log, { escape: 'focus-within', closeWatcher: false })
+    // Focus elsewhere: Escape isn't for the row.
+    await userEvent.keyboard('{Escape}')
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(log).toEqual([])
+    expect(openLayers.every((open) => !open.escape())).toBe(true)
+    row.el.querySelector('button')!.focus()
+    await userEvent.keyboard('{Escape}')
+    await expect.poll(() => log).toEqual(['row:escape'])
+  })
+
+  it('leaves Escape and presses to a native popover opened above the topmost layer', { retry: 2 }, async () => {
+    const log: string[] = []
+    await focusPage()
+    layer('a', log, { closeWatcher: false })
+    const native = h('div', { popover: 'auto' }, h('button', {}, 'In the popover'))
+    document.body.append(native)
+    native.showPopover()
+    const seen: boolean[] = []
+    document.addEventListener('keydown', (event) => seen.push(event.defaultPrevented), { once: true })
+    native.querySelector('button')!.focus()
+    // A press inside it is not outside the layer below.
+    pressOn(native.querySelector('button')!)
+    expect(log).toEqual([])
+    await userEvent.keyboard('{Escape}')
+    await expect.poll(() => native.matches(':popover-open')).toBe(false)
+    // The native close request wasn't canceled, and the layer below stayed open.
+    expect(seen).toEqual([false])
+    expect(log).toEqual([])
+  })
 })

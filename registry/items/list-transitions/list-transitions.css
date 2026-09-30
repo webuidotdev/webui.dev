@@ -1,0 +1,147 @@
+/*
+  List transitions: filtering and shuffling a list moves every card to its new place in one
+  view transition. Cards that stay slide there; cards that leave shrink away and cards that
+  arrive grow in. Each card is named with `view-transition-name: match-element`, only while one
+  of this list's transitions runs (the script gives it the `list-transitions` type), so other
+  transitions on the page don't capture the cards.
+
+    .list-transitions        the section
+    .list-transitions-list   the grid of cards; items get `hidden` when filtered out
+
+  Timing (DESIGN.md): a card moves in 250ms on --ease-out, like a sortable item; it arrives in
+  200ms from scale(0.95) and leaves in 150ms.
+*/
+@layer ui.components {
+  .list-transitions {
+    display: grid;
+    gap: var(--space-4);
+    inline-size: min(100%, 48rem);
+  }
+
+  .list-transitions-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+
+    & h2 {
+      flex: 1 1 auto;
+      margin: 0;
+      font-size: var(--text-heading);
+      line-height: var(--leading-heading);
+    }
+  }
+
+  .list-transitions-shuffle {
+    gap: var(--space-2);
+    /* The icon side gets 2px less padding, so the glyph and the label look centered. */
+    padding-inline-start: calc(var(--space-3) - 2px);
+
+    & > svg {
+      inline-size: 1.125em;
+      block-size: 1.125em;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+
+  .list-transitions-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    & > li {
+      display: grid;
+      margin: 0;
+    }
+  }
+
+  .list-transitions-card {
+    --card-padding-override: var(--space-4);
+    --card-gap-override: var(--space-2);
+
+    & h3 {
+      font-size: var(--text-body);
+      font-weight: var(--weight-semibold);
+      line-height: var(--leading-snug);
+    }
+
+    & p {
+      flex: 1;
+      color: var(--color-text-secondary);
+      font-size: var(--text-control);
+      line-height: var(--leading-snug);
+      text-wrap: pretty;
+    }
+
+    & .badge {
+      align-self: flex-start;
+    }
+  }
+
+  .list-transitions-status {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ------------------------------------------------------------ the transition
+   Outside the layers: view-transition pseudo-elements belong to the document root. The script
+   starts this list's transitions only under prefers-reduced-motion: no-preference, and never
+   for a change made from the keyboard. */
+:root:active-view-transition-type(list-transitions) {
+  /* One snapshot per card, named after the element itself: no ids or names to keep unique. */
+  & .list-transitions-list > li {
+    view-transition-name: match-element;
+    view-transition-class: list-item;
+  }
+
+  /* The page stays live: a second click during a move starts the next one. */
+  &::view-transition {
+    pointer-events: none;
+  }
+
+  /* Cards that stay move to their new place. */
+  &::view-transition-group(*.list-item) {
+    animation-duration: 250ms;
+    animation-timing-function: var(--ease-out);
+  }
+
+  /* A card that arrives has only a new snapshot, one that leaves only an old one: the
+     :only-child image is an entry or an exit. */
+  &::view-transition-new(*.list-item):only-child {
+    animation: list-transitions-enter var(--duration-menu) var(--ease-out) both;
+  }
+
+  &::view-transition-old(*.list-item):only-child {
+    animation: list-transitions-exit calc(var(--duration-menu) * var(--duration-exit-factor)) var(--ease-out) both;
+  }
+
+  /* The rest of the page doesn't change: no crossfade under the cards. */
+  &::view-transition-old(root),
+  &::view-transition-new(root) {
+    animation: none;
+  }
+}
+
+@keyframes list-transitions-enter {
+  from {
+    opacity: 0;
+    scale: var(--enter-scale, 0.95);
+  }
+}
+
+@keyframes list-transitions-exit {
+  to {
+    opacity: 0;
+    scale: var(--enter-scale, 0.95);
+  }
+}

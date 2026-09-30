@@ -8,6 +8,7 @@ const appearance = useAppearance()
 const frame = useTemplateRef<HTMLIFrameElement>('frame')
 const box = useTemplateRef<HTMLElement>('box')
 const active = ref(false)
+const frameKey = ref(0)
 let observer: IntersectionObserver | undefined
 
 const state = computed(() => ({
@@ -37,10 +38,13 @@ onMounted(() => {
   observer.observe(box.value)
 })
 onBeforeUnmount(() => observer?.disconnect())
+
+// Back from a dev server restart: load the page again once its files are served.
+useDemoRecovery(frame, () => frameKey.value++)
 </script>
 
 <template>
   <div ref="box" class="preview" aria-hidden="true">
-    <iframe v-if="active" ref="frame" :src="`/demos/${props.name}`" title="Preview" tabindex="-1" inert loading="lazy" @load="apply" />
+    <iframe v-if="active" ref="frame" :key="frameKey" :src="`/demos/${props.name}`" title="Preview" tabindex="-1" inert loading="lazy" @load="apply" />
   </div>
 </template>

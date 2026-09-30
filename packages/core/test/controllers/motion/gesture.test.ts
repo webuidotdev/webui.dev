@@ -10,6 +10,7 @@ import {
   restingIndex,
   rubberband,
   shouldCommit,
+  unrubberband,
   velocity,
 } from '../../../src/controllers/gesture'
 
@@ -19,6 +20,23 @@ describe('project', () => {
     expect(project(-2000)).toBeCloseTo(-998, 5)
     expect(project(1000, 0.99)).toBeCloseTo(99, 5)
     expect(project(0)).toBe(0)
+  })
+})
+
+describe('unrubberband', () => {
+  it('inverts rubberband for the same dimension and constant', () => {
+    for (const pull of [-300, -40, 0.5, 12, 150, 900]) {
+      expect(unrubberband(rubberband(pull, 400), 400)).toBeCloseTo(pull, 6)
+      expect(unrubberband(rubberband(pull, 24, 0.3), 24, 0.3)).toBeCloseTo(pull, 6)
+    }
+  })
+
+  it('stays finite at and beyond the dimension, and is zero without a band', () => {
+    expect(Number.isFinite(unrubberband(400, 400))).toBe(true)
+    expect(unrubberband(500, 400)).toBeCloseTo(unrubberband(400, 400), 8)
+    expect(unrubberband(-500, 400)).toBeCloseTo(-unrubberband(400, 400), 8)
+    expect(unrubberband(0, 400)).toBe(0)
+    expect(unrubberband(10, 0)).toBe(0)
   })
 })
 

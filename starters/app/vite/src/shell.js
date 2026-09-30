@@ -1,16 +1,23 @@
 /**
  * Progressive enhancement for the site and app shells. Each feature looks for its markup and
- * does nothing when it is missing, so one file serves every page. Without JavaScript the pages
- * still work: links navigate, forms submit, dialogs and the drawer open through invoker commands.
+ * does nothing when it is missing, so one file serves every page. The elements (<sheet-view>,
+ * <combo-box>, <toast-region>, <scroll-area>, <hint-popover>) define themselves as they appear;
+ * this file only wires the app's own actions to them.
  */
 const schemeKey = 'color-scheme'
+const apple = /Mac|iPhone|iPad/.test(navigator.userAgentData?.platform ?? navigator.platform)
 
-/** `search: false` leaves the search page to a framework that renders the results itself. */
-export function setup({ search = true } = {}) {
+/**
+ * `search: false` leaves the search page to a framework that renders the results itself.
+ * `navigate` opens a page chosen in the command palette; a client-side router passes its own.
+ */
+export function setup({ search = true, navigate = href => location.assign(href) } = {}) {
   setupSchemeToggle()
   if (search) setupSearchResults()
+  setupShortcutLabels()
   setupDrawer()
-  setupCommandPalette()
+  setupCommandPalette(navigate)
+  setupNewProject()
   setupKeyboardInset()
 }
 
@@ -102,78 +109,107 @@ function setupSearchResults() {
     : `${count} ${pages[rule] ?? pages.other} “${query}”.`
 }
 
-/**
- * The navigation popover is a drawer below 64rem. While it is open the rest of the page is
- * inert, like behind a modal; focus moves in and comes back to the button when it closes.
- */
-function setupDrawer() {
-  const nav = document.getElementById('nav')
-  if (!nav?.hasAttribute('popover') || !('popover' in HTMLElement.prototype)) return
-  const background = () => [...document.querySelectorAll('.skip-link, .app-shell > :not(#nav)')]
-
-  nav.addEventListener('beforetoggle', (event) => {
-    const open = event.newState === 'open'
-    for (const element of background()) element.inert = open
-  })
-  nav.addEventListener('toggle', (event) => {
-    if (event.newState === 'open') nav.querySelector('[aria-current="page"], a')?.focus()
-  })
-  nav.addEventListener('click', (event) => {
-    if (event.target.closest('a') && nav.matches(':popover-open')) nav.hidePopover()
-  })
-  const sidebar = matchMedia('(width >= 64rem)')
-  sidebar.addEventListener('change', () => {
-    if (sidebar.matches && nav.matches(':popover-open')) nav.hidePopover()
-  })
+/** Shortcut labels for this platform: `data-keys="Meta+K"` reads ⌘K on Apple devices and Ctrl K elsewhere. */
+function setupShortcutLabels() {
+  const symbols = apple ? { Meta: '⌘', Control: '⌃', Alt: '⌥', Shift: '⇧' } : { Meta: 'Ctrl', Control: 'Ctrl', Alt: 'Alt', Shift: 'Shift' }
+  for (const kbd of document.querySelectorAll('kbd[data-keys]')) {
+    const keys = kbd.dataset.keys.split('+').map(key => symbols[key] ?? key.toUpperCase())
+    kbd.textContent = keys.join(apple ? '' : ' ')
+  }
 }
 
 /**
- * ⌘K or Ctrl+K opens the command palette, typing filters it, Enter opens the first match.
+ * Below 64rem the navigation is a drawer: a modal <dialog> whose <sheet-view side="start"> slides
+ * it in and swipes it back. Following a link closes it with its animation (a client-side router
+ * keeps the page, so the drawer must close itself); from 64rem the sidebar takes over.
+ */
+function setupDrawer() {
+  const drawer = document.getElementById('drawer')
+  if (!(drawer instanceof HTMLDialogElement)) return
+  drawer.addEventListener('click', (event) => {
+    const link = event.target instanceof Element ? event.target.closest('a[href]') : null
+    if (!link || !drawer.open) return
+    // A modified click or a new-tab link opens elsewhere: the drawer stays as it is.
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target === '_blank') return
+    requestClose(drawer)
+  })
+  const sidebar = matchMedia('(width >= 64rem)')
+  sidebar.addEventListener('change', () => {
+    if (sidebar.matches && drawer.open) drawer.close()
+  })
+}
+
+/** Closes a dialog the way Escape does, so a <sheet-view> inside animates it out. */
+function requestClose(dialog) {
+  if (typeof dialog.requestClose === 'function') dialog.requestClose()
+  else dialog.close()
+}
+
+/**
+ * ⌘K or Ctrl+K opens the command palette: a <dialog> around <combo-box inline>, whose list stays
+ * visible and highlights the best match as you type, keywords included. Choosing an option runs
+ * it: `data-href` opens a page, `data-dialog` opens that dialog, `data-action` runs an action.
  * It opens and closes without animation: it is used many times a day.
  */
-function setupCommandPalette() {
+function setupCommandPalette(navigate) {
   const palette = document.getElementById('command-palette')
-  if (!palette) return
-  const input = palette.querySelector('input[type="search"]')
-  const items = [...palette.querySelectorAll('.command-results > li')]
-  const empty = palette.querySelector('.command-empty')
+  if (!(palette instanceof HTMLDialogElement)) return
+  const combo = palette.querySelector('combo-box')
+  const input = combo?.querySelector('input')
 
-  const filter = () => {
-    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean)
-    let shown = 0
-    for (const item of items) {
-      item.hidden = !words.every(word => item.textContent.toLowerCase().includes(word))
-      if (!item.hidden) shown++
-    }
-    if (empty) empty.hidden = shown > 0
-  }
-
-  input?.addEventListener('input', filter)
-  input?.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter' || event.isComposing) return
+  combo?.addEventListener('select', (event) => {
+    // The field keeps the query rather than the option's name; the palette closes and runs it.
     event.preventDefault()
-    items.find(item => !item.hidden)?.querySelector('a, button')?.click()
+    const { href, dialog, action } = event.detail.option.dataset
+    palette.close()
+    if (href) navigate(href)
+    else if (dialog) document.getElementById(dialog)?.showModal()
+    else if (action === 'scheme') document.querySelector('.scheme-toggle')?.click()
   })
+
+  // Every opening starts with an empty field and the whole list.
   palette.addEventListener('close', () => {
-    if (!input) return
+    if (!input?.value) return
     input.value = ''
-    filter()
+    input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'deleteContent' }))
   })
 
   document.addEventListener('keydown', (event) => {
-    if (event.key.toLowerCase() !== 'k' || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return
+    if (event.key.toLowerCase() !== 'k' || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey || event.isComposing) return
     event.preventDefault()
     if (palette.open) palette.close()
     else palette.showModal()
   })
+}
 
-  const apple = /Mac|iPhone|iPad/.test(navigator.userAgentData?.platform ?? navigator.platform)
-  for (const kbd of document.querySelectorAll('.search-button kbd')) kbd.textContent = apple ? '⌘K' : 'Ctrl K'
+/** "Create project" closes the dialog with returnValue "create"; a toast confirms it. */
+function setupNewProject() {
+  const dialog = document.getElementById('new-project')
+  const form = dialog?.querySelector('form')
+  if (!(dialog instanceof HTMLDialogElement) || !form) return
+  dialog.addEventListener('close', () => {
+    if (dialog.returnValue !== 'create') return
+    dialog.returnValue = ''
+    const name = String(new FormData(form).get('name') ?? '').trim()
+    form.reset()
+    toast({ title: 'Project created', description: name ? `“${name}” is in your projects.` : undefined, type: 'success' })
+  })
+}
+
+/**
+ * Shows a toast in the page's <toast-region> once the element is defined. Toasts are announced
+ * politely and never take focus; Alt+T moves focus to them.
+ */
+export async function toast(options) {
+  const region = document.querySelector('toast-region')
+  if (!region) return
+  await customElements.whenDefined('toast-region')
+  region.show(options)
 }
 
 /**
  * Chromium resizes the layout for the on-screen keyboard (interactive-widget in the viewport meta);
- * Safari does not, so bars pinned to the bottom read the covered height from --keyboard-inset.
+ * Safari does not, so dialogs pinned to the bottom read the covered height from --keyboard-inset.
  */
 function setupKeyboardInset() {
   if (!document.querySelector('.app-shell') || !window.visualViewport) return

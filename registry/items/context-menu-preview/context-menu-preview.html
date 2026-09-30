@@ -1,0 +1,36 @@
+<section class="context-menu-preview" aria-label="Conversation with Ines">
+  <header class="context-menu-preview-head">
+    <span class="context-menu-preview-avatar" aria-hidden="true">ID</span>
+    <span class="context-menu-preview-name">Ines Duarte</span>
+  </header>
+
+  <ol id="thread" class="context-menu-preview-thread">
+    <li class="context-menu-preview-day">Today 9:41</li>
+    <li data-context-item tabindex="0" class="context-menu-preview-message" data-from="them">Found three venues for the offsite. The one by the river has a terrace.</li>
+    <li data-context-item tabindex="0" class="context-menu-preview-message" data-from="them">Can you check if the 14th works for everyone?</li>
+    <li data-context-item tabindex="0" class="context-menu-preview-message" data-from="me">The 14th works. Book the terrace, it's perfect for the kickoff.</li>
+    <li data-context-item tabindex="0" class="context-menu-preview-message" data-from="me">I'll send the agenda tonight.</li>
+    <li data-context-item tabindex="0" class="context-menu-preview-message" data-from="them">Booked! Confirmation is in your inbox.</li>
+  </ol>
+</section>
+
+<context-menu class="context-menu-preview-menu" for="thread" popover>
+  <div data-part="preview"></div>
+  <button type="button" value="reply">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z"/></svg>
+    <span>Reply</span>
+  </button>
+  <button type="button" value="copy">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h11v12H8zM5 16V4h11"/></svg>
+    <span>Copy</span>
+  </button>
+  <button type="button" value="pin">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17v5M8 3h8l-1 7 3 3H6l3-3z"/></svg>
+    <span>Pin</span>
+  </button>
+  <hr>
+  <button type="button" value="delete" data-tone="danger">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
+    <span>Delete</span>
+  </button>
+</context-menu>

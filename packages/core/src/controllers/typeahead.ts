@@ -19,7 +19,7 @@ const collator = new Intl.Collator(undefined, { sensitivity: 'base', usage: 'sea
  *   with it wins, wrapping around.
  * - A single character starts after the current item, so pressing "a" again cycles through the items
  *   that start with "a" ("aaa" cycles too). Longer searches may stay on the current item.
- * - Space joins a search in progress; otherwise it is left to the caller (activation).
+ * - Space joins a search in progress (`searching()`); otherwise it is left to the caller (activation).
  * - Keys with Control, Meta or Alt, and keys during IME composition, are ignored.
  *
  * @returns `onKey(event)`, which returns the matched index or `-1`, and calls `preventDefault()` on
@@ -70,5 +70,10 @@ export function useTypeahead<T>(
     onKey,
     /** Ends the current search now, for example when the list closes. */
     reset,
+    /**
+     * Whether a search is in progress: Space then joins the search instead of activating an item.
+     * Read it before calling `onKey` for a Space.
+     */
+    searching: () => search !== '',
   }
 }

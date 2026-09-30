@@ -1,0 +1,517 @@
+/* The default look of <dropdown-menu>: a compact raised surface of items that grows out of its button, with shortcuts, check and radio marks, submenu chevrons and an accent highlight that follows the pointer and the keyboard. */
+
+/*
+  Structure. The host is the menu surface: the overlay material, a shadow used as a border,
+  --shadow-3, --dropdown-menu-radius and a 4px inset. Items are full-width rows: an optional
+  leading icon, the label, then a trailing <kbd> shortcut or a submenu chevron. A menu with
+  checkbox or radio items reserves a leading column for their marks, so every label lines up.
+  Group labels (the first child of a [role="group"] that isn't an item, or [data-part="label"])
+  are small secondary captions; <hr> is an inset hairline.
+
+  Highlight. The item that has focus is the highlighted one, whether the pointer or the keyboard
+  moved it there: an accent fill with its own text color, like a native menu, and no transition
+  (a menu is crossed many times a second). The item whose submenu is open keeps a quiet fill.
+  data-tone on an item (danger, for example) colors it and its highlight from the tone.
+
+  Motion (DESIGN.md). The menu enters in 200 ms from scale(--enter-scale) and opacity 0, growing
+  out of --transform-origin on --ease-out, and leaves at 0.75× that. Keyboard opens and closes
+  carry :state(instant) and don't animate. Submenus, opened on hover many times over, only fade in
+  125 ms. Under reduced motion only the opacity changes. A morph is a view transition on the
+  default spring.
+
+  States. open, starting, ending, instant, submenu, side-top|right|bottom|left and
+  align-start|center|end on the host; ARIA on the items (aria-checked, aria-expanded,
+  aria-disabled) and :focus for the highlight.
+
+  Tokens (set the -override on the element or any ancestor):
+    --dropdown-menu-padding           inset around the items (--space-1)
+    --dropdown-menu-radius            menu corners (--popover-radius, --radius-xl)
+    --dropdown-menu-min-inline-size   narrowest menu; a root menu is also never narrower than its button (11rem)
+    --dropdown-menu-max-inline-size   widest menu (20rem)
+    --dropdown-menu-background        menu fill (--material-overlay)
+    --dropdown-menu-backdrop-filter   what shows through a translucent menu (the material's blur)
+    --dropdown-menu-shadow            menu depth (--material-edge, --shadow-3, --shadow-border)
+    --dropdown-menu-item-height       item row height (--control-height-sm: 32px, 44px on touch)
+    --dropdown-menu-item-padding      item padding on the start side (--space-2)
+    --dropdown-menu-item-padding-end  item padding on the end side, past shortcuts and chevrons (--space-3)
+    --dropdown-menu-item-radius       item corners (concentric: radius − padding)
+    --dropdown-menu-highlight         highlighted item fill (--color-accent-solid)
+    --dropdown-menu-highlight-text    highlighted item text (--color-text-on-accent)
+    --dropdown-menu-mark-size         the leading column for check and radio marks (1rem)
+    --dropdown-menu-icon-size         item icons (1.125em)
+    --dropdown-menu-icon-color        item icons at rest (--color-text-secondary)
+    --dropdown-menu-forced-border     the menu's border in forced colors (1px solid CanvasText; none for a menu without a surface)
+    --dropdown-menu-forced-highlight  the highlighted item's fill in forced colors (Highlight)
+*/
+@layer ui.skins {
+  /* ------------------------------------------------------------ component tokens */
+  :where(dropdown-menu) {
+    --dropdown-menu-padding: var(--dropdown-menu-padding-override, var(--space-1));
+    --dropdown-menu-radius: var(--dropdown-menu-radius-override, var(--popover-radius, var(--radius-xl)));
+    --dropdown-menu-min-inline-size: var(--dropdown-menu-min-inline-size-override, 11rem);
+    --dropdown-menu-max-inline-size: var(--dropdown-menu-max-inline-size-override, 20rem);
+    --dropdown-menu-background: var(--dropdown-menu-background-override, var(--material-overlay));
+    --dropdown-menu-backdrop-filter: var(--dropdown-menu-backdrop-filter-override, blur(var(--material-blur)) saturate(var(--material-saturate)));
+    --dropdown-menu-shadow: var(--dropdown-menu-shadow-override, var(--material-edge), var(--shadow-3), var(--shadow-border));
+    --dropdown-menu-item-height: var(--dropdown-menu-item-height-override, var(--control-height-sm));
+    --dropdown-menu-item-padding: var(--dropdown-menu-item-padding-override, var(--space-2));
+    --dropdown-menu-item-radius: var(--dropdown-menu-item-radius-override, max(var(--radius-xs), var(--dropdown-menu-radius) - var(--dropdown-menu-padding)));
+    --dropdown-menu-highlight: var(--dropdown-menu-highlight-override, var(--color-accent-solid));
+    --dropdown-menu-highlight-text: var(--dropdown-menu-highlight-text-override, var(--color-text-on-accent));
+    --dropdown-menu-mark-size: var(--dropdown-menu-mark-size-override, 1rem);
+    --dropdown-menu-item-padding-end: var(--dropdown-menu-item-padding-end-override, var(--space-3));
+    --dropdown-menu-icon-size: var(--dropdown-menu-icon-size-override, 1.125em);
+    --dropdown-menu-icon-color: var(--dropdown-menu-icon-color-override, var(--color-text-secondary));
+    --dropdown-menu-forced-border: var(--dropdown-menu-forced-border-override, 1px solid CanvasText);
+    --dropdown-menu-forced-highlight: var(--dropdown-menu-forced-highlight-override, Highlight);
+  }
+
+  /* ------------------------------------------------------------ surface
+     The host is the popover and the surface. It replaces the base popover look with its own,
+     so the menu looks the same with or without the base layer. */
+  :where(dropdown-menu) {
+    box-sizing: border-box;
+    min-inline-size: min(max(var(--dropdown-menu-min-inline-size), var(--anchor-width, 0px)), 100vw - 2 * var(--space-4));
+    max-inline-size: min(var(--dropdown-menu-max-inline-size), 100vw - 2 * var(--space-4));
+    max-block-size: max(8rem, var(--available-height, 100dvh) - var(--space-4));
+    padding: var(--dropdown-menu-padding);
+    border: 1px solid transparent;
+    border-radius: var(--dropdown-menu-radius);
+    background-color: var(--dropdown-menu-background);
+    backdrop-filter: var(--dropdown-menu-backdrop-filter);
+    box-shadow: var(--dropdown-menu-shadow);
+    color: var(--color-text-primary);
+    font-size: var(--text-control);
+    line-height: var(--leading-snug);
+    scroll-padding-block: var(--dropdown-menu-padding);
+    opacity: 1;
+    scale: none;
+    transform-origin: var(--transform-origin, center);
+  }
+
+  /* A submenu is its own width, and its first item lines up with the item that opened it (the
+     block margin flips with the menu when it has to open upwards). */
+  :where(dropdown-menu:state(submenu)) {
+    min-inline-size: min(var(--dropdown-menu-min-inline-size), 100vw - 2 * var(--space-4));
+    margin-block-start: calc(-1 * (var(--dropdown-menu-padding) + 1px));
+  }
+
+  /* The menu takes focus when a pointer opens it; the items show where focus is. */
+  :where(dropdown-menu:focus) {
+    outline: none;
+  }
+
+  /* ------------------------------------------------------------ before definition
+     A native popover opens before the element is defined: anchored to its button, as it will be. */
+  @supports (anchor-name: --a) and (position-area: block-end) {
+    :where(dropdown-menu:not(:defined)) {
+      inset: auto;
+      margin: 6px 0 0;
+      position-anchor: auto;
+      position-area: block-end span-inline-end;
+      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+      overflow: hidden auto;
+    }
+  }
+
+  :where(dropdown-menu:not(:defined):not([popover])) {
+    display: none;
+  }
+
+  /* ------------------------------------------------------------ items */
+  :where(dropdown-menu) :where(button, [role^="menuitem"]) {
+    appearance: none;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--space-2);
+    inline-size: 100%;
+    min-block-size: var(--dropdown-menu-item-height);
+    margin: 0;
+    padding-block: var(--space-1);
+    padding-inline: calc(var(--dropdown-menu-item-padding) * var(--density, 1)) calc(var(--dropdown-menu-item-padding-end) * var(--density, 1));
+    border: 0;
+    border-radius: var(--dropdown-menu-item-radius);
+    background: none;
+    box-shadow: none;
+    color: var(--color-text-primary);
+    font: inherit;
+    font-weight: var(--weight-regular);
+    text-align: start;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: default;
+    outline: none;
+    scale: none;
+    transition: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    scroll-margin-block: var(--dropdown-menu-padding);
+  }
+
+  /* Long labels end with an ellipsis instead of widening the menu past its maximum. The label
+     keeps its whole line box: the base trim of button text to the cap height would let the clip
+     cut off descenders. */
+  :where(dropdown-menu) :where(button, [role^="menuitem"]) > :where(span) {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-box: normal;
+  }
+
+  /* Icons: secondary, a touch larger than the text, 2px less padding on their side. */
+  :where(dropdown-menu) :where(button, [role^="menuitem"]) > :where(svg) {
+    flex: none;
+    inline-size: var(--dropdown-menu-icon-size);
+    block-size: var(--dropdown-menu-icon-size);
+    color: var(--dropdown-menu-icon-color);
+  }
+
+  :where(dropdown-menu) :where(button, [role^="menuitem"]):where(:has(> svg:first-child)) {
+    padding-inline-start: calc(var(--dropdown-menu-item-padding) * var(--density, 1) - 2px);
+  }
+
+  /* Shortcuts: plain secondary text at the end, never key caps, and always in left-to-right key
+     order, as native menus keep them in right-to-left pages. */
+  :where(dropdown-menu) :where(button, [role^="menuitem"]) > :where(kbd) {
+    direction: ltr;
+    unicode-bidi: isolate;
+    margin-inline-start: auto;
+    padding: 0 0 0 var(--space-4);
+    min-inline-size: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--color-text-secondary);
+    font-family: inherit;
+    font-size: 0.9286em;
+    font-weight: var(--weight-regular);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--tracking-wide, 0.025em);
+  }
+
+  :where(dropdown-menu) :where(button, [role^="menuitem"]) > :where(kbd):dir(rtl) {
+    padding: 0 var(--space-4) 0 0;
+  }
+
+  /* Secondary text inside an item, such as a count or a hint. */
+  :where(dropdown-menu) :where(button, [role^="menuitem"]) > :where(small) {
+    margin-inline-start: auto;
+    padding-inline-start: var(--space-4);
+    color: var(--color-text-secondary);
+    font-size: 0.9286em;
+  }
+
+  /* ------------------------------------------------------------ highlight
+     Focus is the highlight. It changes at once: no transition on something crossed this often. */
+  :where(dropdown-menu) :where(button, [role^="menuitem"]):where(:focus) {
+    background-color: var(--dropdown-menu-highlight);
+    color: var(--dropdown-menu-highlight-text);
+  }
+
+  :where(dropdown-menu) :where(button, [role^="menuitem"]):where(:focus) > :where(svg, kbd, small) {
+    color: inherit;
+  }
+
+  /* Pressed. Touch doesn't move focus to what it taps (Safari never focuses buttons on a tap), so
+     a press lights the item up by itself. */
+  :where(dropdown-menu) :where(button, [role^="menuitem"]):where(:active:not([aria-disabled="true"], :disabled)) {
+    background-color: var(--dropdown-menu-highlight);
+    color: var(--dropdown-menu-highlight-text);
+
+    & > :where(svg, kbd, small) {
+      color: inherit;
+    }
+  }
+
+  :where(dropdown-menu) :where(button, [role^="menuitem"]):where(:focus:active) {
+    background-color: color-mix(in oklab, var(--dropdown-menu-highlight), var(--dropdown-menu-highlight-text) 12%);
+  }
+
+  /* The path to an open submenu keeps a quiet fill while focus is inside the submenu. */
+  :where(dropdown-menu) :where(button, [role^="menuitem"]):where([aria-expanded="true"]:not(:focus)) {
+    background-color: var(--color-bg-active);
+  }
+
+  /* Tones: an item with data-tone (danger for deleting) takes its color from the tone. */
+  :where(dropdown-menu) :where(button, [role^="menuitem"]):where([data-tone]:not([data-tone="neutral"])) {
+    color: var(--tone-text);
+
+    & > :where(svg) {
+      color: inherit;
+    }
+
+    &:where(:focus, :active:not([aria-disabled="true"], :disabled)) {
+      background-color: var(--tone-solid);
+      color: var(--tone-on-solid);
+    }
+
+    &:where(:focus:active) {
+      background-color: var(--tone-solid-hover);
+    }
+  }
+
+  /* Disabled items stay focusable and readable, but never light up. */
+  :where(dropdown-menu) :where(button, [role^="menuitem"]):where([aria-disabled="true"], :disabled) {
+    color: var(--color-text-disabled);
+    cursor: not-allowed;
+
+    & > :where(svg, kbd, small) {
+      color: inherit;
+    }
+
+    /* Focus still shows: a quiet fill with a 3:1 edge. */
+    &:where(:focus) {
+      background-color: var(--color-bg-hover);
+      box-shadow: inset 0 0 0 1px var(--color-border-strong);
+      color: var(--color-text-disabled);
+    }
+  }
+
+  /* ------------------------------------------------------------ check and radio marks
+     A menu with checkable items gives every item a leading column, so labels line up. The marks
+     are drawn with borders in currentColor, so they follow the highlight and forced colors. */
+  :where(dropdown-menu:has(> [role="menuitemcheckbox"], > [role="menuitemradio"], > [role="group"] > [role="menuitemcheckbox"], > [role="group"] > [role="menuitemradio"])) {
+    & > :where(button, [role^="menuitem"])::before,
+    & > :where([role="group"]) > :where(button, [role^="menuitem"])::before {
+      content: "";
+      flex: none;
+      box-sizing: border-box;
+      inline-size: 0;
+      margin-inline: calc(var(--dropdown-menu-mark-size) / 2);
+    }
+
+  }
+
+  /* A check: two edges of a turned rectangle. */
+  :where(dropdown-menu) :where([role="menuitemcheckbox"][aria-checked="true"])::before {
+    inline-size: 0.3125rem;
+    block-size: 0.5625rem;
+    margin-inline: calc((var(--dropdown-menu-mark-size) - 0.3125rem) / 2);
+    border: solid currentColor;
+    border-width: 0 0.125rem 0.125rem 0;
+    translate: 0 -0.0625rem;
+    rotate: 45deg;
+  }
+
+  /* Mixed: a short dash. */
+  :where(dropdown-menu) :where([role="menuitemcheckbox"][aria-checked="mixed"])::before {
+    inline-size: 0.5rem;
+    block-size: 0;
+    margin-inline: calc((var(--dropdown-menu-mark-size) - 0.5rem) / 2);
+    border-block-start: 0.125rem solid currentColor;
+  }
+
+  /* A radio: a dot, drawn as a border so it stays solid in forced colors. */
+  :where(dropdown-menu) :where([role="menuitemradio"][aria-checked="true"])::before {
+    inline-size: 0.375rem;
+    block-size: 0.375rem;
+    margin-inline: calc((var(--dropdown-menu-mark-size) - 0.375rem) / 2);
+    border: 0.1875rem solid currentColor;
+    border-radius: var(--radius-full);
+  }
+
+  /* ------------------------------------------------------------ submenu chevron */
+  :where(dropdown-menu) :where(button, [role^="menuitem"]):where([aria-haspopup="menu"])::after {
+    content: "";
+    flex: none;
+    box-sizing: border-box;
+    inline-size: 0.4375rem;
+    block-size: 0.4375rem;
+    margin-inline: auto 0.125rem;
+    border: solid currentColor;
+    border-width: 0.09375rem 0.09375rem 0 0;
+    opacity: 0.7;
+    rotate: 45deg;
+  }
+
+  :where(dropdown-menu) :where(button, [role^="menuitem"]):where([aria-haspopup="menu"]):dir(rtl)::after {
+    rotate: -135deg;
+  }
+
+  /* ------------------------------------------------------------ groups, labels, separators */
+  :where(dropdown-menu) > :where([role="group"]) {
+    display: block;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  :where(dropdown-menu) > :where([role="group"]) > :where(:not(button, [role^="menuitem"], hr)),
+  :where(dropdown-menu) > :where([data-part="label"]) {
+    display: block;
+    margin: 0;
+    padding: var(--space-2) var(--dropdown-menu-item-padding) var(--space-1);
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-caption);
+    white-space: nowrap;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* In a menu with check and radio marks, labels line up with the item text. */
+  :where(dropdown-menu:has(> [role="menuitemcheckbox"], > [role="menuitemradio"], > [role="group"] > [role="menuitemcheckbox"], > [role="group"] > [role="menuitemradio"])) {
+    & > :where([role="group"]) > :where(:not(button, [role^="menuitem"], hr)),
+    & > :where([data-part="label"]) {
+      padding-inline-start: calc(var(--dropdown-menu-item-padding) + var(--dropdown-menu-mark-size) + var(--space-2));
+    }
+  }
+
+  :where(dropdown-menu) :where(hr) {
+    block-size: 0;
+    margin: var(--dropdown-menu-padding) var(--dropdown-menu-item-padding);
+    border: 0;
+    border-block-start: 1px solid var(--color-border-separator);
+  }
+
+  /* ------------------------------------------------------------ enter and exit
+     Transitions, so a quick reopen retargets from where the menu is. The starting state lasts one
+     frame; ending lasts until these transitions end. */
+  :where(dropdown-menu) {
+    transition-property: opacity;
+    transition-duration: var(--duration-menu);
+    transition-timing-function: var(--ease-out);
+  }
+
+  :where(dropdown-menu:state(submenu)) {
+    transition-duration: var(--duration-tooltip);
+  }
+
+  :where(dropdown-menu:state(ending)) {
+    transition-duration: calc(var(--duration-menu) * var(--duration-exit-factor));
+  }
+
+  :where(dropdown-menu:state(submenu):state(ending)) {
+    transition-duration: calc(var(--duration-tooltip) * var(--duration-exit-factor));
+  }
+
+  :where(dropdown-menu:is(:state(starting), :state(ending)):not(:state(instant))) {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(dropdown-menu:not(:state(submenu))) {
+      transition-property: opacity, scale;
+    }
+
+    :where(dropdown-menu:is(:state(starting), :state(ending)):not(:state(instant), :state(submenu))) {
+      scale: var(--enter-scale);
+    }
+  }
+
+  /* Leaving the top layer waits for the exit (engines with `overlay`; elsewhere the element keeps
+     the host rendered through :state(ending)). */
+  @supports (overlay: auto) {
+    :where(dropdown-menu) {
+      transition-property: opacity, display, overlay;
+      transition-behavior: allow-discrete;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      :where(dropdown-menu:not(:state(submenu))) {
+        transition-property: opacity, scale, display, overlay;
+      }
+    }
+  }
+
+  :where(dropdown-menu:state(instant)) {
+    transition-duration: 0s;
+  }
+
+  /* ------------------------------------------------------------ morph
+     A view transition from the button to the menu and back. The pair carries the
+     `dropdown-menu-morph` transition class, so these rules never touch other named elements on
+     the page. The surface grows on the default spring and clips what it holds; neither snapshot
+     stretches. The page holds still, and presses and hover go through the overlay to the live
+     menu. Under reduced motion and from the keyboard the element skips the transition. The radius
+     is read at the root, so it comes from the override tokens. */
+  @media (prefers-reduced-motion: no-preference) {
+    :root:active-view-transition-type(dropdown-menu-morph)::view-transition {
+      pointer-events: none;
+    }
+
+    ::view-transition-group(*.dropdown-menu-morph) {
+      overflow: clip;
+      border-radius: var(--dropdown-menu-radius-override, var(--popover-radius-override, var(--radius-xl)));
+      animation-duration: var(--spring-default-duration);
+      animation-timing-function: var(--spring-default);
+    }
+
+    ::view-transition-old(*.dropdown-menu-morph),
+    ::view-transition-new(*.dropdown-menu-morph) {
+      block-size: 100%;
+      object-fit: none;
+      object-position: left top;
+      animation-timing-function: var(--ease-out);
+    }
+
+    :root:dir(rtl)::view-transition-old(*.dropdown-menu-morph),
+    :root:dir(rtl)::view-transition-new(*.dropdown-menu-morph) {
+      object-position: right top;
+    }
+
+    ::view-transition-old(*.dropdown-menu-morph) {
+      animation-duration: var(--duration-tooltip);
+    }
+
+    ::view-transition-new(*.dropdown-menu-morph) {
+      animation-duration: var(--duration-menu);
+    }
+
+    :root:active-view-transition-type(dropdown-menu-morph)::view-transition-group(root) {
+      animation-duration: 0s;
+    }
+
+    :root:active-view-transition-type(dropdown-menu-morph)::view-transition-old(root),
+    :root:active-view-transition-type(dropdown-menu-morph)::view-transition-new(root) {
+      animation-duration: 0s;
+    }
+  }
+
+  /* ------------------------------------------------------------ forced colors
+     Shadows and fills vanish: the menu keeps a CanvasText border, the highlight becomes the
+     system Highlight (the marks and chevrons, drawn in currentColor, follow it), disabled items
+     turn GrayText, and the path to an open submenu keeps an outline of its own shape. */
+  @media (forced-colors: active) {
+    /* A shorthand, since forced colors paints even a transparent border: `none` takes it away. */
+    :where(dropdown-menu) {
+      border: var(--dropdown-menu-forced-border);
+    }
+
+    :where(dropdown-menu) :where(button, [role^="menuitem"]):where(:focus) {
+      forced-color-adjust: none;
+      background-color: var(--dropdown-menu-forced-highlight);
+      color: HighlightText;
+
+      & > :where(svg, kbd, small) {
+        color: HighlightText;
+      }
+    }
+
+    :where(dropdown-menu) :where(button, [role^="menuitem"]):where([aria-expanded="true"]:not(:focus)) {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+
+    :where(dropdown-menu) :where(button, [role^="menuitem"]):where([aria-disabled="true"], :disabled) {
+      color: GrayText;
+    }
+
+    :where(dropdown-menu) :where(button, [role^="menuitem"]):where([aria-disabled="true"], :disabled):where(:focus) {
+      forced-color-adjust: none;
+      background-color: Canvas;
+      color: GrayText;
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+
+    :where(dropdown-menu) :where(hr) {
+      border-color: GrayText;
+    }
+  }
+}

@@ -1,5 +1,8 @@
 import { toValue, watch, type MaybeRefOrGetter } from 'vue'
 
+// Formatting lives in its own module, so code that only matches key presses doesn't load the label tables.
+export { formatShortcut } from './hotkeys-format'
+
 /**
  * One key combination, as written in `aria-keyshortcuts` (`Meta+K`, `Control+Shift+P`, `Alt+ArrowDown`,
  * `Shift+Plus`, `/`). `Meta` means the platform's command key: ⌘ on Apple platforms, Ctrl elsewhere.
@@ -46,27 +49,6 @@ const KEY_ALIASES: Partial<Record<string, string>> = {
   return: 'enter',
 }
 
-/** Key labels: [Apple, others]. */
-// explicit: looked up with any key name
-const KEY_LABELS: Partial<Record<string, readonly [string, string]>> = {
-  arrowup: ['↑', '↑'],
-  arrowdown: ['↓', '↓'],
-  arrowleft: ['←', '←'],
-  arrowright: ['→', '→'],
-  enter: ['↩', 'Enter'],
-  escape: ['⎋', 'Esc'],
-  backspace: ['⌫', 'Backspace'],
-  delete: ['⌦', 'Del'],
-  tab: ['⇥', 'Tab'],
-  ' ': ['Space', 'Space'],
-  '+': ['+', 'Plus'],
-  pageup: ['⇞', 'PgUp'],
-  pagedown: ['⇟', 'PgDn'],
-  home: ['↖', 'Home'],
-  end: ['↘', 'End'],
-  capslock: ['⇪', 'Caps Lock'],
-}
-
 const parsed = new Map<string, KeyShortcut | null>()
 
 /** Parses one combination. Returns `null` for an empty or modifier-only string. */
@@ -103,25 +85,6 @@ export function isApplePlatform() {
   const navigator = globalThis.navigator as (Navigator & { userAgentData?: { platform?: string } }) | undefined
   const platform = navigator?.userAgentData?.platform || navigator?.platform || navigator?.userAgent || ''
   return /mac|iphone|ipad|ipod/i.test(platform)
-}
-
-/**
- * The combination as users read it on their platform: `formatShortcut('Meta+K')` is `⌘K` on Apple
- * platforms and `Ctrl+K` elsewhere; `Control+Shift+P` is `⌃⇧P` or `Ctrl+Shift+P`. For a list of
- * alternatives, the first one is formatted.
- */
-export function formatShortcut(value: string, { apple = isApplePlatform() }: ShortcutPlatform = {}) {
-  const [first] = parseShortcuts(value)
-  if (!first) return ''
-  const shortcut = resolveShortcut(first, apple)
-  const key =
-    KEY_LABELS[shortcut.key]?.[apple ? 0 : 1] ??
-    (shortcut.name.length === 1 ? shortcut.name.toUpperCase() : shortcut.name)
-  if (apple) {
-    return `${shortcut.control ? '⌃' : ''}${shortcut.alt ? '⌥' : ''}${shortcut.shift ? '⇧' : ''}${shortcut.meta ? '⌘' : ''}${key}`
-  }
-  const modifiers = [shortcut.control && 'Ctrl', shortcut.alt && 'Alt', shortcut.shift && 'Shift', shortcut.meta && 'Meta']
-  return [...modifiers.filter(Boolean), key].join('+')
 }
 
 /** Whether `event` is `shortcut` (a string in `aria-keyshortcuts` syntax, or a parsed combination). */

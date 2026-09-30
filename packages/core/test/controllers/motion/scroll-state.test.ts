@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
+import { shallowRef } from 'vue'
 import { useScrollState, type ScrollStateOptions } from '../../../src/controllers/scroll-state'
 import { cleanup, css, frame, h, inScope } from './harness'
 
@@ -112,5 +113,59 @@ describe('useScrollState', () => {
     await settle()
     await settle()
     expect(direction.value).toBe('none')
+  })
+})
+
+describe('useScrollState, more', () => {
+  it('follows an axis getter', async () => {
+    css(`.both { width: 100px; height: 100px; overflow: auto; scrollbar-width: none; } .both > div { width: 400px; height: 400px; }`)
+    const scroller = h('div', { class: 'both' }, h('div', {}, 'Big'))
+    document.body.append(scroller)
+    const axis = shallowRef<'block' | 'inline'>('block')
+    const { result } = inScope(() => useScrollState(scroller, { axis }))
+    scroller.scrollTop = 200
+    await expect.poll(() => result.direction.value).toBe('down')
+    axis.value = 'inline'
+    await expect.poll(() => result.atStart.value).toBe(true)
+    scroller.scrollLeft = 300
+    await expect.poll(() => result.direction.value).toBe('right')
+    expect(result.atEnd.value).toBe(true)
+  })
+
+  it('reads the writing direction again when a scroll starts', async () => {
+    css(`.row { width: 100px; overflow-x: auto; scrollbar-width: none; white-space: nowrap; } .row > div { display: inline-block; width: 400px; }`)
+    const scroller = h('div', { class: 'row' }, h('div', {}, 'Wide'))
+    document.body.append(scroller)
+    const { result } = inScope(() => useScrollState(scroller, { axis: 'inline' }))
+    scroller.dir = 'rtl'
+    scroller.scrollLeft = -300
+    await expect.poll(() => result.direction.value).toBe('left')
+    expect(result.atEnd.value).toBe(true)
+  })
+
+  it('reads the edges from geometry, for scrollers that lay out their own children', async () => {
+    css(`.grid { display: grid; grid-auto-flow: column; grid-auto-columns: 100px; width: 100px; overflow-x: auto; scrollbar-width: none; }`)
+    const scroller = h('div', { class: 'grid' }, h('div', {}, 'One'), h('div', {}, 'Two'), h('div', {}, 'Three'))
+    document.body.append(scroller)
+    const { result } = inScope(() => useScrollState(scroller, { axis: 'inline', edges: 'geometry' }))
+    expect(result.atStart.value).toBe(true)
+    expect(result.atEnd.value).toBe(false)
+    scroller.scrollLeft = 200
+    await expect.poll(() => result.atEnd.value).toBe(true)
+    // A resize changes the edges without a scroll.
+    scroller.style.width = '300px'
+    await expect.poll(() => result.overflow.value).toBe(false)
+  })
+
+  it('ends `scrolling` after a quiet spell without scrollend, but not while held', async () => {
+    const { scroller, scrolling } = area({ idle: 80 })
+    scroller.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }))
+    // A lone scroll event, as when layout clamps the offset: no scrollend follows.
+    scroller.dispatchEvent(new Event('scroll'))
+    expect(scrolling.value).toBe(true)
+    await new Promise((resolve) => setTimeout(resolve, 200))
+    expect(scrolling.value).toBe(true)
+    window.dispatchEvent(new PointerEvent('pointerup', { pointerType: 'touch' }))
+    await expect.poll(() => scrolling.value).toBe(false)
   })
 })

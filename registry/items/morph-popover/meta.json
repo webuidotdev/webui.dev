@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "morph-popover",
+  "type": "registry:pattern",
+  "title": "Morph popover",
+  "description": "A button that grows into its panel and shrinks back when it closes: anchored below the button on wide screens, a sheet on phones, built from pop-over with morph and adaptive.",
+  "files": [
+    { "path": "morph-popover.html", "target": "morph-popover/morph-popover.html" },
+    { "path": "morph-popover.css", "target": "morph-popover/morph-popover.css" },
+    { "path": "morph-popover.js", "target": "morph-popover/morph-popover.js" }
+  ],
+  "dependencies": ["pop-over"],
+  "categories": ["overlays"],
+  "docs": "The button opens the popover with `commandfor` and `command=\"toggle-popover\"`. With `morph`, the element runs the open and the close inside a view transition from the button to the panel and back; opening from the keyboard, and reduced motion, skip it. `adaptive=\"(width < 40rem)\"` presents the same panel as a sheet on phones, dismissed by dragging it down, tapping the dimmed page or pressing Escape.\n\n`autofocus` puts focus in the field when it opens, and closing returns focus to the button. The optional script closes the popover after a valid submit; load it after the markup:\n\n```html\n<script type=\"module\" src=\"/ui/morph-popover/morph-popover.js\"></script>\n```\n\nPages that support Firefox and Safari without invoker commands also load `webui.dev/polyfills`.",
+  "meta": {
+    "platform": ["popover", "invoker-commands", "anchor-positioning", "view-transitions", "active-view-transition", "scroll-snap", "has"],
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/",
+    "wave": "W1",
+    "status": "experimental",
+    "demo": "morph-popover.html"
+  }
+}

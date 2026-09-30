@@ -38,6 +38,32 @@ export interface AnchorOptions {
   setStyle: (property: string, value: string | null) => void
   /** Called when the resolved side or alignment changes, for `:state(side-*)` / `:state(align-*)`. */
   onSide?: (side: AnchorSide, align: AnchorAlign) => void
+  /**
+   * The direction `placement`'s logical inline keywords are written in. `position-area` resolves them
+   * against the containing block, which for the top layer is the viewport in the root's direction, so
+   * a popover in a `dir="rtl"` subtree of a left-to-right page would grow the wrong way.
+   * - `'auto'`: the floating element's own direction, checked each time it is shown. When it differs
+   *   from the root's, the inline keywords are mirrored (margins stay in the element's direction),
+   *   and a simple placement (one block keyword and one inline keyword, in horizontal writing modes)
+   *   becomes physical `anchor()` insets instead, which Firefox also places right.
+   * - `'ltr'` / `'rtl'`: the same, with that direction.
+   * - Default (`undefined`): keywords pass through unchanged.
+   */
+  direction?: MaybeRefOrGetter<'auto' | 'ltr' | 'rtl' | null | undefined>
+  /**
+   * The value written for margins that don't face the anchor, instead of removing them. Use it when
+   * mechanics CSS sets a default offset (for a popover shown before its component mounted) that must
+   * not come back: `resetMargin: '0px'`. Only margins of the placement's own kind (logical or
+   * physical) are reset, so a reset never overrides the facing margin.
+   */
+  resetMargin?: MaybeRefOrGetter<string | null | undefined>
+  /**
+   * Space kept between the floating element and the viewport edge it would otherwise touch, for
+   * placements on one side of the anchor, centered or spanning across it (`block-end`,
+   * `inline-start center`): the cross-axis insets (`inset-inline` or `inset-block`) shrink the area.
+   * Corner and spanning placements get none. A CSS length, or pixels as a number. Default none.
+   */
+  gutter?: MaybeRefOrGetter<string | number | null | undefined>
 }
 
 const MARGINS = [
@@ -69,9 +95,63 @@ const FACING: Partial<Record<string, Margin>> = {
   'x-end': 'margin-left',
 }
 const INLINE_MARGINS = new Set<Margin>(['margin-inline-start', 'margin-inline-end', 'margin-left', 'margin-right'])
+const LOGICAL_MARGINS = new Set<Margin>(['margin-block-start', 'margin-block-end', 'margin-inline-start', 'margin-inline-end'])
+/** Physical insets written by the mixed-direction placement, removed otherwise. */
+const INSETS = ['top', 'right', 'bottom', 'left'] as const
+
+/** Inline keywords, mirrored for a containing block whose direction differs. */
+const MIRROR: Readonly<Record<string, string>> = {
+  'inline-start': 'inline-end',
+  'inline-end': 'inline-start',
+  'span-inline-start': 'span-inline-end',
+  'span-inline-end': 'span-inline-start',
+  'x-start': 'x-end',
+  'x-end': 'x-start',
+  'span-x-start': 'span-x-end',
+  'span-x-end': 'span-x-start',
+  start: 'end',
+  end: 'start',
+  'span-start': 'span-end',
+  'span-end': 'span-start',
+}
+const GENERIC = new Set(['start', 'end', 'center', 'span-start', 'span-end', 'span-all'])
+/** Keywords of the block (or y) axis: a generic keyword next to one of them is about the inline axis. */
+const BLOCK_AXIS = /^(?:span-)?(?:block|y)-|^(?:span-)?(?:top|bottom)$/
+
+/** The axis across each side keyword, for the gutter (physical ones read in horizontal writing modes). */
+const CROSS_AXIS: Readonly<Record<string, 'inset-inline' | 'inset-block'>> = {
+  'block-start': 'inset-inline',
+  'block-end': 'inset-inline',
+  top: 'inset-inline',
+  bottom: 'inset-inline',
+  'y-start': 'inset-inline',
+  'y-end': 'inset-inline',
+  'inline-start': 'inset-block',
+  'inline-end': 'inset-block',
+  left: 'inset-block',
+  right: 'inset-block',
+  'x-start': 'inset-block',
+  'x-end': 'inset-block',
+}
+
+/** Block keywords of a simple placement, as the physical inset that puts the box there. */
+const PHYSICAL_BLOCK: Readonly<Record<string, readonly [string, string]>> = {
+  'block-end': ['top', 'anchor(bottom)'],
+  bottom: ['top', 'anchor(bottom)'],
+  'block-start': ['bottom', 'anchor(top)'],
+  top: ['bottom', 'anchor(top)'],
+}
+/** Inline keywords of a simple placement for a left-to-right box: [inset side, anchor edge]. Right to left mirrors both. */
+const PHYSICAL_INLINE: Readonly<Record<string, readonly ['left' | 'right', 'left' | 'right']>> = {
+  'span-inline-end': ['left', 'left'],
+  'span-inline-start': ['right', 'right'],
+  'inline-end': ['left', 'right'],
+  'inline-start': ['right', 'left'],
+}
+const FLIP = { left: 'right', right: 'left' } as const
 
 /** Anchor names this module wrote, per anchor element, shared by every floating element using it. */
-const anchorNames = new WeakMap<Element, { name: string; users: number; before: string; written: string }>()
+const anchorNames = new WeakMap<Element, { name: string; users: number; before: string; written: string; styled: boolean }>()
 let anchorCount = 0
 // explicit: unknown until first probed
 let implicitAnchors: boolean | undefined
@@ -108,6 +188,20 @@ export function useAnchor(
   let fullMeasure = false
   let settling = false
   let stopped = false
+  /** The floating element's direction when it differs from the root's (mixed), else `null`. */
+  const mixed = ref<'ltr' | 'rtl' | null>(null)
+
+  /** Whether the floating element sits in the top layer, whose containing block follows the root. */
+  const topLayered = (box: Element) => box.hasAttribute('popover') || box instanceof HTMLDialogElement
+
+  const checkDirection = () => {
+    const box = toValue(floating)
+    const wanted = toValue(options.direction)
+    if (!wanted || !box?.isConnected || !topLayered(box)) return void (mixed.value = null)
+    const own = wanted === 'auto' ? getComputedStyle(box).direction : wanted
+    const rootDirection = getComputedStyle(document.documentElement).direction
+    mixed.value = own === rootDirection ? null : own === 'rtl' ? 'rtl' : 'ltr'
+  }
 
   const write = (property: string, value: string | null) => {
     if ((written.get(property) ?? null) === value) return
@@ -130,9 +224,11 @@ export function useAnchor(
     const box = toValue(floating)
     const target = toValue(anchor)
     if (!box?.isConnected || !target?.isConnected) return
-    const floatingRect = box.getBoundingClientRect()
+    const drawn = box.getBoundingClientRect()
     // Hidden: nothing to report until it is shown again.
-    if (!floatingRect.width && !floatingRect.height) return
+    if (!drawn.width && !drawn.height) return
+    // The layout box, not the drawn one: an entrance scale would move the origin off the anchor.
+    const floatingRect = untransformed(box, drawn)
     const anchorRect = target.getBoundingClientRect()
     const nextSide = sideOf(floatingRect, anchorRect)
     const nextAlign = alignOf(floatingRect, anchorRect, nextSide, getComputedStyle(box).direction === 'rtl')
@@ -161,16 +257,53 @@ export function useAnchor(
     }
   }
 
+  /**
+   * Firefox keeps the old implicit anchor of a popover hidden and shown again with another source in
+   * the same task; a change of `position-anchor` makes it resolve the new one.
+   */
+  const refresh = () => {
+    const box = toValue(floating)
+    if (!supported || !box?.isConnected || written.get('position-anchor') !== 'auto') return
+    write('position-anchor', 'none')
+    void box.getBoundingClientRect()
+    write('position-anchor', 'auto')
+    schedule(true)
+  }
+
   if (supported) {
+    // Known before the first write, so the first frame already has the mirrored placement.
+    checkDirection()
     watchEffect(() => {
-      const placement = toValue(options.placement)?.trim() || 'block-end'
-      const { facing, fallbacks } = parsePlacement(placement)
+      const authored = toValue(options.placement)?.trim() || 'block-end'
+      const direction = mixed.value
+      const physical = direction && toValue(anchor) ? physicalPlacement(authored, direction) : null
+      const placement = direction ? mirror(authored) : authored
+      // Margins face the anchor in the floating element's own direction: read from the authored keywords.
+      const { facing, fallbacks } = parsePlacement(authored)
       const offset = cssLength(toValue(options.offset))
-      write('position-area', placement)
+      const reset = toValue(options.resetMargin) ?? null
+      const logical = [...facing].every((margin) => LOGICAL_MARGINS.has(margin))
+      write('position-area', physical ? 'none' : placement)
+      for (const inset of INSETS) write(inset, physical?.[inset] ?? null)
       write('position-try-fallbacks', (toValue(options.flip) ?? true) ? fallbacks : 'none')
-      for (const margin of MARGINS) write(margin, offset && facing.has(margin) ? offset : null)
+      for (const margin of MARGINS) {
+        const rest = reset !== null && LOGICAL_MARGINS.has(margin) === logical ? reset : null
+        write(margin, offset && facing.has(margin) ? offset : rest)
+      }
       write('inline-size', toValue(options.matchWidth) ? 'anchor-size(inline)' : null)
+      const gutter = cssLength(toValue(options.gutter))
+      const axis = gutter && !physical ? gutterAxis(authored) : null
+      // `auto`, not a removal, once a gutter was written: a default from mechanics would come back.
+      for (const property of ['inset-inline', 'inset-block'] as const) {
+        write(property, axis === property ? gutter : written.has(property) ? 'auto' : null)
+      }
     })
+
+    // A new placement, offset or flip moves the box without resizing it: measure again.
+    watch(
+      [() => toValue(options.placement), () => toValue(options.offset), () => toValue(options.flip), () => toValue(options.matchWidth), mixed],
+      () => schedule(true),
+    )
 
     watch(
       [
@@ -179,19 +312,34 @@ export function useAnchor(
         () => toValue(options.active) ?? true,
         () => toValue(options.implicit),
       ],
-      ([box, target, active, implicit], _, onCleanup) => {
+      ([box, target, active, implicit], previous, onCleanup) => {
         if (!box || !active) return
+        checkDirection()
         if (!target) return write('position-anchor', 'auto')
         if (!usesImplicitAnchor(box, target, implicit) && hasInlineStyle(target)) {
           write('position-anchor', acquireName(target))
           onCleanup(() => releaseName(target))
         } else {
           write('position-anchor', 'auto')
+          // Shown again with another source while it stays active: re-anchor (Firefox).
+          const [, before, wasActive] = previous ?? []
+          if (wasActive && before && before !== target && box.matches(':popover-open')) refresh()
         }
         const observer = new ResizeObserver(() => schedule(true))
         observer.observe(box)
         observer.observe(target)
         const listeners = new AbortController()
+        // Every opening measures again: a popover closed and reopened in the same task gets one
+        // merged toggle, and its box never resizes. The direction may have changed meanwhile.
+        box.addEventListener(
+          'toggle',
+          (event) => {
+            if ((event as ToggleEvent).newState !== 'open') return
+            checkDirection()
+            schedule(true)
+          },
+          { signal: listeners.signal },
+        )
         window.addEventListener('scroll', () => schedule(false), {
           capture: true,
           passive: true,
@@ -223,8 +371,71 @@ export function useAnchor(
     /** Whether CSS anchor positioning is available. When false, present the element centered or as a sheet. */
     supported,
     /** Measures again on the next frame, for example after the content changed without a resize. */
-    update: () => schedule(true),
+    update: () => {
+      checkDirection()
+      schedule(true)
+    },
+    /** Re-resolves an implicit anchor (a popover shown again with another source; Firefox keeps the old one). */
+    refresh,
   }
+}
+
+/** The placement in the root's direction: its inline keywords swapped, generic ones where they mean the inline axis. */
+export function mirror(placement: string) {
+  const [first = '', second, ...rest] = placement.trim().split(/\s+/)
+  if (rest.length) return placement
+  if (second === undefined) return GENERIC.has(first) ? `${first} ${MIRROR[first] ?? first}` : (MIRROR[first] ?? first)
+  if (GENERIC.has(first) && GENERIC.has(second)) return `${first} ${MIRROR[second] ?? second}`
+  const swap = (word: string, other: string) => (GENERIC.has(word) && !BLOCK_AXIS.test(other) ? word : (MIRROR[word] ?? word))
+  return `${swap(first, second)} ${swap(second, first)}`
+}
+
+/**
+ * A simple placement (a block keyword and an inline keyword) as physical `anchor()` insets in the
+ * floating element's direction, for mixed-direction subtrees: Chromium and WebKit resolve logical
+ * `position-area` keywords against the viewport's direction, and Firefox misplaces the box outright.
+ * The flip fallbacks mirror insets just as they mirror areas. `null` for anything else.
+ */
+function physicalPlacement(placement: string, direction: 'ltr' | 'rtl'): Partial<Record<(typeof INSETS)[number], string>> | null {
+  const [block, inline, ...rest] = placement.trim().toLowerCase().split(/\s+/)
+  const vertical = PHYSICAL_BLOCK[block ?? '']
+  const horizontal = PHYSICAL_INLINE[inline ?? '']
+  if (rest.length || !vertical || !horizontal) return null
+  if (!getComputedStyle(document.documentElement).writingMode.startsWith('horizontal')) return null
+  const rtl = direction === 'rtl'
+  const side = rtl ? FLIP[horizontal[0]] : horizontal[0]
+  const edge = rtl ? FLIP[horizontal[1]] : horizontal[1]
+  return { [vertical[0]]: vertical[1], [side]: `anchor(${edge})` }
+}
+
+/** The cross axis that takes a gutter: one side keyword, centered or spanning across. */
+function gutterAxis(placement: string) {
+  const tokens = placement.trim().toLowerCase().split(/\s+/).map((token) => token.replace(/^self-/, ''))
+  const sides = tokens.filter((token) => token in CROSS_AXIS)
+  const rest = tokens.filter((token) => !(token in CROSS_AXIS))
+  if (sides.length !== 1 || !rest.every((token) => token === 'center' || token === 'span-all')) return null
+  return CROSS_AXIS[sides[0]!] ?? null
+}
+
+/**
+ * The box without its transform, when it is scaled (an entrance from `scale(0.95)`): the size from
+ * the layout box, the position undone around the computed `transform-origin`. Translations are not
+ * undone; entrances translate only in the sheet presentation, which isn't anchored.
+ */
+function untransformed(box: Element, rect: DOMRect) {
+  if (!(box instanceof HTMLElement) || !box.offsetWidth || !box.offsetHeight) return rect
+  const scaleX = rect.width / box.offsetWidth
+  const scaleY = rect.height / box.offsetHeight
+  if (Math.abs(scaleX - 1) < 0.002 && Math.abs(scaleY - 1) < 0.002) return rect
+  const [originX = 0, originY = 0] = getComputedStyle(box)
+    .transformOrigin.split(' ')
+    .map((value) => Number.parseFloat(value) || 0)
+  return new DOMRect(
+    rect.left - originX * (1 - scaleX),
+    rect.top - originY * (1 - scaleY),
+    box.offsetWidth,
+    box.offsetHeight,
+  )
 }
 
 /** Splits `position-area` keywords into the margins that face the anchor and the fallback order. */
@@ -290,9 +501,10 @@ function acquireName(target: Element & ElementCSSInlineStyle) {
   if (!entry) {
     const name = `--anchor-${++anchorCount}`
     const before = target.style.getPropertyValue('anchor-name')
+    const styled = target.hasAttribute('style')
     const existing = getComputedStyle(target).getPropertyValue('anchor-name').trim()
     target.style.setProperty('anchor-name', existing && existing !== 'none' ? `${existing}, ${name}` : name)
-    entry = { name, users: 0, before, written: target.style.getPropertyValue('anchor-name') }
+    entry = { name, users: 0, before, written: target.style.getPropertyValue('anchor-name'), styled }
     anchorNames.set(target, entry)
   }
   entry.users++
@@ -309,15 +521,17 @@ function releaseName(target: Element & ElementCSSInlineStyle) {
   if (current === entry.written) {
     if (entry.before) style.setProperty('anchor-name', entry.before)
     else style.removeProperty('anchor-name')
-    return
+  } else {
+    // Someone else changed it since: only take our name out.
+    const rest = current
+      .split(',')
+      .map((name) => name.trim())
+      .filter((name) => name && name !== entry.name)
+    if (rest.length) style.setProperty('anchor-name', rest.join(', '))
+    else style.removeProperty('anchor-name')
   }
-  // Someone else changed it since: only take our name out.
-  const rest = current
-    .split(',')
-    .map((name) => name.trim())
-    .filter((name) => name && name !== entry.name)
-  if (rest.length) style.setProperty('anchor-name', rest.join(', '))
-  else style.removeProperty('anchor-name')
+  // removeProperty() leaves an empty attribute behind: an author node that had none gets none back.
+  if (!entry.styled && target.getAttribute('style') === '') target.removeAttribute('style')
 }
 
 /** The side of the anchor the box is on. Block-axis sides win for diagonal placements. */

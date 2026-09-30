@@ -2,6 +2,7 @@
 export interface ManifestEntry {
   name: string
   description?: string
+  summary?: string
   type?: { text?: string }
   default?: string
   attribute?: string

@@ -75,6 +75,7 @@ describe('contract', () => {
     ...['primary', 'secondary', 'disabled', 'inverse', 'on-accent', 'link'].map((n) => `--color-text-${n}`),
     ...['subtle', 'default', 'strong', 'focus', 'separator'].map((n) => `--color-border-${n}`),
     ...['accent', 'danger', 'warning', 'success', 'info'].flatMap((role) => ['subtle-bg', 'border', 'solid', 'solid-hover', 'text'].map((n) => `--color-${role}-${n}`)),
+    '--color-danger-border-strong',
     '--font-sans', '--font-mono',
     ...['display', 'title', 'heading', 'body', 'caption', 'control'].map((n) => `--text-${n}`),
     ...['display', 'title', 'heading', 'body', 'caption'].map((n) => `--leading-${n}`),
@@ -187,6 +188,7 @@ describe('contract', () => {
       '--color-border-image': tokens['--color-border-image'],
       '--color-accent-subtle-bg-hover': tokens['--color-accent-subtle-bg-hover'],
       '--color-danger-subtle-bg-active': tokens['--color-danger-subtle-bg-active'],
+      '--color-danger-border-strong': tokens['--color-danger-border-strong'],
     }).toEqual({
       '--duration-hover': '150ms',
       '--duration-spinner': '800ms',
@@ -195,6 +197,7 @@ describe('contract', () => {
       '--color-border-image': 'light-dark(oklch(0 0 0 / 0.1), oklch(1 0 0 / 0.1))',
       '--color-accent-subtle-bg-hover': 'var(--accent-4)',
       '--color-danger-subtle-bg-active': 'var(--red-5)',
+      '--color-danger-border-strong': 'color-mix(in oklab, var(--red-9), var(--red-11) 50%)',
     })
   })
 })
@@ -236,7 +239,30 @@ describe('colors', () => {
     }
     expect(failures).toEqual([])
   })
+
+  test('the invalid edge sits further from every surface than the resting control border', () => {
+    expect(invalidEdgeFailures()).toEqual([])
+  })
 })
+
+/** Surfaces where the invalid edge is weaker than 3:1 or than the resting control border. */
+function invalidEdgeFailures() {
+  const failures = []
+  for (const theme of THEMES) {
+    for (const scheme of SCHEMES) {
+      const element = probe({ theme, scheme })
+      const edge = colorOf(element, '--color-danger-border-strong')
+      const rest = colorOf(element, '--color-border-strong')
+      for (const surface of ['page', 'surface', 'raised', 'sunken']) {
+        const bg = colorOf(element, `--color-bg-${surface}`)
+        const ratio = wcagContrast(edge, bg)
+        const resting = wcagContrast(rest, bg)
+        if (ratio < 3 || ratio <= resting) failures.push(`${theme} ${scheme} ${surface}: ${ratio.toFixed(2)} vs resting ${resting.toFixed(2)}`)
+      }
+    }
+  }
+  return failures
+}
 
 describe('values', () => {
   const byName = new Map(meta.tokens.map((token) => [token.name, token]))
@@ -354,6 +380,8 @@ describe('variants', () => {
     expect(matchMedia('(prefers-contrast: more)').matches).toBe(true)
     expect(before.text - lightness('--color-text-secondary')).toBeGreaterThanOrEqual(0.145)
     expect(before.border - lightness('--color-border-default')).toBeGreaterThanOrEqual(0.145)
+    // The danger solid darkens toward a dark card here; the invalid edge must not.
+    expect(invalidEdgeFailures()).toEqual([])
   })
 
   test('forced colors map system tokens to system colors', async () => {

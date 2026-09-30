@@ -1,0 +1,21 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "dropdown-menu",
+  "type": "registry:pattern",
+  "title": "Dropdown menu",
+  "description": "An actions menu behind a “More actions” button, with icons, shortcuts, a submenu and a destructive action, built from dropdown-menu.",
+  "files": [
+    { "path": "dropdown-menu.html", "target": "dropdown-menu/dropdown-menu.html" },
+    { "path": "dropdown-menu.css", "target": "dropdown-menu/dropdown-menu.css" }
+  ],
+  "dependencies": ["dropdown-menu"],
+  "categories": ["overlays"],
+  "docs": "The button opens the menu with `commandfor` and `command=\"toggle-popover\"`; the element gives it `aria-haspopup` and `aria-expanded`, anchors the menu below it and brings focus back when the menu closes. Arrow keys, Home and End, and typing a label move between items; → opens the \"Move to\" submenu and ← closes it.\n\nListen for `select` on the menu to run an action: `event.detail.item` is the item and `event.detail.value` its `value`. The menu then closes; cancel the event to keep it open. Every level closes after a choice in the submenu too, so listen on the submenu for its own items.\n\nShortcuts go in `aria-keyshortcuts`, and the visual `<kbd>` is hidden from screen readers. Load `webui.dev/hotkeys` to make them work anywhere on the page. Pages that support Firefox and Safari without invoker commands also load `webui.dev/polyfills`.",
+  "meta": {
+    "platform": ["popover", "invoker-commands", "anchor-positioning", "has"],
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/",
+    "wave": "W2",
+    "status": "experimental",
+    "demo": "dropdown-menu.html"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "tooltip",
+  "type": "registry:pattern",
+  "title": "Tooltip",
+  "description": "Hints for a row of icon buttons that open after a short rest, then instantly as the pointer slides along, show each button's keyboard shortcut and explain an unavailable action, built from hint-popover and interestfor.",
+  "files": [
+    { "path": "tooltip.html", "target": "tooltip/tooltip.html" },
+    { "path": "tooltip.css", "target": "tooltip/tooltip.css" }
+  ],
+  "dependencies": ["hint-popover"],
+  "categories": ["overlays"],
+  "docs": "Each button points at its hint with `interestfor`. The hint opens after the pointer rests for 500 ms, at once on keyboard focus, and on a long press on touch screens; once one hint has been open, the next ones open without delay or motion. The shortcut in each hint comes from the button's `aria-keyshortcuts`, formatted for the platform (⌘ on Apple devices, Ctrl elsewhere).\n\nGive icon buttons an `aria-label`. A hint that only repeats it isn't read twice. Use `aria-disabled=\"true\"`, not `disabled`, when a hint explains why an action is unavailable: disabled buttons can't be focused or hovered, so they get no hint. Hints hold text only; put links and buttons in a hover card instead.\n\nLoad `webui.dev/polyfills` so Firefox and Safari get the long press.",
+  "meta": {
+    "platform": ["interest-invokers", "popover-hint", "popover", "anchor-positioning", "starting-style"],
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/",
+    "wave": "W1",
+    "status": "experimental",
+    "demo": "tooltip.html"
+  }
+}

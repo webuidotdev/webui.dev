@@ -21,6 +21,9 @@ playwright-report/
 __screenshots__/**/actual/
 .vitest/
 .vitest-attachments/
+# ad-hoc visual QA screenshots (`screenshot()` from tooling/test/screenshots.ts); references
+# for visual regression stay in __screenshots__/ and are committed
+tooling/visual/qa/
 
 # generated
 apps/website/public/ui/

@@ -1,0 +1,405 @@
+/*
+  The default look of <sheet-view>: a material panel that rises from an edge, a grabber handle,
+  a scrim bound to the sheet's travel, and the pushed-back look of a sheet covered by another.
+  Variants: side="top|start|end" drawers, data-variant="floating" on the panel.
+*/
+@layer ui.skins {
+  /* ------------------------------------------------------------ component tokens
+     Each reads an empty override hook, e.g. :root { --sheet-radius-override: 0 }. */
+  :where(sheet-view) {
+    --sheet-radius: var(--sheet-radius-override, var(--radius-3xl));
+    --sheet-padding: var(--sheet-padding-override, var(--space-fluid-2));
+    /* What stays of the page above the largest detent: the status bar area, at least 40px. */
+    --sheet-gap: var(--sheet-gap-override, max(var(--space-7), env(safe-area-inset-top, 0px) + var(--space-3)));
+    --sheet-max-width: var(--sheet-max-width-override, 40rem);
+    /* Bottom and top sheets: the panel's height, how far it rests from its edge, and the radius
+       of the corners on that edge (square when the panel spans a phone's width). */
+    --sheet-size: var(--sheet-size-override, calc(100cqb - var(--sheet-gap)));
+    --sheet-inset: var(--sheet-inset-override, 0px);
+    --sheet-edge-radius: var(--sheet-edge-radius-override, var(--radius-conditional));
+    --sheet-drawer-width: var(--sheet-drawer-width-override, min(22rem, 100cqi - var(--space-8)));
+    --sheet-handle-width: var(--sheet-handle-width-override, 2.25rem);
+    --sheet-handle-height: var(--sheet-handle-height-override, 0.3125rem);
+    --sheet-floating-margin: var(--sheet-floating-margin-override, var(--space-2));
+    --sheet-floating-radius: var(--sheet-floating-radius-override, var(--radius-4xl));
+    --sheet-covered-scale: var(--sheet-covered-scale-override, 0.94);
+    --sheet-covered-dim: var(--sheet-covered-dim-override, 0.86);
+  }
+
+  /* The sheet's travel is a timeline the whole page can bind to (a page that recedes, for
+     instance). A sheet that is open publishes it; the sheet-stack pattern sends the page back with it. */
+  :where(body) {
+    timeline-scope: --sheet;
+  }
+
+  /* ------------------------------------------------------------ container
+     The element's document mechanics make the container a transparent full-viewport layer.
+     The classless dialog focus ring would outline the whole viewport: the panel is the surface. */
+  :where(dialog, [popover]):has(> sheet-view):focus-visible {
+    outline: none;
+  }
+
+  /* ------------------------------------------------------------ backdrop
+     The scrim follows the sheet: transparent when closed, full at the largest detent, frame by
+     frame through the --sheet scroll timeline (Firefox scrubs the same keyframes from script). */
+  :where(sheet-view)::part(backdrop) {
+    background-color: var(--color-bg-overlay);
+    opacity: 0;
+    animation: sheet-view-backdrop linear both;
+    animation-timeline: --sheet;
+  }
+
+  /* Top sheets and start drawers are closed at the end of their scroll range. */
+  :where(sheet-view:is(:state(side-top), :state(side-start)))::part(backdrop) {
+    animation-direction: reverse;
+  }
+
+  /* Non-modal sheets (a persistent panel over a map) leave the page as it is. */
+  :where(:is([popover="manual" i], dialog:not(:modal)) > sheet-view)::part(backdrop) {
+    display: none;
+  }
+
+  /* ------------------------------------------------------------ panel
+     Your element: the sheet's surface. Size it with container units, the host is a size
+     container: 100cqb is the viewport height above the keyboard, 100cqi its width. */
+  :where(sheet-view) > :where(*) {
+    justify-self: center;
+    inline-size: min(100%, var(--sheet-max-width));
+    block-size: var(--sheet-size);
+    margin-block-end: var(--sheet-inset);
+    padding-block: var(--sheet-padding) calc(var(--sheet-padding) + env(safe-area-inset-bottom, 0px));
+    padding-inline: max(var(--sheet-padding), env(safe-area-inset-left, 0px)) max(var(--sheet-padding), env(safe-area-inset-right, 0px));
+    /* Transparent, so forced colors draw the edge the shadow draws otherwise. */
+    border: 1px solid transparent;
+    border-radius: var(--sheet-radius) var(--sheet-radius) var(--sheet-edge-radius) var(--sheet-edge-radius);
+    background-color: var(--material-overlay);
+    backdrop-filter: blur(var(--material-blur)) saturate(var(--material-saturate));
+    box-shadow: var(--material-edge), var(--shadow-border), var(--shadow-3);
+    color: var(--color-text-primary);
+    transform-origin: 50% 0;
+  }
+
+  /* detents="content": as tall as the content, never taller than the largest detent. */
+  :where(sheet-view[detents~="content" i]) > :where(*) {
+    block-size: auto;
+    max-block-size: var(--sheet-size);
+  }
+
+  /* Top: hangs from the top edge, clear of the status bar. */
+  :where(sheet-view:state(side-top)) > :where(*) {
+    margin-block: var(--sheet-inset) 0;
+    padding-block: calc(var(--sheet-padding) + env(safe-area-inset-top, 0px)) var(--sheet-padding);
+    border-radius: var(--sheet-edge-radius) var(--sheet-edge-radius) var(--sheet-radius) var(--sheet-radius);
+    transform-origin: 50% 100%;
+  }
+
+  /* Drawers: full height, from the inline start or end, rounded on their inner edge. */
+  :where(sheet-view:is(:state(side-start), :state(side-end))) > :where(*) {
+    justify-self: stretch;
+    inline-size: var(--sheet-drawer-width);
+    block-size: auto;
+    max-block-size: none;
+    padding-block: calc(var(--sheet-padding) + env(safe-area-inset-top, 0px)) calc(var(--sheet-padding) + env(safe-area-inset-bottom, 0px));
+    padding-inline: var(--sheet-padding);
+    border-radius: 0;
+    transform-origin: 50% 50%;
+  }
+
+  :where(sheet-view:state(side-start)) > :where(*) {
+    padding-inline-start: max(var(--sheet-padding), env(safe-area-inset-left, 0px));
+    border-start-end-radius: var(--sheet-radius);
+    border-end-end-radius: var(--sheet-radius);
+  }
+
+  :where(sheet-view:state(side-end)) > :where(*) {
+    padding-inline-end: max(var(--sheet-padding), env(safe-area-inset-right, 0px));
+    border-start-start-radius: var(--sheet-radius);
+    border-end-start-radius: var(--sheet-radius);
+  }
+
+  /* data-variant="floating": detached from the edges and rounded all round. */
+  :where(sheet-view) > :where([data-variant="floating"]) {
+    inline-size: min(100% - 2 * var(--sheet-floating-margin), var(--sheet-max-width));
+    block-size: calc(100cqb - var(--sheet-gap) - var(--sheet-floating-margin) - env(safe-area-inset-bottom, 0px));
+    margin-block-end: calc(var(--sheet-floating-margin) + env(safe-area-inset-bottom, 0px));
+    padding-block-end: var(--sheet-padding);
+    border-radius: var(--sheet-floating-radius);
+    box-shadow: var(--material-edge), var(--shadow-border), var(--shadow-4);
+  }
+
+  :where(sheet-view[detents~="content" i]) > :where([data-variant="floating"]) {
+    block-size: auto;
+    max-block-size: calc(100cqb - var(--sheet-gap) - var(--sheet-floating-margin) - env(safe-area-inset-bottom, 0px));
+  }
+
+  :where(sheet-view:state(side-top)) > :where([data-variant="floating"]) {
+    margin-block: calc(var(--sheet-floating-margin) + env(safe-area-inset-top, 0px)) 0;
+    padding-block-start: var(--sheet-padding);
+  }
+
+  :where(sheet-view:is(:state(side-start), :state(side-end))) > :where([data-variant="floating"]) {
+    inline-size: var(--sheet-drawer-width);
+    margin: max(var(--sheet-floating-margin), env(safe-area-inset-top, 0px)) var(--sheet-floating-margin) max(var(--sheet-floating-margin), env(safe-area-inset-bottom, 0px));
+    padding-block: var(--sheet-padding);
+    border-radius: var(--sheet-floating-radius);
+  }
+
+  /* ------------------------------------------------------------ handle
+     A grabber: a 36×5 pill on the edge the sheet is pulled from, out of the content's flow.
+     It steps through the detents on click and with the arrow keys. Its hit area is 44px; the
+     visible pill stays small. A panel with a grabber keeps its top padding clear of it. */
+  :where(sheet-view) > :where(*) {
+    position: relative;
+  }
+
+  :where(sheet-view) :where([data-part="handle"]) {
+    position: absolute;
+    inset-block-start: var(--space-2);
+    inset-inline: 0;
+    display: block;
+    inline-size: var(--sheet-handle-width);
+    block-size: var(--sheet-handle-height);
+    min-block-size: 0;
+    margin: 0 auto;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-full);
+    /* The pill is the only sign of this control: the 3:1 boundary color (WCAG 1.4.11). */
+    background-color: var(--color-border-strong);
+    box-shadow: none;
+    cursor: grab;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :where(sheet-view) :where([data-part="handle"])::after {
+    content: "";
+    position: absolute;
+    inset-block: calc((var(--sheet-handle-height) - var(--target-touch)) / 2);
+    inset-inline: calc(-1 * var(--space-6));
+  }
+
+  :where(sheet-view:state(side-bottom)) > :where(:has(> [data-part="handle"])) {
+    padding-block-start: max(var(--sheet-padding), var(--space-2) + var(--sheet-handle-height) + var(--space-4));
+  }
+
+  /* Top sheets carry it on their lower edge, drawers on their inner edge (upright there). */
+  :where(sheet-view:state(side-top)) :where([data-part="handle"]) {
+    inset-block: auto var(--space-2);
+  }
+
+  :where(sheet-view:state(side-top)) > :where(:has(> [data-part="handle"])) {
+    padding-block-end: calc(var(--sheet-padding) + var(--space-3));
+  }
+
+  :where(sheet-view:is(:state(side-start), :state(side-end))) :where([data-part="handle"]) {
+    inset-block: 0;
+    inline-size: var(--sheet-handle-height);
+    block-size: var(--sheet-handle-width);
+    margin: auto 0;
+  }
+
+  :where(sheet-view:state(side-start)) :where([data-part="handle"]) {
+    inset-inline: auto var(--space-2);
+  }
+
+  :where(sheet-view:state(side-end)) :where([data-part="handle"]) {
+    inset-inline: var(--space-2) auto;
+  }
+
+  :where(sheet-view:is(:state(side-start), :state(side-end))) :where([data-part="handle"])::after {
+    inset-block: calc(-1 * var(--space-6));
+    inset-inline: calc((var(--sheet-handle-height) - var(--target-touch)) / 2);
+  }
+
+  @media (hover: hover) {
+    :where(sheet-view) :where([data-part="handle"]:hover) {
+      background-color: var(--color-text-secondary);
+    }
+  }
+
+  :where(sheet-view) :where([data-part="handle"]:active),
+  :where(sheet-view:state(dragging)) :where([data-part="handle"]) {
+    background-color: var(--color-text-secondary);
+    cursor: grabbing;
+  }
+
+  :where(sheet-view:state(dragging)) > :where(*) {
+    cursor: grabbing;
+  }
+
+  /* ------------------------------------------------------------ covered
+     A sheet with another one open above it steps back: smaller, lifted, dimmer, following the
+     upper sheet's travel through its --sheet timeline (the panel scopes it from below). Where
+     that timeline is missing or ambiguous (three deep), the same values apply as a transition. */
+  :where(sheet-view:state(covered)) > :where(*) {
+    filter: brightness(var(--sheet-covered-dim));
+    timeline-scope: --sheet;
+    animation: sheet-view-dim linear both;
+    animation-timeline: --sheet;
+    transition: filter var(--duration-sheet) var(--ease-drawer);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(sheet-view) > :where(*) {
+      transition:
+        scale calc(var(--duration-sheet) * var(--duration-exit-factor)) var(--ease-drawer),
+        translate calc(var(--duration-sheet) * var(--duration-exit-factor)) var(--ease-drawer),
+        filter calc(var(--duration-sheet) * var(--duration-exit-factor)) var(--ease-drawer);
+    }
+
+    :where(sheet-view:state(covered)) > :where(*) {
+      scale: var(--sheet-covered-scale);
+      translate: 0 calc(-1 * var(--space-3));
+      animation-name: sheet-view-covered;
+      transition-duration: var(--duration-sheet);
+    }
+
+    :where(sheet-view:state(covered):state(side-top)) > :where(*) {
+      translate: 0 var(--space-3);
+      animation-name: sheet-view-covered-top;
+    }
+
+    :where(sheet-view:state(covered):is(:state(side-start), :state(side-end))) > :where(*) {
+      translate: none;
+      animation-name: sheet-view-covered-drawer;
+    }
+  }
+
+  /* Reduced motion: the sheet jumps to its detents, so it crossfades in and out instead of
+     popping (the element waits for this fade before it closes the container). */
+  @media (prefers-reduced-motion: reduce) {
+    :where(sheet-view:state(open)) {
+      transition: opacity var(--duration-modal) var(--ease-out);
+
+      @starting-style {
+        opacity: 0;
+      }
+    }
+
+    :where(sheet-view:state(open):state(ending)) {
+      opacity: 0;
+      transition-duration: calc(var(--duration-modal) * var(--duration-exit-factor));
+    }
+  }
+
+  /* Jumps (opening at load, reduced motion, a new viewport size) never animate. */
+  :where(sheet-view:state(instant)) > :where(*) {
+    transition-duration: 0ms;
+  }
+
+  /* ------------------------------------------------------------ view transition
+     morph: the invoker grows into the panel on the sheet's curve. */
+  @media (prefers-reduced-motion: no-preference) {
+    :where(:root:active-view-transition-type(sheet-view))::view-transition-group(*) {
+      animation-duration: var(--duration-sheet);
+      animation-timing-function: var(--ease-drawer);
+    }
+  }
+
+  /* ------------------------------------------------------------ before definition
+     The container is a native dialog until the element loads: shape it like the sheet it
+     becomes, attached to the bottom edge. */
+  :where(dialog, [popover]):has(> sheet-view:not(:defined)) {
+    inline-size: min(100%, var(--sheet-max-width-override, 40rem));
+    max-inline-size: 100%;
+    max-block-size: calc(100% - var(--space-7));
+    margin-block: auto 0;
+    margin-inline: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    scale: none;
+    translate: none;
+  }
+
+  :where(sheet-view:not(:defined)) {
+    display: block;
+  }
+
+  :where(sheet-view:not(:defined)) > :where(*) {
+    block-size: auto;
+    max-block-size: calc(100svh - var(--space-7));
+    overflow: auto;
+  }
+
+  /* ------------------------------------------------------------ forced colors
+     The shadow and the material go: a real border draws the edge. The grabber is a fill, which
+     forced colors would erase, so it paints in ButtonText. */
+  @media (forced-colors: active) {
+    :where(sheet-view) > :where(*) {
+      border-color: CanvasText;
+    }
+
+    :where(sheet-view) :where([data-part="handle"]) {
+      background-color: ButtonText;
+      forced-color-adjust: none;
+    }
+
+    :where(sheet-view:state(covered)) > :where(*) {
+      filter: none;
+    }
+  }
+}
+
+@keyframes sheet-view-backdrop {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sheet-view-dim {
+  from {
+    filter: none;
+  }
+
+  to {
+    filter: brightness(var(--sheet-covered-dim));
+  }
+}
+
+@keyframes sheet-view-covered {
+  from {
+    scale: 1;
+    translate: 0 0;
+    filter: none;
+  }
+
+  to {
+    scale: var(--sheet-covered-scale);
+    translate: 0 calc(-1 * var(--space-3));
+    filter: brightness(var(--sheet-covered-dim));
+  }
+}
+
+@keyframes sheet-view-covered-top {
+  from {
+    scale: 1;
+    translate: 0 0;
+    filter: none;
+  }
+
+  to {
+    scale: var(--sheet-covered-scale);
+    translate: 0 var(--space-3);
+    filter: brightness(var(--sheet-covered-dim));
+  }
+}
+
+@keyframes sheet-view-covered-drawer {
+  from {
+    scale: 1;
+    filter: none;
+  }
+
+  to {
+    scale: var(--sheet-covered-scale);
+    filter: brightness(var(--sheet-covered-dim));
+  }
+}

@@ -385,7 +385,7 @@
     margin-block-start: var(--flow-space);
   }
 
-  :where(p, ul, ol, dl, blockquote, pre, figure, table, address, hr, details) + :where(h1, h2) {
+  :where(p, ul, ol, dl, blockquote, pre, figure, table, address, hr, details) + :where(h1, h2, hgroup) {
     margin-block-start: var(--space-7);
   }
 
@@ -393,7 +393,7 @@
     margin-block-start: var(--space-6);
   }
 
-  :where(h1, h2, h3, h4, h5, h6) + :where(p, ul, ol, dl, blockquote, pre, figure, table, address, h2, h3, h4, h5, h6) {
+  :where(h1, h2, h3, h4, h5, h6, hgroup) + :where(p, ul, ol, dl, blockquote, pre, figure, table, address, h2, h3, h4, h5, h6) {
     margin-block-start: var(--space-3);
   }
 
@@ -404,6 +404,20 @@
 
   :where(dd) + :where(dt) {
     margin-block-start: var(--space-3);
+  }
+
+  /* A heading group is one block: its heading and subtitle sit together, so the flow space
+     between them (and any margin a child brings) is reset. The group spaces like a heading. */
+  :where(hgroup) > :where(*) {
+    margin-block: 0;
+  }
+
+  :where(hgroup) > :where(* + *) {
+    margin-block-start: var(--space-1);
+  }
+
+  :where(hgroup) > :where(p) {
+    color: var(--color-text-secondary);
   }
 
   /* ---------------------------------------------------------------- links */
@@ -578,12 +592,14 @@
       border-color: var(--focus-ring-color);
     }
 
+    /* The invalid edge has its own token: the danger solid is a fill, tuned for white text, and
+       darkens toward a dark card under prefers-contrast: more, below the resting border. */
     &:where(:user-invalid, [aria-invalid="true"]) {
-      border-color: var(--color-danger-solid);
+      border-color: var(--color-danger-border-strong);
     }
 
     &:where(:user-invalid, [aria-invalid="true"]):where(:focus-visible) {
-      outline-color: var(--color-danger-solid);
+      outline-color: var(--color-danger-border-strong);
     }
 
     &:where(:read-only:not(select, :disabled)) {
@@ -768,12 +784,27 @@
         padding: var(--space-2) var(--space-3);
         border-radius: calc(var(--radius-xl) - var(--space-1));
         font-size: var(--text-control);
+      }
+
+      /* The option highlight is the base's only opinion about option states: one fill (the
+         pointer's row, the keyboard's row), its fade and an inset ring, in these three rules.
+         A skin that draws its own highlight replaces all of it from its rest rule on the
+         option: `background-color: transparent; transition: none` (or its own), and its own
+         `outline-offset`. Skins are a later layer, so that rule wins whatever the base's
+         state selectors; the base can't tell which selects a skin wraps. */
+      :where(select:not([multiple], [size])) :where(option) {
         transition: background-color var(--duration-hover) ease;
       }
 
-      :where(select:not([multiple], [size])) :where(option:is(:hover, :focus-visible)) {
+      :where(select:not([multiple], [size])) :where(option:focus-visible) {
         background-color: var(--color-bg-hover);
         outline-offset: calc(var(--focus-ring-width) * -1);
+      }
+
+      @media (hover: hover) {
+        :where(select:not([multiple], [size])) :where(option:hover) {
+          background-color: var(--color-bg-hover);
+        }
       }
 
       :where(select:not([multiple], [size])) :where(option:checked) {
@@ -907,7 +938,7 @@
   }
 
   :where(input:is([type="checkbox"], [type="radio"])):where(:user-invalid, [aria-invalid="true"]) {
-    border-color: var(--color-danger-solid);
+    border-color: var(--color-danger-border-strong);
   }
 
   :where(input:is([type="checkbox"], [type="radio"])):where(:disabled) {
@@ -1149,6 +1180,20 @@
 
   :where(label):has(> :is([type="checkbox"], [type="radio"])) > :where([type="checkbox"], [type="radio"]) {
     margin-block-start: calc((1lh - var(--choice-size)) / 2);
+  }
+
+  /* Choice rows in a group are targets: each is at least 24px tall (44px on coarse pointers),
+     the extra height split around the first line, so rows stacked edge to edge never leave a
+     gap or an overlap between their targets. The form-field skin uses the same sizes. */
+  :where(fieldset) :where(label):has(> :is([type="checkbox"], [type="radio"])) {
+    --choice-row: var(--target-min);
+    padding-block: max(0px, (var(--choice-row) - 1lh) / 2);
+  }
+
+  @media (pointer: coarse) {
+    :where(fieldset) :where(label):has(> :is([type="checkbox"], [type="radio"])) {
+      --choice-row: var(--target-touch);
+    }
   }
 
   :where(label):has(> :disabled) {

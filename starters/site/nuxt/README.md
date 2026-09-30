@@ -21,7 +21,7 @@ npm run build      # server build in .output/
 
 | File | What it does |
 | --- | --- |
-| `nuxt.config.ts` | The boilerplate head in `app.head`, the `webui.dev/nuxt` module and the security headers module. |
+| `nuxt.config.ts` | The boilerplate head in `app.head`, the `webui.dev/nuxt` module (the CSS, the element autoloader and the polyfills) and the security headers module. |
 | `app/pages/` | Pages; each sets its title, description, canonical and Open Graph tags. |
 | `app/layouts/default.vue` | The shell: skip link, header, navigation, footer. |
 | `app/error.vue` | The 404 page (and other errors), in the same shell. |

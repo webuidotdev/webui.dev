@@ -1,0 +1,75 @@
+<div class="sheet-stack-page">
+  <header class="sheet-stack-bar">
+    <strong>Today</strong>
+    <button type="button" class="sheet-stack-account" aria-label="Account settings" commandfor="settings" command="show-modal">
+      <span class="avatar" data-size="lg" aria-hidden="true">MN</span>
+    </button>
+  </header>
+  <section class="sheet-stack-cards" aria-label="Summary">
+    <article><h2>Steps</h2><p><data value="8412">8,412</data> of 10,000</p></article>
+    <article><h2>Sleep</h2><p>7 h 20 min</p></article>
+    <article><h2>Water</h2><p>5 of 8 glasses</p></article>
+  </section>
+</div>
+
+<dialog id="settings" class="sheet-stack" closedby="any" aria-labelledby="settings-title" autofocus>
+  <sheet-view detents="large">
+    <article class="sheet-stack-panel">
+      <header class="sheet-stack-header">
+        <h2 id="settings-title">Settings</h2>
+        <button type="button" commandfor="settings" command="close" data-variant="ghost">Done</button>
+      </header>
+
+      <button type="button" class="sheet-stack-profile" commandfor="profile" command="show-modal">
+        <span class="avatar" data-size="xl" aria-hidden="true">MN</span>
+        <span><strong>Mira Novak</strong><small>Name, photo and bio</small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+
+      <ul class="sheet-stack-list" role="list">
+        <li><label class="switch-row">Daily reminders <input type="checkbox" role="switch" checked></label></li>
+        <li><label class="switch-row">Weekly summary email <input type="checkbox" role="switch"></label></li>
+        <li><label class="switch-row">Share progress with my coach <input type="checkbox" role="switch" checked></label></li>
+      </ul>
+
+      <dialog id="profile" class="sheet-stack" closedby="any" aria-labelledby="profile-title">
+        <sheet-view detents="large">
+          <form class="sheet-stack-panel" method="dialog">
+            <header class="sheet-stack-header">
+              <button type="submit" value="cancel" formnovalidate data-variant="ghost">Cancel</button>
+              <h2 id="profile-title">Profile</h2>
+              <button type="submit" value="save" data-variant="solid">Save</button>
+            </header>
+
+            <div class="sheet-stack-photo">
+              <span class="avatar" aria-hidden="true">MN</span>
+              <button type="button" data-variant="ghost" data-size="sm" commandfor="photo" command="show-modal">Change photo</button>
+            </div>
+
+            <div class="field">
+              <label for="profile-name">Name</label>
+              <input id="profile-name" name="name" value="Mira Novak" required autocomplete="name">
+              <small data-part="error">Enter the name people see.</small>
+            </div>
+            <div class="field">
+              <label for="profile-bio">Bio</label>
+              <textarea id="profile-bio" name="bio" rows="3">Runs before sunrise, naps after lunch.</textarea>
+            </div>
+
+            <dialog id="photo" class="sheet-stack" closedby="any" aria-labelledby="photo-title">
+              <sheet-view detents="content">
+                <div class="sheet-stack-panel sheet-stack-choices" data-variant="floating">
+                  <h2 id="photo-title">Change photo</h2>
+                  <button type="button" commandfor="photo" command="close">Take photo</button>
+                  <button type="button" commandfor="photo" command="close">Choose from library</button>
+                  <button type="button" commandfor="photo" command="close" data-tone="danger">Remove photo</button>
+                  <button type="button" commandfor="photo" command="close" value="cancel">Cancel</button>
+                </div>
+              </sheet-view>
+            </dialog>
+          </form>
+        </sheet-view>
+      </dialog>
+    </article>
+  </sheet-view>
+</dialog>

@@ -1,0 +1,97 @@
+/*
+  Shadow-root mechanics only: display and positioning modes, overflow, the anchor, UA chrome
+  resets. No colors, shadows, fonts, radii or spacing: the look lives in
+  packages/css/src/skins/select-picker.css (::part() rules). Outer styles beat these rules, except
+  the few `!important` ones below that keep the two paths from showing at once.
+*/
+:host {
+  display: inline-block;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/*
+  The fallback picker exists only on the fallback path, and a closed listbox never renders in
+  flow. `!important` from the shadow tree wins over any ::part() display an author sets.
+*/
+:host(:not(:state(fallback))) :is([part~="trigger"], [part~="listbox"]),
+[part~="listbox"]:not(:popover-open) {
+  display: none !important;
+}
+
+/*
+  Fallback path: the native select stays in light DOM as the form control (value, validation,
+  reset, :user-invalid), visually hidden rather than display: none, so the browser can still
+  focus it for a validation message and it keeps its form data. It sits over the trigger.
+*/
+:host(:state(fallback)) {
+  position: relative;
+}
+
+:host(:state(fallback)) ::slotted(select) {
+  position: absolute !important;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%) !important;
+  white-space: nowrap;
+  pointer-events: none !important;
+}
+
+/* The selected option's text, for screen readers: the combobox's value. */
+[data-value-text] {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The anchor, and the UA button font the skin would otherwise fight: the trigger inherits it. */
+[part~="trigger"] {
+  anchor-name: --trigger;
+  position: relative;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
+[part~="listbox"] {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/*
+  Anchored to the trigger like the native picker: on the `placement` side while the list fits
+  there, else flipped, else shrunk to fit on the side with more room (the element orders the
+  last two when it opens). The shrink leaves 0.5rem on each side for the skin's offset.
+  Without anchor positioning the popover keeps the UA's centered presentation.
+*/
+@position-try --shrink {
+  max-block-size: calc(100% - 1rem);
+}
+
+@supports (anchor-name: --a) {
+  [part~="listbox"] {
+    position-anchor: --trigger;
+    position-area: self-block-end span-self-inline-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --shrink, --shrink flip-block;
+    inset: auto;
+    min-inline-size: anchor-size(inline);
+    margin: 0;
+    border: 0;
+    padding: 0;
+    background: none;
+    color: inherit;
+  }
+}

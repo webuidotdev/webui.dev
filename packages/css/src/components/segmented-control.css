@@ -10,12 +10,17 @@
   by a raised thumb that slides between segments with anchor positioning (250ms,
   --duration-tab); it jumps when the change comes from the keyboard or under reduced motion.
   Without anchor positioning the checked segment draws the thumb itself.
+  The thumb is lighter than its track in both schemes: white on the grey track in light mode,
+  and in dark mode one more translucent fill stacked on the track (the surface token is darker
+  than a translucent track there, so a surface thumb would read as a hole). Each segment's hit
+  area reaches the 40px target (44px on coarse pointers) through a non-overlapping ::after.
 */
 @layer ui.components {
   :where(.segmented-control) {
     --segmented-height: var(--segmented-height-override, var(--control-height-md));
     --segmented-padding: var(--segmented-padding-override, 0.1875rem);
     --segmented-radius: var(--segmented-radius-override, var(--radius-lg));
+    --segmented-thumb: var(--segmented-thumb-override, light-dark(var(--color-bg-surface), var(--color-bg-active)));
     position: relative;
     display: inline-grid;
     grid-auto-flow: column;
@@ -61,6 +66,17 @@
       transition: color var(--duration-hover) ease, background-color var(--duration-hover) ease;
     }
 
+    /* The hit area: at least the target size tall, centered on the segment, never wider than
+       it (segments sit edge to edge). A press on it activates the label, so the radio. */
+    & > :where(label)::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      inset-block-start: 50%;
+      block-size: max(100%, var(--control-height-md));
+      translate: 0 -50%;
+    }
+
     /* The radio covers its segment, invisible: clicks, labels and forms stay native. */
     & > :where(label) > :where(input[type="radio"]) {
       position: absolute;
@@ -78,7 +94,7 @@
     & > :where(label:has(:checked)) {
       color: var(--color-text-primary);
       anchor-name: --segment;
-      background-color: var(--color-bg-surface);
+      background-color: var(--segmented-thumb);
       box-shadow: var(--shadow-border);
     }
 
@@ -124,7 +140,7 @@
       bottom: anchor(bottom);
       left: anchor(left);
       border-radius: calc(var(--segmented-radius) - var(--segmented-padding));
-      background-color: var(--color-bg-surface);
+      background-color: var(--segmented-thumb);
       box-shadow: var(--shadow-border), var(--shadow-1);
     }
 

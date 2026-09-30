@@ -1,7 +1,8 @@
 // Platform features for ::tiers. The source is tooling/generated/features.json (`pnpm features`,
-// a digest of web-features with our polyfill tier and MDN links); without it, the web-features
-// package itself. Our tier and the fallback note come from shared/tiers.ts.
-import { platformNotes, tierOf, type BaselineTier, type Tier } from '#shared/tiers'
+// a digest of web-features with our polyfill tier, MDN links and reviewed overrides); without it,
+// the web-features package itself. Our tier, the fallback note (generic, or for the element or
+// pattern whose page lists it) and the grouping come from shared/tiers.ts.
+import { groupFeatureIds, noteFor, tierOf, type BaselineTier, type Tier } from '#shared/tiers'
 
 interface GeneratedFeature {
   id: string
@@ -16,6 +17,8 @@ interface GeneratedFeature {
   mdn: string[]
   links?: { webstatus?: string; explorer?: string }
   discouraged?: { reason?: string; alternatives?: string[] }
+  /** A reviewed correction of web-features (tooling/scripts/features.mjs), with version details. */
+  override?: { reason?: string; note?: string; checked?: string }
 }
 
 interface WebFeature {
@@ -47,6 +50,10 @@ export interface PlatformFeature {
   mdn?: string
   spec?: string
   webstatus: string
+  /** Version details behind a reviewed override of web-features. */
+  detail?: string
+  /** Features of the same group, shown inside this one's row. */
+  related?: PlatformFeature[]
 }
 
 const polyfills: Record<string, string> = {
@@ -77,7 +84,11 @@ function fromWebFeatures(id: string, all: Record<string, WebFeature>): Generated
   }
 }
 
-export async function describeFeatures(ids: string[]): Promise<{ source: 'generated' | 'web-features'; features: PlatformFeature[] }> {
+/**
+ * The features behind `ids`, one row per feature or feature group. `context` is the element tag
+ * or pattern id whose page lists them, for its own fallback notes.
+ */
+export async function describeFeatures(ids: string[], context?: string): Promise<{ source: 'generated' | 'web-features'; features: PlatformFeature[] }> {
   const generated = await readCachedJsonAsset<Record<string, GeneratedFeature>>('generated', 'features.json')
   let lookup: (id: string) => GeneratedFeature | undefined
   let source: 'generated' | 'web-features' = 'generated'
@@ -89,9 +100,9 @@ export async function describeFeatures(ids: string[]): Promise<{ source: 'genera
     lookup = (id) => fromWebFeatures(id, data.features)
   }
 
-  const features = ids.map((id): PlatformFeature => {
+  const describe = (id: string): PlatformFeature => {
     const feature = lookup(id)
-    const note = platformNotes[id]?.note
+    const note = noteFor(id, context)
     if (!feature) {
       return {
         id,
@@ -121,7 +132,12 @@ export async function describeFeatures(ids: string[]): Promise<{ source: 'genera
       ...(feature.mdn[0] ? { mdn: feature.mdn[0] } : {}),
       ...(feature.spec[0] ? { spec: feature.spec[0] } : {}),
       webstatus: feature.links?.webstatus ?? `https://webstatus.dev/features/${id}`,
+      ...(feature.override?.note ? { detail: feature.override.note } : {}),
     }
-  })
+  }
+  const features = groupFeatureIds(ids).map(({ id, related }) => ({
+    ...describe(id),
+    ...(related.length ? { related: related.map(describe) } : {}),
+  }))
   return { source, features }
 }

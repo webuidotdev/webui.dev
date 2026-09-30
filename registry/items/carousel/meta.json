@@ -1,0 +1,21 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "carousel",
+  "type": "registry:pattern",
+  "title": "Carousel",
+  "description": "A hero of full-width slides that rotates on its own, with a pause button, arrows over the slides and markers that fill over each interval, built on scroll-carousel with native scroll snap and invoker commands.",
+  "files": [
+    { "path": "carousel.html", "target": "carousel/carousel.html" },
+    { "path": "carousel.css", "target": "carousel/carousel.css" }
+  ],
+  "dependencies": ["scroll-carousel"],
+  "categories": ["scroll", "media"],
+  "docs": "The slides are a native scroll-snap row, so touch swipes, trackpads and snapping work without script. Every control is a plain button with `commandfor` and a command: `--toggle-autoplay` (first in the page, before the slides), `--prev`, `--next`, and `--go` with `data-index` for the markers. The carousel keeps their `aria-pressed`, `aria-disabled` and `aria-current` in sync.\n\nAutoplay pauses while the pointer is over the slides or the arrows, while the page is hidden and while the carousel is off screen. Keyboard focus inside stops it until the pause button starts it again, and under reduced motion it starts stopped. Keep `--carousel-autoplay` equal to the `autoplay` attribute so the markers fill in step:\n\n```css\n.carousel { --carousel-autoplay: 8s; }\n```\n\nMake each slide a `<div>` named by its heading (`aria-labelledby`), and give the markers the same words. Links, images and articles placed directly in the carousel keep their own role, so wrap them in a `<div>` slide. For a row of cards that shows several at once, set `--slide-size` on the carousel and drop `autoplay` and the pause button.",
+  "meta": {
+    "platform": ["scroll-snap", "scrollend", "invoker-commands", "has", "masks", "relative-color"],
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/carousel/",
+    "wave": "W1",
+    "status": "experimental",
+    "demo": "carousel.html"
+  }
+}

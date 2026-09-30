@@ -1,0 +1,319 @@
+/* The default look of <mini-player>: a material card that floats in a corner, drags and throws between the corners, and morphs out of the page. */
+
+/*
+  Structure. Inline, the element is a plain block around your content: the skin adds nothing, so
+  your player looks the way you built it. Floating, the host is a manual popover pinned to a corner
+  (its corner-* state), inset by --mini-player-edge and the safe areas. The base styles every
+  [popover] as a padded surface: here the host becomes a card instead, clipped to its radius so a
+  video fills it edge to edge. In the picture-in-picture window your content sits in a stand-in
+  <mini-player> that matches :state(window) and fills the window.
+
+    [data-part=handle]          optional drag area (a header, a bar); the grab cursor while floating
+    button[data-part=handle]    a grabber: a pill across the middle of the top edge, visible only
+                                while floating; on touch screens its hit area reaches 44px down
+    [slot=placeholder]          shown in the page while the content is in the window
+
+  Motion (DESIGN.md). A pop-out or pop-in that a person started morphs the card between its place
+  in the page and its corner with a view transition (--duration-sheet, --ease-drawer: it travels
+  far). Changes they didn't start (floating on scroll) and pages without view transitions get a
+  short enter from the card's own corner (:state(starting): --enter-scale, --duration-modal,
+  --ease-out) and a shorter exit (:state(ending), x --duration-exit-factor). After a key press
+  nothing animates. A drag follows the pointer through a Web Animation on `translate` and lands on
+  a spring that starts at the finger's speed, with a little bounce only after a flick; the card
+  lifts (a deeper shadow) while held. Under reduced motion: no morph and no scale (the enter and
+  exit crossfade), and the drop lands on the default spring.
+
+  States. inline, floating, window, dragging, instant (a morph is running: CSS transitions off),
+  starting and ending (the enter and exit without a morph), corner-start-start | start-end |
+  end-start | end-end.
+
+  Tokens (set the -override on the element or any ancestor):
+    --mini-player-width       the floating card's width without a width attribute (min(20rem, 62vw))
+    --mini-player-edge        distance from the viewport edges (--space-4; --space-3 on phones)
+    --mini-player-radius      corners (--radius-xl)
+    --mini-player-background  the card (--material-overlay)
+    --mini-player-shadow      depth at rest (--material-edge, --shadow-4, --shadow-border)
+    --mini-player-shadow-held depth while dragged (--material-edge, --shadow-5, --shadow-border)
+*/
+@layer ui.skins {
+  /* ------------------------------------------------------------ component tokens */
+  :where(mini-player) {
+    --mini-player-width: var(--mini-player-width-override, min(20rem, 62vw));
+    --mini-player-edge: var(--mini-player-edge-override, var(--space-4));
+    --mini-player-radius: var(--mini-player-radius-override, var(--radius-xl));
+    --mini-player-background: var(--mini-player-background-override, var(--material-overlay));
+    --mini-player-shadow: var(--mini-player-shadow-override, var(--material-edge), var(--shadow-4), var(--shadow-border));
+    --mini-player-shadow-held: var(--mini-player-shadow-held-override, var(--material-edge), var(--shadow-5), var(--shadow-border));
+    /* Where the card grows from: its own corner (inline side 0% = start, 100% = end). */
+    --mini-player-origin-inline: 100%;
+    --mini-player-origin-block: 100%;
+  }
+
+  @media (width < 40rem) {
+    :where(mini-player) {
+      --mini-player-edge: var(--mini-player-edge-override, var(--space-3));
+    }
+  }
+
+  /* ------------------------------------------------------------ before definition
+     Inline is the only mode before the element upgrades: the content keeps its place. */
+  :where(mini-player:not(:defined)) {
+    display: block;
+  }
+
+  :where(mini-player:not(:defined)) > :where([slot="placeholder"], button[data-part="handle"]) {
+    display: none;
+  }
+
+  /* ------------------------------------------------------------ floating card
+     The base's popover surface comes off the host; the card is drawn here instead. */
+  :where(mini-player:state(floating)) {
+    box-sizing: border-box;
+    inline-size: var(--player-width, var(--mini-player-width));
+    block-size: var(--player-height, auto);
+    max-inline-size: calc(100% - 2 * max(var(--mini-player-edge), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)));
+    max-block-size: calc(100% - 2 * var(--mini-player-edge) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    padding: 0;
+    /* No border: a video meets the edge with nothing between it and the shadow ring. */
+    border: 0;
+    border-radius: var(--mini-player-radius);
+    background-color: var(--mini-player-background);
+    backdrop-filter: blur(var(--material-blur)) saturate(var(--material-saturate));
+    box-shadow: var(--mini-player-shadow);
+    color: var(--color-text-primary);
+    overflow: clip;
+    isolation: isolate;
+    transform-origin: var(--mini-player-origin-inline) var(--mini-player-origin-block);
+    transition:
+      opacity var(--duration-modal) var(--ease-out),
+      box-shadow var(--duration-hover) ease;
+  }
+
+  /* A card with no handle is dragged from anywhere but its controls. */
+  :where(mini-player:state(floating):not(:has([data-part="handle"]))) {
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  :where(mini-player:state(floating):state(corner-start-start)),
+  :where(mini-player:state(floating):state(corner-start-end)) {
+    inset-block-start: calc(var(--mini-player-edge) + env(safe-area-inset-top, 0px));
+    --mini-player-origin-block: 0%;
+  }
+
+  :where(mini-player:state(floating):state(corner-end-start)),
+  :where(mini-player:state(floating):state(corner-end-end)) {
+    inset-block-end: calc(var(--mini-player-edge) + env(safe-area-inset-bottom, 0px));
+  }
+
+  :where(mini-player:state(floating):state(corner-start-start)),
+  :where(mini-player:state(floating):state(corner-end-start)) {
+    inset-inline-start: max(var(--mini-player-edge), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    --mini-player-origin-inline: 0%;
+  }
+
+  :where(mini-player:state(floating):state(corner-start-end)),
+  :where(mini-player:state(floating):state(corner-end-end)) {
+    inset-inline-end: max(var(--mini-player-edge), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  }
+
+  /* transform-origin has no logical keywords: mirror the inline side in right-to-left pages. */
+  :where(mini-player:state(floating):dir(rtl)) {
+    transform-origin: calc(100% - var(--mini-player-origin-inline)) var(--mini-player-origin-block);
+  }
+
+  :where(mini-player:state(floating):focus-visible) {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  /* Held: the card lifts. `translate` is scrubbed by the element; only the hint lives here. */
+  :where(mini-player:state(dragging)) {
+    box-shadow: var(--mini-player-shadow-held);
+    cursor: grabbing;
+    will-change: translate;
+  }
+
+  /* ------------------------------------------------------------ handle
+     Only while floating: inline and in the window nothing drags, so a header handle scrolls the
+     page, selects and points like any header. */
+  :where(mini-player:state(floating)) :where([data-part="handle"]) {
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: none;
+  }
+
+  :where(mini-player:state(dragging)) :where([data-part="handle"]) {
+    cursor: grabbing;
+  }
+
+  /* A grabber: a 24px bar across the middle half of the top edge with a pill in it, floating over
+     the content. On coarse pointers its hit area reaches the 44px touch target, still only across
+     the middle half: controls in the card's top corners stay tappable. */
+  :where(mini-player) > :where(button[data-part="handle"]) {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 25%;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    block-size: var(--target-min);
+    min-block-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--color-text-secondary);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :where(mini-player) > :where(button[data-part="handle"])::before {
+    content: "";
+    inline-size: 2.25rem;
+    block-size: 0.3125rem;
+    border-radius: var(--radius-full);
+    background-color: currentColor;
+    box-shadow: 0 0 0 1px var(--color-bg-raised);
+    opacity: 0.7;
+    transition:
+      opacity var(--duration-hover) ease,
+      scale var(--duration-press) var(--ease-out);
+  }
+
+  /* Press feedback, for touch too (the tap highlight is off). */
+  :where(mini-player) > :where(button[data-part="handle"]:active)::before {
+    opacity: 1;
+    scale: 0.9;
+  }
+
+  :where(mini-player:not(:state(floating))) > :where(button[data-part="handle"]) {
+    display: none;
+  }
+
+  @media (hover: hover) {
+    :where(mini-player) > :where(button[data-part="handle"]:hover)::before {
+      opacity: 1;
+    }
+  }
+
+  :where(mini-player) > :where(button[data-part="handle"]:focus-visible) {
+    outline: none;
+  }
+
+  :where(mini-player) > :where(button[data-part="handle"]:focus-visible)::before {
+    opacity: 1;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  @media (pointer: coarse) {
+    :where(mini-player) > :where(button[data-part="handle"])::after {
+      content: "";
+      position: absolute;
+      inset-block: 0 calc(var(--target-min) - var(--target-touch));
+      inset-inline: 0;
+    }
+  }
+
+  /* ------------------------------------------------------------ placeholder
+     What the page shows while the content is in the window: a quiet well of the player's size. */
+  :where(mini-player) > :where([slot="placeholder"]) {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: var(--space-3);
+    min-block-size: 10rem;
+    margin: 0;
+    padding: var(--space-5);
+    border-radius: var(--mini-player-radius);
+    background-color: var(--color-bg-sunken);
+    color: var(--color-text-secondary);
+    font-size: var(--text-control);
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  /* ------------------------------------------------------------ in the window
+     The stand-in fills the picture-in-picture window; the page behind it is the window itself. */
+  :where(body:has(> mini-player:state(window))) {
+    margin: 0;
+    background-color: var(--color-bg-page);
+  }
+
+  :where(mini-player:state(window)) {
+    display: block;
+    min-block-size: 100dvh;
+  }
+
+  /* ------------------------------------------------------------ motion
+     Enter and exit without a morph: the element holds :state(starting) for one style change, then
+     the card transitions from these values; :state(ending) transitions to them before the card
+     goes. Opacity everywhere (a crossfade under reduced motion), scale only without it: the tokens
+     flatten --enter-scale under reduce. A morph (:state(instant)) replaces both. */
+  @media (prefers-reduced-motion: no-preference) {
+    :where(mini-player:state(floating)) {
+      transition:
+        opacity var(--duration-modal) var(--ease-out),
+        scale var(--duration-modal) var(--ease-out),
+        box-shadow var(--duration-hover) ease;
+    }
+  }
+
+  :where(mini-player:state(floating):state(starting)) {
+    opacity: 0;
+    scale: var(--enter-scale);
+    transition: none;
+  }
+
+  :where(mini-player:state(floating):state(ending)) {
+    opacity: 0;
+    scale: var(--enter-scale);
+    transition-duration: calc(var(--duration-modal) * var(--duration-exit-factor));
+  }
+
+  :where(mini-player:state(instant)) {
+    transition: none;
+  }
+
+  /* The morph between the page and the corner: a long, decelerating travel. */
+  :root:active-view-transition-type(mini-player)::view-transition-group(*) {
+    animation-duration: var(--duration-sheet);
+    animation-timing-function: var(--ease-drawer);
+  }
+
+  :root:active-view-transition-type(mini-player)::view-transition-old(*),
+  :root:active-view-transition-type(mini-player)::view-transition-new(*) {
+    animation-duration: calc(var(--duration-sheet) * 0.5);
+    animation-timing-function: var(--ease-out);
+  }
+
+  /* ------------------------------------------------------------ forced colors
+     The card's shadow and material vanish: it gets a real border. The grabber's pill is a fill,
+     so it paints in CanvasText; focus keeps the Highlight ring. */
+  @media (forced-colors: active) {
+    :where(mini-player:state(floating)) {
+      border: 1px solid CanvasText;
+    }
+
+    :where(mini-player:state(dragging)) {
+      border-style: dashed;
+    }
+
+    :where(mini-player) > :where(button[data-part="handle"])::before {
+      forced-color-adjust: none;
+      background-color: CanvasText;
+      box-shadow: none;
+      opacity: 1;
+    }
+
+    :where(mini-player) > :where([slot="placeholder"]) {
+      border: 1px solid CanvasText;
+    }
+  }
+}

@@ -1,0 +1,8 @@
+/*
+  Shadow-root mechanics only. The field is a block wrapper around the author's label, control,
+  hints, error and counter; its layout, spacing and colors live in
+  packages/css/src/skins/form-field.css. Authors override this, because outer styles beat :host.
+*/
+:host {
+  display: block;
+}

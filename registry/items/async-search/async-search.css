@@ -1,0 +1,31 @@
+@layer ui.components {
+  .async-search {
+    display: grid;
+    gap: var(--space-2);
+    inline-size: min(100%, 26rem);
+  }
+
+  .async-search-label {
+    font-weight: var(--weight-medium);
+  }
+
+  /* The typed letters, in the name: heavier, not highlighted like a search result page. */
+  .async-search mark {
+    background: none;
+    color: inherit;
+    font-weight: var(--weight-semibold);
+  }
+
+  .async-search-error {
+    padding-block-start: var(--space-2);
+    color: var(--color-danger-text);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+  }
+
+  .async-search-result {
+    min-block-size: 1lh;
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+  }
+}

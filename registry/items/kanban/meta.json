@@ -1,0 +1,20 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "kanban",
+  "type": "registry:pattern",
+  "title": "Kanban",
+  "description": "A board of columns whose cards move within and between columns by dragging, with the keyboard or with the arrow buttons on each card, built on sortable-list groups.",
+  "files": [
+    { "path": "kanban.html", "target": "kanban/kanban.html" },
+    { "path": "kanban.css", "target": "kanban/kanban.css" }
+  ],
+  "dependencies": ["sortable-list"],
+  "categories": ["collections"],
+  "docs": "Every column is a `<sortable-list group=\"kanban\">` around a `<ul>` named by the column's heading: lists of one group exchange items, and an empty column still takes cards. With the keyboard, Space picks a card up by its grip, the arrow keys move it (Left and Right cross into the neighboring column), Space drops it and Escape puts it back. Screen readers hear the card, its position and the column at every step.\n\nThe arrows on each card are the single-pointer alternative (WCAG 2.5.7): `--move` with `data-to=\"up\"` and `data-to=\"down\"` moves the card within its column, and `data-to=\"previous-list\"` or `data-to=\"next-list\"` moves it to the end of the neighboring column. Any list of the group takes the command, so the buttons can all point at the first column and keep working after their card moves. The element keeps them `aria-disabled` where they would do nothing.\n\nSave moves from `reorder`, which fires on every column whose order changed. `event.detail.order` is that column's card values in order:\n\n```js\ndocument.querySelector('.kanban').addEventListener('reorder', (event) => {\n  const column = event.target.id\n  save(column, event.detail.order)\n})\n```\n\nTo refuse a move (a column that is full, a card someone else locked), cancel `beforereorder`: the card flies back. With a framework that renders the cards, add `mode=\"event\"` to every column and render `event.detail.order` in each one.\n\nOn phones the columns snap one by one; snapping pauses while a card is carried, so the board can scroll to any column.",
+  "meta": {
+    "platform": ["autonomous-custom-elements", "state", "invoker-commands", "move-before", "popover", "has", "dir-pseudo", "scroll-snap"],
+    "wave": "W3",
+    "status": "experimental",
+    "demo": "kanban.html"
+  }
+}

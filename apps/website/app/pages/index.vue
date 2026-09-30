@@ -55,6 +55,20 @@ const layers = [
   { snippet: '/snippets/start-project', title: 'Start a project', text: 'A boilerplate, a content site or an app shell, in plain HTML, Vite or Nuxt.' },
 ]
 
+// What ships today, counted from the collections.
+const { data: counts } = await useAsyncData(
+  'home-counts',
+  async () => {
+    const [elements, patterns] = await Promise.all([queryCollection('elements').count(), queryCollection('patterns').count()])
+    return { elements, patterns }
+  },
+  { default: () => ({ elements: 0, patterns: 0 }) },
+)
+const shipping = computed(() => {
+  const { elements, patterns } = counts.value
+  return elements ? `${elements} elements, ${patterns} patterns and 3 themes` : 'The design system is ready; the elements are on their way'
+})
+
 // Code highlighted at build time, like every page.
 const { data: snippets } = await useAsyncData('home-snippets', () => queryCollection('snippets').all(), { default: () => [] })
 const snippet = (path: string) => snippets.value.find((entry) => entry.path === path)
@@ -64,7 +78,7 @@ const snippet = (path: string) => snippets.value.find((entry) => entry.path === 
   <div class="home">
     <section class="home-hero" aria-labelledby="home-title">
       <div class="home-hero-text">
-        <p class="home-eyebrow"><span class="badge" data-tone="accent">Preview</span> The design system is ready; elements follow in 0.2</p>
+        <p class="home-eyebrow"><span class="badge" data-tone="accent">Preview</span> {{ shipping }}</p>
         <h1 id="home-title">Extended HTML and CSS</h1>
         <p class="home-lead">
           Headless custom elements and a CSS design system built on the latest web platform. Write the HTML you know; the platform does
@@ -106,6 +120,20 @@ const snippet = (path: string) => snippets.value.find((entry) => entry.path === 
         </article>
         <p class="home-hero-caption">Plain HTML and the design system. Switch the theme in the header to restyle it.</p>
       </div>
+    </section>
+
+    <section v-if="counts.elements" class="home-section" aria-labelledby="home-showcase">
+      <div class="home-section-head">
+        <div>
+          <h2 id="home-showcase" class="home-section-title">The elements, live</h2>
+          <p class="home-section-lead">
+            Native HTML that does more: a sheet you can drag, a popover that turns into a sheet on phones, toasts you can swipe away.
+            Each one runs the first demo of its page.
+          </p>
+        </div>
+        <NuxtLink to="/elements" class="home-more">All elements <SiteIcon name="arrow-right" /></NuxtLink>
+      </div>
+      <ElementShowcase />
     </section>
 
     <section class="home-section" aria-labelledby="home-surfaces">

@@ -132,4 +132,27 @@ describe('useRovingFocus', () => {
     await nextTick()
     expect(buttons.slice(0, 2).map((button) => button.tabIndex)).toEqual([-1, 0])
   })
+
+  it('handles keys on the container itself with containerKeys', () => {
+    const { container, buttons } = toolbar({ containerKeys: true, orientation: 'horizontal' })
+    container.tabIndex = -1
+    container.focus()
+    press(container, 'ArrowRight')
+    expect(document.activeElement).toBe(buttons[0])
+    container.focus()
+    press(container, 'End')
+    expect(document.activeElement).toBe(buttons[3])
+    container.focus()
+    const ignored = press(container, 'ArrowDown')
+    expect(ignored.defaultPrevented).toBe(false)
+    expect(document.activeElement).toBe(container)
+  })
+
+  it('leaves keys on the container alone by default', () => {
+    const { container } = toolbar()
+    container.tabIndex = -1
+    container.focus()
+    expect(press(container, 'ArrowRight').defaultPrevented).toBe(false)
+    expect(document.activeElement).toBe(container)
+  })
 })

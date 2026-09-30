@@ -1,0 +1,18 @@
+<div class="split-button button-group" role="group" aria-label="Merge pull request">
+  <button type="button" class="split-button-main" data-variant="solid" value="squash">Squash and merge</button>
+  <button type="button" class="split-button-toggle" data-variant="solid" data-icon-only aria-label="Merge options" commandfor="merge-methods" command="toggle-popover">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+  </button>
+</div>
+
+<dropdown-menu id="merge-methods" class="split-button-menu" popover placement="block-end span-inline-start">
+  <button type="button" role="menuitemradio" aria-checked="false" value="merge">
+    <span>Create a merge commit<small>Every commit stays in the history</small></span>
+  </button>
+  <button type="button" role="menuitemradio" aria-checked="true" value="squash">
+    <span>Squash and merge<small>One commit on the base branch</small></span>
+  </button>
+  <button type="button" role="menuitemradio" aria-checked="false" value="rebase">
+    <span>Rebase and merge<small>Commits replayed, no merge commit</small></span>
+  </button>
+</dropdown-menu>

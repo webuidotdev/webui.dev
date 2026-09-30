@@ -1,0 +1,37 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "sticky-header",
+  "type": "registry:pattern",
+  "title": "Sticky header",
+  "description": "A bar that stays at the top of a scrolling screen, clear at the top of the content and glass once content scrolls under it, while the large title moves into the bar, built on scroll-area's scrolled state and --scroll timeline.",
+  "files": [
+    {
+      "path": "sticky-header.html",
+      "target": "sticky-header/sticky-header.html"
+    },
+    {
+      "path": "sticky-header.css",
+      "target": "sticky-header/sticky-header.css"
+    }
+  ],
+  "dependencies": [
+    "scroll-area"
+  ],
+  "categories": [
+    "navigation",
+    "scroll"
+  ],
+  "docs": "The screen is a `<scroll-area>` and the bar is its first child, `position: sticky`. The area reports `:state(scrolled)` as soon as content leaves the top, and the bar reads it directly:\n\n```css\n.sticky-header-screen:state(scrolled) > .sticky-header { background-color: var(--material-glass); }\n```\n\nThe bar's title fades in as the large title passes under the bar, on the area's `--scroll` timeline, in browsers with scroll-driven animations; elsewhere it crossfades once the content scrolls. The bar's title is `aria-hidden`, because the large title is the page's heading and names the scroll area.\n\n`data-fade=\"end\"` keeps the top edge crisp, and `scroll-padding-block-start` keeps focused links clear of the bar. The screen fills the viewport (`100dvh`); inside a larger page, give it its own height.\n\nThe scroll area is the screen's `role=\"main\"`, named by the large title.",
+  "meta": {
+    "platform": [
+      "state",
+      "scroll-driven-animations",
+      "backdrop-filter",
+      "sticky-positioning",
+      "nesting"
+    ],
+    "wave": "W1",
+    "status": "experimental",
+    "demo": "sticky-header.html"
+  }
+}

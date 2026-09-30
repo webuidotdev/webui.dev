@@ -1,0 +1,689 @@
+/*
+  The look of <select-picker> on both paths, from tokens: the customizable select where the
+  engine has it (the select, its ::picker(select), options and ::checkmark) and the fallback
+  picker elsewhere (::part(trigger), ::part(listbox), ::part(option selected)…). Both read as
+  the base's select field with a floating material list. Rich options share one vocabulary:
+  data-part="icon | avatar | text | description | meta" inside each <option>.
+
+  Never list ::picker(select), ::picker-icon or ::checkmark in the same selector list as a
+  ::part() selector: an engine without them (Firefox) drops the whole rule, fallback included.
+  Such rules come in pairs below.
+*/
+@keyframes select-picker-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@layer ui.skins {
+  /* ------------------------------------------------------------ component tokens
+     The field reads the base's field hooks (--field-height-override…), so a picker matches the
+     inputs around it. The list has its own. */
+  :where(select-picker) {
+    --select-picker-height: var(--field-height-override, var(--control-height-md));
+    --select-picker-padding: var(--field-padding-override, var(--space-3));
+    --select-picker-radius: var(--field-radius-override, var(--radius-lg));
+    --select-picker-list-radius: var(--select-picker-list-radius-override, var(--radius-xl));
+    --select-picker-list-padding: var(--select-picker-list-padding-override, var(--space-1));
+    --select-picker-offset: var(--select-picker-offset-override, var(--space-1));
+    --select-picker-max-height: var(--select-picker-max-height-override, 20rem);
+    --select-picker-icon-size: var(--select-picker-icon-size-override, 1.25em);
+    --select-picker-avatar-size: var(--select-picker-avatar-size-override, 1.5rem);
+    --select-picker-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.25 6.25 3.75 3.75 3.75-3.75'/%3E%3C/svg%3E");
+    --select-picker-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 8.5 3 3 6-6.75'/%3E%3C/svg%3E");
+    display: inline-block;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    vertical-align: middle;
+  }
+
+  /* ------------------------------------------------------------ before definition
+     The select renders as the base's field until the element upgrades: the same box. */
+  :where(select-picker:not(:defined)) {
+    display: inline-block;
+    max-inline-size: 100%;
+    vertical-align: middle;
+  }
+
+  :where(select-picker) > :where(select:not([multiple], [size])) {
+    inline-size: 100%;
+  }
+
+  /* ------------------------------------------------------------ the customizable select
+     On fine pointers, and on touch screens too with native-on-touch="false". Forced colors keep
+     the classic select, as the base does. */
+  @supports (appearance: base-select) {
+    @media (pointer: fine) and (not (forced-colors: active)) {
+      :where(select-picker) > :where(select:not([multiple], [size])),
+      :where(select-picker) > :where(select:not([multiple], [size]))::picker(select) {
+        appearance: base-select;
+      }
+    }
+
+    @media not (forced-colors: active) {
+      :where(select-picker[native-on-touch="false"]) > :where(select:not([multiple], [size])),
+      :where(select-picker[native-on-touch="false"]) > :where(select:not([multiple], [size]))::picker(select) {
+        appearance: base-select;
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------ the field
+     The customizable select and the fallback trigger: one box, one chevron, one value line. */
+  :where(select-picker:state(native)) > :where(select),
+  :where(select-picker)::part(trigger) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    inline-size: 100%;
+    min-block-size: var(--select-picker-height);
+    padding-block: calc(var(--space-1) * var(--density));
+    padding-inline: calc(var(--select-picker-padding) * var(--density));
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--select-picker-radius);
+    background-color: var(--color-bg-surface);
+    background-image: none;
+    color: var(--color-text-primary);
+    font-size: var(--text-control);
+    font-weight: var(--weight-regular);
+    line-height: var(--leading-body);
+    text-align: start;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    transition:
+      border-color var(--duration-hover) ease,
+      background-color var(--duration-hover) ease;
+  }
+
+  /* The select's own button lays its content out in the select's box. */
+  :where(select-picker:state(native)) > :where(select) > :where(button) {
+    display: contents;
+  }
+
+  /* The value: one line that truncates; rich content flows inline, details stay in the list. */
+  :where(select-picker:state(native)) > :where(select) :where(selectedcontent),
+  :where(select-picker)::part(value) {
+    display: block;
+    flex: 1;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  :where(select-picker:state(native)) > :where(select) :where(selectedcontent) :where([data-part~="text"]),
+  :where(select-picker)::part(value-text) {
+    display: inline;
+  }
+
+  :where(select-picker:state(native)) > :where(select) :where(selectedcontent) :where([data-part~="description"], [data-part~="meta"]),
+  :where(select-picker)::part(value-description),
+  :where(select-picker)::part(value-meta) {
+    display: none;
+  }
+
+  :where(select-picker:state(native)) > :where(select) :where(selectedcontent) :where([data-part~="icon"], [data-part~="avatar"]),
+  :where(select-picker)::part(value-icon),
+  :where(select-picker)::part(value-avatar) {
+    display: inline-grid;
+    vertical-align: -0.25em;
+    margin-inline-end: var(--space-2);
+  }
+
+  /* A prompt (<option value="">) or no choice reads as a placeholder. */
+  :where(select-picker:state(native)) > :where(select:has(option:checked[value=""])) :where(selectedcontent),
+  :where(select-picker:state(native)) > :where(select:not(:has(option:checked))) :where(selectedcontent),
+  :where(select-picker:has(> select option:checked[value=""]))::part(value),
+  :where(select-picker:not(:has(> select option:checked)))::part(value) {
+    color: var(--color-text-secondary);
+  }
+
+  /* The chevron: the native ::picker-icon and the fallback's part, drawn the same way. */
+  :where(select-picker:state(native)) > :where(select)::picker-icon {
+    content: "";
+    display: block;
+    flex: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+    margin-inline-end: -0.125rem;
+    background-color: currentColor;
+    color: var(--select-picker-chevron-color, var(--color-text-secondary));
+    mask: var(--select-picker-chevron) center / contain no-repeat;
+  }
+
+  :where(select-picker)::part(picker-icon) {
+    content: "";
+    display: block;
+    flex: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+    margin-inline-end: -0.125rem;
+    background-color: currentColor;
+    color: var(--select-picker-chevron-color, var(--color-text-secondary));
+    mask: var(--select-picker-chevron) center / contain no-repeat;
+  }
+
+  :where(select-picker:state(empty)) {
+    --select-picker-chevron-color: var(--color-text-disabled);
+  }
+
+  /* Loading: the chevron becomes a spinner; it keeps turning under reduced motion (status). */
+  :where(select-picker:state(loading)) > :where(select)::picker-icon {
+    border-radius: var(--radius-full);
+    background: conic-gradient(from 0deg, transparent 10%, currentColor);
+    mask: radial-gradient(farthest-side, transparent calc(100% - 2px), currentColor calc(100% - 1.5px));
+    rotate: none;
+    animation: select-picker-spin var(--duration-spinner) linear infinite;
+  }
+
+  :where(select-picker:state(loading))::part(picker-icon) {
+    border-radius: var(--radius-full);
+    background: conic-gradient(from 0deg, transparent 10%, currentColor);
+    mask: radial-gradient(farthest-side, transparent calc(100% - 2px), currentColor calc(100% - 1.5px));
+    rotate: none;
+    animation: select-picker-spin var(--duration-spinner) linear infinite;
+  }
+
+  :where(select-picker:state(loading)) > :where(select),
+  :where(select-picker:state(loading))::part(trigger) {
+    cursor: progress;
+  }
+
+  @media (hover: hover) {
+    :where(select-picker:state(native)) > :where(select:hover:not(:disabled)),
+    :where(select-picker)::part(trigger):hover:enabled {
+      background-color: color-mix(in oklab, var(--color-bg-surface), var(--color-text-primary) 3%);
+    }
+  }
+
+  :where(select-picker:state(native)) > :where(select:active:not(:disabled)),
+  :where(select-picker)::part(trigger):active:enabled {
+    background-color: color-mix(in oklab, var(--color-bg-surface), var(--color-text-primary) 6%);
+  }
+
+  /* Focus reads as the border thickening, like every field. */
+  :where(select-picker:state(native)) > :where(select:focus-visible),
+  :where(select-picker)::part(trigger):focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(var(--focus-ring-width) / -2);
+    border-color: var(--focus-ring-color);
+  }
+
+  /* The select keeps the form's invalid state on both paths. */
+  :where(select-picker:state(native)) > :where(select:is(:user-invalid, [aria-invalid="true"])),
+  :where(select-picker:has(> select:is(:user-invalid, [aria-invalid="true"])))::part(trigger) {
+    border-color: var(--color-danger-solid);
+  }
+
+  :where(select-picker:state(native)) > :where(select:is(:user-invalid, [aria-invalid="true"]):focus-visible),
+  :where(select-picker:has(> select:is(:user-invalid, [aria-invalid="true"])))::part(trigger):focus-visible {
+    outline-color: var(--color-danger-solid);
+  }
+
+  :where(select-picker:state(native)) > :where(select:disabled),
+  :where(select-picker)::part(trigger):disabled {
+    --select-picker-chevron-color: var(--color-text-disabled);
+    border-color: var(--color-border-default);
+    background-color: var(--color-bg-sunken);
+    color: var(--color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  /* ------------------------------------------------------------ the list
+     A floating material: ::picker(select) and the fallback listbox. The list is at least as
+     wide as the field, a little taller than its rows, and scrolls past the height cap. */
+  :where(select-picker:state(native)) > :where(select)::picker(select) {
+    box-sizing: border-box;
+    min-inline-size: anchor-size(inline);
+    max-block-size: var(--select-picker-max-height);
+    margin-block: var(--select-picker-offset);
+    padding: var(--select-picker-list-padding);
+    border: 1px solid transparent;
+    border-radius: var(--select-picker-list-radius);
+    background-color: var(--material-overlay);
+    backdrop-filter: blur(var(--material-blur)) saturate(var(--material-saturate));
+    box-shadow: var(--material-edge), var(--shadow-3), var(--shadow-border);
+    color: var(--color-text-primary);
+    font-size: var(--text-control);
+    line-height: var(--leading-snug);
+    scroll-padding-block: var(--select-picker-list-padding);
+    overscroll-behavior: contain;
+  }
+
+  :where(select-picker)::part(listbox) {
+    box-sizing: border-box;
+    min-inline-size: anchor-size(inline);
+    max-block-size: var(--select-picker-max-height);
+    margin-block: var(--select-picker-offset);
+    padding: var(--select-picker-list-padding);
+    border: 1px solid transparent;
+    border-radius: var(--select-picker-list-radius);
+    background-color: var(--material-overlay);
+    backdrop-filter: blur(var(--material-blur)) saturate(var(--material-saturate));
+    box-shadow: var(--material-edge), var(--shadow-3), var(--shadow-border);
+    color: var(--color-text-primary);
+    font-size: var(--text-control);
+    line-height: var(--leading-snug);
+    scroll-padding-block: var(--select-picker-list-padding);
+    overscroll-behavior: contain;
+  }
+
+  /* Rows: checkmark, media, text, meta. Concentric with the list (radius − padding). */
+  :where(select-picker:state(native)) > :where(select) :where(option),
+  :where(select-picker)::part(option) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: var(--control-height-sm);
+    padding-block: calc(var(--space-2) * var(--density) - 0.125rem);
+    padding-inline: var(--space-2) var(--space-3);
+    border-radius: calc(var(--select-picker-list-radius) - var(--select-picker-list-padding));
+    /* The highlight rules below are the only fills (the base's own hover fill stays off). */
+    background-color: transparent;
+    color: var(--color-text-primary);
+    font-size: var(--text-control);
+    font-weight: var(--weight-regular);
+    line-height: var(--leading-snug);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    /* No highlight transition (the base fades it): it follows keys and the pointer at once. */
+    transition: none;
+  }
+
+  /* The checkmark keeps its column on every row, so labels line up. A selected placeholder
+     (disabled) shows none: it isn't a choice. */
+  :where(select-picker:state(native)) > :where(select) :where(option)::checkmark {
+    content: "";
+    flex: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+    background-color: currentColor;
+    color: var(--color-accent-text);
+    mask: var(--select-picker-check) center / contain no-repeat;
+  }
+
+  :where(select-picker:state(native)) > :where(select) :where(option:disabled)::checkmark {
+    visibility: hidden;
+  }
+
+  :where(select-picker)::part(option)::before {
+    content: "";
+    flex: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+    background-color: currentColor;
+    color: var(--color-accent-text);
+    mask: var(--select-picker-check) center / contain no-repeat;
+    visibility: hidden;
+  }
+
+  :where(select-picker)::part(option selected)::before {
+    visibility: visible;
+  }
+
+  :where(select-picker)::part(option disabled)::before {
+    visibility: hidden;
+  }
+
+  :where(select-picker:state(native)) > :where(select) :where(option:checked),
+  :where(select-picker)::part(option selected) {
+    font-weight: var(--weight-medium);
+  }
+
+  /* One highlight for the pointer and the keyboard. */
+  :where(select-picker:state(native)) > :where(select) :where(option:is(:focus-visible, :focus)),
+  :where(select-picker)::part(option highlighted) {
+    outline: none;
+    background-color: var(--color-bg-active);
+  }
+
+  /* The pointer's row, unless the keyboard has moved the highlight elsewhere. */
+  @media (hover: hover) {
+    :where(select-picker:state(native)) > :where(select:not(:has(option:focus:not(:hover, :disabled)))) :where(option:hover:not(:disabled)) {
+      background-color: var(--color-bg-active);
+    }
+  }
+
+  /* More contrast: the highlight also gets an edge, so it never rests on a faint fill alone. */
+  @media (prefers-contrast: more) {
+    :where(select-picker:state(native)) > :where(select) :where(option:is(:focus-visible, :focus)),
+    :where(select-picker)::part(option highlighted) {
+      outline: 2px solid var(--color-border-strong);
+      outline-offset: -2px;
+    }
+  }
+
+  :where(select-picker:state(native)) > :where(select) :where(option:active:not(:disabled)),
+  :where(select-picker)::part(option highlighted):active {
+    background-color: color-mix(in oklab, var(--color-bg-active), var(--color-text-primary) 6%);
+  }
+
+  :where(select-picker:state(native)) > :where(select) :where(option:disabled),
+  :where(select-picker)::part(option disabled) {
+    background-color: transparent;
+    color: var(--color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  /* Groups: a quiet heading above their rows. */
+  :where(select-picker:state(native)) > :where(select) :where(optgroup) {
+    padding: 0;
+  }
+
+  :where(select-picker:state(native)) > :where(select) :where(optgroup > legend),
+  :where(select-picker)::part(group-label) {
+    display: block;
+    padding-block: var(--space-2) var(--space-1);
+    padding-inline: calc(var(--space-2) + 1rem + var(--space-2)) var(--space-3);
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-caption);
+  }
+
+  :where(select-picker:state(native)) > :where(select) :where(hr),
+  :where(select-picker)::part(separator) {
+    block-size: 0;
+    margin-block: var(--space-1);
+    margin-inline: var(--space-2);
+    border: 0;
+    border-block-start: 1px solid var(--color-border-separator);
+  }
+
+  /* ------------------------------------------------------------ rich options
+     data-part names inside <option>; the fallback path exposes them as part names. */
+  :where(select-picker:state(native)) > :where(select) :where([data-part~="icon"], [data-part~="avatar"]),
+  :where(select-picker)::part(icon),
+  :where(select-picker)::part(avatar),
+  :where(select-picker)::part(value-icon),
+  :where(select-picker)::part(value-avatar) {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    inline-size: var(--select-picker-icon-size);
+    block-size: var(--select-picker-icon-size);
+    object-fit: contain;
+    line-height: 1;
+  }
+
+  /* Avatars: an image, or initials on a quiet disc. Page classes never reach the fallback's
+     copies (they live in the shadow root), so the part carries the whole look. */
+  :where(select-picker:state(native)) > :where(select) :where([data-part~="avatar"]),
+  :where(select-picker)::part(avatar),
+  :where(select-picker)::part(value-avatar) {
+    --select-picker-avatar: var(--select-picker-avatar-size);
+    inline-size: var(--select-picker-avatar);
+    block-size: var(--select-picker-avatar);
+    border-radius: var(--radius-full);
+    background-color: var(--color-bg-active);
+    color: var(--color-text-secondary);
+    font-size: max(0.625rem, var(--select-picker-avatar) * 0.42);
+    font-weight: var(--weight-medium);
+    letter-spacing: 0;
+    text-transform: uppercase;
+    object-fit: cover;
+    overflow: hidden;
+    outline: 1px solid var(--color-border-image);
+    outline-offset: -1px;
+    /* Flex, not grid: the initials' empty ::before on an avatar without data-initials takes no room. */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Initials from data-initials="GH", drawn rather than written: text in an option is what the
+     classic select, typeahead and screen readers read. */
+  :where(select-picker) > :where(select) :where([data-part~="avatar"][data-initials])::before {
+    content: attr(data-initials);
+  }
+
+  :where(select-picker)::part(avatar)::before,
+  :where(select-picker)::part(value-avatar)::before {
+    content: attr(data-initials);
+  }
+
+  /* In the field, icons and avatars share one box on the text line, so values line up across
+     a form (rem: an avatar's own font is smaller). */
+  :where(select-picker:state(native)) > :where(select) :where(selectedcontent) :where([data-part~="icon"], [data-part~="avatar"]),
+  :where(select-picker)::part(value-icon),
+  :where(select-picker)::part(value-avatar) {
+    --select-picker-avatar: 1.25rem;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    vertical-align: middle;
+    margin-block: -0.125rem;
+  }
+
+  :where(select-picker:state(native)) > :where(select) :where(option) :where([data-part~="text"]),
+  :where(select-picker)::part(text) {
+    display: grid;
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  :where(select-picker:state(native)) > :where(select) :where(option) :where([data-part~="description"]),
+  :where(select-picker)::part(description) {
+    color: var(--select-picker-detail-color, var(--color-text-secondary));
+    font-size: var(--text-caption);
+    font-weight: var(--weight-regular);
+    line-height: var(--leading-caption);
+    text-wrap: pretty;
+  }
+
+  :where(select-picker:state(native)) > :where(select) :where(option) :where([data-part~="meta"]),
+  :where(select-picker)::part(meta) {
+    flex: none;
+    margin-inline-start: auto;
+    padding-inline-start: var(--space-3);
+    color: var(--select-picker-detail-color, var(--color-text-secondary));
+    font-size: var(--text-caption);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--weight-regular);
+  }
+
+  :where(select-picker:state(native)) > :where(select) :where(option:disabled),
+  :where(select-picker)::part(option disabled) {
+    --select-picker-detail-color: var(--color-text-disabled);
+  }
+
+  /* ------------------------------------------------------------ loading
+     A busy fallback list shows a spinner row below what is there (the customizable select's
+     picker takes no generated content in the CSS build; its trigger spins instead). */
+  :where(select-picker:state(loading))::part(listbox)::after {
+    content: "";
+    display: block;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    margin: var(--space-2) auto;
+    border-radius: var(--radius-full);
+    background: conic-gradient(from 0deg, transparent 10%, currentColor);
+    color: var(--color-text-secondary);
+    mask: radial-gradient(farthest-side, transparent calc(100% - 2px), currentColor calc(100% - 1.5px));
+    animation: select-picker-spin var(--duration-spinner) linear infinite;
+  }
+
+  /* ------------------------------------------------------------ touch
+     Rows reach the touch target; the field already does through --control-height-*. */
+  @media (pointer: coarse) {
+    :where(select-picker:state(native)) > :where(select) :where(option),
+    :where(select-picker)::part(option) {
+      min-block-size: var(--target-touch);
+    }
+  }
+
+  /* ------------------------------------------------------------ motion
+     The list scales out of its trigger and fades: --enter-scale from --transform-origin over
+     --duration-menu with --ease-out, and leaves faster. Keyboard-initiated opening and a choice
+     skip it (:state(instant)). Under reduced motion it only fades (the token scale is 1).
+     Native and fallback rules stay apart (see the top of the file). */
+  :where(select-picker:state(native)) > :where(select)::picker(select) {
+    opacity: 0;
+    transition: opacity calc(var(--duration-menu) * var(--duration-exit-factor)) var(--ease-out);
+  }
+
+  :where(select-picker)::part(listbox) {
+    opacity: 0;
+    transition: opacity calc(var(--duration-menu) * var(--duration-exit-factor)) var(--ease-out);
+  }
+
+  :where(select-picker:state(native)) > :where(select:open)::picker(select) {
+    opacity: 1;
+    transition-duration: var(--duration-menu);
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  :where(select-picker)::part(listbox):popover-open {
+    opacity: 1;
+    transition-duration: var(--duration-menu);
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* The native picker grows from the field's edge: its top, or its bottom once the browser
+       flips the picker above the field (:state(above)). */
+    :where(select-picker:state(native)) > :where(select)::picker(select) {
+      scale: var(--enter-scale);
+      transform-origin: top;
+      transition-property: opacity, scale;
+    }
+
+    :where(select-picker:state(native):state(above)) > :where(select)::picker(select) {
+      transform-origin: bottom;
+    }
+
+    :where(select-picker)::part(listbox) {
+      scale: var(--enter-scale);
+      transform-origin: var(--transform-origin, top);
+      transition-property: opacity, scale;
+    }
+
+    :where(select-picker:state(native)) > :where(select:open)::picker(select) {
+      scale: 1;
+
+      @starting-style {
+        scale: var(--enter-scale);
+      }
+    }
+
+    :where(select-picker)::part(listbox):popover-open {
+      scale: 1;
+
+      @starting-style {
+        scale: var(--enter-scale);
+      }
+    }
+
+    :where(select-picker:state(native)) > :where(select)::picker-icon {
+      transition: rotate var(--duration-menu) var(--ease-out);
+    }
+
+    :where(select-picker)::part(picker-icon) {
+      transition: rotate var(--duration-menu) var(--ease-out);
+    }
+
+    :where(select-picker:state(native)) > :where(select:open)::picker-icon {
+      rotate: 180deg;
+    }
+
+    :where(select-picker:state(open))::part(picker-icon) {
+      rotate: 180deg;
+    }
+  }
+
+  /* Top-layer exits need display and overlay; elsewhere the list closes at once. */
+  @supports (overlay: auto) {
+    :where(select-picker:state(native)) > :where(select)::picker(select) {
+      transition-property: opacity, scale, display, overlay;
+      transition-behavior: allow-discrete;
+    }
+
+    :where(select-picker)::part(listbox) {
+      transition-property: opacity, scale, display, overlay;
+      transition-behavior: allow-discrete;
+    }
+  }
+
+  /* Instant: at least as specific as the open rules (:open sits inside :where(); :popover-open
+     doesn't), and after them. */
+  :where(select-picker:state(instant)) > :where(select)::picker(select),
+  :where(select-picker:state(instant)) > :where(select)::picker-icon {
+    transition-duration: 0ms;
+  }
+
+  :where(select-picker:state(instant))::part(listbox),
+  :where(select-picker:state(instant))::part(listbox):popover-open,
+  :where(select-picker:state(instant))::part(picker-icon) {
+    transition-duration: 0ms;
+  }
+
+  /* ------------------------------------------------------------ right-to-left
+     Logical properties cover the layout; the chevron and the checkmark don't flip. */
+
+  /* ------------------------------------------------------------ forced colors
+     Forced colors keep the classic select (see above), so these only matter where an author
+     forces the customizable one or the fallback: every state gets a system color cue. */
+  @media (forced-colors: active) {
+    :where(select-picker)::part(trigger) {
+      border-color: CanvasText;
+    }
+
+    :where(select-picker)::part(trigger):disabled {
+      border-color: GrayText;
+      color: GrayText;
+    }
+
+    :where(select-picker:has(> select:is(:user-invalid, [aria-invalid="true"])))::part(trigger) {
+      border-width: 2px;
+      border-color: CanvasText;
+    }
+
+    :where(select-picker) > :where(select)::picker-icon {
+      background-color: CanvasText;
+    }
+
+    :where(select-picker)::part(picker-icon) {
+      background-color: CanvasText;
+    }
+
+    :where(select-picker) > :where(select)::picker(select) {
+      border-color: CanvasText;
+    }
+
+    :where(select-picker)::part(listbox) {
+      border-color: CanvasText;
+    }
+
+    :where(select-picker) > :where(select) :where(option:is(:focus-visible, :focus, :hover)),
+    :where(select-picker)::part(option highlighted) {
+      background-color: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+
+    :where(select-picker) > :where(select) :where(option)::checkmark {
+      background-color: CanvasText;
+    }
+
+    :where(select-picker)::part(option)::before {
+      background-color: CanvasText;
+    }
+
+    :where(select-picker)::part(option highlighted)::before {
+      background-color: HighlightText;
+    }
+
+    :where(select-picker) > :where(select) :where(option:disabled),
+    :where(select-picker)::part(option disabled) {
+      color: GrayText;
+    }
+  }
+}

@@ -1,0 +1,20 @@
+<button type="button" commandfor="notifications-prompt" command="show-modal">Turn on notifications</button>
+
+<dialog id="notifications-prompt" class="floating-sheet" closedby="any" aria-labelledby="notifications-prompt-title" aria-describedby="notifications-prompt-text" autofocus>
+  <sheet-view detents="content">
+    <form class="floating-sheet-panel" method="dialog" data-variant="floating">
+      <button type="submit" class="floating-sheet-close" data-icon-only aria-label="Close" value="close" formnovalidate>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <span class="floating-sheet-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      </span>
+      <h2 id="notifications-prompt-title">Know when your order ships</h2>
+      <p id="notifications-prompt-text">We'll send one notification when it leaves the warehouse and one on delivery day. Change this any time in Settings.</p>
+      <div class="floating-sheet-actions">
+        <button type="submit" value="allow" data-variant="solid" data-size="lg">Turn on notifications</button>
+        <button type="submit" value="later" data-variant="ghost" data-size="lg">Not now</button>
+      </div>
+    </form>
+  </sheet-view>
+</dialog>

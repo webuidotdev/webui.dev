@@ -1,0 +1,21 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "mini-player",
+  "type": "registry:pattern",
+  "title": "Mini player",
+  "description": "A video that keeps playing while you read: it floats into a corner when it scrolls out of view, docks back when you return, and pops out into an always-on-top picture-in-picture window, built from mini-player.",
+  "files": [
+    { "path": "mini-player.html", "target": "mini-player/mini-player.html" },
+    { "path": "mini-player.css", "target": "mini-player/mini-player.css" },
+    { "path": "mini-player.js", "target": "mini-player/mini-player.js" }
+  ],
+  "dependencies": ["mini-player"],
+  "categories": ["overlays", "media"],
+  "docs": "Replace the painted `.mini-player-art` with your `<video>` (keep `playsinline`), and wire the play button to it. The player sits in `.mini-player-frame`, which keeps its 16:9 place in the page, so nothing jumps when it floats.\n\nThe picture-in-picture button pops the player out into a window that stays above every other window (Chrome, Edge and Firefox on desktop); elsewhere, and inside frames, the same button floats it in a corner. While the video plays, scrolling it out of view floats it too, and scrolling back docks it. The close button pauses and docks it, and it stays docked until the next play.\n\nLoad `mini-player.js` as a module (`<script type=\"module\">`); it waits for the element to be defined.",
+  "meta": {
+    "platform": ["document-picture-in-picture", "popover", "invoker-commands", "view-transitions", "intersection-observer", "has", "state"],
+    "wave": "lab",
+    "status": "experimental",
+    "demo": "mini-player.html"
+  }
+}

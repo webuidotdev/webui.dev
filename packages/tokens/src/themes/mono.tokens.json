@@ -38,7 +38,8 @@
     },
     "danger": {
       "solid": { "$value": "{red.9}", "$extensions": { "ui": { "dark": "{red.11}" } } },
-      "solid-hover": { "$value": "{red.10}", "$extensions": { "ui": { "css": "light-dark({red.10}, color-mix(in oklab, {red.11} 85%, {red.12}))" } } }
+      "solid-hover": { "$value": "{red.10}", "$extensions": { "ui": { "css": "light-dark({red.10}, color-mix(in oklab, {red.11} 85%, {red.12}))" } } },
+      "border-strong": { "$description": "Mono's control boundary is step 11, so the invalid edge moves past it.", "$value": "{red.11}", "$extensions": { "ui": { "css": "light-dark({red.11}, color-mix(in oklab, {red.11} 70%, {red.12}))" } } }
     },
     "warning": {
       "solid": { "$value": "{amber.9}", "$extensions": { "ui": { "dark": "{amber.11}" } } },

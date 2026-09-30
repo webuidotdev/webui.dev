@@ -236,6 +236,34 @@ describe('tokens through the base', () => {
     expect(css(query('[type="checkbox"]:not([role])'), 'background-color')).toBe(token('--color-accent-solid'))
     expect(css(query('[role="switch"]'), 'background-color')).toBe(token('--color-accent-solid'))
   })
+
+  test('invalid fields and choices take the danger edge token, not the danger fill', () => {
+    const { query } = render('<div><input aria-invalid="true" value="x"><input type="checkbox" aria-invalid="true" aria-label="Agree"></div>')
+    expect(css(query('input:not([type])'), 'border-top-color')).toBe(token('--color-danger-border-strong'))
+    expect(css(query('[type="checkbox"]'), 'border-top-color')).toBe(token('--color-danger-border-strong'))
+    expect(token('--color-danger-border-strong')).not.toBe(token('--color-danger-solid'))
+  })
+
+  test('choice rows in a fieldset are at least the minimum target tall', () => {
+    const { queryAll } = render(`
+      <fieldset>
+        <legend>Plan</legend>
+        <label><input type="radio" name="flow-plan" checked> Free</label>
+        <label><input type="radio" name="flow-plan"> Pro</label>
+      </fieldset>
+    `)
+    const minimum = parseFloat(resolve('min-block-size', matchMedia('(pointer: coarse)').matches ? 'var(--target-touch)' : 'var(--target-min)'))
+    for (const row of queryAll('label')) expect(row.getBoundingClientRect().height).toBeGreaterThanOrEqual(minimum - 0.5)
+  })
+
+  test('a heading group is one block: its children drop the flow space between them', () => {
+    const { query } = render('<div><p>Intro</p><hgroup><h2>Title</h2><p>Subtitle</p></hgroup><p>Body</p></div>')
+    expect(css(query('hgroup > h2'), 'margin-top')).toBe('0px')
+    expect(css(query('hgroup > p'), 'margin-top')).toBe(resolve('margin-top', 'var(--space-1)'))
+    expect(css(query('hgroup > p'), 'margin-bottom')).toBe('0px')
+    expect(css(query('hgroup'), 'margin-top')).toBe(resolve('margin-top', 'var(--space-7)'))
+    expect(css(query('hgroup + p'), 'margin-top')).toBe(resolve('margin-top', 'var(--space-3)'))
+  })
 })
 
 describe('focus', () => {
@@ -442,6 +470,31 @@ describe('components', () => {
     expect(Math.abs(thumbLeft() - first!.offsetLeft)).toBeLessThanOrEqual(1)
     await userEvent.click(second!)
     await expect.poll(() => Math.abs(thumbLeft() - second!.offsetLeft), { timeout: 2000 }).toBeLessThanOrEqual(1)
+  })
+
+  test('the segmented control thumb is lighter than its track in dark mode too', () => {
+    const { query } = render(`
+      <div>
+        <fieldset class="segmented-control" data-color-scheme="light"><legend>View</legend><label><input type="radio" name="thumb-light" checked> List</label></fieldset>
+        <fieldset class="segmented-control" data-color-scheme="dark"><legend>View</legend><label><input type="radio" name="thumb-dark" checked> List</label></fieldset>
+      </div>
+    `)
+    const light = query('[data-color-scheme="light"]')
+    const dark = query('[data-color-scheme="dark"]')
+    const thumb = (group: Element) => CSS.supports('anchor-name', '--segment') ? css(group, 'background-color', '::before') : css(group.querySelector('label')!, 'background-color')
+    expect(thumb(light)).toBe(token('--color-bg-surface', light))
+    // Dark: one more translucent light fill on the translucent track, never the darker surface.
+    expect(thumb(dark)).toBe(token('--color-bg-active', dark))
+    expect(thumb(dark)).not.toBe(token('--color-bg-surface', dark))
+  })
+
+  test('every segment reaches the target size, even in the small control', () => {
+    const { query } = render('<fieldset class="segmented-control" data-size="sm"><legend>View</legend><label><input type="radio" name="hit" checked> List</label><label><input type="radio" name="hit"> Grid</label></fieldset>')
+    const target = parseFloat(resolve('min-block-size', 'var(--control-height-md)'))
+    const label = query('label')
+    expect(label.getBoundingClientRect().height).toBeLessThan(target)
+    expect(parseFloat(css(label, 'height', '::after'))).toBeGreaterThanOrEqual(target - 0.5)
+    expect(parseFloat(css(label, 'width', '::after'))).toBeLessThanOrEqual(label.getBoundingClientRect().width + 0.5)
   })
 
   test('a callout icon takes the first row only, so a short callout gets no empty rows', () => {

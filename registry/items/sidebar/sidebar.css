@@ -1,0 +1,297 @@
+/*
+  Sidebar: the app's navigation beside the page from 64rem, collapsible to a rail of icons (or
+  off the edge) with the button or ⌘B, and a drawer on narrower screens. The state is
+  remembered: an inline script restores it before the first paint.
+
+    .sidebar-layout           the grid: the navigation, then the page
+      data-sidebar="collapsed"          set by the scripts (none means expanded)
+      data-collapsible="icon|offcanvas" collapse to the icons (default) or out of view
+      data-variant="floating"           a detached panel with rounded corners
+    .sidebar                  the <nav>: it moves into the drawer's <sheet-view> below 64rem
+    .sidebar-drawer           the <dialog> that holds it there
+    .sidebar-toggle           collapses and expands (wide screens)
+    .sidebar-open             opens the drawer (narrow screens)
+    --sidebar-width           the open width (16rem)
+    --sidebar-rail            the collapsed width (3.5rem: a 40px target and the padding)
+
+  Motion (DESIGN.md): the width changes in 250ms on --ease-in-out, as something moving on
+  screen; labels fade in 150ms. A change made from the keyboard is instant, and so is every
+  change under reduced motion. The drawer is the sheet-view skin's: 500ms on --ease-drawer.
+*/
+@layer ui.components {
+  .sidebar-layout {
+    --sidebar-width: 16rem;
+    --sidebar-rail: 3.5rem;
+    --sidebar-inset: 0px;
+    min-block-size: 100dvh;
+  }
+
+  /* ------------------------------------------------------------ the navigation */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-2);
+
+    & svg {
+      flex: none;
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+
+  .sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-block-size: var(--control-height-md);
+    margin-block-end: var(--space-3);
+    padding-inline: 0.625rem;
+    border-radius: var(--radius-lg);
+    color: var(--color-text-primary);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+    white-space: nowrap;
+
+    & svg {
+      color: var(--color-accent-solid);
+    }
+  }
+
+  .sidebar-links {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    & li {
+      margin: 0;
+    }
+
+    & a {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      min-block-size: var(--control-height-md);
+      /* 20px icon + 2 × 10px = a 40px target that stays whole in the rail. */
+      padding-inline: 0.625rem;
+      border-radius: var(--radius-lg);
+      color: var(--color-text-secondary);
+      font-size: var(--text-control);
+      font-weight: var(--weight-medium);
+      text-decoration: none;
+      white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color var(--duration-hover) ease, color var(--duration-hover) ease;
+    }
+
+    & a:active {
+      background-color: var(--color-bg-active);
+    }
+
+    & a[aria-current="page"] {
+      background-color: var(--color-bg-selected);
+      color: var(--color-accent-text);
+    }
+  }
+
+  @media (hover: hover) {
+    .sidebar-links a:not([aria-current="page"]):hover,
+    .sidebar-brand:hover {
+      background-color: var(--color-bg-hover);
+      color: var(--color-text-primary);
+    }
+  }
+
+  .sidebar-count {
+    margin-inline-start: auto;
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sidebar-dot {
+    flex: none;
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    margin-inline: 0.3125rem;
+    border-radius: var(--radius-full);
+    background-color: var(--tone-solid);
+  }
+
+  .sidebar-label {
+    margin: var(--space-4) 0 var(--space-1);
+    padding-inline: 0.625rem;
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-caption);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* Settings sit at the bottom however short the lists are. */
+  .sidebar-footer {
+    margin-block-start: auto;
+    padding-block-start: var(--space-3);
+  }
+
+  /* ------------------------------------------------------------ the page */
+  .sidebar-main {
+    min-inline-size: 0;
+  }
+
+  .sidebar-bar {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--z-sticky);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: 3.5rem;
+    padding-inline: var(--space-2) var(--space-4);
+    border-block-end: 1px solid var(--color-border-separator);
+    background-color: var(--color-bg-page);
+
+    & h1 {
+      margin: 0;
+      font-size: var(--text-body);
+      font-weight: var(--weight-semibold);
+      line-height: var(--leading-snug);
+    }
+
+    & button > svg {
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+
+  .sidebar-content {
+    display: grid;
+    gap: var(--space-4);
+    max-inline-size: 48rem;
+    padding: var(--space-5) var(--space-4);
+
+    & p {
+      margin: 0;
+      color: var(--color-text-secondary);
+      text-wrap: pretty;
+    }
+  }
+
+  .sidebar-placeholder {
+    block-size: 9rem;
+    border-radius: var(--radius-xl);
+    background-color: var(--color-bg-sunken);
+  }
+
+  /* ------------------------------------------------------------ the drawer (below 64rem)
+     The sheet-view skin draws the panel; the navigation is that panel. */
+  .sidebar-drawer {
+    --sheet-padding-override: var(--space-3);
+    --sheet-drawer-width-override: min(18rem, 100cqi - var(--space-8));
+  }
+
+  @media (width < 64rem) {
+    .sidebar-toggle {
+      display: none;
+    }
+
+    /* Without the script the navigation stays above the page. */
+    .sidebar-layout > .sidebar {
+      border-block-end: 1px solid var(--color-border-separator);
+    }
+  }
+
+  /* ------------------------------------------------------------ beside the page (64rem and up) */
+  @media (width >= 64rem) {
+    .sidebar-layout {
+      display: grid;
+      grid-template-columns: calc(var(--sidebar-width) + 2 * var(--sidebar-inset)) minmax(0, 1fr);
+    }
+
+    .sidebar-open {
+      display: none;
+    }
+
+    .sidebar-layout > .sidebar {
+      position: sticky;
+      inset-block-start: var(--sidebar-inset);
+      block-size: calc(100dvh - 2 * var(--sidebar-inset));
+      margin: var(--sidebar-inset);
+      /* Labels are clipped, not wrapped, while the column narrows. */
+      overflow: clip auto;
+      border-inline-end: 1px solid var(--color-border-separator);
+    }
+
+    /* Collapsed to the icons: the labels stay for screen readers and fade out of view. */
+    .sidebar-layout[data-sidebar="collapsed"] {
+      grid-template-columns: calc(var(--sidebar-rail) + 2 * var(--sidebar-inset)) minmax(0, 1fr);
+
+      & > .sidebar :is(.sidebar-links a > span:not(.sidebar-dot), .sidebar-brand > span, .sidebar-label) {
+        opacity: 0;
+      }
+    }
+
+    /* Collapsed out of view: nothing in it can be reached until it comes back. */
+    .sidebar-layout[data-collapsible="offcanvas"][data-sidebar="collapsed"] {
+      grid-template-columns: 0 minmax(0, 1fr);
+
+      & > .sidebar {
+        visibility: hidden;
+        border-inline-end-color: transparent;
+      }
+    }
+
+    /* Floating: a detached panel on the page's surface. */
+    .sidebar-layout[data-variant="floating"] {
+      --sidebar-inset: var(--space-2);
+
+      & > .sidebar {
+        border: 1px solid transparent;
+        border-radius: var(--radius-xl);
+        background-color: var(--material-surface);
+        box-shadow: var(--material-edge), var(--shadow-border), var(--shadow-2);
+      }
+    }
+
+    /* [data-ready] comes from the script once the page has painted, so a sidebar restored as
+       collapsed never animates on load. */
+    @media (prefers-reduced-motion: no-preference) {
+      .sidebar-layout[data-ready] {
+        transition: grid-template-columns 250ms var(--ease-in-out);
+      }
+
+      .sidebar-layout[data-ready] > .sidebar {
+        transition: visibility 250ms, border-color 250ms;
+      }
+
+      .sidebar-layout[data-ready] > .sidebar :is(.sidebar-links a > span:not(.sidebar-dot), .sidebar-brand > span, .sidebar-label) {
+        transition: opacity 150ms var(--ease-out);
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    .sidebar-links a[aria-current="page"] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+
+    .sidebar-dot {
+      background-color: CanvasText;
+    }
+  }
+}

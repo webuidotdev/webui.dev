@@ -1,0 +1,61 @@
+<section class="chat" aria-labelledby="chat-title">
+  <header class="chat-header">
+    <span class="avatar" aria-hidden="true">DR</span>
+    <div>
+      <h2 id="chat-title" class="chat-title">Design review</h2>
+      <p class="chat-status">Maya, Theo and 2 others</p>
+    </div>
+  </header>
+
+  <div class="chat-body">
+    <scroll-area id="chat-messages" class="chat-messages" stick-to-bottom role="log" aria-labelledby="chat-title">
+      <ol class="chat-list" role="list">
+        <li class="chat-day"><time datetime="2026-09-29">Today</time></li>
+        <li class="chat-message" data-from="them">
+          <p class="chat-author" aria-hidden="true">Maya</p>
+          <p class="chat-bubble"><span class="visually-hidden">Maya: </span>Morning! I pushed the new onboarding screens to the review board.</p>
+        </li>
+        <li class="chat-message" data-from="them">
+          <p class="chat-bubble"><span class="visually-hidden">Maya: </span>The welcome step is shorter now: one sentence and a single button.</p>
+        </li>
+        <li class="chat-message" data-from="me">
+          <p class="chat-bubble"><span class="visually-hidden">You: </span>Nice. Does the permissions step still come before the tour?</p>
+        </li>
+        <li class="chat-message" data-from="them">
+          <p class="chat-author" aria-hidden="true">Theo</p>
+          <p class="chat-bubble"><span class="visually-hidden">Theo: </span>It comes after now. People can look around first and grant access when a feature needs it.</p>
+        </li>
+        <li class="chat-message" data-from="me">
+          <p class="chat-bubble"><span class="visually-hidden">You: </span>Much better. What about the empty state on the home screen?</p>
+        </li>
+        <li class="chat-message" data-from="them">
+          <p class="chat-author" aria-hidden="true">Maya</p>
+          <p class="chat-bubble"><span class="visually-hidden">Maya: </span>It says what the space is for and offers one action: create your first project.</p>
+        </li>
+        <li class="chat-message" data-from="them">
+          <p class="chat-bubble"><span class="visually-hidden">Maya: </span>I also tried a version with a short video, but it slowed the first load.</p>
+        </li>
+        <li class="chat-message" data-from="me">
+          <p class="chat-bubble"><span class="visually-hidden">You: </span>Let's keep it without the video. Can we test both flows with five people this week?</p>
+        </li>
+        <li class="chat-message" data-from="them">
+          <p class="chat-author" aria-hidden="true">Theo</p>
+          <p class="chat-bubble"><span class="visually-hidden">Theo: </span>Booked for Thursday. I'll share the notes here when we're done.</p>
+        </li>
+      </ol>
+    </scroll-area>
+
+    <button type="button" class="chat-jump" commandfor="chat-messages" command="--jump">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg>
+      <span>Jump to latest</span>
+    </button>
+  </div>
+
+  <form class="chat-composer" action="/messages" method="post">
+    <label class="visually-hidden" for="chat-draft">Message</label>
+    <textarea id="chat-draft" name="message" rows="1" placeholder="Write a message" autocomplete="off" required></textarea>
+    <button type="submit" class="chat-send" data-variant="solid" data-icon-only aria-label="Send">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+    </button>
+  </form>
+</section>

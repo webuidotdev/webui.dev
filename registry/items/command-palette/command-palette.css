@@ -1,0 +1,169 @@
+@layer ui.components {
+  /* The trigger reads as a search field: an icon, a prompt and the shortcut. */
+  .command-palette-demo {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-3);
+  }
+
+  .command-palette-trigger {
+    gap: var(--space-2);
+    inline-size: min(100%, 20rem);
+    padding-inline: calc(var(--space-3) - 2px) var(--space-2);
+    color: var(--color-text-secondary);
+    font-weight: var(--weight-regular);
+
+    & > svg {
+      flex: none;
+      inline-size: 1rem;
+      block-size: 1rem;
+    }
+
+    & > span {
+      flex: 1;
+      text-align: start;
+    }
+
+    & > kbd {
+      flex: none;
+    }
+  }
+
+  .command-palette-result {
+    min-block-size: 1lh;
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+  }
+
+  /*
+    The palette opens near the top, where the eye already is, and stays there while results
+    come and go. It is used many times a day and opened from the keyboard, so it neither
+    animates in nor out (the dialog's base entrance and the phone sheet are turned off).
+  */
+  .command-palette {
+    --combo-box-max-height-override: min(22rem, 60dvh);
+    --combo-box-option-height-override: var(--control-height-md);
+    inline-size: min(40rem, 100% - 2 * var(--space-4));
+    max-inline-size: none;
+    max-block-size: calc(100dvh - 2 * var(--space-4));
+    margin-block: min(14vh, 8rem) auto;
+    padding: 0;
+    overflow: hidden;
+    opacity: 1;
+    scale: none;
+    translate: none;
+    transition: none;
+
+    &::backdrop {
+      opacity: 1;
+      transition: none;
+    }
+
+    & > combo-box {
+      display: flex;
+      flex-direction: column;
+      max-block-size: inherit;
+    }
+
+    /* The list takes what the field and the footer leave, and scrolls. */
+    & [data-part~="listbox"] {
+      flex: 0 1 auto;
+      min-block-size: 0;
+    }
+  }
+
+  /* On phones it sits at the top, clear of the status bar in a full-screen app. */
+  @media (width < 40rem) {
+    .command-palette:modal {
+      --command-palette-top: calc(var(--space-2) + env(safe-area-inset-top, 0px));
+      inline-size: calc(100% - 2 * var(--space-2));
+      max-block-size: calc(100dvh - var(--command-palette-top) - var(--space-2));
+      margin-block: var(--command-palette-top) auto;
+      margin-inline: auto;
+      padding-block-end: 0;
+      border-radius: var(--radius-xl);
+    }
+  }
+
+  /* The search row: a large borderless field over a hairline. */
+  .command-palette-search {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding-inline: var(--space-4);
+    border-block-end: 1px solid var(--color-border-separator);
+    color: var(--color-text-secondary);
+
+    & > svg {
+      flex: none;
+      inline-size: 1.125rem;
+      block-size: 1.125rem;
+    }
+
+    & > input {
+      flex: 1;
+      min-inline-size: 0;
+      min-block-size: 3.25rem;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      color: var(--color-text-primary);
+      font-size: var(--text-heading);
+      outline: none;
+    }
+  }
+
+  /* The page you are on, as a chip before the field. */
+  .command-palette-page {
+    flex: none;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-md);
+    background-color: var(--color-bg-active);
+    color: var(--color-text-primary);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-caption);
+  }
+
+  /* Key hints: quiet, and only where there is a keyboard to press them. */
+  .command-palette-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    padding: var(--space-2) var(--space-4);
+    border-block-start: 1px solid var(--color-border-separator);
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+
+    & > span {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+    }
+
+    & kbd {
+      font-size: 0.75rem;
+    }
+  }
+
+  /* Key hints only where there is a keyboard. */
+  @media (pointer: coarse) {
+    .command-palette-footer,
+    .command-palette-trigger > kbd {
+      display: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .command-palette-search,
+    .command-palette-footer {
+      border-color: CanvasText;
+    }
+
+    .command-palette-page {
+      border: 1px solid CanvasText;
+    }
+  }
+}

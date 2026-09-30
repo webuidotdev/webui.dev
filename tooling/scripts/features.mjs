@@ -64,6 +64,22 @@ const overrides = {
       'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/position-anchor#browser_compatibility',
     ],
   },
+  'overscroll-behavior': {
+    upstream: { baseline: false, support: { chrome: '144', chrome_android: '144', edge: '144', firefox: '150', firefox_android: '150' } },
+    status: {
+      baseline: 'high',
+      baseline_low_date: '2022-09-12',
+      baseline_high_date: '2025-03-12',
+      support: { chrome: '63', chrome_android: '63', edge: '79', firefox: '59', firefox_android: '59', safari: '16', safari_ios: '16' },
+    },
+    reason:
+      'web-features 3.40.0 counts the fix for scroll containers without scrollable overflow (Chrome 144, Firefox 150, not yet in Safari) as the start of support, so Safari shows "No". In MDN BCD, the auto, contain and none values ship in Chrome 63, Firefox 59, Edge 79 and Safari 16; the partial-support note only covers scrollers with nothing to scroll. Every scroller webui.dev contains overflows (rows, sheets, lists), so it relies on the long-supported behavior.',
+    note: 'Before Chrome 144 and Firefox 150, and in Safari, the property has no effect on a scroll container without scrollable overflow. The chain value needs Chrome 150 or Firefox 157.',
+    checked: '2026-09-30',
+    sources: [
+      'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/overscroll-behavior#browser_compatibility',
+    ],
+  },
 }
 
 const mdn = 'https://developer.mozilla.org/en-US/docs/'

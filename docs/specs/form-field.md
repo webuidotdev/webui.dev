@@ -15,7 +15,7 @@ Wave 1 · pattern B. Plan §6.9.
 - The control is the first form-associated element: `input`, `select`, `textarea`, `select-picker > select`, `combo-box`, or any form-associated custom element.
 
 ## Behavior
-- Wires ids (generating missing ones), `aria-describedby` = hint + error, and `ariaErrorMessageElements` = error when invalid.
+- Wires ids (generating missing ones), `aria-describedby` = hint + error, and `aria-errormessage` = the error part's id while invalid. An id reference, not `ariaErrorMessageElements`: assigning the property writes `aria-errormessage=""`, which axe reports as a critical violation, and the parts share one tree scope, so the IDREF is equivalent (contract §7). The error stays in `aria-describedby` too, since `aria-errormessage` support is uneven.
 - Validation timing:
   - errors show after interaction (`:user-invalid` semantics: on blur after an edit, or on submit);
   - they update live after the first reveal;

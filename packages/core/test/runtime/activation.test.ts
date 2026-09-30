@@ -99,6 +99,12 @@ describe('visible', () => {
 
 describe('interest', () => {
   it('stays dormant until the pointer enters the host', async () => {
+    // Park the real pointer on a node of its own first: a pointer left over from an earlier test
+    // could rest where the element renders, and pointerenter would fire without a hover.
+    const parking = document.createElement('div')
+    parking.textContent = 'Parking'
+    document.body.append(parking)
+    await userEvent.hover(parking)
     const { el, record } = defineLazy('interest')
     el.textContent = 'Hover me'
     document.body.append(el)

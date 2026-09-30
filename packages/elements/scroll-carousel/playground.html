@@ -1,0 +1,185 @@
+<!--
+  Playground page for <scroll-carousel>: an HTML fragment, not a full document.
+  apps/playground wraps it in a page shell that loads the CSS and this folder's define.ts
+  from source, and adds toolbar toggles (theme, direction, no CSS, polyfills).
+  Playwright e2e tests open this page at /elements/scroll-carousel/.
+  The style element below is demo layout only (arrows over the slides, the marker row, slide
+  art); everything else comes from the skin.
+-->
+<style>
+  .demo-page { display: grid; gap: var(--space-8); max-inline-size: 60rem; margin-inline: auto; padding: var(--space-5); }
+  .demo-page > section { display: grid; gap: var(--space-3); }
+
+  /* Hero: the pause button and arrows over the slides, markers under them. */
+  .carousel { --carousel-autoplay: 6s; display: grid; gap: var(--space-3); }
+  .carousel-frame { position: relative; }
+  /* The carousel is positioned (its mechanics), so overlays that come before it need a level. */
+  .carousel-frame > button { position: absolute; z-index: 1; }
+  .carousel-prev, .carousel-next { inset-block-start: 50%; translate: 0 -50%; }
+  .carousel-prev { inset-inline-start: var(--space-4); }
+  .carousel-next { inset-inline-end: var(--space-4); }
+  .carousel-toggle { inset-block-start: var(--space-4); inset-inline-end: var(--space-4); }
+  .carousel-toggle[aria-pressed="true"] > .carousel-icon-play,
+  .carousel-toggle:not([aria-pressed="true"]) > .carousel-icon-pause { display: none; }
+  .carousel-markers { display: flex; justify-content: center; }
+  .carousel-slide {
+    --art: var(--color-accent-solid);
+    display: grid;
+    align-content: end;
+    justify-items: start;
+    gap: var(--space-2);
+    min-block-size: clamp(20rem, 38vw, 26rem);
+    padding: var(--space-7) calc(var(--space-4) * 2 + var(--control-height-md)) var(--space-6);
+    background:
+      linear-gradient(to top, oklch(from var(--art) 0.2 calc(c * 0.2) h / 0.7), transparent 65%),
+      radial-gradient(circle at 78% 22%, oklch(from var(--art) 0.86 calc(c * 0.6) calc(h + 40) / 0.9), transparent 38%),
+      linear-gradient(135deg, oklch(from var(--art) 0.62 c calc(h - 18)), oklch(from var(--art) 0.42 c calc(h + 24)));
+    color: oklch(from var(--art) 0.99 calc(c * 0.05) h);
+  }
+  .carousel-slide:nth-child(2) { --art: oklch(from var(--color-accent-solid) l c calc(h + 120)); }
+  .carousel-slide:nth-child(3) { --art: oklch(from var(--color-accent-solid) l c calc(h + 200)); }
+  .carousel-slide:nth-child(4) { --art: oklch(from var(--color-accent-solid) l c calc(h + 290)); }
+  .carousel-slide > * { margin: 0; }
+  .carousel-slide > h3 { color: inherit; font-size: var(--text-display); line-height: var(--leading-display); letter-spacing: var(--tracking-display); }
+  .carousel-slide > p { max-inline-size: 34ch; text-wrap: pretty; }
+  .carousel-eyebrow { font-size: var(--text-caption); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-caps); text-transform: uppercase; }
+  .carousel-slide > a { margin-block-start: var(--space-3); }
+  @media (pointer: coarse) {
+    .carousel-prev, .carousel-next { display: none; }
+    .carousel-slide { padding-inline: var(--space-5); }
+  }
+
+  /* Peeking cards (the design system's .card, with bleeding art). */
+  .cards { --slide-size: min(80%, 20rem); }
+  .cards-art { aspect-ratio: 4 / 3; background: linear-gradient(160deg, oklch(from var(--color-accent-solid) 0.8 calc(c * 0.5) calc(h + var(--hue, 0))), oklch(from var(--color-accent-solid) 0.55 c calc(h + var(--hue, 0) + 30))); }
+  .cards .card p { color: var(--color-text-secondary); font-size: var(--text-caption); }
+  .cards-controls { display: flex; justify-content: flex-end; gap: var(--space-2); }
+
+  /* Product gallery: thumbnails are the markers. */
+  .gallery { display: grid; gap: var(--space-3); max-inline-size: 30rem; }
+  .gallery-photo > svg { aspect-ratio: 4 / 3; }
+  .gallery svg { background: var(--backdrop); }
+  .gallery-thumbs { display: flex; gap: var(--space-2); }
+  [data-glaze="sage"] { color: oklch(0.63 0.06 150); --backdrop: oklch(0.94 0.02 150); }
+  [data-glaze="clay"] { color: oklch(0.6 0.12 45); --backdrop: oklch(0.94 0.03 60); }
+  [data-glaze="ink"] { color: oklch(0.36 0.06 265); --backdrop: oklch(0.92 0.02 265); }
+  [data-glaze="sand"] { color: oklch(0.8 0.06 85); --backdrop: oklch(0.95 0.02 85); }
+
+  .log { margin: 0; color: var(--color-text-secondary); font-size: var(--text-caption); font-variant-numeric: tabular-nums; }
+</style>
+
+<svg hidden>
+  <symbol id="mug-art" viewBox="0 0 480 360">
+    <ellipse cx="236" cy="290" rx="120" ry="13" fill="#000" opacity=".1"/>
+    <path d="M320 150h22a46 46 0 0 1 0 92h-22" fill="none" stroke="currentColor" stroke-width="22"/>
+    <rect x="144" y="100" width="184" height="190" rx="30" fill="currentColor"/>
+    <ellipse cx="236" cy="104" rx="88" ry="9" fill="#000" opacity=".14"/>
+    <rect x="166" y="122" width="22" height="148" rx="11" fill="#fff" opacity=".22"/>
+  </symbol>
+</svg>
+
+<div class="demo-page">
+  <h1>Scroll carousel</h1>
+
+  <section aria-labelledby="hero-heading">
+    <h2 id="hero-heading">Hero with autoplay and a pause button</h2>
+    <div class="carousel">
+      <div class="carousel-frame">
+        <button type="button" class="carousel-toggle" commandfor="featured" command="--toggle-autoplay" aria-label="Autoplay">
+          <svg class="carousel-icon-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
+          <svg class="carousel-icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.8v12.4c0 .8.9 1.3 1.6.9l9.9-6.2c.6-.4.6-1.3 0-1.7L9.6 4.9C8.9 4.5 8 5 8 5.8Z"/></svg>
+        </button>
+        <scroll-carousel id="featured" aria-label="Featured" autoplay="6s" loop>
+          <div class="carousel-slide" aria-labelledby="featured-1">
+            <p class="carousel-eyebrow">New season</p>
+            <h3 id="featured-1">Autumn collection</h3>
+            <p>Wool, waxed cotton and deep colors for the shorter days.</p>
+            <a href="#autumn" data-variant="outline">Shop the collection</a>
+          </div>
+          <div class="carousel-slide" aria-labelledby="featured-2">
+            <p class="carousel-eyebrow">Just in</p>
+            <h3 id="featured-2">Studio headphones</h3>
+            <p>Forty hours of battery and noise cancelling that adapts to the room.</p>
+            <a href="#headphones" data-variant="outline">See the details</a>
+          </div>
+          <div class="carousel-slide" aria-labelledby="featured-3">
+            <p class="carousel-eyebrow">Outdoors</p>
+            <h3 id="featured-3">Trail running</h3>
+            <p>Grippy soles and light shells for mud, rock and rain.</p>
+            <a href="#trail" data-variant="outline">Find your fit</a>
+          </div>
+          <div class="carousel-slide" aria-labelledby="featured-4">
+            <p class="carousel-eyebrow">This weekend</p>
+            <h3 id="featured-4">Night market</h3>
+            <p>Forty stalls, live music and late opening until midnight.</p>
+            <a href="#market" data-variant="outline">Plan your visit</a>
+          </div>
+        </scroll-carousel>
+        <button type="button" class="carousel-prev" commandfor="featured" command="--prev" aria-label="Previous slide">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <button type="button" class="carousel-next" commandfor="featured" command="--next" aria-label="Next slide">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+      <div class="carousel-markers" role="group" aria-label="Slides">
+        <button type="button" commandfor="featured" command="--go" data-index="0">Autumn collection</button>
+        <button type="button" commandfor="featured" command="--go" data-index="1">Studio headphones</button>
+        <button type="button" commandfor="featured" command="--go" data-index="2">Trail running</button>
+        <button type="button" commandfor="featured" command="--go" data-index="3">Night market</button>
+      </div>
+    </div>
+    <p class="log" data-log="featured" aria-live="off">Resting on slide 1.</p>
+  </section>
+
+  <section aria-labelledby="cards-heading">
+    <h2 id="cards-heading">Peeking cards, centered, with the scale effect</h2>
+    <scroll-carousel id="recipes" aria-label="Recipes" class="cards" snap-align="center" data-effect="scale">
+      <div class="card"><div class="cards-art" data-media data-bleed></div><h3>Miso aubergine</h3><p>35 minutes · Vegetarian</p></div>
+      <div class="card"><div class="cards-art" data-media data-bleed style="--hue: 60"></div><h3>Lemon orzo</h3><p>20 minutes · Quick</p></div>
+      <div class="card"><div class="cards-art" data-media data-bleed style="--hue: 120"></div><h3>Charred leeks</h3><p>40 minutes · Seasonal</p></div>
+      <div class="card"><div class="cards-art" data-media data-bleed style="--hue: 180"></div><h3>Brown butter gnocchi</h3><p>30 minutes · Comfort</p></div>
+      <div class="card"><div class="cards-art" data-media data-bleed style="--hue: 240"></div><h3>Plum galette</h3><p>1 hour · Baking</p></div>
+    </scroll-carousel>
+    <div class="cards-controls">
+      <button type="button" commandfor="recipes" command="--prev" aria-label="Previous recipe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+      <button type="button" commandfor="recipes" command="--next" aria-label="Next recipe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+    </div>
+  </section>
+
+  <section aria-labelledby="gallery-heading">
+    <h2 id="gallery-heading">Product gallery with thumbnails</h2>
+    <div class="gallery">
+      <scroll-carousel id="mug" aria-label="Ceramic mug">
+        <figure class="gallery-photo" data-glaze="sage"><svg role="img" aria-label="Sage glaze" viewBox="0 0 480 360"><use href="#mug-art"/></svg></figure>
+        <figure class="gallery-photo" data-glaze="clay"><svg role="img" aria-label="Clay glaze" viewBox="0 0 480 360"><use href="#mug-art"/></svg></figure>
+        <figure class="gallery-photo" data-glaze="ink"><svg role="img" aria-label="Ink glaze" viewBox="0 0 480 360"><use href="#mug-art"/></svg></figure>
+        <figure class="gallery-photo" data-glaze="sand"><svg role="img" aria-label="Sand glaze" viewBox="0 0 480 360"><use href="#mug-art"/></svg></figure>
+      </scroll-carousel>
+      <div class="gallery-thumbs" role="group" aria-label="Glazes">
+        <button type="button" commandfor="mug" command="--go" data-index="0" data-glaze="sage"><svg role="img" aria-label="Sage" viewBox="0 0 480 360"><use href="#mug-art"/></svg></button>
+        <button type="button" commandfor="mug" command="--go" data-index="1" data-glaze="clay"><svg role="img" aria-label="Clay" viewBox="0 0 480 360"><use href="#mug-art"/></svg></button>
+        <button type="button" commandfor="mug" command="--go" data-index="2" data-glaze="ink"><svg role="img" aria-label="Ink" viewBox="0 0 480 360"><use href="#mug-art"/></svg></button>
+        <button type="button" commandfor="mug" command="--go" data-index="3" data-glaze="sand"><svg role="img" aria-label="Sand" viewBox="0 0 480 360"><use href="#mug-art"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="native-heading">
+    <h2 id="native-heading">Native controls (Soon)</h2>
+    <p>Chromium draws the arrows and the markers with ::scroll-button and ::scroll-marker; elsewhere nothing changes.</p>
+    <scroll-carousel id="native" aria-label="Palette" class="cards" native-controls>
+      <div class="card"><div class="cards-art" data-media data-bleed></div><h3>Violet</h3><p>Accent</p></div>
+      <div class="card"><div class="cards-art" data-media data-bleed style="--hue: 90"></div><h3>Rose</h3><p>+90°</p></div>
+      <div class="card"><div class="cards-art" data-media data-bleed style="--hue: 180"></div><h3>Amber</h3><p>+180°</p></div>
+      <div class="card"><div class="cards-art" data-media data-bleed style="--hue: 270"></div><h3>Teal</h3><p>+270°</p></div>
+    </scroll-carousel>
+  </section>
+</div>
+
+<script type="module">
+  const log = document.querySelector('[data-log="featured"]')
+  document.getElementById('featured').addEventListener('slidechange', (event) => {
+    log.textContent = `Resting on slide ${event.detail.index + 1} (was ${event.detail.previous + 1}).`
+  })
+</script>

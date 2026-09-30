@@ -1,6 +1,7 @@
-export { defineElement } from './define-element'
+export { defineElement, internalsOf } from './define-element'
 export { ELEMENT_KEY, useElement } from './context'
 export type {
+  ActivationInfo,
   ActivationPolicy,
   AnatomyPart,
   ComponentLoader,
@@ -15,12 +16,15 @@ export type {
   FormStateRestoreMode,
   InferProp,
   InferProps,
+  InvokerDefaults,
   MethodDefinition,
+  NamedList,
   PropDefinition,
   PropsDefinition,
   PropsOf,
   PropType,
   PropTypeConstructor,
+  ReconnectKind,
   TemplateAttributes,
   TemplateChild,
   TemplateHelpers,

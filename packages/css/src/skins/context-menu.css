@@ -1,0 +1,630 @@
+/* The default look of <context-menu>: the same compact raised menu as dropdown-menu, appearing from the pointer corner on a right-click, and on a long press a lifted preview of the pressed item over a dimmed, blurred page with the menu beside it. */
+
+/*
+  Structure. The host is the menu surface: the overlay material, a shadow used as a border,
+  --shadow-3, --context-menu-radius and a 4px inset. Items are full-width rows: an optional
+  leading icon, the label, then a trailing <kbd> shortcut, <small> hint or submenu chevron. A menu
+  with checkbox or radio items reserves a leading column for their marks. Group labels are small
+  secondary captions; <hr> is an inset hairline. Submenus are <dropdown-menu>s and wear its skin.
+
+  Highlight. The focused item is the highlighted one, whether the pointer or the keyboard moved it
+  there: an accent fill with its own text color, and no transition (a menu is crossed many times
+  a second). data-tone="danger" on an item colors it and its highlight.
+
+  Preview (touch long-press). The page dims and blurs behind the menu (::backdrop). The copy of
+  the pressed item sits on a surface platter and lifts: it scales to --context-menu-preview-lift
+  on the default spring, moving and shrinking when the element needs the room, and its corners
+  round from the item's own (--preview-radius) to the platter's. Its shadow is short and close,
+  since the menu sits 12px away and the preview paints above it: a deep drop shadow would smudge
+  the menu's top rows. The menu materializes beside it (its fill, shadow and items fade in).
+  Shortcut hints are hidden: a touch-opened menu has no keyboard. On close the preview settles
+  back into the item on --ease-out, so it lands where it came from. Where `overlay` is missing
+  (Firefox, Safari) the ::backdrop leaves with the top layer at once, so the closing menu fades a
+  scrim of its own (::before) out over the same time.
+
+  Motion (DESIGN.md). A right-click menu is used tens of times a day: it appears from the pointer
+  corner in 125 ms (scale --enter-scale and opacity), and leaves at 0.75× that. Keyboard opens and
+  closes carry :state(instant) and don't animate. A menu anchored to an element (a touch without a
+  preview part, or a script) enters like a dropdown, in 200 ms. Under reduced motion only opacity
+  changes, and the preview crossfades in place.
+
+  States. open, starting, ending, instant, pointer, preview, side-top|right|bottom|left and
+  align-start|center|end on the host; ARIA on the items (aria-checked, aria-expanded,
+  aria-disabled) and :focus for the highlight.
+
+  Tokens (set the -override on the element or any ancestor):
+    --context-menu-padding            inset around the items (--space-1)
+    --context-menu-radius             menu corners (--popover-radius, --radius-xl)
+    --context-menu-min-inline-size    narrowest menu (12rem)
+    --context-menu-max-inline-size    widest menu (20rem)
+    --context-menu-background         menu fill (--material-overlay)
+    --context-menu-backdrop-filter    what shows through a translucent menu (the material's blur)
+    --context-menu-shadow             menu depth (--material-edge, --shadow-3, --shadow-border)
+    --context-menu-item-height        item row height (--control-height-sm: 32px, 44px on touch)
+    --context-menu-item-padding       item padding on the start side (--space-2)
+    --context-menu-item-padding-end   item padding on the end side (--space-3)
+    --context-menu-item-radius        item corners (concentric: radius − padding)
+    --context-menu-highlight          highlighted item fill (--color-accent-solid)
+    --context-menu-highlight-text     highlighted item text (--color-text-on-accent)
+    --context-menu-mark-size          the leading column for check and radio marks (1rem)
+    --context-menu-icon-size          item icons (1.125em)
+    --context-menu-icon-color         item icons at rest (--color-text-secondary)
+    --context-menu-scrim              the dimmed page behind a preview (--color-bg-overlay)
+    --context-menu-scrim-blur         the page's blur behind a preview (--blur-sm)
+    --context-menu-preview-radius     the preview's corners (--radius-2xl)
+    --context-menu-preview-background the platter under the preview's copy (--color-bg-surface)
+    --context-menu-preview-shadow     the lifted preview's depth (a short, close lift shadow)
+    --context-menu-preview-lift       how much the preview grows as it lifts (1.03)
+    --context-menu-forced-border      the menu's border in forced colors (1px solid CanvasText)
+    --context-menu-forced-highlight   the highlighted item's fill in forced colors (Highlight)
+*/
+/* The scrim a closing menu draws where `overlay` is missing: from the dimmed page to clear. */
+@keyframes context-menu-scrim-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@layer ui.skins {
+  /* ------------------------------------------------------------ component tokens */
+  :where(context-menu) {
+    --context-menu-padding: var(--context-menu-padding-override, var(--space-1));
+    --context-menu-radius: var(--context-menu-radius-override, var(--popover-radius, var(--radius-xl)));
+    --context-menu-min-inline-size: var(--context-menu-min-inline-size-override, 12rem);
+    --context-menu-max-inline-size: var(--context-menu-max-inline-size-override, 20rem);
+    --context-menu-background: var(--context-menu-background-override, var(--material-overlay));
+    --context-menu-backdrop-filter: var(--context-menu-backdrop-filter-override, blur(var(--material-blur)) saturate(var(--material-saturate)));
+    --context-menu-shadow: var(--context-menu-shadow-override, var(--material-edge), var(--shadow-3), var(--shadow-border));
+    --context-menu-item-height: var(--context-menu-item-height-override, var(--control-height-sm));
+    --context-menu-item-padding: var(--context-menu-item-padding-override, var(--space-2));
+    --context-menu-item-padding-end: var(--context-menu-item-padding-end-override, var(--space-3));
+    --context-menu-item-radius: var(--context-menu-item-radius-override, max(var(--radius-xs), var(--context-menu-radius) - var(--context-menu-padding)));
+    --context-menu-highlight: var(--context-menu-highlight-override, var(--color-accent-solid));
+    --context-menu-highlight-text: var(--context-menu-highlight-text-override, var(--color-text-on-accent));
+    --context-menu-mark-size: var(--context-menu-mark-size-override, 1rem);
+    --context-menu-icon-size: var(--context-menu-icon-size-override, 1.125em);
+    --context-menu-icon-color: var(--context-menu-icon-color-override, var(--color-text-secondary));
+    --context-menu-scrim: var(--context-menu-scrim-override, var(--color-bg-overlay));
+    --context-menu-scrim-blur: var(--context-menu-scrim-blur-override, var(--blur-sm));
+    --context-menu-preview-radius: var(--context-menu-preview-radius-override, var(--radius-2xl));
+    --context-menu-preview-background: var(--context-menu-preview-background-override, var(--color-bg-surface));
+    --context-menu-preview-shadow: var(
+      --context-menu-preview-shadow-override,
+      0 1px 3px 0 color-mix(in oklab, var(--shadow-color) calc(var(--shadow-strength) * 12%), transparent),
+      0 8px 20px -8px color-mix(in oklab, var(--shadow-color) calc(var(--shadow-strength) * 30%), transparent)
+    );
+    --context-menu-preview-lift: var(--context-menu-preview-lift-override, 1.03);
+    --context-menu-forced-border: var(--context-menu-forced-border-override, 1px solid CanvasText);
+    --context-menu-forced-highlight: var(--context-menu-forced-highlight-override, Highlight);
+  }
+
+  /* ------------------------------------------------------------ surface
+     The host is the popover and the surface. It replaces the base popover look with its own, so
+     the menu looks the same with or without the base layer. */
+  :where(context-menu) {
+    box-sizing: border-box;
+    min-inline-size: min(var(--context-menu-min-inline-size), 100vw - 2 * var(--space-4));
+    max-inline-size: min(var(--context-menu-max-inline-size), 100vw - 2 * var(--space-4));
+    max-block-size: max(8rem, var(--available-height, 100dvh) - var(--space-2));
+    padding: var(--context-menu-padding);
+    border: 1px solid transparent;
+    border-radius: var(--context-menu-radius);
+    background-color: var(--context-menu-background);
+    backdrop-filter: var(--context-menu-backdrop-filter);
+    box-shadow: var(--context-menu-shadow);
+    color: var(--color-text-primary);
+    font-size: var(--text-control);
+    line-height: var(--leading-snug);
+    scroll-padding-block: var(--context-menu-padding);
+    opacity: 1;
+    scale: none;
+    transform-origin: var(--transform-origin, top left);
+  }
+
+  /* The menu takes focus when a pointer opens it; the items show where focus is. */
+  :where(context-menu:focus) {
+    outline: none;
+  }
+
+  /* ------------------------------------------------------------ before definition
+     A context menu opens only from its region, which needs the element: until it is defined
+     nothing shows, and the preview part never does outside a preview. */
+  :where(context-menu:not(:defined):not(:popover-open)) {
+    display: none;
+  }
+
+  :where(context-menu:not(:state(preview))) > :where([data-part="preview"]) {
+    display: none;
+  }
+
+  /* ------------------------------------------------------------ items
+     Items are the host's children and its groups' children: the copy inside the preview is not. */
+  :where(context-menu > :is(button, [role^="menuitem"]), context-menu > [role="group"] > :is(button, [role^="menuitem"])) {
+    appearance: none;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--space-2);
+    inline-size: 100%;
+    min-block-size: var(--context-menu-item-height);
+    margin: 0;
+    padding-block: var(--space-1);
+    padding-inline: calc(var(--context-menu-item-padding) * var(--density, 1)) calc(var(--context-menu-item-padding-end) * var(--density, 1));
+    border: 0;
+    border-radius: var(--context-menu-item-radius);
+    background: none;
+    box-shadow: none;
+    color: var(--color-text-primary);
+    font: inherit;
+    font-weight: var(--weight-regular);
+    text-align: start;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: default;
+    outline: none;
+    scale: none;
+    transition: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    scroll-margin-block: var(--context-menu-padding);
+
+    /* Long labels end with an ellipsis instead of widening the menu past its maximum. The label
+       keeps its whole line box: trimming it to the cap height would let the clip cut descenders. */
+    & > :where(span) {
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-box: normal;
+    }
+
+    /* Icons: secondary, a touch larger than the text, 2px less padding on their side. */
+    & > :where(svg) {
+      flex: none;
+      inline-size: var(--context-menu-icon-size);
+      block-size: var(--context-menu-icon-size);
+      color: var(--context-menu-icon-color);
+    }
+
+    &:where(:has(> svg:first-child)) {
+      padding-inline-start: calc(var(--context-menu-item-padding) * var(--density, 1) - 2px);
+    }
+
+    /* Shortcuts: plain secondary text at the end, in left-to-right key order in every direction. */
+    & > :where(kbd) {
+      direction: ltr;
+      unicode-bidi: isolate;
+      margin-inline-start: auto;
+      padding: 0 0 0 var(--space-4);
+      min-inline-size: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
+      color: var(--color-text-secondary);
+      font-family: inherit;
+      font-size: 0.9286em;
+      font-weight: var(--weight-regular);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: var(--tracking-wide, 0.025em);
+    }
+
+    & > :where(kbd):dir(rtl) {
+      padding: 0 var(--space-4) 0 0;
+    }
+
+    /* Secondary text inside an item, such as a count or a hint. */
+    & > :where(small) {
+      margin-inline-start: auto;
+      padding-inline-start: var(--space-4);
+      color: var(--color-text-secondary);
+      font-size: 0.9286em;
+    }
+
+    /* ---------------------------------------------------------- highlight
+       Focus is the highlight. It changes at once: no transition on something crossed this often. */
+    &:where(:focus) {
+      background-color: var(--context-menu-highlight);
+      color: var(--context-menu-highlight-text);
+
+      & > :where(svg, kbd, small) {
+        color: inherit;
+      }
+    }
+
+    /* Pressed. Touch doesn't move focus to what it taps, so a press lights the item up by itself. */
+    &:where(:active:not([aria-disabled="true"], :disabled)) {
+      background-color: var(--context-menu-highlight);
+      color: var(--context-menu-highlight-text);
+
+      & > :where(svg, kbd, small) {
+        color: inherit;
+      }
+    }
+
+    &:where(:focus:active) {
+      background-color: color-mix(in oklab, var(--context-menu-highlight), var(--context-menu-highlight-text) 12%);
+    }
+
+    /* The path to an open submenu keeps a quiet fill while focus is inside the submenu. */
+    &:where([aria-expanded="true"]:not(:focus)) {
+      background-color: var(--color-bg-active);
+    }
+
+    /* Tones: an item with data-tone (danger for deleting) takes its color from the tone. */
+    &:where([data-tone]:not([data-tone="neutral"])) {
+      color: var(--tone-text);
+
+      & > :where(svg) {
+        color: inherit;
+      }
+
+      &:where(:focus, :active:not([aria-disabled="true"], :disabled)) {
+        background-color: var(--tone-solid);
+        color: var(--tone-on-solid);
+      }
+
+      &:where(:focus:active) {
+        background-color: var(--tone-solid-hover);
+      }
+    }
+
+    /* Disabled items stay focusable and readable, but never light up. */
+    &:where([aria-disabled="true"], :disabled) {
+      color: var(--color-text-disabled);
+      cursor: not-allowed;
+
+      & > :where(svg, kbd, small) {
+        color: inherit;
+      }
+
+      /* Focus still shows: a quiet fill with a 3:1 edge. */
+      &:where(:focus) {
+        background-color: var(--color-bg-hover);
+        box-shadow: inset 0 0 0 1px var(--color-border-strong);
+        color: var(--color-text-disabled);
+      }
+    }
+
+    /* ---------------------------------------------------------- submenu chevron */
+    &:where([aria-haspopup="menu"])::after {
+      content: "";
+      flex: none;
+      box-sizing: border-box;
+      inline-size: 0.4375rem;
+      block-size: 0.4375rem;
+      margin-inline: auto 0.125rem;
+      border: solid currentColor;
+      border-width: 0.09375rem 0.09375rem 0 0;
+      opacity: 0.7;
+      rotate: 45deg;
+    }
+
+    &:where([aria-haspopup="menu"]):dir(rtl)::after {
+      rotate: -135deg;
+    }
+  }
+
+  /* ------------------------------------------------------------ check and radio marks
+     A menu with checkable items gives every item a leading column, so labels line up. The marks
+     are drawn with borders in currentColor, so they follow the highlight and forced colors. */
+  :where(context-menu:has(> [role="menuitemcheckbox"], > [role="menuitemradio"], > [role="group"] > [role="menuitemcheckbox"], > [role="group"] > [role="menuitemradio"])) {
+    & > :where(button, [role^="menuitem"])::before,
+    & > :where([role="group"]) > :where(button, [role^="menuitem"])::before {
+      content: "";
+      flex: none;
+      box-sizing: border-box;
+      inline-size: 0;
+      margin-inline: calc(var(--context-menu-mark-size) / 2);
+    }
+
+    & > :where([role="group"]) > :where(:not(button, [role^="menuitem"], hr)),
+    & > :where([data-part="label"]) {
+      padding-inline-start: calc(var(--context-menu-item-padding) + var(--context-menu-mark-size) + var(--space-2));
+    }
+  }
+
+  /* A check: two edges of a turned rectangle. */
+  :where(context-menu > [role="menuitemcheckbox"][aria-checked="true"], context-menu > [role="group"] > [role="menuitemcheckbox"][aria-checked="true"])::before {
+    inline-size: 0.3125rem;
+    block-size: 0.5625rem;
+    margin-inline: calc((var(--context-menu-mark-size) - 0.3125rem) / 2);
+    border: solid currentColor;
+    border-width: 0 0.125rem 0.125rem 0;
+    translate: 0 -0.0625rem;
+    rotate: 45deg;
+  }
+
+  /* Mixed: a short dash. */
+  :where(context-menu > [role="menuitemcheckbox"][aria-checked="mixed"], context-menu > [role="group"] > [role="menuitemcheckbox"][aria-checked="mixed"])::before {
+    inline-size: 0.5rem;
+    block-size: 0;
+    margin-inline: calc((var(--context-menu-mark-size) - 0.5rem) / 2);
+    border-block-start: 0.125rem solid currentColor;
+  }
+
+  /* A radio: a dot, drawn as a border so it stays solid in forced colors. */
+  :where(context-menu > [role="menuitemradio"][aria-checked="true"], context-menu > [role="group"] > [role="menuitemradio"][aria-checked="true"])::before {
+    inline-size: 0.375rem;
+    block-size: 0.375rem;
+    margin-inline: calc((var(--context-menu-mark-size) - 0.375rem) / 2);
+    border: 0.1875rem solid currentColor;
+    border-radius: var(--radius-full);
+  }
+
+  /* ------------------------------------------------------------ groups, labels, separators */
+  :where(context-menu) > :where([role="group"]) {
+    display: block;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  :where(context-menu) > :where([role="group"]) > :where(:not(button, [role^="menuitem"], hr)),
+  :where(context-menu) > :where([data-part="label"]) {
+    display: block;
+    margin: 0;
+    padding: var(--space-2) var(--context-menu-item-padding) var(--space-1);
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-caption);
+    white-space: nowrap;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  :where(context-menu) > :where(hr),
+  :where(context-menu) > :where([role="group"]) > :where(hr) {
+    block-size: 0;
+    margin: var(--context-menu-padding) var(--context-menu-item-padding);
+    border: 0;
+    border-block-start: 1px solid var(--color-border-separator);
+  }
+
+  /* ------------------------------------------------------------ the preview
+     A platter under the copy of the pressed item, with the item's own look on top. It starts and
+     ends exactly over the item (scale 1, no shadow), and lifts while the menu is open. */
+  :where(context-menu) > :where([data-part="preview"]) {
+    border-radius: max(var(--preview-radius, 0px), var(--context-menu-preview-radius));
+    background-color: var(--context-menu-preview-background);
+    box-shadow: var(--context-menu-preview-shadow);
+    scale: calc(var(--preview-fit, 1) * var(--context-menu-preview-lift));
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  :where(context-menu:is(:state(starting), :state(ending))) > :where([data-part="preview"]) {
+    border-radius: var(--preview-radius, var(--context-menu-preview-radius));
+    box-shadow: none;
+    scale: 1;
+  }
+
+  /* A touch-opened menu has no keyboard: shortcut hints would only be noise. */
+  :where(context-menu:state(preview)) > :where(button, [role^="menuitem"]) > :where(kbd),
+  :where(context-menu:state(preview)) > :where([role="group"]) > :where(button, [role^="menuitem"]) > :where(kbd) {
+    display: none;
+  }
+
+  /* The dimmed, blurred page behind the preview. */
+  :where(context-menu:state(preview))::backdrop {
+    background-color: var(--context-menu-scrim);
+    backdrop-filter: blur(var(--context-menu-scrim-blur));
+  }
+
+  /* Reduced transparency: no blur behind the scrim (the scrim token turns more opaque itself). */
+  @media (prefers-reduced-transparency: reduce) {
+    :where(context-menu) {
+      --context-menu-scrim-blur: var(--context-menu-scrim-blur-override, 0px);
+    }
+  }
+
+  /*
+    Without `overlay`, the ::backdrop leaves the top layer the moment the menu closes, while the
+    preview still settles back for 250ms: the closing menu draws the scrim itself, fixed over the
+    page behind its preview and items, and fades it out over the exit. The host's own fill is
+    transparent by then, and the preview state keeps the host from containing fixed children.
+  */
+  @supports not (overlay: auto) {
+    :where(context-menu:state(preview):state(ending):not(:state(instant)))::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-color: var(--context-menu-scrim);
+      backdrop-filter: blur(var(--context-menu-scrim-blur));
+      pointer-events: none;
+      animation: context-menu-scrim-out calc(var(--duration-modal) * var(--duration-exit-factor)) var(--ease-out) both;
+    }
+  }
+
+  :where(context-menu:state(preview):is(:state(starting), :state(ending)))::backdrop {
+    background-color: transparent;
+    backdrop-filter: blur(0);
+  }
+
+  /* The menu materializes beside the preview: its fill, shadow and items fade in. The host itself
+     can't fade (the preview is its child) or scale (the preview must stay fixed to the viewport). */
+  :where(context-menu:state(preview):is(:state(starting), :state(ending))) {
+    border-color: transparent;
+    background-color: transparent;
+    box-shadow: none;
+
+    & > :where(:not([data-part="preview"])) {
+      opacity: 0;
+    }
+  }
+
+  /* ------------------------------------------------------------ enter and exit
+     Transitions, so a quick reopen retargets from where the menu is. The starting state lasts one
+     frame; ending lasts until these transitions end. */
+  :where(context-menu) {
+    transition-property: opacity;
+    transition-duration: var(--duration-menu);
+    transition-timing-function: var(--ease-out);
+  }
+
+  :where(context-menu:state(ending)) {
+    transition-duration: calc(var(--duration-menu) * var(--duration-exit-factor));
+  }
+
+  /* At the pointer: quicker, since a right-click menu comes and goes many times a day. */
+  :where(context-menu:state(pointer)) {
+    transition-duration: var(--duration-tooltip);
+  }
+
+  :where(context-menu:state(pointer):state(ending)) {
+    transition-duration: calc(var(--duration-tooltip) * var(--duration-exit-factor));
+  }
+
+  :where(context-menu:not(:state(preview)):is(:state(starting), :state(ending)):not(:state(instant))) {
+    opacity: 0;
+  }
+
+  /* With the preview: the scrim, the menu's fill and items, and the preview's shadow. */
+  :where(context-menu:state(preview)) {
+    transition-property: background-color, border-color, box-shadow;
+    transition-duration: var(--duration-modal);
+
+    & > :where(:not([data-part="preview"])) {
+      transition: opacity var(--duration-modal) var(--ease-out);
+    }
+
+    & > :where([data-part="preview"]) {
+      transition: opacity var(--duration-menu) var(--ease-out), box-shadow var(--duration-modal) var(--ease-out);
+    }
+
+    &::backdrop {
+      transition:
+        background-color var(--duration-modal) var(--ease-out),
+        backdrop-filter var(--duration-modal) var(--ease-out);
+    }
+  }
+
+  :where(context-menu:state(preview):state(ending)) {
+    transition-duration: calc(var(--duration-modal) * var(--duration-exit-factor));
+
+    & > :where(:not([data-part="preview"])) {
+      transition-duration: calc(var(--duration-menu) * var(--duration-exit-factor));
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(context-menu:not(:state(preview))) {
+      transition-property: opacity, scale;
+    }
+
+    :where(context-menu:not(:state(preview)):is(:state(starting), :state(ending)):not(:state(instant))) {
+      scale: var(--enter-scale);
+    }
+
+    /* The lift: out of the item on the default spring, back into it on --ease-out. */
+    :where(context-menu:state(preview)) > :where([data-part="preview"]) {
+      transition:
+        translate var(--spring-default-duration) var(--spring-default),
+        scale var(--spring-default-duration) var(--spring-default),
+        border-radius var(--duration-modal) var(--ease-out),
+        box-shadow var(--duration-modal) var(--ease-out);
+    }
+
+    :where(context-menu:state(preview):state(ending)) > :where([data-part="preview"]) {
+      transition-duration: var(--duration-modal);
+      transition-timing-function: var(--ease-out);
+    }
+  }
+
+  /* Reduced motion: the preview doesn't lift or move, it crossfades with the item in place. */
+  @media (prefers-reduced-motion: reduce) {
+    :where(context-menu) > :where([data-part="preview"]) {
+      scale: var(--preview-fit, 1);
+    }
+
+    :where(context-menu:state(preview):is(:state(starting), :state(ending))) > :where([data-part="preview"]) {
+      opacity: 0;
+    }
+  }
+
+  /* Leaving the top layer waits for the exit (engines with `overlay`; elsewhere the element keeps
+     the host rendered through :state(ending)). */
+  @supports (overlay: auto) {
+    :where(context-menu) {
+      transition-property: opacity, display, overlay;
+      transition-behavior: allow-discrete;
+    }
+
+    :where(context-menu:state(preview)) {
+      transition-property: background-color, border-color, box-shadow, display, overlay;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      :where(context-menu:not(:state(preview))) {
+        transition-property: opacity, scale, display, overlay;
+      }
+    }
+  }
+
+  :where(context-menu:state(instant)) {
+    transition-duration: 0s;
+
+    & > :where(*) {
+      transition-duration: 0s;
+    }
+
+    &::backdrop {
+      transition-duration: 0s;
+    }
+  }
+
+  /* ------------------------------------------------------------ forced colors
+     Shadows, fills and the scrim vanish: the menu and the preview keep a CanvasText border, the
+     highlight becomes the system Highlight (the marks and chevrons, drawn in currentColor, follow
+     it), disabled items turn GrayText, and the path to an open submenu keeps an outline. */
+  @media (forced-colors: active) {
+    /* A shorthand, since forced colors paints even a transparent border: `none` takes it away. */
+    :where(context-menu) {
+      border: var(--context-menu-forced-border);
+    }
+
+    :where(context-menu) > :where([data-part="preview"]) {
+      border: 1px solid CanvasText;
+    }
+
+    :where(context-menu)::before {
+      display: none;
+    }
+
+    :where(context-menu > :is(button, [role^="menuitem"]), context-menu > [role="group"] > :is(button, [role^="menuitem"])) {
+      &:where(:focus) {
+        forced-color-adjust: none;
+        background-color: var(--context-menu-forced-highlight);
+        color: HighlightText;
+
+        & > :where(svg, kbd, small) {
+          color: HighlightText;
+        }
+      }
+
+      &:where([aria-expanded="true"]:not(:focus)) {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+      }
+
+      &:where([aria-disabled="true"], :disabled) {
+        color: GrayText;
+      }
+
+      &:where([aria-disabled="true"], :disabled):where(:focus) {
+        forced-color-adjust: none;
+        background-color: Canvas;
+        color: GrayText;
+        outline: 2px solid Highlight;
+        outline-offset: -2px;
+      }
+    }
+
+    :where(context-menu) :where(hr) {
+      border-color: GrayText;
+    }
+  }
+}

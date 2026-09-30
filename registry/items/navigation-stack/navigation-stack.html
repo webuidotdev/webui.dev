@@ -1,0 +1,161 @@
+<view-stack id="trips" class="navigation-stack">
+  <!-- The first view: a large title that collapses into the bar, trips that zoom open, and rows that slide in. -->
+  <section data-view="trips">
+    <div data-part="header">
+      <span data-part="title" aria-hidden="true">Trips</span>
+    </div>
+    <h2 data-part="large-title">Trips</h2>
+
+    <h3 class="stack-caption" id="trips-upcoming">Upcoming</h3>
+    <ul class="stack-tiles" role="list" aria-labelledby="trips-upcoming">
+      <li>
+        <button type="button" class="stack-tile" data-tone="info" commandfor="trips" command="--push" data-view="lisbon" data-transition="zoom">
+          <span class="stack-tile-name">Lisbon</span>
+          <span class="stack-tile-meta">Oct 12 – 19 · 7 nights</span>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="stack-tile" data-tone="accent" commandfor="trips" command="--push" data-view="kyoto" data-transition="zoom">
+          <span class="stack-tile-name">Kyoto</span>
+          <span class="stack-tile-meta">Nov 3 – 14 · 11 nights</span>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="stack-tile" data-tone="success" commandfor="trips" command="--push" data-view="reykjavik" data-transition="zoom">
+          <span class="stack-tile-name">Reykjavík</span>
+          <span class="stack-tile-meta">Feb 20 – 24 · 4 nights</span>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="stack-tile" data-tone="neutral" commandfor="trips" command="--push" data-view="marrakesh" data-transition="zoom">
+          <span class="stack-tile-name">Marrakesh</span>
+          <span class="stack-tile-meta">Mar 8 – 13 · 5 nights</span>
+        </button>
+      </li>
+    </ul>
+
+    <h3 class="stack-caption" id="trips-tools">Plan</h3>
+    <ul class="stack-list" role="list" aria-labelledby="trips-tools">
+      <li>
+        <button type="button" class="stack-row" commandfor="trips" command="--push" data-view="packing">
+          <span class="stack-icon" data-tone="accent"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M4 12h16"/></svg></span>
+          <span class="stack-row-label">Packing list</span>
+          <span class="stack-row-value">12 of 18</span>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="stack-row" commandfor="trips" command="--push" data-view="documents">
+          <span class="stack-icon" data-tone="neutral"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
+          <span class="stack-row-label">Travel documents</span>
+          <span class="stack-row-value">3</span>
+        </button>
+      </li>
+    </ul>
+  </section>
+
+  <!-- A trip grows out of its tile. The hero's heading is the large title: the bar shows it once it scrolls away. -->
+  <section data-view="lisbon" hidden>
+    <div data-part="header">
+      <button type="button" commandfor="trips" command="--back">Trips</button>
+      <span data-part="title" aria-hidden="true">Lisbon</span>
+    </div>
+    <div class="stack-hero" data-tone="info">
+      <h2 class="stack-hero-title" data-part="large-title">Lisbon</h2>
+      <p class="stack-hero-meta">Oct 12 – 19 · 7 nights · Alfama</p>
+    </div>
+    <h3 class="stack-caption" id="lisbon-days">Itinerary</h3>
+    <ol class="stack-list" role="list" aria-labelledby="lisbon-days">
+      <li class="stack-row"><span class="stack-day">Sat</span><span class="stack-row-label">Arrive, tram 28 to Graça</span></li>
+      <li class="stack-row"><span class="stack-day">Sun</span><span class="stack-row-label">Belém and the riverside</span></li>
+      <li class="stack-row"><span class="stack-day">Mon</span><span class="stack-row-label">Day trip to Sintra</span></li>
+      <li class="stack-row"><span class="stack-day">Tue</span><span class="stack-row-label">Tiles museum, lunch in Alfama</span></li>
+      <li class="stack-row"><span class="stack-day">Wed</span><span class="stack-row-label">Cascais by train, back for sunset</span></li>
+      <li class="stack-row"><span class="stack-day">Thu</span><span class="stack-row-label">LX Factory and the 25 de Abril bridge</span></li>
+      <li class="stack-row"><span class="stack-day">Fri</span><span class="stack-row-label">Fado night in Mouraria</span></li>
+      <li class="stack-row"><span class="stack-day">Sat</span><span class="stack-row-label">Flight home at 14:20</span></li>
+    </ol>
+    <h3 class="stack-caption" id="lisbon-stay">Stay</h3>
+    <ul class="stack-list" role="list" aria-labelledby="lisbon-stay">
+      <li class="stack-row"><span class="stack-row-label">Casa do Largo</span><span class="stack-row-value">7 nights</span></li>
+      <li class="stack-row"><span class="stack-row-label">Check-in</span><span class="stack-row-value">15:00</span></li>
+    </ul>
+  </section>
+
+  <section data-view="kyoto" hidden>
+    <div data-part="header">
+      <button type="button" commandfor="trips" command="--back">Trips</button>
+      <span data-part="title" aria-hidden="true">Kyoto</span>
+    </div>
+    <div class="stack-hero" data-tone="accent">
+      <h2 class="stack-hero-title" data-part="large-title">Kyoto</h2>
+      <p class="stack-hero-meta">Nov 3 – 14 · 11 nights · Higashiyama</p>
+    </div>
+    <h3 class="stack-caption" id="kyoto-days">Itinerary</h3>
+    <ol class="stack-list" role="list" aria-labelledby="kyoto-days">
+      <li class="stack-row"><span class="stack-day">Mon</span><span class="stack-row-label">Fushimi Inari at sunrise</span></li>
+      <li class="stack-row"><span class="stack-day">Tue</span><span class="stack-row-label">Arashiyama and the bamboo grove</span></li>
+      <li class="stack-row"><span class="stack-day">Wed</span><span class="stack-row-label">Nishiki market, tea in Gion</span></li>
+    </ol>
+  </section>
+
+  <section data-view="reykjavik" hidden>
+    <div data-part="header">
+      <button type="button" commandfor="trips" command="--back">Trips</button>
+      <span data-part="title" aria-hidden="true">Reykjavík</span>
+    </div>
+    <div class="stack-hero" data-tone="success">
+      <h2 class="stack-hero-title" data-part="large-title">Reykjavík</h2>
+      <p class="stack-hero-meta">Feb 20 – 24 · 4 nights · Old Harbour</p>
+    </div>
+    <h3 class="stack-caption" id="reykjavik-days">Itinerary</h3>
+    <ol class="stack-list" role="list" aria-labelledby="reykjavik-days">
+      <li class="stack-row"><span class="stack-day">Fri</span><span class="stack-row-label">Golden Circle</span></li>
+      <li class="stack-row"><span class="stack-day">Sat</span><span class="stack-row-label">Northern lights tour</span></li>
+    </ol>
+  </section>
+
+  <section data-view="marrakesh" hidden>
+    <div data-part="header">
+      <button type="button" commandfor="trips" command="--back">Trips</button>
+      <span data-part="title" aria-hidden="true">Marrakesh</span>
+    </div>
+    <div class="stack-hero" data-tone="neutral">
+      <h2 class="stack-hero-title" data-part="large-title">Marrakesh</h2>
+      <p class="stack-hero-meta">Mar 8 – 13 · 5 nights · Medina</p>
+    </div>
+    <h3 class="stack-caption" id="marrakesh-days">Itinerary</h3>
+    <ol class="stack-list" role="list" aria-labelledby="marrakesh-days">
+      <li class="stack-row"><span class="stack-day">Sat</span><span class="stack-row-label">Jemaa el-Fna at dusk</span></li>
+      <li class="stack-row"><span class="stack-day">Sun</span><span class="stack-row-label">Majorelle Garden</span></li>
+    </ol>
+  </section>
+
+  <!-- Rows slide in from the inline end. The back button names the view it returns to. -->
+  <section data-view="packing" hidden>
+    <div data-part="header">
+      <button type="button" commandfor="trips" command="--back">Trips</button>
+      <span data-part="title" aria-hidden="true">Packing list</span>
+    </div>
+    <h2 data-part="large-title">Packing list</h2>
+    <ul class="stack-list" role="list" aria-label="Items">
+      <li><label class="stack-row"><input type="checkbox" checked> <span class="stack-row-label">Passport</span></label></li>
+      <li><label class="stack-row"><input type="checkbox" checked> <span class="stack-row-label">Charger and adapter</span></label></li>
+      <li><label class="stack-row"><input type="checkbox"> <span class="stack-row-label">Rain jacket</span></label></li>
+      <li><label class="stack-row"><input type="checkbox"> <span class="stack-row-label">Walking shoes</span></label></li>
+      <li><label class="stack-row"><input type="checkbox" checked> <span class="stack-row-label">Sunglasses</span></label></li>
+    </ul>
+  </section>
+
+  <section data-view="documents" hidden>
+    <div data-part="header">
+      <button type="button" commandfor="trips" command="--back">Trips</button>
+      <span data-part="title" aria-hidden="true">Travel documents</span>
+    </div>
+    <h2 data-part="large-title">Travel documents</h2>
+    <ul class="stack-list" role="list" aria-label="Documents">
+      <li class="stack-row"><span class="stack-row-label">Passport</span><span class="stack-row-value">Expires 2031</span></li>
+      <li class="stack-row"><span class="stack-row-label">Travel insurance</span><span class="stack-row-value">Active</span></li>
+      <li class="stack-row"><span class="stack-row-label">Rail pass</span><span class="stack-row-value">7 days</span></li>
+    </ul>
+  </section>
+</view-stack>

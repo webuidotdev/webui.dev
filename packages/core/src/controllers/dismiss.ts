@@ -18,8 +18,13 @@ export interface DismissOptions {
    * dispatching a cancelable intent event and closing only if it was not canceled.
    */
   onDismiss: (reason: DismissReason, event: Event) => void
-  /** Escape and other close requests (the Android back gesture) dismiss the layer. Default `true`. */
-  escape?: MaybeRefOrGetter<boolean | undefined>
+  /**
+   * Escape and other close requests (the Android back gesture) dismiss the layer. Default `true`.
+   * `'focus-within'` handles Escape only while focus is inside the element, on the element itself,
+   * without joining the document-wide stack or a CloseWatcher: for in-flow open states (a swiped
+   * row) that must not take Escape from dialogs and popovers opened later.
+   */
+  escape?: MaybeRefOrGetter<boolean | 'focus-within' | undefined>
   /** Presses outside the layer dismiss it. Default `true`. */
   outside?: MaybeRefOrGetter<boolean | undefined>
   /** Receive close requests through a `CloseWatcher` where the platform has one. Default `true`. */
@@ -32,6 +37,15 @@ export interface DismissOptions {
 
 interface CloseWatcherLike extends EventTarget {
   destroy(): void
+}
+
+/** An open select picker or popover (it closes on Escape by itself). */
+function openNativeLayer(element: Element) {
+  try {
+    return element instanceof HTMLSelectElement ? element.matches(':open') : element.hasAttribute('popover') && element.matches(':popover-open')
+  } catch {
+    return false
+  }
 }
 
 /**
@@ -73,7 +87,7 @@ export function useDismiss(el: MaybeRefOrGetter<Element | null | undefined>, opt
     let watcher: CloseWatcherLike | undefined
     const layer = {
       el: node,
-      escape: () => toValue(options.escape) ?? true,
+      escape: () => (toValue(options.escape) ?? true) === true,
       watchesClose: () => watcher !== undefined,
       outside: () => toValue(options.outside) ?? true,
       ignores: (candidate) => invokes(candidate, node) || [...(toValue(options.ignore) ?? [])].includes(candidate),
@@ -115,6 +129,21 @@ export function useDismiss(el: MaybeRefOrGetter<Element | null | undefined>, opt
         watcher?.destroy()
         watcher = undefined
       })
+    })
+
+    // Element-scoped Escape: a keydown listener on the element itself, while focus is inside it.
+    watchEffect((onCleanup) => {
+      if (toValue(options.escape) !== 'focus-within') return
+      const onKeydown = (event: KeyboardEvent) => {
+        if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return
+        // Escape inside a picker or popover within the element belongs to it.
+        const inner = event.composedPath().some((target) => target instanceof Element && target !== node && node.contains(target) && openNativeLayer(target))
+        if (inner) return
+        event.preventDefault()
+        options.onDismiss('escape', event)
+      }
+      node.addEventListener('keydown', onKeydown as EventListener)
+      onCleanup(() => node.removeEventListener('keydown', onKeydown as EventListener))
     })
 
     watchEffect((onCleanup) => {

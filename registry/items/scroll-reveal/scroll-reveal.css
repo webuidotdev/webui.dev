@@ -1,0 +1,244 @@
+/*
+  Scroll reveal: a feature section whose heading, cards and picture rise into place as they enter
+  the screen, once. Each block is its own <scroll-scene once>, so each reveals as it arrives, and
+  stays revealed when you scroll back. The effects are ordinary CSS animations on the scene's
+  --scene timeline: they follow the scroll exactly (natively, or scrubbed by the element where
+  scroll-driven animations are missing) and nothing animates by itself on load.
+
+    .scroll-reveal         the section
+    .scroll-reveal-rise    the heading group that rises
+    .scroll-reveal-grid    the cards; three columns from 48rem, where the columns are staggered
+    .scroll-reveal-card    a card, inside its own scene
+    .scroll-reveal-media   the picture's scene: the frame wipes open while the picture settles
+    --scroll-reveal-distance   how far things rise (--space-6)
+*/
+@layer ui.components {
+  .scroll-reveal {
+    --scroll-reveal-distance: var(--space-6);
+    display: grid;
+    gap: var(--space-7);
+    max-inline-size: 64rem;
+    margin-inline: auto;
+    padding: var(--space-8) max(var(--space-4), env(safe-area-inset-left, 0px)) var(--space-9);
+  }
+
+  /* ------------------------------------------------------------ heading */
+  .scroll-reveal-rise {
+    display: grid;
+    gap: var(--space-3);
+    max-inline-size: 36rem;
+
+    & > * {
+      margin: 0;
+    }
+
+    & h2 {
+      font-size: var(--text-display);
+      line-height: var(--leading-display);
+      letter-spacing: var(--tracking-display);
+      text-wrap: balance;
+    }
+  }
+
+  .scroll-reveal-eyebrow {
+    color: var(--color-accent-text);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+  }
+
+  .scroll-reveal-lede {
+    color: var(--color-text-secondary);
+    font-size: var(--text-heading);
+    line-height: var(--leading-heading);
+    text-wrap: pretty;
+  }
+
+  /* ------------------------------------------------------------ cards */
+  .scroll-reveal-grid {
+    display: grid;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (width >= 48rem) {
+    .scroll-reveal-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .scroll-reveal-grid scroll-scene {
+    block-size: 100%;
+  }
+
+  .scroll-reveal-card {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+    block-size: 100%;
+    padding: var(--space-5);
+    border: 1px solid transparent;
+    border-radius: var(--radius-xl);
+    background-color: var(--color-bg-surface);
+    box-shadow: var(--shadow-border), var(--shadow-1);
+
+    & > * {
+      margin: 0;
+    }
+
+    & svg {
+      inline-size: 1.5rem;
+      block-size: 1.5rem;
+      margin-block-end: var(--space-2);
+      fill: none;
+      stroke: var(--color-accent-text);
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    & h3 {
+      font-size: var(--text-heading);
+      line-height: var(--leading-heading);
+    }
+
+    & p {
+      color: var(--color-text-secondary);
+      text-wrap: pretty;
+    }
+  }
+
+  /* ------------------------------------------------------------ picture */
+  .scroll-reveal-media figure {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .scroll-reveal-photo {
+    overflow: clip;
+    border-radius: var(--radius-2xl);
+    outline: 1px solid var(--color-border-image);
+    outline-offset: -1px;
+  }
+
+  .scroll-reveal-art {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  .scroll-reveal-media figcaption {
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+  }
+
+  /* The drawing's colors come from the accent, so it follows the theme; the room dims at night. */
+  .scroll-reveal-wall { fill: light-dark(oklch(from var(--color-accent-solid) 0.9 calc(c * 0.12) calc(h + 60)), oklch(from var(--color-accent-solid) 0.3 calc(c * 0.12) calc(h + 60))); }
+  .scroll-reveal-sky-top { stop-color: oklch(from var(--color-accent-solid) 0.5 calc(c * 0.8) h); }
+  .scroll-reveal-sky-bottom { stop-color: oklch(from var(--color-accent-solid) 0.8 calc(c * 0.6) calc(h + 120)); }
+  .scroll-reveal-sun { fill: oklch(from var(--color-accent-solid) 0.93 calc(c * 0.4) calc(h + 140)); }
+  .scroll-reveal-hills { fill: oklch(from var(--color-accent-solid) 0.4 calc(c * 0.6) calc(h + 20)); }
+  .scroll-reveal-frame { fill: none; stroke: light-dark(oklch(from var(--color-accent-solid) 0.97 calc(c * 0.05) calc(h + 60)), oklch(from var(--color-accent-solid) 0.4 calc(c * 0.08) calc(h + 60))); stroke-width: 10; }
+  .scroll-reveal-desk { fill: light-dark(oklch(from var(--color-accent-solid) 0.62 calc(c * 0.3) calc(h + 100)), oklch(from var(--color-accent-solid) 0.4 calc(c * 0.3) calc(h + 100))); }
+  .scroll-reveal-laptop { fill: oklch(from var(--color-accent-solid) 0.3 calc(c * 0.1) h); }
+  .scroll-reveal-screen { fill: oklch(from var(--color-accent-solid) 0.72 calc(c * 0.5) h); }
+  .scroll-reveal-pot { fill: oklch(from var(--color-accent-solid) 0.55 calc(c * 0.5) calc(h + 140)); }
+  .scroll-reveal-leaf { fill: oklch(from var(--color-accent-solid) 0.5 calc(c * 0.6) calc(h - 120)); }
+
+  /* ------------------------------------------------------------ motion
+     Each effect runs on its scene's range (animation-range: var(--scene-range)) and eases out,
+     so most of the movement lands early, while the block is still low on the screen. With
+     `once`, each animation holds at its end as soon as it gets there. */
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-reveal-rise,
+    .scroll-reveal-card {
+      animation: scroll-reveal-rise var(--ease-out) both;
+      animation-timeline: --scene;
+      animation-range: var(--scene-range);
+    }
+
+    /* Three across, the columns arrive a beat apart, each on its own range inside the scene's
+       (which ends at cover 50%, with the last column). The custom property repeats the range for
+       engines where animation-range doesn't parse. */
+    @media (width >= 48rem) {
+      .scroll-reveal-grid > li:nth-child(3n + 1) .scroll-reveal-card {
+        --animation-range: entry 0% cover 30%;
+        animation-range: entry 0% cover 30%;
+      }
+
+      .scroll-reveal-grid > li:nth-child(3n + 2) .scroll-reveal-card {
+        --animation-range: entry 10% cover 40%;
+        animation-range: entry 10% cover 40%;
+      }
+
+      .scroll-reveal-grid > li:nth-child(3n) .scroll-reveal-card {
+        --animation-range: entry 20% cover 50%;
+        animation-range: entry 20% cover 50%;
+      }
+    }
+
+    /* The frame wipes open downward from its top edge while the picture inside settles from a slight zoom. */
+    .scroll-reveal-photo {
+      animation: scroll-reveal-wipe var(--ease-out) both;
+      animation-timeline: --scene;
+      animation-range: var(--scene-range);
+    }
+
+    .scroll-reveal-art {
+      animation: scroll-reveal-settle var(--ease-out) both;
+      animation-timeline: --scene;
+      animation-range: var(--scene-range);
+    }
+  }
+
+  /* Reduced motion: the same timing, as a fade. */
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-reveal-rise,
+    .scroll-reveal-card,
+    .scroll-reveal-photo {
+      animation: scroll-reveal-fade var(--ease-out) both;
+      animation-timeline: --scene;
+      animation-range: var(--scene-range);
+    }
+  }
+
+  /* ------------------------------------------------------------ forced colors */
+  @media (forced-colors: active) {
+    .scroll-reveal-card {
+      border-color: CanvasText;
+    }
+  }
+}
+
+@keyframes scroll-reveal-rise {
+  from {
+    opacity: 0;
+    translate: 0 var(--scroll-reveal-distance);
+  }
+}
+
+@keyframes scroll-reveal-wipe {
+  from {
+    clip-path: inset(0 0 100% 0 round var(--radius-2xl));
+  }
+
+  to {
+    clip-path: inset(0 round var(--radius-2xl));
+  }
+}
+
+@keyframes scroll-reveal-settle {
+  from {
+    scale: 1.12;
+  }
+}
+
+@keyframes scroll-reveal-fade {
+  from {
+    opacity: 0;
+  }
+}

@@ -8,7 +8,7 @@ The single source of truth for how every custom element in this repository is de
 - **Extended HTML.** Elements behave like built-ins: reflected attributes, properties, methods and events that mirror native cousins. They are invoked with `commandfor`/`command` and `interestfor`, take part in forms, and work in plain HTML without a build.
 - **Enhance native, don't replace it.** If a native element exists (`<dialog>`, `[popover]`, `<select>`, `<input>`, `<ul>`), the author writes it and our element enhances it.
 - **Plain UI names.** No brand names in identifiers, files, tokens, CSS layers, events or pattern ids. The only namespace word allowed is `ui` (for example `@layer ui.skins`).
-- **Light DOM content belongs to the author.** Elements write on author nodes only what §1.1 allows: never `class`, no `style` beyond an inline `anchor-name`, and no re-parenting, except for the documented exceptions listed there.
+- **Light DOM content belongs to the author.** Elements write on author nodes only what §1.1 allows: never `class`, no `style` beyond an inline `anchor-name`, and no re-parenting, except for the documented exceptions listed there. Writes and listeners outside the element follow §1.2.
 
 ### 1.1 Writes on author nodes
 
@@ -17,20 +17,43 @@ The single source of truth for how every custom element in this repository is de
 | ARIA states and properties, `id`, `tabindex`, `hidden` | the parts the element manages | missing names, roles and ids are filled in (§7) |
 | `data-highlighted` | the active option of a listbox (`useListbox`) | a part state (§3.6) |
 | inline `anchor-name` | the anchor, only when implicit anchoring is unavailable (`useAnchor`) | unique and ref-counted; names the author set are kept (§3.10) |
+| `commandfor` | command buttons (`command="--…"`) inside nodes the element builds or manages (template clones, default markup, nodes an app hands it) that name one of its own commands and have no `commandfor` | points at the host, which gets an `id` when it has none. The invokers polyfill throws on a command with no target, and a built node can't know the host's id. Author `commandfor` values are never replaced. |
 
 `focusgroup` is never written: `useRovingFocus` hands keys and the tab stop to native `focusgroup` only when the engine supports it and the author already set the attribute. No shipped engine supports it yet, so that path is untested.
 
-Documented exceptions:
+Documented exceptions (one row per element or library; each element's README lists its writes in full):
 
 | Who | What it does, and why |
 |---|---|
+| `form-field` | Owns the **text** of its `[data-part=error]` and `[data-part=counter]` (the spec says the element fills them; the text the author wrote comes back on unmount). Writes **`for`** on a label that labels nothing (a label is how a control gets its name; the `for` stays after unmount, as generated ids do). Sets **custom validity** on the control (`setCustomValidity()`) for `validate` messages and server errors, so the form refuses to send a value the field shows as wrong; it clears only the custom validity it set. |
+| `toast-region` | On toast roots it builds or clones: `data-type` (the skin's icon and color), `data-index` (stack order), `data-swiping` (kept while a swiped toast leaves, so the skin can turn its transitions off, §4.2) and `aria-hidden="true"` as the leaving or queueing marker (§3.6). `commandfor` on the region's command buttons in those nodes (the generic row above) and `aria-expanded` on `--expand` invokers (§3.4). |
+| `combo-box` | `popover="manual"` on the author's listbox (the spec's popup; an author value is kept, and it is removed on unmount). The input's **value** (the `value` property, never the attribute) when a choice or a form reset changes it. `aria-disabled="true"` on the input and the trigger while the host is disabled. |
+| `view-stack` | `inert` on the covered view that a swipe back reveals, while the swipe runs: it is un-hidden under the current view and out of reach there, and `aria-hidden` alone left its buttons focusable. Removed when the swipe settles. |
 | `sortable-list` in `mode="dom"` | Reorders author nodes (opt-in). During a drag, dnd-kit moves nodes with a plain insert, so a dragged item's focus or playing media is not kept mid-drag. `moveBefore()` is used only for the controller's own moves: a drop into an empty list, restoring DOM order after a drop, and the `mode="event"` revert. |
-| `sortable-list`, through dnd-kit | During a drag, the Feedback plugin writes temporary inline styles and a `popover` attribute on the dragged item. The Accessibility plugin writes `aria-roledescription`, `aria-describedby` and `tabindex` on handles, plus `role="button"` when a handle isn't a `<button>`. The plan requires `@dnd-kit/dom`, so this can't be avoided. |
+| `sortable-list`, through dnd-kit | During a drag, the Feedback plugin writes temporary inline styles and a `popover` attribute on the dragged item. The Accessibility plugin writes `aria-roledescription`, `aria-describedby` and `tabindex` on handles, plus `role="button"` when a handle isn't a `<button>`; it also writes `aria-pressed`, the deprecated `aria-grabbed` and `aria-disabled` on every activator. The element removes `aria-pressed` and `aria-grabbed` at rest (a grip isn't a toggle button) and keeps `aria-pressed="true"` only while the item is lifted. The plan requires `@dnd-kit/dom`, so this can't be avoided. |
 | `toast-region` | Moves itself into the topmost open modal, because toasts under a modal would be inert (whatwg/html#10811). |
 | live region (`useLiveRegion`) | Moves its own hidden region into the focused modal `<dialog>`, because content outside a modal is inert and never announced. |
 | `mini-player` | Moves its children into a Document Picture-in-Picture window and back. |
 | `context-menu` | Clones a preview of its target into its own `[data-part=preview]`. |
 | `interestfor` polyfill (`webui.dev/polyfills`) | Loaded only where interest invokers are missing. The library adds `interest-source`/`interest-target` classes, an inline `anchor-name`/`position-anchor` pair when none is set, `aria-expanded`, `aria-details` or `aria-describedby` on the invoker, and `role="tooltip"` on the target. |
+
+### 1.2 Writes and listeners outside the element
+
+Some behavior needs the document, not only the host and its parts. It is allowed on these terms:
+- one shared instance per document (or per root node), however many elements need it, created on first use; anything that costs work per event or per frame (a poll, an observer) runs only while an element needs it;
+- styles only through adopted stylesheets (§3.9), inside `@layer ui.mechanics`, rebuilt with `replaceSync()` and removed when nothing needs them;
+- listeners observe; they cancel only an event the element is answerable for (a submit one of its fields now refuses, the native menu over a context-menu region, a close the element animates first), never anything else.
+
+| Who | What, and why |
+|---|---|
+| document mechanics (`documentMechanics`) | an adopted sheet per root node: timeline names (`--sheet`, `--carousel`, `--scroll`, `--scene`), view-transition names, until-found box resets. Names are tree-scoped, so a shadow `:host` rule can't declare them for light-DOM content. |
+| anchoring rules | a document-level adopted sheet keyed by host states (§3.10) |
+| `sheet-view` | While a non-modal sheet (`popover="manual"` or a non-modal `<dialog>`) is open, a document-level adopted sheet sets `:root { scroll-padding-block-end: <detent height> }` (block-start for top sheets), so focused page content scrolls clear of the sheet (WCAG 2.4.11). Rebuilt with `replaceSync`, removed on close; drawers add none. Document and window listeners: `top-layer.ts` records the opening order of popovers and dialogs (capture `beforetoggle`/`toggle`, and a MutationObserver on `open` for dialogs), so Escape reaches a layer above the sheet; a capture `click` listener on the window tells keyboard-invoked commands (a trusted click with `detail` 0) apart, before an invokers polyfill's document listener runs; `method="dialog"` submits are read at the window (or the shadow root they stop at), after delegated listeners, so the exit can animate first. |
+| `tab-group`, `view-stack` | a document sheet on `::view-transition` that forwards the element's transition tokens (`--duration-tab`, `--tab-shift`, the view-stack motion tokens): document transitions inherit from the root, not the element. Replaced per transition. |
+| `form-field` | one capture `submit` listener on the window for every field (checked again right before sending); it cancels only a submit that one of its fields now refuses, then requests it again. |
+| `select-picker` (fallback) | one set of document listeners and a shared 200 ms poll (visible pages only) while any fallback picker exists, to notice programmatic selection. |
+| `context-menu` | one set of document `contextmenu`, pointer and key listeners for every menu (triggers must cancel the native menu while the event dispatches, before the lazy behavior loads). |
+| `toast-region` | a MutationObserver on `open` attributes, to follow modal dialogs (the region moves into the topmost one, §1.1). |
 
 ## 2. Files per element
 
@@ -125,6 +148,13 @@ The activation triggers are:
 - **Replays after a lazy import can't be canceled.** They arrive after their dispatch ended, so `preventDefault()` has no effect. Components read the current state on mount (for example `host.matches(':popover-open')`) instead of relying on the replayed event.
 - A direct (non-lazy) component mounts synchronously and gets the triggering event while it is still dispatching, so `preventDefault()` works there.
 
+**Mounting while open.** An element often mounts when it is already open: it was open at load, `activate: 'open'` mounts it on the first open, a lazy chunk was still loading when a command arrived, or the host moved. The component then starts with its open state already true, and nothing fires for it:
+- a watcher that sets up an open element (listeners for the press, drag or release that opened it, click guards, anchoring, the live region) must be `immediate`, or it runs only from the second open on;
+- the replayed `command` or `beforetoggle` can't be canceled any more (above), so read the state (`host.matches(':popover-open')`, `open`) instead of waiting for the event;
+- the first open shows without its entrance (`usePresence` animates nothing that is open at setup), unless the element starts it on purpose, as `context-menu` does in `beforetoggle`.
+
+The bug hides in tests: only the first open in a module mounts, so a suite whose earlier tests already opened the element never sees it. §9 has the test pattern.
+
 **Dev checks** (behind `import.meta.env.DEV`) run when the class is created (schema) and after the component mounts and the document has parsed (anatomy), not at connect. An element that stays dormant never warns.
 
 ### 3.3 Context (`useElement()` inside the component)
@@ -181,7 +211,9 @@ interface ElementContext<P> {
   - presentation: `sheet`, `inline`;
   - placement: `side-top|right|bottom|left`, `align-start|center|end`.
 - Part states on author elements use ARIA first (`aria-selected`, `aria-current`, `aria-checked`, `aria-expanded`, `aria-invalid`, `aria-disabled`), then `data-highlighted`, `data-active`, `data-snapped` and `data-swiping`.
+- **Leaving marker.** An author node on its way out (a toast leaving or on its way to the queue) is marked `aria-hidden="true"`, the one neutral marker: it takes the node out of the accessibility tree at once, and skins style its exit on `[aria-hidden="true"]`. Not `hidden` (Firefox can't transition `display`, so a `hidden` node couldn't animate out there) and not an extra `data-leaving` (one more name for the same fact). The node is removed or made `hidden` once its transitions end.
 - `part` names exist only on shadow mechanics nodes.
+- **`cssVars` that don't inherit.** A custom property the element registers with `inherits: false` (so a per-frame value restyles only the host, like `--scene-progress`) doesn't reach slotted content on its own: light-DOM children inherit from the `<slot>` in the flat tree, not from the host. Children that opt in with `--x: inherit` need the mechanics to pass it on: `slot { --x: inherit; }`. Registered properties that inherit need nothing.
 - Continuous values go through **named timelines** (for example `scroll-timeline-name: --sheet` on the scroller) or through a paused Web Animation that is scrubbed. Never per-frame custom properties.
 
 ### 3.7 Mechanics CSS
@@ -214,6 +246,8 @@ Anchor names are tree-scoped. A named `position-anchor` written into a shadow `:
 
 `packages/core/test/controllers/overlay/anchor.test.ts` shows both patterns.
 
+The anchoring rule is one of the document-level writes §1.2 allows. The others follow the same mechanics: an adopted sheet on the document (or the root node), rebuilt with `replaceSync()` and removed when nothing needs it, such as `sheet-view`'s non-modal `scroll-padding` sheet.
+
 ## 4. Shared controllers (`@ui/core`)
 
 Controllers are plain functions used inside `<script setup>`. They take explicit elements, refs or getters, use Vue reactivity, and clean up with `onScopeDispose`. They never reach into another element's internals.
@@ -240,7 +274,9 @@ Controllers are plain functions used inside `<script setup>`. They take explicit
 | `useViewTransition()` | `{ run(update, { scope, types, morph }), running }` | element-scoped → document → instant; instant under reduced motion; restores focus |
 | `useReducedMotion()` | `Ref<boolean>` | `matchMedia('(prefers-reduced-motion: reduce)')` |
 | `useSortable(list, { items, handle, group, mode, onReorder, announcements })` | `{ stop }` | `@dnd-kit/dom`: pointer, touch and keyboard; one manager per group (empty lists receive items); position announcements; `mode: 'event'` puts the DOM back and only reports the order |
-| gesture maths (`controllers/gesture.ts`) | `VelocityTracker`, `velocity()`, `project(v, d = 0.998)`, `rubberband(o, dim, c = 0.55)`, `resist()`, `directionLock()`, `isFlick()`, `shouldCommit()`, `nearest()`, `restingIndex()` | shared maths: a flick over 0.11 px/ms decides by its direction, a slow release by distance |
+| `modality()`, `keyboardInitiated()`, `useModality()` (`controllers/modality.ts`) | `'keyboard' \| 'pointer'`, `boolean` | the last input's kind, from one set of passive capture listeners on the window; a `command` or a method call says nothing about how it was triggered, so elements ask this before animating (DESIGN.md: keyboard-initiated actions never animate) |
+| `stopScroll(el)` (`controllers/stop-scroll.ts`) | — | stops a smooth scroll in flight where it is, on both axes, right-to-left included (§4.2, Firefox) |
+| gesture maths (`controllers/gesture.ts`) | `VelocityTracker`, `velocity()`, `project(v, d = 0.998)`, `rubberband(o, dim, c = 0.55)`, `unrubberband()`, `resist()`, `directionLock()`, `isFlick()`, `shouldCommit()`, `nearest()`, `restingIndex()` | shared maths: a flick over 0.11 px/ms decides by its direction, a slow release by distance |
 
 ### 4.1 Gesture and scroll rules
 
@@ -251,8 +287,25 @@ Controllers are plain functions used inside `<script setup>`. They take explicit
 - **Writing modes:** the snap engine and scroll state support right-to-left inline axes, not vertical writing modes.
 - **Scroll-scrub fallback:**
   - a nested `source` needs a non-static `position` for view progress (Motion measures offsets);
-  - scroll-bound CSS animations declare a fill mode (`both`): without scroll timelines `animation-duration: auto` resolves to 0, and an unfilled animation finishes before the fallback can find it.
+  - scroll-bound CSS animations declare a fill mode (`both`): without scroll timelines `animation-duration: auto` resolves to 0, and an unfilled animation finishes before the fallback can find it;
+  - **`--animation-timeline`, the author's opt-in.** Where scroll-driven animations are missing, `animation-timeline` doesn't parse, so the fallback can't tell which animations belong to which timeline. An animation opts in by repeating its timeline in the custom property: `animation-timeline: --scroll; --animation-timeline: --scroll`. It is a list matched by index to `animation-name`, repeating like any animation list, and it inherits, so a descendant animating on another timeline sets its own (or `initial`). `--animation-range` works the same way for ranges. `scroll-area` and `scroll-scene` read it; any element with a timeline fallback uses the same names.
 - **Heavy libraries:** elements load `motion` and `@dnd-kit/dom` lazily (§11).
+- **Re-grab a rubber band from where it shows.** A drag that catches an element mid-release (a toast springing back) starts from the pull that produced what is on screen, not from the on-screen offset: map `Scrub.value` back through `unrubberband()`, the inverse of `rubberband()`. Starting from the on-screen offset makes the element jump toward the edge on the first move.
+
+### 4.2 Engine behavior that shapes motion code
+
+Measured in Chromium 153, Firefox 155 and WebKit 26.6 unless noted. Each note says what to do about it.
+
+| Engine | Behavior | What to do |
+|---|---|---|
+| all | **CSS transitions outrank Web Animations** in the cascade (the transition origin sits above animations). A scrubbed property that also has a transition in the skin is taken over by the transition as soon as the scrub hands off, for example an exit transition after a release spring. | While a property is scrubbed or released on a spring, the skin sets `transition: none` for it, keyed by a state or marker the element keeps until the motion ends (`toast-region`'s `data-swiping`, `:state(dragging)`). Important declarations outrank animations too, which is how `sortable-list` holds items still. |
+| WebKit | Starts **no transition on a slotted element in the style update that slots a new sibling in**: a toast pushed to the queue by a new one would jump. | Change the state one frame after the insert (`requestAnimationFrame`), as `toast-region` does before it marks the pushed toast `aria-hidden`. |
+| Firefox | **No `display` transitions**: `hidden` or `display: none` ends a node's exit at once. | Mark leaving nodes with `aria-hidden="true"` (§3.6) and hide or remove them after their transitions end. |
+| Chromium | **Element-scoped view transitions abort** at random ("Transition was aborted because of invalid state. Prepaint layout check failed") when a named element in the scope is a scroll container, overflowing or not, and more often when any style targets the scope's `::view-transition`. Reproduced in a plain shadow-host harness without our elements. | Use an element-scoped transition only when no named element scrolls; otherwise take a document transition (`transition(update, { scope: null })`) and forward the element's transition tokens to the root (§1.2). `view-stack` does this for every skinned stack. |
+| Chromium | **Containment of element-scoped transitions**: the scope paints its own pseudo-element tree, which covers the scope while it plays (presses land on the pseudo-elements, not the live content), and it doesn't capture top-layer content (checked in Chromium 153). | Skip a scoped transition on a press so the tap lands on the live view (`view-stack`); morph overlays with a document transition (`pop-over`). Whether layout or paint containment on the views avoids the abort above is not measured yet. |
+| Chromium | A **smooth `scrollTo()` stops at every `scroll-snap-stop: always`** snap position on the way, so a programmatic move across several positions ends at the first. | Script motion across snap positions turns snapping off (`:state(moving)`, `scroll-snap-type: none`) and glides on a spring, or jumps to the neighbor first and animates the last step (`swipe-actions`, `tab-group`). |
+| Firefox | **Ignores an instant `scrollTo()` to the current position**, so it can't stop a smooth scroll that is in flight there; the smooth scroll carries on. | `stopScroll(el)`: one pixel inward, then back. |
+| Firefox | **Misplaces anchored boxes when the anchor's direction differs from the page's** (a right-to-left field in a left-to-right page, or the reverse): logical `position-area` keywords resolve against the page, and the box can land clear of its anchor. To be filed upstream (Firefox, anchor positioning), with a reduced case from `combo-box`'s mixed-direction test. | Use physical insets for that case (`combo-box`), or detect a box that landed clear of its anchor and center it (`select-picker`'s fallback). |
 
 ## 5. Modules exported from the package
 
@@ -274,7 +327,7 @@ The values come from `DESIGN.md`:
 - Springs: `--spring-default` and `--spring-release` are `linear()` curves; always pair each with its `--spring-*-duration` (750 and 900 ms, settle included).
 - Enter from `scale(0.95)` plus opacity, never `scale(0)`. Popovers use `transform-origin: var(--transform-origin)`; modals stay centered.
 - Transitions, not keyframes, for anything that can be re-triggered.
-- No animation for keyboard-initiated actions or for UI used 100+ times a day (for example the command palette).
+- No animation for keyboard-initiated actions or for UI used 100+ times a day (for example the command palette). Elements ask `keyboardInitiated()` (`@ui/core`, §4) when a command or a method call arrives, and set `:state(instant)` for the skin; they never keep their own modality tracking.
 - All motion is authored under `@media (prefers-reduced-motion: no-preference)`. Under `reduce`, use crossfades; focus and press feedback stay.
 - Hover motion is gated by `@media (hover: hover) and (pointer: fine)`.
 - Nothing animates on first paint (`:state(instant)` for elements that are open at load).
@@ -286,6 +339,7 @@ The values come from `DESIGN.md`:
 - Names: elements fill in missing `aria-*` and `id`s and warn in dev about invalid anatomy (§3.2).
 - Live regions: one stable region, polite by default.
 - Across the shadow boundary, use ARIA element reflection (`ariaLabelledByElements`, `ariaDescribedByElements`), never IDREFs into the shadow root.
+- **Within one tree scope, `aria-errormessage` is an IDREF, not `ariaErrorMessageElements`.** Assigning the property writes `aria-errormessage=""` on the element, which axe (4.13) reports as a critical `aria-valid-attr-value` violation. `form-field`'s parts share one tree scope, so the id reference is equivalent (reading `ariaErrorMessageElements` still returns the error part). The error part also stays in `aria-describedby`: `aria-errormessage` support is uneven, and axe expects the pair. Reflection remains the rule wherever the target is in another tree scope.
 
 ## 8. Skins (`packages/css/src/skins/<tag>.css`)
 
@@ -314,6 +368,7 @@ The values come from `DESIGN.md`:
   - axe via `@ui/test/axe` (`await expectNoA11yViolations(container)`).
 - **Gestures.** Vitest 5's `vitest/browser` has no `page.mouse`. Drive real input with `@ui/test/gestures` (`drag`, `swipe` with CDP touch on Chromium, `wheel`, `longPress`), with `userEvent.dragAndDrop(el, el, { sourcePosition, targetPosition, steps })`, or with dispatched pointer events.
 - **Firefox and real input.** Firefox drops some real Playwright input to test pages that run in parallel, so it runs one file at a time (`fileParallelism: false` in `tooling/test/config.ts`). Prefer dispatched events when a test doesn't need trusted input; keep trusted input (for example CloseWatcher close requests) with `retry: 2`.
+- **The first open in a fresh module** (§3.2, mounting while open). Each test file has its own module graph, so the element is undefined until the file imports `define`. Put the tests that need the very first mount in a `describe('before definition')` block at the top of the file: render the fixture, then `await import('./define')` (or trigger the lazy mount with the first open), and drive that first open to the end, including the gesture or keys that opened it. Later tests reuse the mounted chunk and can't catch the bug. `context-menu.test.ts` shows the pattern (the first long press, the first submenu opened from keys pressed back to back).
 - **Snap assertions** wait for `scrollend` (`scrollEnd()` from `@ui/test/gestures`, or `expect.poll`), never a fixed timeout.
 - **Reduced motion and other media.** JS paths stub `matchMedia`. CSS paths use an `emulateMedia` server command: Chromium through CDP (the only engine that also emulates a coarse pointer and reduced transparency), the others through Playwright's `emulateMedia()`. Playwright's Firefox doesn't restyle a live page after it, so re-adopt fresh stylesheets.
 

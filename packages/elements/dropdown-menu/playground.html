@@ -1,0 +1,97 @@
+<!--
+  Playground page for <dropdown-menu>: an HTML fragment, not a full document.
+  apps/playground wraps it in a page shell that loads the CSS and this folder's define.ts
+  from source, and adds toolbar toggles (theme, direction, no CSS, polyfills).
+  Playwright e2e tests open this page at /elements/dropdown-menu/.
+-->
+<style>
+  .pg-grid { display: grid; gap: var(--space-7, 2.5rem); padding: var(--space-5, 1.5rem); max-inline-size: 64rem; }
+  .pg-grid section { display: grid; gap: var(--space-3, 0.75rem); justify-items: start; }
+  .pg-grid h2 { margin: 0; font-size: var(--text-heading, 1.125rem); }
+  .pg-grid p { margin: 0; max-inline-size: 60ch; color: var(--color-text-secondary, GrayText); }
+  .pg-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3, 0.75rem); }
+  .pg-log { margin: 0; padding-inline-start: 1.25rem; font: var(--text-caption, 0.8125rem) / 1.4 var(--font-mono, monospace); }
+  .pg-bottom { justify-self: end; }
+</style>
+
+<div class="pg-grid">
+  <section aria-labelledby="file-heading">
+    <h2 id="file-heading">File menu</h2>
+    <p>Shortcuts, a disabled item, a checkbox, a radio group, a submenu and a danger item. Try the keyboard: ArrowDown on the button, typeahead, → and ← for the submenu.</p>
+    <div class="pg-row">
+      <button type="button" commandfor="pg-file" command="toggle-popover">File</button>
+      <button type="button" commandfor="pg-file-morph" command="toggle-popover">Morphing</button>
+    </div>
+    <dropdown-menu id="pg-file" popover>
+      <button type="button" aria-keyshortcuts="Meta+N">
+        <span>New file</span><kbd aria-hidden="true">⌘N</kbd>
+      </button>
+      <button type="button" aria-keyshortcuts="Meta+O"><span>Open…</span><kbd aria-hidden="true">⌘O</kbd></button>
+      <button type="button" aria-disabled="true" aria-keyshortcuts="Meta+S"><span>Save</span><kbd aria-hidden="true">⌘S</kbd></button>
+      <hr>
+      <button type="button" role="menuitemcheckbox" aria-checked="true" value="hidden" data-keep-open><span>Show hidden files</span></button>
+      <div role="group">
+        <span>Sort by</span>
+        <button type="button" role="menuitemradio" aria-checked="true" value="name"><span>Name</span></button>
+        <button type="button" role="menuitemradio" value="date"><span>Date modified</span></button>
+        <button type="button" role="menuitemradio" value="size"><span>Size</span></button>
+      </div>
+      <hr>
+      <button type="button" commandfor="pg-share" command="toggle-popover"><span>Share</span></button>
+      <button type="button" data-tone="danger"><span>Move to trash</span><kbd aria-hidden="true">⌘⌫</kbd></button>
+    </dropdown-menu>
+    <dropdown-menu id="pg-share" popover>
+      <button type="button"><span>Email</span></button>
+      <button type="button"><span>Messages</span></button>
+      <button type="button" commandfor="pg-more" command="toggle-popover"><span>More</span></button>
+      <hr>
+      <button type="button"><span>Copy link</span></button>
+    </dropdown-menu>
+    <dropdown-menu id="pg-more" popover>
+      <button type="button"><span>AirDrop</span></button>
+      <button type="button"><span>Notes</span></button>
+      <button type="button"><span>Reminders</span></button>
+    </dropdown-menu>
+    <dropdown-menu id="pg-file-morph" popover morph>
+      <button type="button"><span>Duplicate</span></button>
+      <button type="button"><span>Rename</span></button>
+      <button type="button"><span>Move to…</span></button>
+      <hr>
+      <button type="button" data-tone="danger"><span>Delete</span></button>
+    </dropdown-menu>
+  </section>
+
+  <section aria-labelledby="edge-heading" class="pg-bottom">
+    <h2 id="edge-heading">Near the edge</h2>
+    <p>Flips above or to the start when there is no room.</p>
+    <button type="button" commandfor="pg-edge" command="toggle-popover" class="pg-bottom">Options</button>
+    <dropdown-menu id="pg-edge" popover placement="block-end span-inline-start">
+      <button type="button"><span>Pin to top</span></button>
+      <button type="button" commandfor="pg-edge-sub" command="toggle-popover"><span>Move to</span></button>
+      <button type="button"><span>Archive</span></button>
+    </dropdown-menu>
+    <dropdown-menu id="pg-edge-sub" popover>
+      <button type="button"><span>Inbox</span></button>
+      <button type="button"><span>Later</span></button>
+    </dropdown-menu>
+  </section>
+
+  <section aria-labelledby="events-heading">
+    <h2 id="events-heading">Events</h2>
+    <label><input type="checkbox" data-cancel> Cancel select</label>
+    <ol class="pg-log" data-log aria-live="polite"></ol>
+  </section>
+</div>
+
+<script type="module">
+  const log = document.querySelector('[data-log]')
+  const cancel = document.querySelector('[data-cancel]')
+  document.addEventListener('select', (event) => {
+    if (event.target.localName !== 'dropdown-menu') return
+    if (cancel.checked) event.preventDefault()
+    const item = document.createElement('li')
+    const { value, checked } = event.detail
+    item.textContent = `select: ${value}${checked === undefined ? '' : ` (checked: ${checked})`}${event.defaultPrevented ? ' (canceled)' : ''}`
+    log.prepend(item)
+  })
+</script>

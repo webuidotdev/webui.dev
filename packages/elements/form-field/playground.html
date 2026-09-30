@@ -1,0 +1,189 @@
+<!--
+  Playground page for <form-field>: an HTML fragment, not a full document.
+  apps/playground wraps it in a page shell that loads the CSS and this folder's define.ts
+  from source, and adds toolbar toggles (theme, direction, no CSS, polyfills).
+  Playwright e2e tests open this page at /elements/form-field/.
+-->
+<h1>Form field</h1>
+
+<section aria-labelledby="timing-heading">
+  <h2 id="timing-heading">Validation timing</h2>
+  <p>Type an incomplete address and press Tab: the message appears once you leave the field, then follows your typing.</p>
+  <form data-layout="stack">
+    <form-field message-value-missing="Enter your email address" message-type-mismatch="Enter an email address like name@example.com">
+      <label>Email</label>
+      <small data-part="hint">We'll send a confirmation link to this address.</small>
+      <input name="email" type="email" required autocomplete="email" spellcheck="false">
+      <small data-part="error"></small>
+    </form-field>
+
+    <form-field validate-on="input" message-value-missing="Choose a password" message-too-short="Use 12 or more characters">
+      <label>Password</label>
+      <small data-part="hint">12 or more characters. A short sentence is easy to remember.</small>
+      <input name="password" type="password" required minlength="12" autocomplete="new-password">
+      <small data-part="error"></small>
+    </form-field>
+
+    <form-field validate-on="submit" message-value-missing="Enter your full name">
+      <label>Full name</label>
+      <input name="name" required autocomplete="name">
+      <small data-part="error"></small>
+    </form-field>
+
+    <div data-layout="cluster">
+      <button data-variant="solid">Create account</button>
+      <button type="reset">Reset</button>
+    </div>
+  </form>
+</section>
+
+<section aria-labelledby="counter-heading">
+  <h2 id="counter-heading">Counter</h2>
+  <form data-layout="stack">
+    <form-field message-value-missing="Tell us what happened">
+      <label>What happened?</label>
+      <textarea name="report" required maxlength="140" rows="3"></textarea>
+      <small data-part="error"></small>
+      <small data-part="counter"></small>
+    </form-field>
+
+    <div lang="uk">
+      <form-field
+        label-counter="{count} з {max}"
+        label-remaining="{remaining, plural, one {Залишився # символ} few {Залишилося # символи} many {Залишилося # символів} other {Залишилося # символу}}"
+        message-value-missing="Напишіть відгук">
+        <label>Відгук</label>
+        <textarea name="feedback" required maxlength="1000" rows="3"></textarea>
+        <small data-part="error"></small>
+        <small data-part="counter"></small>
+      </form-field>
+    </div>
+  </form>
+</section>
+
+<section aria-labelledby="choices-heading">
+  <h2 id="choices-heading">Selects and choices</h2>
+  <form data-layout="stack">
+    <form-field message-value-missing="Choose a country">
+      <label>Country</label>
+      <select-picker>
+        <select name="country" required autocomplete="country">
+          <option value="">Choose a country</option>
+          <option value="ca">Canada</option>
+          <option value="pt">Portugal</option>
+          <option value="ua">Ukraine</option>
+        </select>
+      </select-picker>
+      <small data-part="error"></small>
+    </form-field>
+
+    <form-field message-value-missing="Choose a plan to continue">
+      <fieldset>
+        <legend>Plan</legend>
+        <label><input type="radio" name="plan" value="free" required> Free</label>
+        <label><input type="radio" name="plan" value="pro"> Pro</label>
+      </fieldset>
+      <small data-part="error"></small>
+    </form-field>
+
+    <form-field message-value-missing="Accept the terms to create your account">
+      <label><input type="checkbox" name="terms" required> I accept the terms of service</label>
+      <small data-part="hint">You can export or delete your data at any time.</small>
+      <small data-part="error"></small>
+    </form-field>
+
+    <div data-layout="cluster">
+      <button data-variant="solid">Continue</button>
+    </div>
+  </form>
+</section>
+
+<section aria-labelledby="custom-heading">
+  <h2 id="custom-heading">Custom validation</h2>
+  <p>"ada", "grace" and "linus" are taken. The check waits for you to pause typing.</p>
+  <form data-layout="stack">
+    <form-field id="username-field" message-value-missing="Choose a username" message-pattern-mismatch="Use lowercase letters, numbers and hyphens">
+      <label>Username</label>
+      <input name="username" required pattern="[a-z0-9\-]+" autocomplete="username" spellcheck="false" autocapitalize="none">
+      <small data-part="hint">Your profile lives at example.com/<span data-username>you</span>.</small>
+      <small data-part="error"></small>
+    </form-field>
+  </form>
+</section>
+
+<section aria-labelledby="server-heading">
+  <h2 id="server-heading">Rendered by the server</h2>
+  <p>The page arrived with this error. It stays until the value changes.</p>
+  <form data-layout="stack">
+    <form-field>
+      <label>Email</label>
+      <input name="existing" type="email" required value="ada@example.com" aria-invalid="true" autocomplete="email">
+      <small data-part="error">This email is already registered. Sign in instead.</small>
+    </form-field>
+  </form>
+</section>
+
+<section aria-labelledby="disabled-heading">
+  <h2 id="disabled-heading">Disabled</h2>
+  <form data-layout="stack">
+    <fieldset disabled>
+      <legend>Billing</legend>
+      <form-field>
+        <label>VAT number</label>
+        <small data-part="hint">Only for businesses in the EU.</small>
+        <input name="vat" required>
+        <small data-part="error"></small>
+      </form-field>
+    </fieldset>
+  </form>
+</section>
+
+<section aria-labelledby="events-heading">
+  <h2 id="events-heading">Events</h2>
+  <ol data-log aria-live="polite"></ol>
+</section>
+
+<script type="module">
+  // The shell loads only this element; the choices section also uses select-picker.
+  import '@ui/elements/select-picker/define.ts'
+
+  const log = document.querySelector('[data-log]')
+  const note = (text) => {
+    const item = document.createElement('li')
+    item.textContent = text
+    log.prepend(item)
+    while (log.children.length > 8) log.lastElementChild.remove()
+  }
+
+  for (const form of document.querySelectorAll('form')) {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault()
+      note(`submit: ${new URLSearchParams(new FormData(form))}`)
+    })
+  }
+
+  document.addEventListener('validate', (event) => {
+    const { control, validity } = event.detail
+    note(`validate: ${control.name || control.localName} ${validity?.valid ? 'valid' : 'invalid'}`)
+  })
+
+  // Custom validation with a pretend request: the answer arrives later, then the field checks again.
+  const taken = new Set(['ada', 'grace', 'linus'])
+  const answers = new Map()
+  const field = document.getElementById('username-field')
+  const preview = field.querySelector('[data-username]')
+  let timer
+  field.addEventListener('validate', (event) => {
+    const { control, validity, setMessage } = event.detail
+    const name = control.value.trim()
+    preview.textContent = name || 'you'
+    if (!name || !validity.valid) return
+    if (answers.get(name) === true) setMessage(`${name} is taken. Try another username.`)
+    if (answers.has(name)) return
+    clearTimeout(timer)
+    timer = setTimeout(async () => {
+      answers.set(name, await new Promise((resolve) => setTimeout(() => resolve(taken.has(name)), 300)))
+      field.checkValidity()
+    }, 250)
+  })
+</script>

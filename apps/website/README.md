@@ -7,7 +7,7 @@ pnpm build:ui                    # the CSS and the element bundles the demos loa
 pnpm dev:website                 # http://localhost:3000
 pnpm --filter website build      # .output/, with every page prerendered
 pnpm --filter website generate   # the same site as static files
-pnpm --filter website test       # demo documents, support tiers, navigation
+pnpm --filter website test       # demo documents, support tiers, navigation, showcase
 pnpm --filter website typecheck
 ```
 
@@ -25,7 +25,7 @@ The site reads what other packages build and never writes to them. Anything miss
 
 `UI_GENERATED_DIR=/path` points the element pages and the API routes at another metadata folder, such as a sample manifest. The Nuxt module still takes Vue's tag list from `tooling/generated`.
 
-Element and pattern pages are generated when the server starts. In development it restarts by itself when `custom-elements.json` is regenerated or the registry is rebuilt (`registry/dist/r/index.json`).
+Element and pattern pages are generated when the server starts. In development it restarts by itself when `custom-elements.json` is regenerated or the registry is rebuilt (`registry/dist/r/index.json`). Demo frames that loaded during the restart report their failed files to the page, which loads them again once `/ui/cdn` answers (`useDemoRecovery`).
 
 ## Content
 
@@ -44,11 +44,12 @@ An element page follows `docs/contracts/element-api.md` §10; copy `content/elem
 
 | Component | Use |
 | --- | --- |
-| `::demo{title device height align padding theme scheme dir hide-code pattern}` | A live example from the `html`, `css` and `js` blocks inside it, in its own document (a same-origin frame) with device sizes, light and dark, themes, RTL and reduced motion |
+| `::demo{title device height fit align padding theme scheme dir hide-code pattern}` | A live example from the `html`, `css` and `js` blocks inside it, in its own document (a same-origin frame) with device sizes, light and dark, themes, RTL and reduced motion. On desktop the frame grows with its content; `fit="viewport"` makes it a window of `height` that scrolls, for fixed overlays and scroll effects. Forms stay on the page: a submit that the demo's script doesn't handle shows a "Submitted" status instead of navigating the frame |
+| `::element-showcase{limit level}` | The flagship elements, live: the first `::demo` of each element page in a frame, with a link to the page (home page and element index) |
 | `::device-frame{device}` | A phone or tablet frame around any content |
-| `::api{tag}` | Attributes, properties, methods, events, slots, parts, states and CSS properties from the manifest |
+| `::api{tag}` | Attributes, properties, methods, events, commands, states, parts, CSS properties, timelines and slots from the manifest; a table whose entries have no descriptions drops its Description column |
 | `::anatomy{tag}` | Annotated HTML (a code block inside) and the element's parts |
-| `::tiers{features \| tag \| pattern}` | Platform features with Baseline status, support tier, browser versions and fallback notes |
+| `::tiers{features \| tag \| pattern \| context}` | Platform features with Baseline status, support tier, browser versions and fallback notes. On an element or pattern page (or with `context`), that page's own notes replace the generic ones (`contextNotes` in `shared/tiers.ts`); the parts of anchor positioning share one row (`featureGroups`) |
 | `::tier-legend`, `:tier-badge{tier}` | The six support tiers |
 | `::keyboard-map` | Keys and what they do (`keys:` in YAML) |
 | `::props-table{name caption}` | A reference table (`rows:` in YAML) |

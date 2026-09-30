@@ -1,0 +1,80 @@
+/*
+  Toast stack: an app's notifications in one corner. The <toast-region> skin draws the toasts,
+  the stack and the motion; this file only lays out the page around it.
+
+    .toast-stack-doc        the document card the actions live on
+    .toast-stack-actions    Copy link (declarative --toast) and Save (a promise toast)
+    .toast-stack-tasks      milestones you can remove, with Undo in the toast
+    #toast-stack            the region: put one near the end of <body>, outside any container
+                            that clips, and point buttons at it with commandfor
+
+  To move the stack, set position="top-center" (or any corner) on the region. To tint errors:
+    toast-region > [data-type="error"] { background-color: var(--color-danger-subtle-bg); }
+*/
+@layer ui.components {
+  .toast-stack-doc {
+    display: grid;
+    gap: var(--space-4);
+    inline-size: min(100%, 34rem);
+    margin-inline: auto;
+    padding: var(--space-5);
+    border-radius: var(--radius-2xl);
+    background-color: var(--color-bg-surface);
+    box-shadow: var(--shadow-border);
+  }
+
+  .toast-stack-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .toast-stack-header h2 {
+    margin: 0;
+    font-size: var(--text-title);
+    line-height: var(--leading-title);
+    text-wrap: balance;
+  }
+
+  .toast-stack-eyebrow {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+  }
+
+  .toast-stack-actions {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .toast-stack-tasks {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .toast-stack-tasks li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-block: var(--space-2);
+  }
+
+  /* A separator above every visible row that has a visible row before it. */
+  .toast-stack-tasks li:not([hidden]) ~ li {
+    border-block-start: 1px solid var(--color-border-separator);
+  }
+
+  .toast-stack-tasks [hidden] {
+    display: none;
+  }
+
+  .toast-stack-footer {
+    display: flex;
+    justify-content: flex-end;
+  }
+}

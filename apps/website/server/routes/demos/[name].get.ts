@@ -1,5 +1,7 @@
 // A pattern's demo as a standalone page: /demos/<name>. Pattern previews and cards load it in a
-// frame; the page's own ::demo runs the same files from the page.
+// frame; the page's own ::demo runs the same files from the page. The document carries the demo
+// runtime (shared/demo.ts): forms stay on the page, and a frame that lost its assets to a dev
+// server restart tells its page, which loads it again.
 import { demoDocument } from '#shared/demo'
 
 interface RegistryItem {
@@ -21,6 +23,8 @@ export default defineEventHandler(async (event) => {
       .map((file) => file.content)
       .join('\n')
   setResponseHeader(event, 'content-type', 'text/html; charset=utf-8')
+  // In development the registry changes under a running server: never serve a stale demo.
+  if (import.meta.dev) setResponseHeader(event, 'cache-control', 'no-store')
   return demoDocument({
     title: item.title ?? name,
     files: { html: code('html'), css: code('css') || undefined, js: code('js') || undefined },

@@ -1,0 +1,31 @@
+<article class="tooltip-doc" aria-labelledby="tooltip-doc-title">
+  <div class="tooltip-toolbar" role="group" aria-label="Document actions">
+    <button type="button" data-variant="ghost" data-icon-only aria-label="Undo" aria-keyshortcuts="Meta+Z" interestfor="tooltip-undo">
+      <svg class="tooltip-icon" data-mirror viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+    </button>
+    <button type="button" data-variant="ghost" data-icon-only aria-label="Redo" aria-keyshortcuts="Meta+Shift+Z" interestfor="tooltip-redo">
+      <svg class="tooltip-icon" data-mirror viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
+    </button>
+    <span class="tooltip-toolbar-divider" aria-hidden="true"></span>
+    <button type="button" data-variant="ghost" data-icon-only aria-label="Insert link" aria-keyshortcuts="Meta+K" interestfor="tooltip-link">
+      <svg class="tooltip-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>
+    </button>
+    <button type="button" data-variant="ghost" data-icon-only aria-label="Add comment" aria-keyshortcuts="Meta+Alt+M" interestfor="tooltip-comment">
+      <svg class="tooltip-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    </button>
+    <button type="button" data-variant="ghost" data-icon-only aria-label="Share" aria-disabled="true" interestfor="tooltip-share">
+      <svg class="tooltip-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></svg>
+    </button>
+  </div>
+
+  <div class="tooltip-doc-body">
+    <h2 id="tooltip-doc-title">Launch notes</h2>
+    <p>Rest the pointer on a button, then slide along the toolbar: after the first hint, the next ones open at once. Tab through it and each hint shows as soon as its button has focus.</p>
+  </div>
+</article>
+
+<hint-popover id="tooltip-undo">Undo</hint-popover>
+<hint-popover id="tooltip-redo">Redo</hint-popover>
+<hint-popover id="tooltip-link">Insert link</hint-popover>
+<hint-popover id="tooltip-comment">Add comment</hint-popover>
+<hint-popover id="tooltip-share">Save the draft once before you share it</hint-popover>

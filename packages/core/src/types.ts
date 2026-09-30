@@ -90,13 +90,14 @@ export interface AnatomyPart {
 export type TemplateAttributes = Readonly<Record<string, string | number | boolean | null | undefined>>
 export type TemplateChild = Node | string | readonly (Node | string)[]
 
-/** DOM helpers passed to `schema.template`. They use DOM APIs only, never `innerHTML`. */
+/**
+ * DOM helpers passed to `schema.template`. They use DOM APIs only, never `innerHTML`.
+ *
+ * `el()` returns a plain `HTMLElement`: typing it through `HTMLElementTagNameMap` made the template's
+ * return type depend on the element classes each `index.ts` adds to that map, so a schema could
+ * reference itself (TS7022/TS7023). Templates only build nodes, so nothing needs the narrower type.
+ */
 export interface TemplateHelpers {
-  el<K extends keyof HTMLElementTagNameMap>(
-    tag: K,
-    attributes?: TemplateAttributes | null,
-    ...children: TemplateChild[]
-  ): HTMLElementTagNameMap[K]
   el(tag: string, attributes?: TemplateAttributes | null, ...children: TemplateChild[]): HTMLElement
   /** `slot()` is the default slot, `slot('name')` a named one. */
   slot(name?: string, attributes?: TemplateAttributes | null): HTMLSlotElement
@@ -109,6 +110,15 @@ export type ActivationPolicy = 'connect' | 'idle' | 'visible' | 'interest' | 'op
 export type ComponentLoader = () => Promise<Component | { default: Component }>
 export type ComponentSource = Component | ComponentLoader
 
+/**
+ * Names for `commands`, `states` and `timelines`: plain names, or `{ name: description }` records so
+ * the manifest and the docs API tables can describe each one. Both forms work everywhere.
+ */
+export type NamedList<N extends string = string> = readonly N[] | Readonly<Record<N, string>>
+
+/** Attributes the runtime fills in on invokers at connect, keyed by command (`--toggle`, `toggle-popover`). */
+export type InvokerDefaults = Readonly<Record<string, Readonly<Record<string, string>>>>
+
 export interface ElementSchema {
   readonly tag: `${string}-${string}`
   readonly description?: string
@@ -117,13 +127,15 @@ export interface ElementSchema {
   readonly events?: Readonly<Record<string, EventDefinition>>
   /** Methods generated on the prototype; the component implements them with `expose()`. */
   readonly methods?: Readonly<Record<string, MethodDefinition>>
-  readonly commands?: readonly string[]
-  /** Host `:state()` names. A trailing `*` declares a family, e.g. `side-*`. */
-  readonly states?: readonly string[]
+  /** Custom commands (`--name`) the element handles: names, or `{ name: description }`. */
+  readonly commands?: NamedList
+  /** Host `:state()` names, or `{ name: description }`. A trailing `*` declares a family, e.g. `side-*`. */
+  readonly states?: NamedList
   readonly parts?: readonly string[]
   /** Named slots in the shadow template, besides the default slot. */
   readonly slots?: readonly string[]
-  readonly timelines?: readonly `--${string}`[]
+  /** Named timelines, or `{ name: description }`. */
+  readonly timelines?: NamedList<`--${string}`>
   readonly cssVars?: readonly `--${string}`[]
   /** Shadow-root mechanics CSS: one constructable stylesheet per definition. */
   readonly mechanics?: string
@@ -133,6 +145,24 @@ export interface ElementSchema {
   readonly template?: (helpers: TemplateHelpers) => Node | readonly Node[]
   /** Default ARIA role, set through ElementInternals. */
   readonly role?: string
+  /**
+   * Also write `role` as a host attribute at connect when the author set none, for tools that read
+   * only attributes (axe-core reports `aria-required-parent` on menu items and options otherwise).
+   * The attribute is taken back on disconnect if it still holds the default.
+   */
+  readonly roleAttribute?: boolean
+  /**
+   * Pattern C (an element that enhances its parent container, such as a `<dialog>`): record the
+   * container's `beforetoggle` and `toggle` events from connect until mount, for
+   * `useElement().activation.containerEvents`.
+   */
+  readonly container?: boolean
+  /**
+   * ARIA defaults written at connect on invokers that target the host and lack them, before a lazy
+   * component mounts: `{ '--toggle': { 'aria-pressed': 'false' } }`. Keys are commands
+   * (`popovertarget` counts as `toggle-popover`); `*` applies to every invoker.
+   */
+  readonly invokerDefaults?: InvokerDefaults
   readonly formAssociated?: boolean
   readonly activate?: ActivationPolicy
   readonly component?: ComponentSource
@@ -153,6 +183,19 @@ export interface DispatchInit<T = unknown> {
 }
 
 export type FormStateRestoreMode = 'restore' | 'autocomplete'
+
+/** How the host came back while the component stayed mounted. */
+export type ReconnectKind = 'insert' | 'move'
+
+/** When and how the element activated (docs/contracts/element-api.md §3.2). */
+export interface ActivationInfo {
+  /** `performance.now()` when activation was requested: the connect, the wake, the first event or call. */
+  readonly requested: number
+  /** `performance.now()` when the component mounted. */
+  readonly mounted: number
+  /** With `schema.container`: the container's `beforetoggle` and `toggle` events before mount, in order. */
+  readonly containerEvents: readonly Event[]
+}
 
 export interface ElementContext<P extends object = Record<string, unknown>> {
   /** The custom element. */
@@ -186,6 +229,26 @@ export interface ElementContext<P extends object = Record<string, unknown>> {
   onCommand(command: string, handler: (event: CommandEvent) => void): () => void
   onFormReset(fn: () => void): () => void
   onFormStateRestore(fn: (state: unknown, mode: FormStateRestoreMode) => void): () => void
+  /**
+   * Form-associated elements: called when the host's disabled state changes, from its own `disabled`
+   * attribute or a disabled `<fieldset>` around it (`formDisabledCallback`). Read the state at
+   * setup with `host.matches(':disabled')`.
+   */
+  onFormDisabled(fn: (disabled: boolean) => void): () => void
+  /**
+   * Called when the host is removed and inserted again in the same task (`insert`), or moved with
+   * `moveBefore()` (`move`), while the component stays mounted. An open popover host is hidden by
+   * such a removal without `toggle` events: re-read what the platform may have changed.
+   */
+  onReconnect(fn: (kind: ReconnectKind) => void): () => void
+  /**
+   * Writes the `value` prop. `dirty: false` keeps input semantics intact for normalizing or an
+   * initial selection: a later `value` attribute change still applies. Default `dirty: true`, as a
+   * write through `props.value` does.
+   */
+  setValue(value: unknown, options?: { dirty?: boolean }): void
+  /** When and how the element activated, and a Pattern C container's events before mount. */
+  readonly activation: ActivationInfo
   setFormValue(value: FormData | string | File | null, state?: unknown): void
   setValidity(flags: ValidityStateFlags, message?: string, anchor?: HTMLElement): void
   /** Implements the methods declared in `schema.methods` while mounted. */
@@ -236,6 +299,12 @@ export interface ElementConstructor<S extends ElementSchema = ElementSchema> {
   readonly formAssociated: boolean
   /** Defines the element once: `define(tag = schema.tag, registry = customElements)`. */
   define(tag?: string, registry?: CustomElementRegistry): void
+  /**
+   * Loads a lazy component without mounting anything, so the next activation mounts in the same
+   * task as its trigger. `{ idle: true }` waits for an idle moment (once per definition). Resolves
+   * when the component is loaded; rejects if the import fails (a later activation retries).
+   */
+  preload(options?: { idle?: boolean }): Promise<void>
 }
 
 /** Props of an element class (`PropsOf<typeof SheetView>`) or of a schema. */

@@ -39,5 +39,17 @@ useHead({ link: [{ rel: 'canonical', href: 'https://example.com/' }] })
         <li><NuxtLink to="/projects">Billing settings</NuxtLink><span class="item-meta">Updated 3 days ago</span></li>
       </ul>
     </section>
+
+    <section class="section">
+      <h2>Activity</h2>
+      <ul class="item-list" role="list">
+        <li><span>Ana finished “Audit the navigation”</span><span class="item-meta">2 hours ago</span></li>
+        <li><span>Ben commented on “Pricing page copy”</span><span class="item-meta">5 hours ago</span></li>
+        <li><span>You moved “Welcome email” to Done</span><span class="item-meta">Yesterday</span></li>
+        <li><span>Chloé added “Invoice PDF layout”</span><span class="item-meta">Yesterday</span></li>
+        <li><span>Dev reopened “Password reset flow”</span><span class="item-meta">2 days ago</span></li>
+        <li><span>Emma archived “Holiday banner”</span><span class="item-meta">4 days ago</span></li>
+      </ul>
+    </section>
   </main>
 </template>

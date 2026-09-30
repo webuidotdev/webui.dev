@@ -1,0 +1,121 @@
+<section class="kanban" aria-labelledby="kanban-title">
+  <h2 id="kanban-title" class="visually-hidden">Sprint board</h2>
+
+  <div class="kanban-columns">
+    <div class="kanban-column">
+      <h3 id="kanban-todo-title">To do</h3>
+      <sortable-list id="kanban-todo" group="kanban">
+        <ul aria-labelledby="kanban-todo-title">
+          <li data-value="onboarding" data-label="Rewrite the onboarding emails">
+            <div class="kanban-card">
+              <div class="kanban-card-head">
+                <strong>Rewrite the onboarding emails</strong>
+                <button type="button" data-part="handle"></button>
+              </div>
+              <div class="kanban-card-meta">
+                <span class="badge" data-tone="info">Content</span>
+                <span class="kanban-avatar" aria-label="Assigned to Maya Chen" role="img">MC</span>
+              </div>
+              <div class="kanban-card-moves">
+                <button type="button" commandfor="kanban-todo" command="--move" data-to="previous-list" aria-label="Move Rewrite the onboarding emails to the previous column"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 4-4 4 4 4"/></svg></button>
+                <button type="button" commandfor="kanban-todo" command="--move" data-to="up" aria-label="Move Rewrite the onboarding emails up"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4"/></svg></button>
+                <button type="button" commandfor="kanban-todo" command="--move" data-to="down" aria-label="Move Rewrite the onboarding emails down"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+                <button type="button" commandfor="kanban-todo" command="--move" data-to="next-list" aria-label="Move Rewrite the onboarding emails to the next column"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg></button>
+              </div>
+            </div>
+          </li>
+          <li data-value="invoices" data-label="Export invoices as PDF">
+            <div class="kanban-card">
+              <div class="kanban-card-head">
+                <strong>Export invoices as PDF</strong>
+                <button type="button" data-part="handle"></button>
+              </div>
+              <div class="kanban-card-meta">
+                <span class="badge" data-tone="success">Billing</span>
+                <span class="kanban-avatar" aria-label="Assigned to Omar Haddad" role="img">OH</span>
+              </div>
+              <div class="kanban-card-moves">
+                <button type="button" commandfor="kanban-todo" command="--move" data-to="previous-list" aria-label="Move Export invoices as PDF to the previous column"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 4-4 4 4 4"/></svg></button>
+                <button type="button" commandfor="kanban-todo" command="--move" data-to="up" aria-label="Move Export invoices as PDF up"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4"/></svg></button>
+                <button type="button" commandfor="kanban-todo" command="--move" data-to="down" aria-label="Move Export invoices as PDF down"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+                <button type="button" commandfor="kanban-todo" command="--move" data-to="next-list" aria-label="Move Export invoices as PDF to the next column"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg></button>
+              </div>
+            </div>
+          </li>
+          <li data-value="shortcuts" data-label="Keyboard shortcuts for the editor">
+            <div class="kanban-card">
+              <div class="kanban-card-head">
+                <strong>Keyboard shortcuts for the editor</strong>
+                <button type="button" data-part="handle"></button>
+              </div>
+              <div class="kanban-card-meta">
+                <span class="badge" data-tone="accent">Editor</span>
+                <span class="kanban-avatar" aria-label="Assigned to Lena Park" role="img">LP</span>
+              </div>
+              <div class="kanban-card-moves">
+                <button type="button" commandfor="kanban-todo" command="--move" data-to="previous-list" aria-label="Move Keyboard shortcuts for the editor to the previous column"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 4-4 4 4 4"/></svg></button>
+                <button type="button" commandfor="kanban-todo" command="--move" data-to="up" aria-label="Move Keyboard shortcuts for the editor up"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4"/></svg></button>
+                <button type="button" commandfor="kanban-todo" command="--move" data-to="down" aria-label="Move Keyboard shortcuts for the editor down"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+                <button type="button" commandfor="kanban-todo" command="--move" data-to="next-list" aria-label="Move Keyboard shortcuts for the editor to the next column"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg></button>
+              </div>
+            </div>
+          </li>
+        </ul>
+        <p class="kanban-empty">Nothing to do</p>
+      </sortable-list>
+    </div>
+
+    <div class="kanban-column">
+      <h3 id="kanban-doing-title">In progress</h3>
+      <sortable-list id="kanban-doing" group="kanban">
+        <ul aria-labelledby="kanban-doing-title">
+          <li data-value="dark-mode" data-label="Dark mode for charts">
+            <div class="kanban-card">
+              <div class="kanban-card-head">
+                <strong>Dark mode for charts</strong>
+                <button type="button" data-part="handle"></button>
+              </div>
+              <div class="kanban-card-meta">
+                <span class="badge" data-tone="accent">Editor</span>
+                <span class="kanban-avatar" aria-label="Assigned to Lena Park" role="img">LP</span>
+              </div>
+              <div class="kanban-card-moves">
+                <button type="button" commandfor="kanban-todo" command="--move" data-to="previous-list" aria-label="Move Dark mode for charts to the previous column"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 4-4 4 4 4"/></svg></button>
+                <button type="button" commandfor="kanban-todo" command="--move" data-to="up" aria-label="Move Dark mode for charts up"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4"/></svg></button>
+                <button type="button" commandfor="kanban-todo" command="--move" data-to="down" aria-label="Move Dark mode for charts down"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+                <button type="button" commandfor="kanban-todo" command="--move" data-to="next-list" aria-label="Move Dark mode for charts to the next column"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg></button>
+              </div>
+            </div>
+          </li>
+          <li data-value="sso" data-label="Single sign-on with SAML">
+            <div class="kanban-card">
+              <div class="kanban-card-head">
+                <strong>Single sign-on with SAML</strong>
+                <button type="button" data-part="handle"></button>
+              </div>
+              <div class="kanban-card-meta">
+                <span class="badge" data-tone="warning">Security</span>
+                <span class="kanban-avatar" aria-label="Assigned to Omar Haddad" role="img">OH</span>
+              </div>
+              <div class="kanban-card-moves">
+                <button type="button" commandfor="kanban-todo" command="--move" data-to="previous-list" aria-label="Move Single sign-on with SAML to the previous column"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 4-4 4 4 4"/></svg></button>
+                <button type="button" commandfor="kanban-todo" command="--move" data-to="up" aria-label="Move Single sign-on with SAML up"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4"/></svg></button>
+                <button type="button" commandfor="kanban-todo" command="--move" data-to="down" aria-label="Move Single sign-on with SAML down"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+                <button type="button" commandfor="kanban-todo" command="--move" data-to="next-list" aria-label="Move Single sign-on with SAML to the next column"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg></button>
+              </div>
+            </div>
+          </li>
+        </ul>
+        <p class="kanban-empty">Nothing in progress</p>
+      </sortable-list>
+    </div>
+
+    <div class="kanban-column">
+      <h3 id="kanban-done-title">Done</h3>
+      <sortable-list id="kanban-done" group="kanban">
+        <ul aria-labelledby="kanban-done-title"></ul>
+        <p class="kanban-empty">Drop finished cards here</p>
+      </sortable-list>
+    </div>
+  </div>
+</section>

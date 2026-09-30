@@ -1,0 +1,59 @@
+<div class="page-transitions">
+  <header class="page-transitions-header">
+    <a class="page-transitions-back" href="#inbox" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      <span>Inbox</span>
+    </a>
+    <p class="page-transitions-app">Mail</p>
+  </header>
+
+  <!-- Each view is a section named by its id. Without the script they read as one page with
+       in-page links; with it one view shows at a time and every navigation is a transition.
+       data-depth orders the views: going deeper is forward, going up is back. -->
+  <main class="page-transitions-main">
+    <section id="inbox" class="page-transitions-view" data-depth="0" aria-labelledby="inbox-title">
+      <h2 id="inbox-title" tabindex="-1">Inbox</h2>
+      <ul class="page-transitions-list" role="list">
+        <li>
+          <a href="#message-venue">
+            <strong>Priya Natarajan</strong>
+            <span>Venue for Friday is confirmed</span>
+            <time datetime="2026-09-30T09:12">9:12</time>
+          </a>
+        </li>
+        <li>
+          <a href="#message-draft">
+            <strong>Tomás Ruiz</strong>
+            <span>Second draft of the annual report</span>
+            <time datetime="2026-09-29">Yesterday</time>
+          </a>
+        </li>
+        <li>
+          <a href="#message-tickets">
+            <strong>City Rail</strong>
+            <span>Your tickets to Lyon</span>
+            <time datetime="2026-09-28">Monday</time>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <section id="message-venue" class="page-transitions-view" data-depth="1" aria-labelledby="message-venue-title">
+      <h2 id="message-venue-title" tabindex="-1">Venue for Friday is confirmed</h2>
+      <p class="page-transitions-meta">Priya Natarajan · 9:12</p>
+      <p>The hall on Quay Street holds 80 people and has a projector. Doors open at 18:30; could you bring the name badges?</p>
+    </section>
+
+    <section id="message-draft" class="page-transitions-view" data-depth="1" aria-labelledby="message-draft-title">
+      <h2 id="message-draft-title" tabindex="-1">Second draft of the annual report</h2>
+      <p class="page-transitions-meta">Tomás Ruiz · Yesterday</p>
+      <p>I shortened the introduction and moved the charts to the appendix. Comments by Thursday would be perfect.</p>
+    </section>
+
+    <section id="message-tickets" class="page-transitions-view" data-depth="1" aria-labelledby="message-tickets-title">
+      <h2 id="message-tickets-title" tabindex="-1">Your tickets to Lyon</h2>
+      <p class="page-transitions-meta">City Rail · Monday</p>
+      <p>Coach 7, seats 41 and 42. The train leaves at 07:58 from platform 3, and the tickets are in the attachment.</p>
+    </section>
+  </main>
+</div>

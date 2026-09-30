@@ -21,7 +21,7 @@ Wave 3 · pattern B. Plan §6.9.
   - `mode="event"`: DOM moves are reverted after drop and only `reorder` is reported, so the framework re-renders.
 - **Groups:** lists with the same `group` exchange items (kanban). `reorder` `detail: { item, value, from, to, fromList, toList, order }`; cancelable `beforereorder` to veto.
 - **Form value** (form-associated, `name` on the host): the ordered `data-value`s (as FormData entries under `name`, repeated). Reset restores the initial order.
-- **Motion:** the drop animation uses a spring (bounce 0.2 after momentum); the other items shift with transform transitions. Under reduced motion: instant.
+- **Motion** (DESIGN.md, Sortable; this spec follows DESIGN): item shifts and the drop use `--ease-out` at 250 ms, not a spring: a drop lands where the pointer let go, with no momentum to carry into a bounce. Keyboard moves don't animate (keyboard-initiated actions never animate). Under reduced motion: instant.
 - **WCAG 2.5.7:** recipes include move-up/move-down buttons; the `--move` command (`data-value` + `data-to="up|down|start|end"`) supports them.
 
 ## API

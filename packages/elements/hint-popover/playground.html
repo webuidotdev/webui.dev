@@ -1,0 +1,90 @@
+<!--
+  Playground page for <hint-popover>: an HTML fragment, not a full document.
+  apps/playground wraps it in a page shell that loads the CSS and this folder's define.ts
+  from source, and adds toolbar toggles (theme, direction, no CSS, polyfills).
+  Playwright e2e tests open this page at /elements/hint-popover/.
+-->
+<h1>Hint popover</h1>
+
+<section aria-labelledby="toolbar-heading">
+  <h2 id="toolbar-heading">Toolbar: the delay group</h2>
+  <p>Rest on one button, then slide along: after the first hint, the next ones open at once and without motion.</p>
+  <div role="toolbar" aria-label="Formatting">
+    <button type="button" aria-label="Bold" interestfor="hint-bold" aria-keyshortcuts="Meta+B"><b aria-hidden="true">B</b></button>
+    <button type="button" aria-label="Italic" interestfor="hint-italic" aria-keyshortcuts="Meta+I"><i aria-hidden="true">I</i></button>
+    <button type="button" aria-label="Underline" interestfor="hint-underline" aria-keyshortcuts="Meta+U"><u aria-hidden="true">U</u></button>
+    <button type="button" aria-label="Strikethrough" interestfor="hint-strike" aria-keyshortcuts="Meta+Shift+X"><s aria-hidden="true">S</s></button>
+    <button type="button" aria-label="Insert link" interestfor="hint-link" aria-keyshortcuts="Meta+K"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </div>
+  <hint-popover id="hint-bold">Bold</hint-popover>
+  <hint-popover id="hint-italic">Italic</hint-popover>
+  <hint-popover id="hint-underline">Underline</hint-popover>
+  <hint-popover id="hint-strike">Strikethrough</hint-popover>
+  <hint-popover id="hint-link">Insert link</hint-popover>
+</section>
+
+<section aria-labelledby="placement-heading">
+  <h2 id="placement-heading">Placements and the arrow</h2>
+  <div>
+    <button type="button" interestfor="hint-top">block-start</button>
+    <button type="button" interestfor="hint-bottom">block-end</button>
+    <button type="button" interestfor="hint-start">inline-start</button>
+    <button type="button" interestfor="hint-end">inline-end</button>
+  </div>
+  <hint-popover id="hint-top">Above<span data-part="arrow"></span></hint-popover>
+  <hint-popover id="hint-bottom" placement="block-end">Below<span data-part="arrow"></span></hint-popover>
+  <hint-popover id="hint-start" placement="inline-start">Before, in reading order<span data-part="arrow"></span></hint-popover>
+  <hint-popover id="hint-end" placement="inline-end" offset="10">After, 10px away<span data-part="arrow"></span></hint-popover>
+</section>
+
+<section aria-labelledby="long-heading">
+  <h2 id="long-heading">Long text and delays</h2>
+  <button type="button" interestfor="hint-long">Sync status</button>
+  <button type="button" interestfor="hint-slow">Slow hint (1 s)</button>
+  <hint-popover id="hint-long" delay="0">Last synced 2 minutes ago. Changes made while offline upload as soon as you reconnect, in the order you made them.</hint-popover>
+  <hint-popover id="hint-slow" delay="1000" close-delay="400">Waits a second before it opens and lingers for 400 ms.</hint-popover>
+</section>
+
+<section aria-labelledby="disabled-heading">
+  <h2 id="disabled-heading">Unavailable actions</h2>
+  <p>A <code>disabled</code> button gets no hint. Use <code>aria-disabled</code> to keep it focusable and explain why.</p>
+  <button type="button" interestfor="hint-publish" aria-disabled="true">Publish</button>
+  <button type="button" interestfor="hint-archive" disabled>Archive (disabled)</button>
+  <hint-popover id="hint-publish">Add a title before you publish</hint-popover>
+  <hint-popover id="hint-archive">Never shown</hint-popover>
+</section>
+
+<section aria-labelledby="dialog-heading">
+  <h2 id="dialog-heading">Inside a modal</h2>
+  <p>Escape closes the hint first, then the dialog.</p>
+  <button type="button" commandfor="pg-dialog" command="show-modal">Open settings</button>
+  <dialog id="pg-dialog" aria-labelledby="pg-dialog-title" closedby="any">
+    <h3 id="pg-dialog-title">Settings</h3>
+    <button type="button" interestfor="hint-reset">Reset</button>
+    <button type="button" commandfor="pg-dialog" command="close">Done</button>
+    <hint-popover id="hint-reset">Restores the defaults for this workspace</hint-popover>
+  </dialog>
+</section>
+
+<section aria-labelledby="events-heading">
+  <h2 id="events-heading">Events</h2>
+  <ol data-log aria-live="polite"></ol>
+</section>
+
+<script type="module">
+  const log = document.querySelector('[data-log]')
+  // beforetoggle and toggle don't bubble: listen in the capture phase.
+  for (const type of ['beforetoggle', 'toggle']) {
+    document.addEventListener(
+      type,
+      (event) => {
+        if (event.target.localName !== 'hint-popover') return
+        const item = document.createElement('li')
+        item.textContent = `${event.target.id} ${type}: ${event.oldState} → ${event.newState}`
+        log.prepend(item)
+        while (log.children.length > 8) log.lastElementChild.remove()
+      },
+      true,
+    )
+  }
+</script>

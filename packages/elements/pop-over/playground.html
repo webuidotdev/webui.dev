@@ -1,0 +1,177 @@
+<!--
+  Playground page for <pop-over>: an HTML fragment, not a full document.
+  apps/playground wraps it in a page shell that loads the CSS and this folder's define.ts
+  from source, and adds toolbar toggles (theme, direction, no CSS, polyfills).
+  Playwright e2e tests open this page at /elements/pop-over/.
+-->
+<style>
+  .pg-grid { display: grid; gap: var(--space-7, 2.5rem); padding: var(--space-5, 1.5rem); max-inline-size: 64rem; }
+  .pg-grid section { display: grid; gap: var(--space-3, 0.75rem); justify-items: start; }
+  .pg-grid h2 { margin: 0; font-size: var(--text-heading, 1.125rem); }
+  .pg-grid p { margin: 0; max-inline-size: 60ch; color: var(--color-text-secondary, GrayText); }
+  .pg-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3, 0.75rem); }
+  .pg-menu { display: grid; min-inline-size: 12rem; padding: var(--space-1, 0.25rem); }
+  .pg-menu > button { justify-content: flex-start; }
+  .pg-menu > hr { margin: var(--space-1, 0.25rem) 0; }
+  .pg-card { display: grid; gap: var(--space-3, 0.75rem); inline-size: 18rem; }
+  .pg-card header { display: flex; align-items: center; gap: var(--space-3, 0.75rem); }
+  .pg-card header p { margin: 0; color: var(--color-text-secondary, GrayText); font-size: var(--text-caption, 0.8125rem); }
+  .pg-form { display: grid; gap: var(--space-3, 0.75rem); inline-size: 16rem; }
+  .pg-sheet { display: grid; gap: var(--space-2, 0.5rem); }
+  .pg-log { margin: 0; padding-inline-start: 1.25rem; font: var(--text-caption, 0.8125rem) / 1.4 var(--font-mono, monospace); }
+  #menu-actions, #nested-outer { --pop-over-padding-override: 0px; }
+  #placements-anchor { justify-self: center; margin-block: 6rem; }
+</style>
+
+<div class="pg-grid">
+  <section aria-labelledby="menu-heading">
+    <h2 id="menu-heading">Actions, with an arrow</h2>
+    <p>A click on the button toggles it; Escape or a press outside closes it and focus returns to the button.</p>
+    <button type="button" commandfor="menu-actions" command="toggle-popover">Actions</button>
+    <pop-over id="menu-actions" popover>
+      <div class="pg-menu" role="group" aria-label="File actions">
+        <button type="button" data-variant="ghost">Rename</button>
+        <button type="button" data-variant="ghost">Duplicate</button>
+        <button type="button" data-variant="ghost">Move to folder</button>
+        <hr>
+        <button type="button" data-variant="ghost" data-tone="danger">Delete</button>
+      </div>
+      <span data-part="arrow"></span>
+    </pop-over>
+  </section>
+
+  <section aria-labelledby="placement-heading">
+    <h2 id="placement-heading">Placement</h2>
+    <p>Logical position-area keywords; it flips when the preferred side has no room.</p>
+    <div class="pg-row">
+      <label>Placement
+        <select data-control="placement">
+          <option>block-end span-inline-end</option>
+          <option>block-end</option>
+          <option>block-end span-inline-start</option>
+          <option>block-start span-inline-end</option>
+          <option>block-start</option>
+          <option>inline-end</option>
+          <option>inline-end span-block-end</option>
+          <option>inline-start</option>
+        </select>
+      </label>
+      <label>Offset <input data-control="offset" value="8px" size="5"></label>
+      <label><input type="checkbox" data-control="match-width"> Match width</label>
+      <label><input type="checkbox" data-control="flip" checked> Flip</label>
+    </div>
+    <button id="placements-anchor" type="button" commandfor="placements" command="toggle-popover">Anchor</button>
+    <pop-over id="placements" popover="manual">
+      <div role="dialog" aria-label="Placement preview">Popover content</div>
+      <span data-part="arrow"></span>
+    </pop-over>
+  </section>
+
+  <section aria-labelledby="card-heading">
+    <h2 id="card-heading">Hover card</h2>
+    <p>Hover, focus or long-press the name. The card stays while the pointer moves into it.</p>
+    <p>Reviewed by <a href="#ada" interestfor="card-ada">Ada Lovelace</a> yesterday.</p>
+    <pop-over id="card-ada" popover="hint" placement="block-start span-inline-end">
+      <div class="pg-card">
+        <header>
+          <span class="avatar" role="img" aria-label="Ada Lovelace">AL</span>
+          <div><strong>Ada Lovelace</strong><p>Analyst, London</p></div>
+        </header>
+        <p>Writes the notes on the engine's first programs.</p>
+        <div class="pg-row"><a href="#ada" data-variant="solid" data-size="sm">View profile</a></div>
+      </div>
+    </pop-over>
+  </section>
+
+  <section aria-labelledby="form-heading">
+    <h2 id="form-heading">Form</h2>
+    <p><code>autofocus</code> puts focus in the field when it opens.</p>
+    <button type="button" commandfor="rename-form" command="toggle-popover">Rename</button>
+    <pop-over id="rename-form" popover>
+      <form class="pg-form" role="dialog" aria-labelledby="rename-title">
+        <strong id="rename-title">Rename file</strong>
+        <label>Name <input name="name" value="Quarterly report" autofocus></label>
+        <div class="pg-row">
+          <button type="submit" data-variant="solid">Save</button>
+          <button type="button" commandfor="rename-form" command="hide-popover">Cancel</button>
+        </div>
+      </form>
+    </pop-over>
+  </section>
+
+  <section aria-labelledby="sheet-heading">
+    <h2 id="sheet-heading">Adaptive: a sheet on narrow screens</h2>
+    <p>Narrow the window below 40rem: it rises from the bottom edge and closes when dragged down.</p>
+    <button type="button" commandfor="share-sheet" command="toggle-popover">Share</button>
+    <pop-over id="share-sheet" popover adaptive="(width < 40rem)">
+      <div class="pg-sheet" role="dialog" aria-label="Share">
+        <button type="button">Copy link</button>
+        <button type="button">Email</button>
+        <button type="button">Messages</button>
+        <button type="button" commandfor="share-sheet" command="hide-popover">Cancel</button>
+      </div>
+    </pop-over>
+  </section>
+
+  <section aria-labelledby="morph-heading">
+    <h2 id="morph-heading">Morph</h2>
+    <p>It opens out of its button and closes back into it. Instant from the keyboard and under reduced motion.</p>
+    <button type="button" commandfor="compose" command="toggle-popover" data-variant="solid">New message</button>
+    <pop-over id="compose" popover morph>
+      <form class="pg-form" role="dialog" aria-label="New message">
+        <label>To <input name="to" autofocus></label>
+        <label>Message <textarea name="body" rows="3"></textarea></label>
+        <button type="button" commandfor="compose" command="hide-popover" data-variant="solid">Send</button>
+      </form>
+    </pop-over>
+  </section>
+
+  <section aria-labelledby="nested-heading">
+    <h2 id="nested-heading">Nested</h2>
+    <p>A popover opened from inside another keeps its parent open; Escape closes one level.</p>
+    <button type="button" commandfor="nested-outer" command="toggle-popover">More</button>
+    <pop-over id="nested-outer" popover>
+      <div class="pg-menu" role="group" aria-label="More">
+        <button type="button" data-variant="ghost">Archive</button>
+        <button type="button" data-variant="ghost" commandfor="nested-inner" command="toggle-popover">Move to…</button>
+        <pop-over id="nested-inner" popover placement="inline-end span-block-end">
+          <div class="pg-menu" role="group" aria-label="Folders">
+            <button type="button" data-variant="ghost">Inbox</button>
+            <button type="button" data-variant="ghost">Projects</button>
+          </div>
+        </pop-over>
+      </div>
+    </pop-over>
+  </section>
+
+  <section aria-labelledby="events-heading">
+    <h2 id="events-heading">Events</h2>
+    <p>Native beforetoggle and toggle events of every popover on this page.</p>
+    <ol class="pg-log" data-log aria-live="polite"></ol>
+  </section>
+</div>
+
+<script type="module">
+  const log = document.querySelector('[data-log]')
+  // beforetoggle and toggle don't bubble: listen in the capture phase.
+  for (const type of ['beforetoggle', 'toggle']) {
+    document.addEventListener(type, (event) => {
+      if (event.target.localName !== 'pop-over') return
+      const item = document.createElement('li')
+      item.textContent = `#${event.target.id} ${type}: ${event.oldState} → ${event.newState}`
+      log.prepend(item)
+      while (log.children.length > 8) log.lastElementChild.remove()
+    }, true)
+  }
+
+  const placements = document.getElementById('placements')
+  for (const control of document.querySelectorAll('[data-control]')) {
+    control.addEventListener('change', () => {
+      const name = control.dataset.control
+      if (name === 'placement') placements.placement = control.value
+      else if (name === 'offset') placements.offset = control.value
+      else if (name === 'match-width') placements.matchWidth = control.checked
+      else if (name === 'flip') placements.flip = control.checked
+    })
+  }
+</script>

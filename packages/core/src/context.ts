@@ -1,9 +1,17 @@
 import { getCurrentScope, inject, onScopeDispose, shallowRef, type InjectionKey, type Ref } from 'vue'
-import { declared, devWarn, isPopoverCommand, warnOnce } from './dev'
+import { declared, devWarn, isPopoverCommand, names, warnOnce } from './dev'
 import { dispatchOn, isNativeEvent, isRoutedEvent } from './events'
 import { encodeState } from './forms'
 import type { Definition } from './schema'
-import type { ElementConstructor, ElementContext, ElementSchema, FormStateRestoreMode, PropsOf } from './types'
+import type {
+  ActivationInfo,
+  ElementConstructor,
+  ElementContext,
+  ElementSchema,
+  FormStateRestoreMode,
+  PropsOf,
+  ReconnectKind,
+} from './types'
 
 /** Injection key of the element context, provided to every component `defineElement()` mounts. */
 // explicit: the key serves every element, whatever its props
@@ -30,6 +38,10 @@ export interface ElementRuntime {
   readonly definition: Definition
   /** Writes one property of the per-instance `:host` rule. */
   style(property: string, value: string | null): void
+  /** Writes the value prop; `dirty: false` leaves input semantics as they are. */
+  setValue(value: unknown, dirty: boolean): void
+  /** When and how this mount was activated. */
+  readonly activation: ActivationInfo
 }
 
 type Handler<A extends unknown[] = [Event]> = (...args: A) => void
@@ -62,6 +74,8 @@ export class Session {
   readonly #listeners = new Map<string, Set<Handler>>()
   readonly #resets = new Set<Handler<[]>>()
   readonly #restores = new Set<Handler<[unknown, FormStateRestoreMode]>>()
+  readonly #disabled = new Set<Handler<[boolean]>>()
+  readonly #reconnects = new Set<Handler<[ReconnectKind]>>()
   readonly #methods = new Map<string, Method>()
   readonly #slots = new Map<string, Ref<Element[]>>()
   readonly #parts = new Map<string, HTMLElement>()
@@ -85,6 +99,14 @@ export class Session {
     invoke(this.#restores, state, mode)
   }
 
+  formDisabled(disabled: boolean) {
+    invoke(this.#disabled, disabled)
+  }
+
+  reconnect(kind: ReconnectKind) {
+    invoke(this.#reconnects, kind)
+  }
+
   call(tag: string, name: string, args: unknown[]) {
     const method = this.#methods.get(name)
     if (!method) throw new TypeError(`[${tag}] ${name}() is not implemented by the component`)
@@ -97,6 +119,8 @@ export class Session {
     this.#listeners.clear()
     this.#resets.clear()
     this.#restores.clear()
+    this.#disabled.clear()
+    this.#reconnects.clear()
     this.#methods.clear()
     this.#slots.clear()
     this.#parts.clear()
@@ -197,7 +221,7 @@ export class Session {
       },
 
       onCommand: (command, handler) => {
-        if (dev && !isPopoverCommand(command) && !schema.commands?.includes(command)) {
+        if (dev && !isPopoverCommand(command) && !names(schema.commands).includes(command)) {
           warnOnce(definition, tag, `command:${command}`, `command "${command}" is not declared in schema.commands`)
         }
         return listen(this.#commands, command, handler)
@@ -206,6 +230,17 @@ export class Session {
       onFormReset: (fn) => this.#add(this.#resets, fn),
 
       onFormStateRestore: (fn) => this.#add(this.#restores, fn),
+
+      onFormDisabled: (fn) => this.#add(this.#disabled, fn),
+
+      onReconnect: (fn) => this.#add(this.#reconnects, fn),
+
+      setValue: (value, options) => {
+        if (dev && !definition.valueProp) devWarn(tag, 'setValue() needs a `value` prop with an attribute')
+        runtime.setValue(value, options?.dirty ?? true)
+      },
+
+      activation: runtime.activation,
 
       setFormValue: (value, state) => {
         if (state === undefined) internals.setFormValue(value)

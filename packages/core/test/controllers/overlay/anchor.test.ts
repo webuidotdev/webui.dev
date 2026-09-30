@@ -242,4 +242,104 @@ describe('useAnchor', () => {
     expect(anchor.style.getPropertyValue('anchor-name')).toBe('')
     expect(side.value).toBe(null)
   })
+
+  describe('direction, resets, gutter and re-measuring', () => {
+    it('mirrors the placement in a subtree whose direction differs from the root, with margins in its own direction', async () => {
+      const container = h('div', { dir: 'rtl' })
+      document.body.append(container)
+      const anchor = h('div', { class: 'anchor middle' })
+      const floating = h('div', { class: 'floating', popover: 'manual' }, 'Panel')
+      container.append(anchor, floating)
+      const { calls, setStyle } = styleWriter(floating)
+      const placement = ref('inline-end')
+      inScope(() => useAnchor(floating, anchor, { placement, offset: 8, direction: 'auto', setStyle }))
+      // A single keyword mirrors: its own inline end is the root's inline start.
+      expect(calls.get('position-area')).toBe('inline-start')
+      expect(calls.get('margin-inline-start')).toBe('8px')
+      // A simple placement becomes physical insets in the element's own direction.
+      placement.value = 'block-end span-inline-end'
+      await nextTick()
+      expect(calls.get('position-area')).toBe('none')
+      expect(calls.get('top')).toBe('anchor(bottom)')
+      expect(calls.get('right')).toBe('anchor(right)')
+      floating.showPopover()
+      await expect.poll(() => Math.round(rect(floating).right)).toBe(Math.round(rect(anchor).right))
+      expect(rect(floating).top).toBeCloseTo(rect(anchor).bottom + 8, 0)
+    })
+
+    it('passes keywords through unchanged without `direction`, and in a matching direction', () => {
+      const container = h('div', { dir: 'rtl' })
+      document.body.append(container)
+      const floating = h('div', { class: 'floating', popover: 'manual' })
+      container.append(floating)
+      const { calls, setStyle } = styleWriter(floating)
+      inScope(() => useAnchor(floating, h('div'), { placement: 'inline-end', setStyle }))
+      expect(calls.get('position-area')).toBe('inline-end')
+      const { calls: ltr, setStyle: write } = styleWriter(floating)
+      inScope(() => useAnchor(h('div', { popover: 'manual' }), h('div'), { placement: 'inline-end', direction: 'auto', setStyle: write }))
+      expect(ltr.get('position-area')).toBe('inline-end')
+    })
+
+    it('resets the margins that stop facing the anchor instead of removing them', async () => {
+      const placement = ref('block-end')
+      const floating = h('div', { class: 'floating', popover: 'manual' })
+      const { calls, setStyle } = styleWriter(floating)
+      inScope(() => useAnchor(floating, h('div'), { placement, offset: 8, resetMargin: '0px', setStyle }))
+      expect(calls.get('margin-block-start')).toBe('8px')
+      expect(calls.get('margin-block-end')).toBe('0px')
+      // Physical margins are left alone while the placement is logical, so they never beat it.
+      expect(calls.has('margin-top')).toBe(false)
+      placement.value = 'block-start'
+      await nextTick()
+      expect(calls.get('margin-block-start')).toBe('0px')
+      expect(calls.get('margin-block-end')).toBe('8px')
+    })
+
+    it('keeps a gutter on the cross axis of a one-sided placement, and none for corners', async () => {
+      const placement = ref('block-end')
+      const floating = h('div', { class: 'floating', popover: 'manual' })
+      const { calls, setStyle } = styleWriter(floating)
+      inScope(() => useAnchor(floating, h('div'), { placement, gutter: 8, setStyle }))
+      expect(calls.get('inset-inline')).toBe('8px')
+      placement.value = 'inline-start center'
+      await nextTick()
+      expect(calls.get('inset-inline')).toBe('auto')
+      expect(calls.get('inset-block')).toBe('8px')
+      placement.value = 'block-end span-inline-end'
+      await nextTick()
+      expect(calls.get('inset-block')).toBe('auto')
+    })
+
+    it('measures the origin from the untransformed box while an entrance scales it', async () => {
+      css('.scaled { scale: 0.5; transform-origin: 0 0; }')
+      const anchor = h('div', { class: 'anchor middle' })
+      const { floating, calls, side } = setup(anchor, { placement: 'block-end' })
+      floating.classList.add('scaled')
+      floating.showPopover()
+      await expect.poll(() => side.value).toBe('bottom')
+      // The anchor's center, 100px into a 200px box, whatever the scale.
+      expect(calls.get('--transform-origin')).toBe('100px top')
+    })
+
+    it('measures again when the placement changes, without a resize', async () => {
+      const anchor = h('div', { class: 'anchor middle' })
+      const placement = ref('block-end')
+      const floating = h('div', { class: 'floating', popover: 'manual' })
+      document.body.append(anchor, floating)
+      const { setStyle } = styleWriter(floating)
+      const { result } = inScope(() => useAnchor(floating, anchor, { placement, setStyle }))
+      floating.showPopover()
+      await expect.poll(() => result.side.value).toBe('bottom')
+      placement.value = 'block-start'
+      await expect.poll(() => result.side.value).toBe('top')
+    })
+
+    it('removes the style attribute it created on the anchor', () => {
+      const anchor = h('div', { class: 'anchor middle' })
+      const { stop } = setup(anchor)
+      expect(anchor.hasAttribute('style')).toBe(true)
+      stop()
+      expect(anchor.hasAttribute('style')).toBe(false)
+    })
+  })
 })

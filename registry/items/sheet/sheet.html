@@ -1,0 +1,49 @@
+<button type="button" class="sheet-trigger" commandfor="share-album" command="show-modal">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12"/></svg>
+  <span>Share album</span>
+</button>
+
+<dialog id="share-album" class="sheet" closedby="any" aria-labelledby="share-album-title" autofocus>
+  <sheet-view detents="medium large">
+    <article class="sheet-panel">
+      <button type="button" data-part="handle" aria-label="Resize sheet"></button>
+
+      <header class="sheet-header">
+        <div>
+          <h2 id="share-album-title">Share album</h2>
+          <p>Lisbon in June · 24 photos</p>
+        </div>
+        <button type="button" class="sheet-close" data-icon-only aria-label="Close" commandfor="share-album" command="close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </header>
+
+      <form class="sheet-send" method="dialog">
+        <fieldset class="sheet-people">
+          <legend>Send to</legend>
+          <div class="sheet-people-list">
+            <label><input type="checkbox" name="to" value="ana" checked><span class="avatar" data-size="xl" aria-hidden="true">AR</span>Ana</label>
+            <label><input type="checkbox" name="to" value="ben"><span class="avatar" data-size="xl" aria-hidden="true">BO</span>Ben</label>
+            <label><input type="checkbox" name="to" value="chloe"><span class="avatar" data-size="xl" aria-hidden="true">CM</span>Chloé</label>
+            <label><input type="checkbox" name="to" value="dev"><span class="avatar" data-size="xl" aria-hidden="true">DP</span>Dev</label>
+            <label><input type="checkbox" name="to" value="emma"><span class="avatar" data-size="xl" aria-hidden="true">EW</span>Emma</label>
+          </div>
+        </fieldset>
+        <div class="sheet-message">
+          <label for="share-album-message" class="visually-hidden">Message</label>
+          <input id="share-album-message" type="text" placeholder="Add a message" enterkeyhint="send" autocomplete="off">
+          <button type="submit" value="send" data-variant="solid">Send</button>
+        </div>
+      </form>
+
+      <ul class="sheet-actions" role="list">
+        <li><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>Copy link</button></li>
+        <li><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5zM4 8l8 5.5L20 8"/></svg>Mail</button></li>
+        <li><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add to shared album</button></li>
+        <li><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg>Save to files</button></li>
+        <li><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v6H7z"/></svg>Print</button></li>
+        <li><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg>Show in slideshow</button></li>
+      </ul>
+    </article>
+  </sheet-view>
+</dialog>

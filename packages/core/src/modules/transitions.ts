@@ -1,6 +1,8 @@
 // `webui.dev/transitions`: view transitions with the fallbacks the platform needs.
 // Element-scoped (`el.startViewTransition`, Chromium 147) → document (Baseline 2025) → instant update.
-// Reduced motion always updates instantly. Focus lost during the update is restored.
+// Reduced motion always updates instantly. Focus lost during the update is restored. A scope whose
+// element-scoped transition the engine aborts (`InvalidStateError`) falls back to a document
+// transition, for that change when the update hasn't run yet, and for every later one.
 
 /** The element a morph ends on, or a function that finds it once the update has run. */
 export type MorphTarget = Element | (() => Element | null | undefined)
@@ -8,10 +10,33 @@ export type MorphTarget = Element | (() => Element | null | undefined)
 export interface TransitionOptions {
   /** Run an element-scoped transition on this element where supported; otherwise the whole document transitions. */
   scope?: Element | null
+  /**
+   * `false` keeps `scope` for `forward` and `interruptible` but always runs a document transition
+   * (for scopes the engine can't transition reliably). Default `true`.
+   */
+  scoped?: boolean
   /** Transition types for `:active-view-transition-type()`; ignored where types are unsupported. */
   types?: readonly string[]
   /** Morph `from` into `to`: both get one temporary `view-transition-name`, removed when the transition ends. */
   morph?: readonly [from: Element, to: MorphTarget]
+  /**
+   * The `view-transition-class` both morph elements get with their name, so styles reach
+   * `::view-transition-group(.morph)` without matching every named element. Default `morph`,
+   * except on an element that already has a class; `''` writes none.
+   */
+  className?: string
+  /**
+   * Custom properties to copy from `scope` to the document's `::view-transition` when the
+   * transition runs document-wide: its pseudo-elements inherit from the root, not the scope, so
+   * values set on the scope (or an ancestor below the root) would be lost there.
+   */
+  forward?: readonly string[]
+  /**
+   * The page stays live while it plays: the transition's pseudo-elements take no pointer events,
+   * so a press reaches the page (and a second change interrupts the first). An element-scoped
+   * transition covers its scope with snapshots, so a press inside the scope skips it.
+   */
+  interruptible?: boolean
 }
 
 /** Mirrors `ViewTransition`, including when no transition runs. */
@@ -34,7 +59,15 @@ interface ScopedTransitionHost extends Element {
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
 const MORPH_PREFIX = 'ui-morph-'
+const DEFAULT_MORPH_CLASS = 'morph'
 let sequence = 0
+
+/**
+ * Scopes whose element-scoped transition was aborted by the engine (`ready` rejected with
+ * `InvalidStateError`: Chromium's "prepaint layout check failed"). They transition document-wide
+ * from then on.
+ */
+const brokenScopes = new WeakSet<Element>()
 
 const noop = () => {}
 
@@ -67,11 +100,11 @@ function restoreFocus(previous: Element | null) {
 }
 
 /**
- * Gives `element` a view-transition-name through an adopted stylesheet, so the author's
- * `style` attribute is never touched. Elements without an `id` get a temporary one.
- * Returns an idempotent cleanup.
+ * Gives `element` a view-transition-name (and a view-transition-class) through an adopted
+ * stylesheet, so the author's `style` attribute is never touched. Elements without an `id` get a
+ * temporary one. Returns an idempotent cleanup.
  */
-function assignName(element: Element, name: string) {
+function assignName(element: Element, name: string, className: string | undefined) {
   const root = element.getRootNode()
   if (!(root instanceof Document || root instanceof ShadowRoot)) return noop
   let id = element.id
@@ -81,11 +114,48 @@ function assignName(element: Element, name: string) {
     element.id = id
   }
   const sheet = new CSSStyleSheet()
-  sheet.replaceSync(`@layer ui.mechanics { #${CSS.escape(id)} { view-transition-name: ${name} !important; } }`)
+  // The default class gives way to a class the element already has (the author's, or an element's own rule).
+  const own = className === undefined ? getComputedStyle(element).getPropertyValue('view-transition-class').trim() : ''
+  const chosen = className ?? (own && own !== 'none' ? '' : DEFAULT_MORPH_CLASS)
+  const classes = chosen.trim() ? ` view-transition-class: ${chosen.trim().split(/\s+/).map((entry) => CSS.escape(entry)).join(' ')} !important;` : ''
+  sheet.replaceSync(`@layer ui.mechanics { #${CSS.escape(id)} { view-transition-name: ${name} !important;${classes} } }`)
   root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet]
   return () => {
     root.adoptedStyleSheets = root.adoptedStyleSheets.filter((entry) => entry !== sheet)
     if (temporary && element.id === id) element.removeAttribute('id')
+  }
+}
+
+/** Adopts `text` in `root` until the returned cleanup runs. */
+function adopt(root: Document | ShadowRoot, text: string) {
+  const sheet = new CSSStyleSheet()
+  sheet.replaceSync(text)
+  root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet]
+  return () => {
+    root.adoptedStyleSheets = root.adoptedStyleSheets.filter((entry) => entry !== sheet)
+  }
+}
+
+/** The custom properties of `from`, set on the document's `::view-transition` for the transition. */
+function forwardTokens(from: Element, names: readonly string[]) {
+  const style = getComputedStyle(from)
+  const declarations = names
+    .map((name) => [name, style.getPropertyValue(name).trim()] as const)
+    .filter(([name, value]) => name.startsWith('--') && value && !/[{};]/.test(value))
+    .map(([name, value]) => `${name}: ${value};`)
+    .join(' ')
+  if (!declarations) return noop
+  return adopt(from.ownerDocument, `@layer ui.mechanics { :root::view-transition { ${declarations} } }`)
+}
+
+/** The pseudo-elements of a running transition take no pointer events: the page stays live. */
+function passThrough(scope: Element | null) {
+  const rule = '@layer ui.mechanics { ::view-transition { pointer-events: none; } }'
+  const cleanups = [adopt(document, rule)]
+  const root = scope?.getRootNode()
+  if (root instanceof ShadowRoot) cleanups.push(adopt(root, rule))
+  return () => {
+    for (const fn of cleanups) fn()
   }
 }
 
@@ -116,23 +186,30 @@ function instant(update: Update): TransitionResult {
  */
 // explicit: both paths return the same documented `ViewTransition`-like shape
 export function transition(update: Update, options: TransitionOptions = {}): TransitionResult {
-  const { scope, types, morph: pair } = options
-  const host = scope && isScopedHost(scope) ? scope : null
-  const start = (argument: Update | StartViewTransitionOptions) =>
-    host ? host.startViewTransition(argument) : document.startViewTransition(argument)
+  const { scope, scoped = true } = options
+  const host = scoped && scope && isScopedHost(scope) && !brokenScopes.has(scope) ? scope : null
   if (reducedMotion() || (!host && typeof document.startViewTransition !== 'function')) return instant(update)
+  return begin(update, options, host)
+}
 
+/** Starts the transition on `host` (element-scoped) or, without one, on the document. */
+function begin(update: Update, options: TransitionOptions, host: ScopedTransitionHost | null): TransitionResult {
+  const { scope, types, morph: pair, className, forward, interruptible = false } = options
   const previous = deepActiveElement()
   const cleanups: Array<() => void> = []
   const cleanup = () => {
     for (const fn of cleanups.splice(0)) fn()
   }
 
+  // A document transition's pseudo-elements inherit from the root: give them the scope's values.
+  if (!host && scope && forward?.length) cleanups.push(forwardTokens(scope, forward))
+  if (interruptible) cleanups.push(passThrough(host))
+
   let callback = update
   if (pair) {
     const [from, to] = pair
     const name = `${MORPH_PREFIX}${++sequence}`
-    const unnameFrom = assignName(from, name)
+    const unnameFrom = assignName(from, name, className)
     // Runs at the end too, in case the update throws before the swap.
     cleanups.push(unnameFrom)
     callback = async () => {
@@ -140,14 +217,32 @@ export function transition(update: Update, options: TransitionOptions = {}): Tra
       const target = resolveTarget(to)
       if (!target || target === from) return
       unnameFrom()
-      cleanups.push(assignName(target, name))
+      cleanups.push(assignName(target, name, className))
     }
   }
 
+  /** The engine aborted the element-scoped transition before its update: a document one runs it. */
+  let aborted = false
+  let ran = false
+  let fallback: TransitionResult | undefined
+  let handOver: (result: TransitionResult) => void = noop
+  const fallbackStarted = new Promise<TransitionResult>((resolve) => (handOver = resolve))
+
   const run = async () => {
+    ran = true
+    if (aborted && host) {
+      cleanup()
+      fallback = begin(update, options, null)
+      handOver(fallback)
+      await fallback.updateCallbackDone
+      return
+    }
     await callback()
     restoreFocus(previous)
   }
+
+  const start = (argument: Update | StartViewTransitionOptions) =>
+    host ? host.startViewTransition(argument) : document.startViewTransition(argument)
 
   let started: ViewTransition
   try {
@@ -157,14 +252,37 @@ export function transition(update: Update, options: TransitionOptions = {}): Tra
     return instant(update)
   }
 
-  started.ready.catch(noop)
-  const finished = started.finished.finally(cleanup)
+  // Registered first, so it runs before the update the aborted transition still schedules.
+  started.ready.catch((error: unknown) => {
+    if (!host || (error as DOMException | null)?.name !== 'InvalidStateError' || document.visibilityState !== 'visible') return
+    brokenScopes.add(host)
+    aborted = true
+  })
+
+  if (interruptible && host) {
+    // The scoped snapshots cover the scope: a press there finishes the transition at once.
+    const controller = new AbortController()
+    host.addEventListener('pointerdown', () => started.skipTransition(), { capture: true, signal: controller.signal })
+    cleanups.push(() => controller.abort())
+  }
+
+  const ready = host
+    ? started.ready.catch(async (error: unknown) => {
+        if (!aborted || ran) throw error
+        return (await fallbackStarted).ready
+      })
+    : started.ready
+  ready.catch(noop)
+  const finished = started.finished.then(() => fallback?.finished).finally(cleanup)
   finished.catch(noop)
   return {
     updateCallbackDone: started.updateCallbackDone,
-    ready: started.ready,
+    ready,
     finished,
-    skipTransition: () => started.skipTransition(),
+    skipTransition: () => {
+      started.skipTransition()
+      fallback?.skipTransition()
+    },
   }
 }
 

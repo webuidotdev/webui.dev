@@ -1,0 +1,268 @@
+/*
+  Navigation stack: a full-height app screen built on <view-stack>. Trips grow out of their
+  tiles (data-transition="zoom"), rows slide in from the inline end, and a finger dragged from
+  the inline-start edge takes you back. The views, bars, titles and transitions come from the
+  view-stack skin; this file lays out the content: tiles, inset grouped lists and heroes.
+*/
+.navigation-stack {
+  /* Grouped lists sit on the sunken tone, their rows on the surface. */
+  --view-stack-bg-override: var(--color-bg-sunken);
+  --stack-inset: var(--space-4);
+  --stack-radius: var(--radius-2xl);
+
+  block-size: 100dvh;
+}
+
+/* The bar clears the status bar and the notch of a full-screen app. */
+.navigation-stack [data-part="header"] {
+  padding-block-start: max(var(--space-1), env(safe-area-inset-top, 0px));
+  padding-inline: max(var(--space-2), env(safe-area-inset-left, 0px)) max(var(--space-2), env(safe-area-inset-right, 0px));
+}
+
+.navigation-stack > [data-view] {
+  padding-block-end: max(var(--space-6), env(safe-area-inset-bottom, 0px));
+}
+
+/* ------------------------------------------------------------ captions */
+.stack-caption {
+  margin: var(--space-5) 0 var(--space-2);
+  padding-inline: calc(var(--stack-inset) + var(--space-4));
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-caption);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+
+/* ------------------------------------------------------------ tiles
+   Each trip is a button that the trip view grows out of. Two columns on phones, more when
+   there is room. */
+.stack-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 100%), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0 var(--stack-inset);
+  list-style: none;
+}
+
+.stack-tile {
+  display: grid;
+  align-content: end;
+  justify-content: stretch;
+  justify-items: start;
+  gap: var(--space-1);
+  inline-size: 100%;
+  min-block-size: 0;
+  aspect-ratio: 4 / 5;
+  padding: var(--space-4);
+  /* Transparent, so forced colors draw the edge the shadow draws otherwise. */
+  border: 1px solid transparent;
+  border-radius: var(--stack-radius);
+  background:
+    radial-gradient(120% 90% at 100% 0%, var(--tone-subtle-hover), transparent 60%),
+    linear-gradient(160deg, var(--tone-subtle), var(--tone-subtle-active));
+  box-shadow: var(--shadow-border);
+  color: var(--tone-text);
+  line-height: var(--leading-caption);
+  text-align: start;
+  white-space: normal;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* The base trims the text box of spans in buttons, which suits one-line labels; these rows and
+   tiles carry text blocks (and clip overflow), so they keep the full line box. */
+.stack-tile > span,
+button.stack-row > span {
+  text-box: normal;
+}
+
+.stack-tile-name {
+  font-size: var(--text-heading);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-heading);
+  text-wrap: balance;
+}
+
+.stack-tile-meta {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) {
+  .stack-tile:hover {
+    box-shadow: var(--shadow-border-hover);
+  }
+}
+
+/* ------------------------------------------------------------ inset grouped lists
+   Rows on one rounded surface, separated by hairlines that start after the icon. */
+.stack-list {
+  margin: 0 var(--stack-inset) var(--space-5);
+  padding: 0;
+  overflow: clip;
+  border: 1px solid transparent;
+  border-radius: var(--stack-radius);
+  background-color: var(--color-bg-surface);
+  box-shadow: var(--shadow-border);
+  list-style: none;
+}
+
+.stack-list > li {
+  margin: 0;
+}
+
+.stack-list > li + li {
+  box-shadow: inset 0 1px 0 var(--color-border-separator);
+}
+
+.stack-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: var(--control-height-lg);
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--color-text-primary);
+  font: inherit;
+  line-height: var(--leading-body);
+  text-align: start;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button.stack-row,
+label.stack-row {
+  scale: none;
+  cursor: pointer;
+  transition: background-color var(--duration-hover) ease;
+}
+
+button.stack-row:active,
+label.stack-row:active {
+  background-color: var(--color-bg-active);
+}
+
+@media (hover: hover) {
+  button.stack-row:hover,
+  label.stack-row:hover {
+    background-color: var(--color-bg-hover);
+  }
+}
+
+/* Keyboard focus sits inside the rounded group, which clips anything outside. */
+.stack-row:focus-visible {
+  outline-offset: calc(var(--focus-ring-width) * -1 - 2px);
+}
+
+.stack-row-label {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stack-row-value {
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A row that pushes a view ends with a chevron pointing into it. */
+button.stack-row[command="--push"]::after {
+  content: "";
+  flex: none;
+  inline-size: 0.5rem;
+  block-size: 0.875rem;
+  background-color: var(--color-text-secondary);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 14'%3E%3Cpath d='m1.5 1.5 5 5.5-5 5.5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.navigation-stack:dir(rtl) button.stack-row[command="--push"]::after {
+  scale: -1 1;
+}
+
+.stack-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.875rem;
+  block-size: 1.875rem;
+  border-radius: var(--radius-md);
+  background-color: var(--tone-solid);
+  color: var(--tone-on-solid);
+}
+
+.stack-icon > svg {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+}
+
+.stack-day {
+  flex: none;
+  inline-size: 2.5rem;
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+
+.stack-row > input[type="checkbox"] {
+  flex: none;
+  margin: 0;
+}
+
+/* ------------------------------------------------------------ hero
+   A trip opens on its color, the tile it grew out of. Its heading is the view's large title. */
+.stack-hero {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0 var(--stack-inset) var(--space-2);
+  padding: var(--space-8) var(--space-5) var(--space-5);
+  border: 1px solid transparent;
+  border-radius: var(--stack-radius);
+  background:
+    radial-gradient(120% 90% at 100% 0%, var(--tone-subtle-hover), transparent 60%),
+    linear-gradient(160deg, var(--tone-subtle), var(--tone-subtle-active));
+  color: var(--tone-text);
+}
+
+.stack-hero .stack-hero-title {
+  padding: 0;
+  color: inherit;
+}
+
+.stack-hero-meta {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-control);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Forced colors drop the fills: tiles, groups and heroes keep their edges, the chevron and the
+   icon tiles paint in text colors. */
+@media (forced-colors: active) {
+  .stack-tile,
+  .stack-list,
+  .stack-hero {
+    border-color: CanvasText;
+  }
+
+  button.stack-row[command="--push"]::after {
+    background-color: CanvasText;
+  }
+
+  .stack-icon {
+    border: 1px solid CanvasText;
+  }
+}

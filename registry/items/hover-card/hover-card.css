@@ -1,0 +1,78 @@
+@layer ui.components {
+  .hover-card-text {
+    max-inline-size: 30rem;
+    text-wrap: pretty;
+  }
+
+  /*
+    The trigger reads as a link with more behind it. Interest waits 400 ms before opening and
+    200 ms before closing; the custom properties feed the interestfor polyfill. A long press opens
+    the card on touch screens, so the phone's own link menu is turned off.
+  */
+  .hover-card-trigger {
+    --interest-delay-start: 400ms;
+    --interest-delay-end: 200ms;
+    interest-delay: var(--interest-delay-start) var(--interest-delay-end);
+    text-decoration-style: dotted;
+    text-decoration-thickness: from-font;
+    text-underline-offset: 0.2em;
+    -webkit-touch-callout: none;
+  }
+
+  .hover-card {
+    --pop-over-max-inline-size-override: 20rem;
+  }
+
+  .hover-card-panel {
+    display: grid;
+    gap: var(--space-3);
+    inline-size: 20rem;
+  }
+
+  .hover-card-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .hover-card-name {
+    margin: 0;
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-snug);
+  }
+
+  .hover-card-meta,
+  .hover-card-bio {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--text-control);
+    line-height: var(--leading-snug);
+    text-wrap: pretty;
+  }
+
+  .hover-card-stats {
+    display: flex;
+    gap: var(--space-5);
+    margin: 0;
+
+    & > div {
+      display: flex;
+      flex-direction: column-reverse;
+    }
+
+    & dt {
+      color: var(--color-text-secondary);
+      font-size: var(--text-caption);
+    }
+
+    & dd {
+      margin: 0;
+      font-weight: var(--weight-semibold);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .hover-card-action {
+    justify-self: start;
+  }
+}

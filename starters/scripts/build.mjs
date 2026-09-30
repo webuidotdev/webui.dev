@@ -3,9 +3,12 @@
  * Renders the nine starters (blank, site, app × html, vite, nuxt) from starters/src into
  * starters/<template>/<flavor>/, then checks each against the boilerplate rules.
  * The boilerplate head exists once, here, in the order of the plan (§7.1).
+ * The app shell is also the app-shell pattern: its HTML, CSS and script are written to
+ * registry/items/app-shell/ from the same sources (meta.json there is written by hand).
  *
  * Usage: node starters/scripts/build.mjs [--check]
- *   --check  renders in memory and fails when a committed starter is out of date or broken.
+ *   --check  renders in memory and fails when a committed starter or the app-shell pattern is
+ *            out of date, or a starter is broken.
  */
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
@@ -20,6 +23,7 @@ import { hex, oklch } from './lib/image.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const src = join(root, 'src')
+const patternDir = resolve(root, '..', 'registry', 'items', 'app-shell')
 const { values: args } = parseArgs({ options: { check: { type: 'boolean' } } })
 
 const site = {
@@ -70,7 +74,7 @@ const templates = {
   },
   app: {
     title: 'App',
-    summary: 'An installable app shell: a header with search, a navigation drawer that becomes a sidebar at 64rem, a tab bar on phones, a command palette on ⌘K and settings in a sheet.',
+    summary: 'An installable app shell: a header with search, a sidebar that becomes a swipeable drawer below 64rem, a tab bar on phones that tucks away while you scroll, a command palette on ⌘K, toasts and settings in a sheet.',
     pages: [
       { name: 'index', path: '/', title: `Home · ${site.name}`, description: 'Your projects at a glance.' },
       { name: 'projects', path: '/projects.html', title: `Projects · ${site.name}`, description: 'Every project and its open tasks.' },
@@ -87,6 +91,8 @@ const icons = {
   home: '<path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/>',
   folder: '<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  theme: '<circle cx="12" cy="12" r="7.5"/><path d="M12 4.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/>',
 }
 
 const read = path => readFile(join(src, path), 'utf8')
@@ -129,8 +135,12 @@ async function body(template, page, flavor) {
   return shell.replace(marker[0], indent(main, marker[1].length))
 }
 
+/** `%icon:name%` draws an icon; `%option-icon:name%` is the icon part of a listbox option. */
 function withIcons(html) {
-  return html.replace(/%icon:(\w+)%/g, (_, name) => `<svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">${icons[name]}</svg>`)
+  return html.replace(/%(icon|option-icon):(\w+)%/g, (_, kind, name) => {
+    if (!icons[name]) throw new Error(`Unknown icon "${name}"`)
+    return `<svg class="icon"${kind === 'option-icon' ? ' data-part="icon"' : ''} viewBox="0 0 24 24" fill="none" aria-hidden="true">${icons[name]}</svg>`
+  })
 }
 
 function head(template, flavor, page) {
@@ -342,7 +352,7 @@ async function viteFlavor(template, images) {
 function toVue(html) {
   return html
     .replace(/<a ((?:class="[^"]*" )?)href="(\/[^"]*)"(?: aria-current="page")?>([\s\S]*?)<\/a>/g, (_, cls, href, inner) => `<NuxtLink ${cls}to="${href.replace(/\.html$/, '')}">${inner}</NuxtLink>`)
-    .replace(/action="(\/[^"]*)\.html"/g, 'action="$1"')
+    .replace(/(action|data-href)="(\/[^"]*)\.html"/g, '$1="$2"')
 }
 
 function nuxtHead(template, page) {
@@ -434,7 +444,6 @@ export default defineNuxtPlugin(() => {
     files['app/plugins/shell.client.ts'] = await read('nuxt/shell.client.ts')
     files['app/lib/shell.js'] = `${shellScript}\n`
   }
-  if (template === 'app') files['app/plugins/polyfills.client.ts'] = await read('nuxt/polyfills.client.ts')
   files['modules/security-headers.ts'] = await read('nuxt/security-headers.ts')
 
   Object.assign(files, companions(template, 'nuxt', images, 'public/'))
@@ -514,6 +523,63 @@ function companions(template, flavor, images, prefix) {
 
 const printCss = await read('print.css')
 
+// ── the app-shell pattern ───────────────────────────────────────────────────
+
+const patternCss = `/*
+  App shell: the layout of the app starter. A header with search; a sidebar from 64rem that is a
+  drawer below it; the content in a scroll area whose direction tucks the phone tab bar into its
+  icons; a command palette on ⌘K; settings in a sheet; toasts. The element skins draw the drawer,
+  the sheet, the palette's list, the toasts and the hints; this file lays out the page around them.
+
+    .app-shell       one screen tall (100dvh): header, sidebar, content and the tab bar on phones
+    .app-content     the <scroll-area> the page scrolls in; <main id="main"> is inside it
+    .app-sidebar     the navigation from 64rem; #drawer holds the same links below it
+    .tab-bar         phones only; links and buttons with .tab-bar-item
+    #command-palette a <dialog> around <combo-box inline>; #settings a <dialog> around <sheet-view>
+*/
+`
+
+const patternScriptHeader = `/**
+ * App shell: closes the drawer when a link in it is followed, runs what is chosen in the command
+ * palette (data-href opens a page, data-dialog opens that dialog, data-action runs an action),
+ * opens the palette on ⌘K or Ctrl+K, confirms "Create project" with a toast, and keeps the theme
+ * toggle and the keyboard inset. Each feature looks for its markup. With a client-side router,
+ * pass its navigation to setup({ navigate }) at the end of this file.
+ */
+`
+
+/** The pattern's script: the shell script without the site's search, run once. */
+function patternScript(source) {
+  let text = source
+  const edits = [
+    [/^\/\*\*[\s\S]*?\*\/\n/, patternScriptHeader],
+    [/\n\/\*\* Site search:[\s\S]*?\n}\n/, '\n'],
+    ['  if (search) setupSearchResults()\n', ''],
+    [' * `search: false` leaves the search page to a framework that renders the results itself.\n', ''],
+    ['{ search = true, navigate', '{ navigate'],
+    [/^export (async )?function /gm, '$1function '],
+  ]
+  for (const [pattern, replacement] of edits) {
+    const next = text.replace(pattern, replacement)
+    if (next === text) throw new Error(`The app-shell script no longer matches ${pattern}; update patternScript() in starters/scripts/build.mjs`)
+    text = next
+  }
+  return `${text.trimEnd()}\n\nsetup()\n`
+}
+
+/** The app shell as a pattern: the home page's body, the styles in ui.components, the script. */
+async function appShellPattern() {
+  const home = templates.app.pages[0]
+  const plainLinks = text => text.replace(/(href|data-href)="(\/[^"]*)\.html"/g, '$1="$2"')
+  const shared = (await read('styles/shared.css')).replace(/^\/\*[\s\S]*?\*\/\n+/, '')
+  const styles = `${shared.trimEnd()}\n\n${(await read('styles/app.css')).trimEnd()}`
+  return {
+    'app-shell.html': `${plainLinks(withIcons(await body('app', home, 'html')))}\n`,
+    'app-shell.css': `${patternCss}@layer ui.components {\n${indent(styles, 2)}\n}\n`,
+    'app-shell.js': patternScript(shellScript),
+  }
+}
+
 // ── README ──────────────────────────────────────────────────────────────────
 
 function readme(template, flavor) {
@@ -547,7 +613,7 @@ npm run build      # server build in .output/
     html: [
       [pages.map(name => `\`${name}.html\``).join(', '), 'Pages. Each has the full boilerplate head (below).'],
       ['`styles.css`', 'Your styles, after the design system. Unlayered rules always win over `@layer ui.*`.'],
-      ...(template === 'blank' ? [] : [['`shell.js`', 'Progressive enhancement: the theme toggle' + (template === 'site' ? ' and search filtering' : ', the drawer, the command palette and the keyboard inset') + '. Every feature checks for its markup.']]),
+      ...(template === 'blank' ? [] : [['`shell.js`', 'Progressive enhancement: the theme toggle' + (template === 'site' ? ' and search filtering' : ', closing the drawer on navigation, the command palette\'s actions, the "Project created" toast and the keyboard inset') + '. Every feature checks for its markup.']]),
     ],
     vite: [
       [pages.map(name => `\`${name}.html\``).join(', '), 'Pages (a multi-page app: every page is an entry in `vite.config.js`).'],
@@ -557,7 +623,7 @@ npm run build      # server build in .output/
       ['`vite.config.js`', 'Lists the pages, keeps `<head>` in order after Vite adds its tags, and refreshes the CSP hashes in `dist/_headers`.'],
     ],
     nuxt: [
-      ['`nuxt.config.ts`', 'The boilerplate head in `app.head`, the `webui.dev/nuxt` module and the security headers module.'],
+      ['`nuxt.config.ts`', 'The boilerplate head in `app.head`, the `webui.dev/nuxt` module (the CSS, the element autoloader and the polyfills) and the security headers module.'],
       ['`app/pages/`', 'Pages; each sets its title, description, canonical and Open Graph tags.'],
       ...(template === 'blank' ? [] : [['`app/layouts/default.vue`', 'The shell: skip link, header, navigation' + (template === 'site' ? ', footer' : ', tab bar and dialogs') + '.']]),
       ['`app/error.vue`', 'The 404 page (and other errors), in the same shell.'],
@@ -599,16 +665,21 @@ npm run build      # server build in .output/
 
 Left out on purpose: \`X-UA-Compatible\`, \`shrink-to-fit\`, \`msapplication-*\`, \`mask-icon\`, \`apple-mobile-web-app-capable\` (the manifest covers it), a content-type \`http-equiv\`, \`type="text/javascript"\`, \`nomodule\`, \`rel="prerender"\`, a referrer meta, a CSP meta (headers only) and keywords.`
 
-  const extensions = template === 'app' ? `
-## Extension points
+  const elements = template === 'app' ? `
+## Elements
 
-The shell uses the platform today and marks where elements take over as they ship (search for \`Extension point\`):
+The shell is plain HTML; five elements add what the platform doesn't do yet. ${flavor === 'nuxt' ? 'The `webui.dev/nuxt` module defines each one after hydration, the first time it appears.' : flavor === 'vite' ? '`webui.dev/autoloader` defines each one the first time it appears.' : 'The autoloader from the CDN defines each one the first time it appears.'}
 
-- The navigation drawer is a \`[popover]\`; the drawer pattern moves it into \`<dialog><sheet-view side="start">\` to swipe it closed.
-- The command palette is a \`<dialog>\` filtered by a few lines of script; the command-palette pattern turns it into \`<combo-box inline>\` with groups and keywords.
-- Settings open in a \`<dialog>\` that becomes a bottom sheet on phones; wrap its panel in \`<sheet-view>\` to drag it between detents.
-- The tab bar is static; the minimizing-tab-bar pattern shrinks it while scrolling.
-- A \`<toast-region>\` goes at the end of \`<body>\` to confirm actions such as "Project created".
+| Element | Where | What it adds |
+| --- | --- | --- |
+| \`<sheet-view side="start">\` | the navigation drawer below 64rem | slides in from the start edge, follows the finger and swipes back to close |
+| \`<sheet-view detents="medium large">\` | the settings sheet | rests at half height, drags up to full height and down to close; the grabber moves it from the keyboard |
+| \`<combo-box inline>\` | the command palette (⌘K or Ctrl+K) | filters pages and actions as you type, with keywords ("preferences" finds Settings), groups, arrow keys and Enter |
+| \`<scroll-area>\` | the content | reports the scroll direction, so the tab bar on phones tucks into its icons while you scroll down |
+| \`<toast-region>\` | the end of \`<body>\` | confirms actions such as "Project created", politely announced; Alt+T moves focus to it |
+| \`<hint-popover>\` | the icon buttons | names each one on hover, keyboard focus or a long press |
+
+To add a command, add a \`role="option"\` to the palette with \`data-href\` (a page), \`data-dialog\` (the id of a dialog to open) or \`data-action\` (handled in \`${flavor === 'html' ? 'shell.js' : flavor === 'vite' ? 'src/shell.js' : 'app/lib/shell.js'}\`), and \`data-keywords\` for other words that should find it. To confirm an action, call \`toast({ title, description, type })\` from the same file.
 ` : ''
 
   const shellNotes = {
@@ -623,13 +694,13 @@ The shell uses the platform today and marks where elements take over as they shi
     app: `
 ## Behavior
 
-- A skip link is the first focusable element. \`<main id="main" tabindex="-1">\`${flavor === 'nuxt' ? ' receives focus after each client-side navigation.' : ' is the skip link target.'}
-- Below 64rem the navigation is a popover drawer; the rest of the page is inert while it is open. From 64rem it is a sticky sidebar. Without the popover API it simply stays in the page.
-- On phones a tab bar holds the main destinations, with safe-area padding; the header keeps only the menu and the title.
+- A skip link is the first focusable element. \`<main id="main" tabindex="-1">\`${flavor === 'nuxt' ? ' receives focus after each client-side navigation, and the content scrolls back to the top.' : ' is the skip link target.'}
+- From 64rem the navigation is a sidebar. Below it, the menu button opens the same links in a modal drawer (\`<dialog>\` with \`<sheet-view side="start">\`): the rest of the page is inert, Escape, a tap outside or a swipe back closes it, and following a link closes it too.
+- On phones a floating tab bar holds the main destinations, with safe-area padding; the header keeps only the menu and the title. The bar shrinks to its icons while the content scrolls down and comes back when you scroll up, reach the end or move keyboard focus into it.
 - ⌘K or Ctrl+K opens the command palette; it opens without animation because it is used many times a day.
-- Modal tasks use \`<dialog>\` with \`command="show-modal"\`; \`closedby="any"\` closes settings on a click outside (polyfilled where missing).
-- The shell is \`100dvh\` tall, the page does not rubber-band (\`overscroll-behavior: none\`), and \`--keyboard-inset\` tells bars pinned to the bottom how much the on-screen keyboard covers in Safari.
-${extensions}`,
+- Modal tasks use \`<dialog>\` with \`command="show-modal"\`; \`closedby="any"\` closes the drawer, the palette and settings on a click outside (polyfilled where missing). Creating a project confirms it with a toast.
+- The shell is \`100dvh\` tall and the content scrolls inside it, the page does not rubber-band (\`overscroll-behavior: none\`), and \`--keyboard-inset\` keeps dialogs on phones above the on-screen keyboard in Safari.
+${elements}`,
   }[template]
 
   return `# ${t.title} starter · ${flavorName}
@@ -675,7 +746,7 @@ ${shellNotes}
 Baseline features are used natively. Newer ones are progressive: ${[
     flavor === 'nuxt' ? '' : 'speculation rules only prerender in Chromium',
     template === 'site' ? (flavor === 'nuxt' ? 'page transitions run where view transitions exist' : 'cross-document view transitions run in Chromium and Safari') : '',
-    template === 'app' ? 'invoker commands and `closedby` are polyfilled where missing' : '',
+    template === 'app' ? 'invoker commands, interest invokers and `closedby` are polyfilled where missing' : '',
     '`text-scale` is ignored outside Chromium',
     '`theme-color` only tints Chromium\'s toolbar',
   ].filter(Boolean).join(', ')}. Without JavaScript every page still renders, links and forms work, and the color scheme follows the device.
@@ -696,8 +767,19 @@ for (const template of Object.keys(templates)) {
   }
 }
 
+const pattern = await appShellPattern()
+
 let failed = false
 if (args.check) {
+  const stale = []
+  for (const [file, content] of Object.entries(pattern)) {
+    const path = join(patternDir, file)
+    if (!existsSync(path) || (await readFile(path, 'utf8')) !== content) stale.push(file)
+  }
+  if (stale.length) {
+    failed = true
+    console.error(`✗ registry/items/app-shell is out of date (run node starters/scripts/build.mjs)${stale.map(file => `\n  - changed ${file}`).join('')}`)
+  }
   for (const [folder, files] of Object.entries(outputs)) {
     const dir = join(root, folder)
     const existing = existsSync(dir) ? await list(dir) : []
@@ -722,8 +804,10 @@ if (args.check) {
 } else {
   for (const folder of Object.keys(outputs)) await rm(join(root, folder), { recursive: true, force: true })
   await writeAll(root)
+  await mkdir(patternDir, { recursive: true })
+  for (const [file, content] of Object.entries(pattern)) await writeFile(join(patternDir, file), content)
   failed = report(root)
-  console.log(`Wrote ${Object.keys(outputs).length} starters to ${relative(process.cwd(), root) || '.'}`)
+  console.log(`Wrote ${Object.keys(outputs).length} starters to ${relative(process.cwd(), root) || '.'} and the app-shell pattern to ${relative(process.cwd(), patternDir)}`)
 }
 process.exitCode = failed ? 1 : 0
 

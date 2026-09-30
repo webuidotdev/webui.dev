@@ -1,0 +1,188 @@
+/*
+  Carousel: a hero of full-width slides that rotates on its own, with a pause button, arrows over
+  the slides and markers under them. <scroll-carousel> scrolls, snaps, tracks the slide and drives
+  the buttons; the skin draws the buttons by their command. The current marker fills over the
+  autoplay interval, pauses with the carousel and turns solid while autoplay is stopped.
+
+    .carousel               the section
+    --carousel-autoplay     keep equal to the carousel's autoplay attribute (the marker's fill)
+    --carousel-art          a slide's base color; each slide shifts its hue
+*/
+@layer ui.components {
+  .carousel {
+    --carousel-autoplay: 6s;
+    display: grid;
+    gap: var(--space-3);
+    /* The carousel has no width of its own (it only scrolls): the section takes the full row,
+       in a flex or grid parent too. */
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  /* Controls sit over the slides. The carousel is positioned, so the pause button, which comes
+     first in the page, needs a level of its own. */
+  .carousel-stage {
+    position: relative;
+  }
+
+  .carousel-stage > button {
+    position: absolute;
+    z-index: 1;
+  }
+
+  .carousel-prev,
+  .carousel-next {
+    inset-block-start: 50%;
+    translate: 0 -50%;
+  }
+
+  .carousel-prev {
+    inset-inline-start: var(--space-4);
+  }
+
+  .carousel-next {
+    inset-inline-end: var(--space-4);
+  }
+
+  .carousel-toggle {
+    inset-block-start: var(--space-4);
+    inset-inline-end: var(--space-4);
+  }
+
+  /* Focus inside a slide: a light ring with a dark halo reads on any art, in any theme. (The
+     skin gives the arrows and the pause button a halo of their own.) */
+  .carousel-slide {
+    --focus-ring-color: oklch(from var(--carousel-art) 0.99 calc(c * 0.05) h);
+  }
+
+  .carousel-slide :focus-visible {
+    box-shadow: 0 0 0 calc(var(--focus-ring-offset) + var(--focus-ring-width) * 2) oklch(from var(--carousel-art) 0.22 calc(c * 0.3) h);
+  }
+
+  /* One icon at a time: pause while it plays, play while it is stopped. */
+  .carousel-toggle[aria-pressed="true"] > .carousel-icon-play,
+  .carousel-toggle:not([aria-pressed="true"]) > .carousel-icon-pause {
+    display: none;
+  }
+
+  /* ------------------------------------------------------------ slides */
+  .carousel-slide {
+    --carousel-art: var(--color-accent-solid);
+    display: grid;
+    align-content: end;
+    justify-items: start;
+    gap: var(--space-2);
+    min-block-size: clamp(20rem, 42vw, 28rem);
+    /* Room for the arrows on both sides, so text never runs under them. */
+    padding: var(--space-7) calc(var(--space-4) * 2 + var(--control-height-md)) var(--space-6);
+    /* The art is always mid to dark, whatever the accent, so the text is always light: never the
+       accent's own contrast pick, which turns dark on a light accent. Chroma scales with the
+       accent's, so a neutral theme stays neutral. */
+    background:
+      linear-gradient(to top, oklch(from var(--carousel-art) 0.2 calc(c * 0.2) h / 0.7), transparent 65%),
+      radial-gradient(circle at 78% 22%, oklch(from var(--carousel-art) 0.86 calc(c * 0.6) calc(h + 40) / 0.9), transparent 38%),
+      linear-gradient(135deg, oklch(from var(--carousel-art) 0.62 c calc(h - 18)), oklch(from var(--carousel-art) 0.42 c calc(h + 24)));
+    color: oklch(from var(--carousel-art) 0.99 calc(c * 0.05) h);
+  }
+
+  .carousel-slide:nth-child(4n + 2) {
+    --carousel-art: oklch(from var(--color-accent-solid) l c calc(h + 120));
+  }
+
+  .carousel-slide:nth-child(4n + 3) {
+    --carousel-art: oklch(from var(--color-accent-solid) l c calc(h + 200));
+  }
+
+  .carousel-slide:nth-child(4n + 4) {
+    --carousel-art: oklch(from var(--color-accent-solid) l c calc(h + 290));
+  }
+
+  .carousel-slide > * {
+    margin: 0;
+  }
+
+  .carousel-slide h3 {
+    color: inherit;
+    font-size: var(--text-display);
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+  }
+
+  .carousel-slide p {
+    max-inline-size: 34ch;
+    text-wrap: pretty;
+  }
+
+  .carousel-slide a {
+    margin-block-start: var(--space-3);
+  }
+
+  /* A light button, tinted by the slide it sits on. Forced colors keep the system's button. */
+  @media (forced-colors: none) {
+    .carousel-slide a {
+      background-color: oklch(from var(--carousel-art) 0.99 calc(c * 0.05) h);
+      color: oklch(from var(--carousel-art) 0.32 calc(c * 0.5) h);
+    }
+  }
+
+  .carousel-eyebrow {
+    font-size: var(--text-caption);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+  }
+
+  /* ------------------------------------------------------------ markers */
+  .carousel-markers {
+    display: flex;
+    justify-content: center;
+  }
+
+  /* The current marker fills over the interval: a mask reveals the skin's pill from the start
+     edge. It pauses while the carousel does (hover, keyboard focus, a hidden page) and shows the
+     whole pill while autoplay is stopped. Forced colors keep the skin's plain pill. */
+  @media (forced-colors: none) {
+    .carousel:has(.carousel-toggle[aria-pressed="true"]) .carousel-markers > [aria-current="true"]::before {
+      mask: linear-gradient(to right, var(--color-text-primary) 50%, oklch(from var(--color-text-primary) l c h / 0.3) 50%) 100% 0 / 200% 100%;
+      animation: carousel-fill var(--carousel-autoplay) linear both;
+    }
+
+    .carousel:has(.carousel-toggle[aria-pressed="true"]) .carousel-markers:dir(rtl) > [aria-current="true"]::before {
+      mask-image: linear-gradient(to left, var(--color-text-primary) 50%, oklch(from var(--color-text-primary) l c h / 0.3) 50%);
+      animation-name: carousel-fill-rtl;
+    }
+
+    .carousel:has(scroll-carousel:not(:state(playing))) .carousel-markers > [aria-current="true"]::before {
+      animation-play-state: paused;
+    }
+  }
+
+  /* On touch screens people swipe; the markers stay as the tap alternative. */
+  @media (pointer: coarse) {
+    .carousel-prev,
+    .carousel-next {
+      display: none;
+    }
+
+    .carousel-slide {
+      padding-inline: var(--space-5);
+    }
+  }
+}
+
+@keyframes carousel-fill {
+  to {
+    mask-position: 0 0;
+  }
+}
+
+@keyframes carousel-fill-rtl {
+  from {
+    mask-position: 0 0;
+  }
+
+  to {
+    mask-position: 100% 0;
+  }
+}

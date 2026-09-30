@@ -1,0 +1,269 @@
+/*
+  Mini player: a video that keeps playing while you read. The <mini-player> skin draws the floating
+  card, its corners and its motion; this file lays out the page and the player's own controls.
+
+    .mini-player-frame     keeps the player's 16:9 place in the page while it floats or is in a
+                           window, and says where it went
+    .mini-player-screen    the video surface; .mini-player-art stands in for your
+                           <video class="mini-player-video">
+    .mini-player-bar       controls over the bottom edge: play, picture in picture, back, close
+    .mini-player-in-page   controls shown only in the page
+    .mini-player-out       controls shown only while floating or in the window
+
+  "Out" is tested as :state(floating) or :state(window), never as the absence of :state(inline):
+  that state appears only once the element is active.
+*/
+@layer ui.components {
+  /* The picture's own colors: a video brings its own, so these are content, not theme tokens. */
+  .mini-player-page {
+    --mini-player-night: oklch(0.24 0.05 245);
+    --mini-player-on-video: white;
+    --mini-player-scrim: oklch(0 0 0 / 0.55);
+    --mini-player-glass: oklch(1 0 0 / 0.18);
+    --mini-player-wave: oklch(1 0 0 / 0.16);
+    --mini-player-art:
+      radial-gradient(22% 30% at 50% 58%, oklch(0.93 0.12 85), transparent 70%),
+      radial-gradient(60% 45% at 50% 60%, oklch(0.78 0.14 50 / 0.8), transparent 75%),
+      linear-gradient(oklch(0.5 0.08 265), oklch(0.74 0.11 40) 57%, oklch(0.44 0.07 235) 60%, oklch(0.24 0.05 245));
+    display: grid;
+    align-content: start;
+    gap: var(--space-4);
+    /* The page is its own scroller, one screen tall: the floating card stays in view and the
+       player's frame can scroll away. Inside your layout, drop these three lines. */
+    block-size: 100dvh;
+    overflow-y: auto;
+    padding: var(--space-5) max(var(--space-4), env(safe-area-inset-left, 0px), calc((100% - 44rem) / 2)) var(--space-9);
+  }
+
+  .mini-player-frame {
+    display: grid;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-2xl);
+    background-color: var(--color-bg-sunken);
+  }
+
+  .mini-player-frame > * {
+    grid-area: 1 / 1;
+  }
+
+  .mini-player-away {
+    place-self: center;
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--text-control);
+    visibility: hidden;
+  }
+
+  .mini-player-frame:has(> mini-player:state(floating)) > .mini-player-away {
+    visibility: visible;
+  }
+
+  .mini-player-frame > mini-player > [slot="placeholder"] {
+    block-size: 100%;
+  }
+
+  /* ------------------------------------------------------------ the screen */
+  .mini-player-screen {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: clip;
+    border-radius: var(--radius-2xl);
+    /* Over a picture, controls stay white in both schemes, like any video player. */
+    background-color: var(--mini-player-night);
+    color: var(--mini-player-on-video);
+  }
+
+  mini-player:is(:state(floating), :state(window)) .mini-player-screen {
+    border-radius: 0;
+  }
+
+  mini-player:state(window) .mini-player-screen {
+    block-size: 100dvh;
+    aspect-ratio: auto;
+  }
+
+  /* A painted harbor at sunrise, standing in for a video. Replace it with
+     <video class="mini-player-video" playsinline>, which fills the screen the same way. */
+  .mini-player-art {
+    position: absolute;
+    inset: 0;
+    background: var(--mini-player-art);
+  }
+
+  .mini-player-video {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .mini-player-art::after {
+    content: "";
+    position: absolute;
+    inset: 60% -10% 0;
+    background: repeating-linear-gradient(var(--mini-player-wave) 0 1px, transparent 1px 7px);
+    mask-image: linear-gradient(var(--mini-player-on-video), transparent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mini-player-art::after {
+      animation: mini-player-swell 5s ease-in-out infinite alternate;
+    }
+  }
+
+  .mini-player-screen:not([data-playing]) .mini-player-art::after {
+    animation-play-state: paused;
+  }
+
+  .mini-player-live {
+    position: absolute;
+    inset-block-start: var(--space-3);
+    inset-inline-start: var(--space-3);
+    padding: 0.125rem var(--space-2);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-danger-solid);
+    color: var(--color-text-on-danger);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+  }
+
+  /* ------------------------------------------------------------ controls */
+  .mini-player-bar {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-6) var(--space-3) var(--space-3);
+    background: linear-gradient(transparent, var(--mini-player-scrim));
+  }
+
+  .mini-player-name {
+    flex: 1;
+    min-inline-size: 0;
+    overflow: hidden;
+    font-weight: var(--weight-semibold);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mini-player-button {
+    display: grid;
+    place-items: center;
+    inline-size: var(--control-height-md);
+    block-size: var(--control-height-md);
+    min-block-size: 0;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--radius-full);
+    background-color: var(--mini-player-glass);
+    backdrop-filter: blur(var(--blur-md));
+    color: inherit;
+    transition: background-color var(--duration-hover) ease;
+  }
+
+  .mini-player-button svg {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+  }
+
+  @media (hover: hover) {
+    .mini-player-button:hover {
+      background-color: oklch(from var(--mini-player-glass) l c h / 0.3);
+    }
+  }
+
+  .mini-player-screen[data-playing] .mini-player-play,
+  .mini-player-screen:not([data-playing]) .mini-player-pause {
+    display: none;
+  }
+
+  /* A small floating card keeps only what matters: play, back and close. */
+  mini-player:is(:state(floating), :state(window)) .mini-player-in-page,
+  mini-player:not(:state(floating), :state(window)) .mini-player-out,
+  mini-player:state(floating) .mini-player-live {
+    display: none;
+  }
+
+  mini-player:state(floating) .mini-player-bar {
+    padding: var(--space-5) var(--space-2) var(--space-2) var(--space-3);
+  }
+
+  mini-player:state(floating) .mini-player-name {
+    font-size: var(--text-control);
+  }
+
+  /* On a phone the card is too narrow for a title between three 44px buttons: the title gives up
+     its text and keeps its room (the card is still named after the video). */
+  @media (width < 30rem) {
+    mini-player:state(floating) .mini-player-name {
+      visibility: hidden;
+    }
+  }
+
+  /* ------------------------------------------------------------ the page */
+  .mini-player-head h2 {
+    margin: 0;
+    font-size: var(--text-title);
+    line-height: var(--leading-title);
+    text-wrap: balance;
+  }
+
+  .mini-player-head p {
+    margin: var(--space-1) 0 0;
+    color: var(--color-text-secondary);
+    font-size: var(--text-control);
+  }
+
+  .mini-player-story {
+    max-inline-size: var(--measure);
+  }
+
+  .mini-player-story p {
+    text-wrap: pretty;
+  }
+
+  .mini-player-story h3 {
+    margin-block: var(--space-7) var(--space-2);
+    font-size: var(--text-heading);
+  }
+
+  .mini-player-next {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mini-player-next li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-block: var(--space-3);
+    border-block-start: 1px solid var(--color-border-separator);
+  }
+
+  .mini-player-next span {
+    color: var(--color-text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (forced-colors: active) {
+    .mini-player-button {
+      border-color: ButtonText;
+    }
+
+    .mini-player-live {
+      border: 1px solid CanvasText;
+    }
+  }
+}
+
+@keyframes mini-player-swell {
+  to {
+    translate: 4% 3px;
+  }
+}

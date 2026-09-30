@@ -1,0 +1,553 @@
+/* The default look of <toast-region>: a stack of material cards in a corner that fans out on hover, enters from the edge and swipes away toward it. */
+
+/*
+  Structure. The host is the positioner: a manual popover pinned to one corner (or edge center) by
+  its side-* and align-* states, inset by --toast-edge and the safe areas. The base styles every
+  [popover] as a padded surface that scales in: here all of that is taken off the host. Each toast
+  is absolutely placed at the stack's edge; the element publishes the geometry as discrete
+  variables, rewritten only when the stack changes:
+    on the region   --toast-count, --front-height, --stack-height
+    on each toast   --toast-index (0 is the front), --toast-offset (heights in front of it),
+                    --toast-height (its natural height)
+  Collapsed, the toasts behind the front one peek out by --toast-peek, smaller by
+  --toast-scale-step each, clamped to the front toast's height with their content hidden (at most
+  three layers show). Expanded (hover, focus, a tap, --expand or the expand attribute), they spread
+  out with --toast-gap between them; a pseudo-element bridges each gap so the pointer never falls
+  through. On phones the stack spans the width at its top or bottom edge.
+
+  The default toast (no <template>) is [data-part=icon], [data-part=content] with the title and
+  description fields, [data-field=action] and a [data-part=dismiss] button. Your own template gets
+  the surface, the padding and the same grid for the fields it has; its classes win over all of it.
+
+  Motion (DESIGN.md). Toasts enter from the edge (translate 100% of their height) with opacity, in
+  400 ms `ease`, through @starting-style, and leave the same way at 0.75× that; a toast pushed into
+  the queue by a newer one leaves the same way; stack changes glide over the same curve (transform
+  and opacity only). Transitions only, since toasts arrive in bursts. A swipe is a scrubbed Web
+  Animation on `translate`, so these transitions don't fight it. A promise that settles swaps its
+  icon (scale, opacity, blur) and crossfades the text. Under reduced motion only opacity changes.
+  :state(instant) (the region moved into a modal and back, or focus from the keyboard spread or
+  folded the stack) turns the transitions off: keyboard-made changes don't animate.
+
+  States. expanded, paused, swiping, empty, instant, side-top|bottom, align-start|center|end; on
+  toasts: [data-type], [data-index], [data-swiping], [aria-busy], and [aria-hidden="true"] while
+  one leaves (or fades out on its way to the queue).
+
+  Tokens (set the -override on the element or any ancestor):
+    --toast-width           widest toast (22.5rem)
+    --toast-edge            distance from the viewport edges (--space-5; --space-4 on phones)
+    --toast-gap             space between expanded toasts (--space-2)
+    --toast-peek            how much of each toast shows behind the front one (--space-3)
+    --toast-scale-step      how much smaller each layer behind is (0.05)
+    --toast-radius          corners (--radius-xl)
+    --toast-padding         inner space (--space-3)
+    --toast-background      the card (--material-overlay)
+    --toast-backdrop-filter what shows through a translucent card (the material's blur)
+    --toast-shadow          depth (--material-edge, --shadow-3, --shadow-border)
+    --toast-duration        enter and stack motion (--duration-toast)
+    --toast-ease            its curve (ease)
+*/
+@layer ui.skins {
+  /* ------------------------------------------------------------ component tokens */
+  :where(toast-region) {
+    --toast-width: var(--toast-width-override, 22.5rem);
+    --toast-edge: var(--toast-edge-override, var(--space-5));
+    --toast-gap: var(--toast-gap-override, var(--space-2));
+    --toast-peek: var(--toast-peek-override, var(--space-3));
+    --toast-scale-step: var(--toast-scale-step-override, 0.05);
+    --toast-radius: var(--toast-radius-override, var(--radius-xl));
+    --toast-padding: var(--toast-padding-override, var(--space-3));
+    --toast-background: var(--toast-background-override, var(--material-overlay));
+    --toast-backdrop-filter: var(--toast-backdrop-filter-override, blur(var(--material-blur)) saturate(var(--material-saturate)));
+    --toast-shadow: var(--toast-shadow-override, var(--material-edge), var(--shadow-3), var(--shadow-border));
+    --toast-duration: var(--toast-duration-override, var(--duration-toast));
+    --toast-ease: var(--toast-ease-override, ease);
+    /* Direction the stack grows in (bottom: up), and where toasts come from. */
+    --toast-dir: -1;
+    --toast-from: 0 100%;
+    --toast-origin: 50% 0;
+  }
+
+  /* ------------------------------------------------------------ the host positions
+     The base styles every [popover] as a surface that scales in: the host is only a positioner. */
+  :where(toast-region) {
+    box-sizing: border-box;
+    inline-size: min(var(--toast-width), 100% - 2 * var(--toast-edge));
+    block-size: calc(var(--front-height, 0px) + (min(var(--toast-count, 1), 3) - 1) * var(--toast-peek));
+    min-block-size: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--toast-radius);
+    background: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    color: var(--color-text-primary);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm-leading);
+    opacity: 1;
+    scale: none;
+    translate: none;
+    overflow: visible;
+    overscroll-behavior: auto;
+    transition: none;
+  }
+
+  :where(toast-region:state(expanded)) {
+    block-size: calc(var(--stack-height, 0px) + (var(--toast-count, 1) - 1) * var(--toast-gap));
+  }
+
+  /* The edge plus the safe area, so a toast keeps its distance from the home indicator or notch. */
+  :where(toast-region:state(side-bottom)) {
+    inset-block-end: calc(var(--toast-edge) + env(safe-area-inset-bottom, 0px));
+  }
+
+  :where(toast-region:state(side-top)) {
+    inset-block-start: calc(var(--toast-edge) + env(safe-area-inset-top, 0px));
+    --toast-dir: 1;
+    --toast-from: 0 -100%;
+    --toast-origin: 50% 100%;
+  }
+
+  :where(toast-region:state(align-start)) {
+    inset-inline-start: max(var(--toast-edge), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  }
+
+  :where(toast-region:state(align-end)) {
+    inset-inline-end: max(var(--toast-edge), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  }
+
+  /* The hotkey (Alt+T) lands here: a ring around the whole stack. */
+  :where(toast-region:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--space-1);
+  }
+
+  /* Phones: the width of the screen, at the top or bottom edge, wherever the corner was. */
+  @media (width < 40rem) {
+    :where(toast-region) {
+      --toast-edge: var(--toast-edge-override, var(--space-4));
+      inline-size: auto;
+      inset-inline: max(var(--toast-edge), env(safe-area-inset-left, 0px)) max(var(--toast-edge), env(safe-area-inset-right, 0px));
+      margin-inline: 0;
+    }
+  }
+
+  :where(toast-region:state(swiping)) {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* ------------------------------------------------------------ before definition
+     An empty region shows nothing; the template never renders. */
+  :where(toast-region:not(:defined)) {
+    display: none;
+  }
+
+  /* ------------------------------------------------------------ toast: surface and grid */
+  /* Newer toasts paint above older ones. A leaving toast keeps the index it had and sits half a
+     step above it, so it stays above the toast that takes its place and below the ones in front. */
+  :where(toast-region) > :where(:not(template)) {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: calc(100 - 2 * var(--toast-index, 0));
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "icon title action dismiss"
+      "icon description action dismiss";
+    align-items: center;
+    margin: 0;
+    padding: var(--toast-padding);
+    padding-inline-start: calc(var(--toast-padding) + var(--space-1));
+    border: 1px solid transparent;
+    border-radius: var(--toast-radius);
+    background-color: var(--toast-background);
+    backdrop-filter: var(--toast-backdrop-filter);
+    box-shadow: var(--toast-shadow);
+    color: var(--color-text-primary);
+    overflow-wrap: anywhere;
+    transform-origin: var(--toast-origin);
+  }
+
+  :where(toast-region:state(side-top)) > :where(:not(template)) {
+    inset-block-start: 0;
+    inset-block-end: auto;
+  }
+
+  /* Behind the front one, collapsed, a toast is only a card: its content fades out. */
+  :where(toast-region) > :where(:not(template)) > * {
+    transition: opacity calc(var(--toast-duration) / 2) var(--toast-ease);
+  }
+
+  :where(toast-region:not(:state(expanded))) > :where(:not([data-index="0"], template)) > * {
+    opacity: 0;
+  }
+
+  :where(toast-region) > :where(:not(template)) > :where([data-part="icon"]) {
+    grid-area: icon;
+    align-self: start;
+    inline-size: 1.125rem;
+    block-size: calc(1em * var(--text-sm-leading));
+    margin-inline-end: var(--space-3);
+    background-color: var(--toast-icon-color, currentColor);
+  }
+
+  :where(toast-region) > :where(:not(template)) > :where([data-part="content"]) {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    min-inline-size: 0;
+  }
+
+  :where(toast-region) > :where(:not(template)) :where([data-field="title"]) {
+    grid-area: title;
+    display: block;
+    margin: 0;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    line-height: var(--text-sm-leading);
+    text-wrap: pretty;
+  }
+
+  :where(toast-region) > :where(:not(template)) :where([data-field="description"]) {
+    grid-area: description;
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm-leading);
+    text-wrap: pretty;
+  }
+
+  :where(toast-region) > :where(:not(template)) :where([data-field="title"]:not([hidden])) + :where([data-field="description"]) {
+    margin-block-start: 0.125rem;
+  }
+
+  /* The action: a soft accent button. */
+  :where(toast-region) > :where(:not(template)) > :where([data-field="action"]) {
+    grid-area: action;
+    position: relative;
+    align-self: center;
+    min-block-size: 1.75rem;
+    block-size: auto;
+    margin-inline-start: var(--space-3);
+    padding: 0 var(--space-3);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background-color: var(--color-accent-subtle-bg);
+    box-shadow: none;
+    color: var(--color-accent-text);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    line-height: 1;
+    white-space: nowrap;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    transition-property: background-color, color, scale, opacity;
+    transition-duration: var(--duration-hover), var(--duration-hover), var(--duration-press), calc(var(--toast-duration) / 2);
+    transition-timing-function: ease, ease, var(--ease-out), var(--toast-ease);
+  }
+
+  /* Close: a quiet icon button with a 40px hit area (44px on touch) that doesn't overlap the action. */
+  :where(toast-region) > :where(:not(template)) > :where([data-part="dismiss"], [command="--dismiss"]) {
+    grid-area: dismiss;
+    position: relative;
+    align-self: center;
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    min-block-size: 0;
+    margin-inline-start: var(--space-2);
+    margin-inline-end: calc(var(--space-1) * -1);
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background-color: transparent;
+    box-shadow: none;
+    color: var(--color-text-secondary);
+    font-size: var(--text-base);
+    line-height: 1;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    transition-property: background-color, color, scale, opacity;
+    transition-duration: var(--duration-hover), var(--duration-hover), var(--duration-press), calc(var(--toast-duration) / 2);
+    transition-timing-function: ease, ease, var(--ease-out), var(--toast-ease);
+  }
+
+  /* The default dismiss button is empty: an X drawn as a mask in the text color. */
+  :where(toast-region) > :where(:not(template)) > :where([data-part="dismiss"]:empty)::before {
+    content: "";
+    inline-size: 1rem;
+    block-size: 1rem;
+    background-color: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round'%3E%3Cpath d='M6 6l8 8M14 6l-8 8'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+
+  :where(toast-region) > :where(:not(template)) > :where([data-part="dismiss"], [command="--dismiss"])::after {
+    content: "";
+    position: absolute;
+    inset: -0.375rem;
+  }
+
+  @media (pointer: coarse) {
+    :where(toast-region) > :where(:not(template)) > :where([data-field="action"]) {
+      min-block-size: 2.25rem;
+    }
+
+    :where(toast-region) > :where(:not(template)) > :where([data-field="action"])::after {
+      content: "";
+      position: absolute;
+      inset: -0.25rem 0;
+    }
+
+    :where(toast-region) > :where(:not(template)) > :where([data-part="dismiss"], [command="--dismiss"]) {
+      inline-size: 2.25rem;
+      block-size: 2.25rem;
+    }
+
+    :where(toast-region) > :where(:not(template)) > :where([data-part="dismiss"], [command="--dismiss"])::after {
+      inset: -0.25rem;
+    }
+  }
+
+  @media (hover: hover) {
+    :where(toast-region) > :where(:not(template)) > :where([data-field="action"]:hover) {
+      background-color: var(--color-accent-subtle-bg-hover);
+    }
+
+    :where(toast-region) > :where(:not(template)) > :where([data-part="dismiss"]:hover, [command="--dismiss"]:hover) {
+      background-color: var(--color-bg-hover);
+      color: var(--color-text-primary);
+    }
+  }
+
+  :where(toast-region) > :where(:not(template)) > :where([data-field="action"]:active) {
+    background-color: var(--color-accent-subtle-bg-active);
+    scale: var(--press-scale);
+  }
+
+  :where(toast-region) > :where(:not(template)) > :where([data-part="dismiss"]:active, [command="--dismiss"]:active) {
+    background-color: var(--color-bg-active);
+    scale: var(--press-scale);
+  }
+
+  :where(toast-region) > :where(:not(template)) > :where(button:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: 1px;
+  }
+
+  :where(toast-region) > :where(:not(template)) > :where(button:disabled, button[aria-disabled="true"]) {
+    opacity: var(--opacity-disabled);
+    scale: none;
+  }
+
+  /* ------------------------------------------------------------ types: icons
+     Filled marks with the glyph knocked out (two mask layers, the glyph excluded), in the status
+     text colors, which keep their contrast on the card in every scheme. A plain toast has no icon. */
+  :where(toast-region) > :where([data-type="default"]) > :where([data-part="icon"]) {
+    display: none;
+  }
+
+  :where(toast-region) > :where([data-type="success"], [data-type="error"], [data-type="info"]) > :where([data-part="icon"]) {
+    mask:
+      var(--toast-glyph) center / 1.125rem no-repeat,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='8.5' fill='%23000'/%3E%3C/svg%3E") center / 1.125rem no-repeat;
+    mask-composite: exclude;
+  }
+
+  :where(toast-region) > :where([data-type="success"]) > :where([data-part="icon"]) {
+    --toast-icon-color: var(--color-success-text);
+    --toast-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 10.25l2.5 2.5 4.75-5'/%3E%3C/svg%3E");
+  }
+
+  :where(toast-region) > :where([data-type="error"]) > :where([data-part="icon"]) {
+    --toast-icon-color: var(--color-danger-text);
+    --toast-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M10 5.75v5M10 14.25v.01'/%3E%3C/svg%3E");
+  }
+
+  :where(toast-region) > :where([data-type="info"]) > :where([data-part="icon"]) {
+    --toast-icon-color: var(--color-info-text);
+    --toast-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M10 9.25v5M10 5.75v.01'/%3E%3C/svg%3E");
+  }
+
+  :where(toast-region) > :where([data-type="warning"]) > :where([data-part="icon"]) {
+    --toast-icon-color: var(--color-warning-text);
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M10 7.75v4M10 14.5v.01'/%3E%3C/svg%3E") center / 1.125rem no-repeat,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23000' d='M8.6 2.9a1.6 1.6 0 0 1 2.8 0l6.9 12.2a1.6 1.6 0 0 1-1.4 2.4H3.1a1.6 1.6 0 0 1-1.4-2.4Z'/%3E%3C/svg%3E") center / 1.125rem no-repeat;
+    mask-composite: exclude;
+  }
+
+  /* A promise in flight: a ring that turns (the spinner token slows down under reduced motion). */
+  :where(toast-region) > :where([data-type="loading"]) > :where([data-part="icon"]) {
+    box-sizing: border-box;
+    block-size: 1.125rem;
+    margin-block-start: calc((1em * var(--text-sm-leading) - 1.125rem) / 2);
+    border: 2px solid var(--color-border-default);
+    border-block-start-color: var(--color-text-secondary);
+    border-radius: var(--radius-full);
+    background: none;
+    mask: none;
+    animation: toast-region-spin var(--duration-spinner) linear infinite;
+  }
+
+  /* One line of text (no description): the icon centers on it, as the text centers on the buttons. */
+  :where(toast-region) > :where(:not(:has(> [data-part="content"] > [data-field="description"]:not([hidden])))) > :where([data-part="icon"]) {
+    align-self: center;
+    margin-block-start: 0;
+  }
+
+  /* ------------------------------------------------------------ stack: collapsed
+     Each toast behind the front one moves up (bottom stacks) by --toast-peek per layer, plus the
+     difference to the front toast's height, so every layer's edge lines up; it shrinks toward that
+     edge and is clamped to the front toast's height. Only three layers show. The clamp switches at
+     once (a height transition would lay out every frame): the movement and the fade carry it. */
+  :where(toast-region) > :where(:not(template)) {
+    --toast-layer: min(var(--toast-index, 0), 2);
+    transform:
+      translateY(calc(var(--toast-dir) * (var(--toast-layer) * var(--toast-peek) + max(0px, var(--front-height, 0px) - var(--toast-height, var(--front-height, 0px))))))
+      scale(calc(1 - var(--toast-layer) * var(--toast-scale-step)));
+    /* The front toast (index 0, also before it's measured) is never clamped. */
+    max-block-size: max(var(--front-height, 0px), (1 - min(var(--toast-index, 0), 1)) * 100vh);
+    opacity: clamp(0, 3 - var(--toast-index, 0), 1);
+  }
+
+  :where(toast-region:not(:state(expanded))) > :where([data-index]:not([data-index="0"])) {
+    overflow: clip;
+  }
+
+  /* ------------------------------------------------------------ stack: expanded
+     Every toast at full size, one after the other with --toast-gap between them. */
+  :where(toast-region:state(expanded)) > :where(:not(template)) {
+    transform: translateY(calc(var(--toast-dir) * (var(--toast-offset, 0px) + var(--toast-index, 0) * var(--toast-gap))));
+    max-block-size: none;
+    opacity: 1;
+  }
+
+  /* The gap before each toast still belongs to it, so moving across never leaves the stack. */
+  :where(toast-region:state(expanded)) > :where(:not(template))::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 100%;
+    block-size: var(--toast-gap);
+  }
+
+  :where(toast-region:state(expanded):state(side-top)) > :where(:not(template))::after {
+    inset-block-start: 100%;
+    inset-block-end: auto;
+  }
+
+  /* ------------------------------------------------------------ enter, leave, swipe
+     Opacity everywhere; movement only without a reduced-motion preference. */
+  :where(toast-region) > :where(:not(template)) {
+    transition: opacity var(--toast-duration) var(--toast-ease);
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  :where(toast-region) > :where([aria-hidden="true"]) {
+    z-index: calc(101 - 2 * var(--toast-index, 0));
+    opacity: 0;
+    pointer-events: none;
+    transition-duration: calc(var(--toast-duration) * var(--duration-exit-factor));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(toast-region) > :where(:not(template)) {
+      transition-property: opacity, transform, translate;
+
+      @starting-style {
+        translate: var(--toast-from);
+      }
+    }
+
+    :where(toast-region) > :where([aria-hidden="true"]) {
+      translate: var(--toast-from);
+    }
+  }
+
+  /* Following the pointer, and leaving after a swipe: the scrubbed animation owns translate and
+     opacity. Transitions outrank animations in the cascade, so none may run here. */
+  :where(toast-region) > :where([data-swiping]) {
+    cursor: grabbing;
+    will-change: translate, opacity;
+    transition: none;
+  }
+
+  /* A promise settled: the new icon grows in and the text crossfades. Once per toast. */
+  :where(toast-region) > :where([aria-busy="false"]) > :where([data-part="icon"]) {
+    animation: toast-region-icon 300ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  :where(toast-region) > :where([aria-busy="false"]) :where([data-field="title"], [data-field="description"]) {
+    animation: toast-region-text 200ms var(--ease-out);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(toast-region) > :where([aria-busy="false"]) > :where([data-part="icon"]) {
+      animation-name: toast-region-text;
+    }
+  }
+
+  /* Moved into a modal (or back), or spread by keyboard focus: no motion for the change. */
+  :where(toast-region:state(instant)) > :where(:not(template)),
+  :where(toast-region:state(instant)) > :where(:not(template)) > * {
+    transition-duration: 0s;
+  }
+
+  /* ------------------------------------------------------------ right-to-left
+     Logical insets and the grid follow the direction; the glyphs are symmetric. */
+
+  /* ------------------------------------------------------------ forced colors
+     The card keeps a real border; icons and the spinner paint in CanvasText; the action gets
+     a button border, since its fill turns into ButtonFace. */
+  @media (forced-colors: active) {
+    :where(toast-region) > :where(:not(template)) {
+      border-color: CanvasText;
+    }
+
+    :where(toast-region) > :where(:not(template)) > :where([data-part="icon"]) {
+      background-color: CanvasText;
+      forced-color-adjust: none;
+    }
+
+    :where(toast-region) > :where([data-type="loading"]) > :where([data-part="icon"]) {
+      background: none;
+      border-color: GrayText;
+      border-block-start-color: CanvasText;
+    }
+
+    :where(toast-region) > :where(:not(template)) > :where([data-field="action"]) {
+      border-color: ButtonText;
+    }
+
+    :where(toast-region) > :where(:not(template)) > :where([data-part="dismiss"]:empty)::before {
+      background-color: ButtonText;
+    }
+  }
+}
+
+@keyframes toast-region-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes toast-region-icon {
+  from {
+    opacity: 0;
+    scale: 0.25;
+    filter: blur(4px);
+  }
+}
+
+@keyframes toast-region-text {
+  from {
+    opacity: 0;
+  }
+}

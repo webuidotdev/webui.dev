@@ -1,0 +1,84 @@
+/*
+  Shadow-root mechanics of <pop-over>: the host is a popover and the positioner. No colors,
+  shadows, fonts or radii; the look lives in packages/css/src/skins/pop-over.css. Outer rules
+  (the design system's base, skins, your CSS) beat these :host rules, so the few host
+  properties the sheet presentation needs to win live in the document mechanics instead.
+*/
+
+/* UA popover chrome reset: the host only positions; the first element child is the surface. */
+:host {
+  inset: auto;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  overflow: visible;
+}
+
+/*
+  Anchored to its invoker from the first frame, before the component has written the author's
+  placement (implicit anchors come from invokers and showPopover({ source })). The margin is the
+  default `offset`.
+*/
+@supports (anchor-name: --a) and (position-area: block-end) {
+  :host {
+    position-anchor: auto;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    margin-block-start: 8px;
+  }
+}
+
+/* Without anchor positioning the popover is centered in the viewport (phones get the sheet). */
+@supports not ((anchor-name: --a) and (position-area: block-end)) {
+  :host {
+    inset: 0;
+    margin: auto;
+  }
+}
+
+/*
+  Leaving: stay rendered while the exit animations run. Where `overlay` can't keep the host in the
+  top layer (Firefox, Safari), it paints above the page for that moment instead. A closed popover
+  takes no input: presses go through to the page under it. Reopening clears the state.
+*/
+:host(:state(ending)) {
+  display: block;
+  z-index: 2147483647;
+  pointer-events: none;
+}
+
+/* The sheet presentation's nodes exist only while it is on. */
+[part="sheet-backdrop"],
+[part="sheet-track"] {
+  display: none;
+}
+
+/*
+  Sheet: the host is a full-viewport scroll-snap container (see the document mechanics). The
+  backdrop stays put and lets touches through to the scroller, the track is the closed position
+  (scroll offset 0) and the slot, holding your panel, snaps with its end at the viewport's end.
+*/
+:host(:state(sheet)) [part="sheet-backdrop"] {
+  display: block;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+:host(:state(sheet)) [part="sheet-track"] {
+  display: block;
+  block-size: 100%;
+  scroll-snap-align: start;
+}
+
+:host(:state(sheet)) slot {
+  display: block;
+  position: relative;
+  scroll-snap-align: end;
+}
+
+:host(:state(sheet)) ::slotted([data-part="arrow"]) {
+  display: none;
+}

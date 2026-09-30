@@ -190,7 +190,24 @@ export function checkPage(html, { template, flavor, notFound = false, where = 'p
     if (!/<header\b/.test(body) || !/<nav\b/.test(body) || !/<search\b/.test(body)) fail('needs header, nav and search landmarks')
   }
   if (template === 'site' && !/<footer\b/.test(body)) fail('needs a footer')
-  if (template === 'app' && !/<nav id="nav"[^>]*\bpopover\b/.test(body)) fail('needs nav#nav[popover]')
+  if (template === 'app') {
+    // The sidebar becomes a drawer below 64rem: a modal dialog whose sheet slides in from the start edge.
+    if (!/<dialog id="drawer"[^>]*>\s*<sheet-view side="start"/.test(body)) fail('needs the drawer: <dialog id="drawer"> around <sheet-view side="start">')
+    const required = [
+      [/<scroll-area\b[^>]*>[\s\S]*<main\b/, '<main> inside a <scroll-area> (the tab bar minimizes from its scroll direction)'],
+      [/<nav class="tab-bar"/, 'a phone tab bar (nav.tab-bar)'],
+      [/<dialog id="command-palette"[^>]*>\s*<combo-box inline/, 'the command palette: <dialog id="command-palette"> around <combo-box inline>'],
+      [/<toast-region\b/, 'a <toast-region>'],
+      [/<hint-popover\b/, 'hints (<hint-popover>) for the icon buttons'],
+    ]
+    for (const [pattern, label] of required) if (!pattern.test(body)) fail(`needs ${label}`)
+    for (const match of body.matchAll(/\binterestfor="([^"]+)"/g)) {
+      if (!body.includes(`id="${match[1]}"`)) fail(`interestfor="${match[1]}" points at no element`)
+    }
+    for (const match of body.matchAll(/\bcommandfor="([^"]+)"/g)) {
+      if (!body.includes(`id="${match[1]}"`)) fail(`commandfor="${match[1]}" points at no element`)
+    }
+  }
   if (template === 'app' && !/<main\b[^>]*tabindex="-1"/.test(body)) fail('main needs tabindex="-1"')
   for (const match of body.matchAll(/\b(?:class|id)="([^"]*)"/g)) {
     if (/webui/i.test(match[1])) fail(`brand name in a class or id: ${match[1]}`)

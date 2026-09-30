@@ -1,0 +1,39 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "page-sheet",
+  "type": "registry:pattern",
+  "title": "Page sheet",
+  "description": "A form that covers the page on phones and floats centered on wider screens, built from a native dialog and sheet-view with one large detent.",
+  "files": [
+    {
+      "path": "page-sheet.html",
+      "target": "page-sheet/page-sheet.html"
+    },
+    {
+      "path": "page-sheet.css",
+      "target": "page-sheet/page-sheet.css"
+    }
+  ],
+  "dependencies": [
+    "sheet-view"
+  ],
+  "categories": [
+    "overlays"
+  ],
+  "docs": "One detent, `large`, so the sheet opens at its full size. On phones it covers the page below a strip of the page; from 40rem the skin's `--sheet-size`, `--sheet-inset` and `--sheet-edge-radius` hooks turn it into a centered card that still rises from the bottom and swipes back down.\n\n**Add** submits the `method=\"dialog\"` form after the browser checks the required fields, and the dialog closes with `returnValue` set to `\"add\"`. **Cancel** closes it without checking (`formnovalidate`). `closedby=\"closerequest\"` keeps a stray tap outside from discarding what was typed; Escape and a swipe down still close it.\n\n```js\nconst sheet = document.getElementById('new-event')\nsheet.addEventListener('close', () => {\n  if (sheet.returnValue === 'add') save(new FormData(sheet.querySelector('form')))\n  sheet.returnValue = ''\n})\n```",
+  "meta": {
+    "platform": [
+      "dialog",
+      "invoker-commands",
+      "dialog-closedby",
+      "scroll-snap",
+      "scroll-driven-animations",
+      "container-queries",
+      "virtual-keyboard"
+    ],
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
+    "wave": "W1",
+    "status": "experimental",
+    "demo": "page-sheet.html"
+  }
+}

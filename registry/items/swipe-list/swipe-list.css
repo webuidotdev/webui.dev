@@ -1,0 +1,254 @@
+/*
+  Swipe list: a mail-style list whose rows swipe. Leading: mark read or unread (a full swipe runs
+  it). Trailing: flag, archive and delete (a full swipe deletes). Every row also has a menu with
+  the same actions, the single-tap and keyboard alternative to swiping.
+*/
+.swipe-list {
+  --swipe-list-inset: var(--space-4);
+  --swipe-list-radius: var(--radius-2xl);
+
+  display: grid;
+  gap: var(--space-3);
+  inline-size: 100%;
+  /* An inset group: the list keeps a margin from the screen's edges, as grouped lists do. */
+  padding: var(--space-5) var(--space-3) var(--space-4);
+}
+
+.swipe-list-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-inline: calc(var(--swipe-list-inset) - var(--space-3) + var(--space-1));
+}
+
+.swipe-list-title {
+  margin: 0;
+  font-size: var(--text-title);
+  line-height: var(--leading-title);
+  letter-spacing: var(--tracking-display);
+}
+
+.swipe-list-count {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+/* An inset group: the rows sit on one rounded surface, separated by hairlines. */
+.swipe-list-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid transparent;
+  border-radius: var(--swipe-list-radius);
+  background-color: var(--color-bg-surface);
+  box-shadow: var(--shadow-border);
+  /* Rounds the first and last rows, and their actions, with the group. */
+  overflow: clip;
+}
+
+.swipe-list-item {
+  position: relative;
+}
+
+/* A row on its way out: the collapse clips it, and nothing in it takes input any more. */
+.swipe-list-item[inert] {
+  overflow: clip;
+}
+
+.swipe-list-row {
+  --swipe-actions-row-bg: var(--color-bg-surface);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+}
+
+/* Hairlines between rows, inset from the leading edge as in native lists. */
+.swipe-list-item + .swipe-list-item .swipe-list-row::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: calc(var(--swipe-list-inset) + var(--space-3)) 0;
+  border-block-start: 1px solid var(--color-border-separator);
+  pointer-events: none;
+}
+
+.swipe-list-link {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-2);
+  row-gap: 0.125rem;
+  padding-block: var(--space-3);
+  /* Room at the end for the inset focus ring, so it never runs through the time. */
+  padding-inline: calc(var(--swipe-list-inset) + var(--space-3)) calc(var(--focus-ring-width) + var(--focus-ring-offset) + var(--space-1));
+  color: inherit;
+  text-decoration: none;
+}
+
+.swipe-list-link:active {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .swipe-list-row {
+    transition: background-color var(--duration-hover) ease;
+  }
+
+  .swipe-list-row:hover {
+    --swipe-actions-row-bg: color-mix(in oklab, var(--color-bg-surface), var(--color-text-primary) 3%);
+  }
+}
+
+.swipe-list-from {
+  overflow: hidden;
+  font-weight: var(--weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.swipe-list-item[data-unread] .swipe-list-from {
+  font-weight: var(--weight-semibold);
+}
+
+.swipe-list-time {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  line-height: var(--leading-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.swipe-list-subject {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  font-size: var(--text-control);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.swipe-list-preview {
+  grid-column: 1 / -1;
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: var(--text-control);
+  line-height: var(--leading-snug);
+  text-wrap: pretty;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* Unread and flagged marks in the leading margin, on the first line. The words are for screen
+   readers; the marks are hidden with them when the state is off. */
+.swipe-list-status-icons {
+  position: absolute;
+  inset-block-start: calc(var(--space-3) + 0.5lh - 0.3125rem);
+  inset-inline-start: calc(var(--swipe-list-inset) - 0.125rem);
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+}
+
+.swipe-list-unread,
+.swipe-list-flagged {
+  display: none;
+}
+
+.swipe-list-item[data-unread] .swipe-list-unread {
+  display: block;
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  border-radius: var(--radius-full);
+  background-color: var(--color-info-solid);
+}
+
+.swipe-list-item[data-flagged] .swipe-list-flagged {
+  display: block;
+  color: var(--color-warning-solid);
+}
+
+/* Forced colors drop fills and map solid colors to button colors: both marks draw in the text color. */
+@media (forced-colors: active) {
+  .swipe-list-item[data-unread] .swipe-list-unread {
+    background-color: CanvasText;
+  }
+
+  .swipe-list-item[data-flagged] .swipe-list-flagged {
+    color: CanvasText;
+  }
+}
+
+.swipe-list-flagged > svg {
+  display: block;
+  inline-size: 0.8125rem;
+  block-size: 0.8125rem;
+}
+
+/* The menu button: always there, because swiping must never be the only way (WCAG 2.5.7). */
+.swipe-list-more {
+  --button-height: var(--control-height-sm);
+  position: relative;
+  inline-size: var(--button-height);
+  margin-block-start: var(--space-2);
+  margin-inline: var(--space-1) var(--space-2);
+  padding: 0;
+  border-radius: var(--radius-full);
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--color-text-secondary);
+}
+
+.swipe-list-more > svg {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+}
+
+@media (hover: hover) {
+  .swipe-list-more:hover {
+    background-color: var(--color-bg-hover);
+    box-shadow: none;
+    color: var(--color-text-primary);
+  }
+}
+
+/* A 44px target on touch screens, without moving anything. */
+.swipe-list-more::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  inline-size: max(100%, var(--target-min));
+  block-size: max(100%, var(--target-min));
+  translate: -50% -50%;
+}
+
+@media (pointer: coarse) {
+  .swipe-list-more::after {
+    inline-size: var(--target-touch);
+    block-size: var(--target-touch);
+  }
+}
+
+/* The menu's destructive item reads as one. */
+.swipe-list dropdown-menu > [value="delete"] {
+  color: var(--color-danger-text);
+}
+
+.swipe-list-empty {
+  display: none;
+  margin: 0;
+  padding: var(--space-7) var(--swipe-list-inset);
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+.swipe-list-items:not(:has(> li)) {
+  display: none;
+}
+
+.swipe-list-items:not(:has(> li)) + .swipe-list-empty {
+  display: block;
+}

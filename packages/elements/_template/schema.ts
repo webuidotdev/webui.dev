@@ -27,10 +27,12 @@ export const ExampleElement = defineElement({
     beforetoggle: { cancelable: true },
     toggle: { cancelable: false },
   },
-  // Custom verbs start with `--`; arguments come from `data-*` on `event.source`.
-  commands: ['--toggle'],
+  // Custom verbs start with `--`; arguments come from `data-*` on `event.source`. Commands, states
+  // and timelines take plain names (`['--toggle']`) or `{ name: description }` records; the
+  // descriptions reach the manifest and the docs API tables.
+  commands: { '--toggle': 'Shows the panel, or hides it when it is showing.' },
   // Host states, styled with `example-element:state(open)`. No attribute mirroring.
-  states: ['open'],
+  states: { open: 'The panel is showing.' },
   // `part` names exist only on shadow mechanics nodes created by `template`.
   parts: [],
   // Named slots besides the default slot.
@@ -40,9 +42,11 @@ export const ExampleElement = defineElement({
   cssVars: [],
   mechanics,
   // Static shadow template: DOM APIs only. Add mechanics nodes with
-  // `el('div', { part: 'track' })`; the default slot keeps author content in light DOM.
+  // `el('div', { part: 'track' })`; the default slot keeps author content in light DOM. No return
+  // type annotation is needed: `el()` returns a plain HTMLElement.
   template: ({ slot }) => [slot()],
-  // When Vue mounts: 'connect' | 'idle' | 'visible' | 'interest' | 'open'.
+  // When Vue mounts: 'connect' | 'idle' | 'visible' | 'interest' | 'open'. A lazy element can
+  // warm its chunk from its class with `ExampleElement.preload({ idle: true })`.
   activate: 'connect',
   component: () => import('./ExampleElement.ce.vue'),
   // web-features ids, rendered as tier badges on the docs page.

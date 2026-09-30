@@ -68,7 +68,7 @@ For a production head (icons, a color scheme that remembers the visitor's choice
 
 ## Where it's going
 
-webui.dev is in preview, and APIs may change until 1.0.
+webui.dev is in preview, and APIs may change until 1.0. Every element is here to try, and marked experimental until its release is out:
 
 - **0.1** ships the design system, the boilerplate and the starters.
 - **0.2** adds the first seven elements: sheet, popover, tooltip, select, form field, carousel and scroll area.

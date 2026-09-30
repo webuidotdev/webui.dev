@@ -1,0 +1,78 @@
+<form class="rich-select">
+  <div class="field">
+    <label id="phone-label" for="phone">Phone number</label>
+    <div class="rich-select-phone" role="group" aria-labelledby="phone-label">
+      <select-picker class="rich-select-country">
+        <select id="phone-country" name="phone-country" aria-label="Country calling code" autocomplete="country">
+          <button><selectedcontent></selectedcontent></button>
+          <optgroup label="Suggested">
+            <legend>Suggested</legend>
+            <option value="UA" selected>
+              <svg data-part="flag" viewBox="0 0 3 2" aria-hidden="true"><rect width="3" height="1" fill="#0057b7"/><rect y="1" width="3" height="1" fill="#ffd700"/></svg>
+              <span data-part="name">Ukraine</span>
+              <span data-part="code">+380</span>
+            </option>
+            <option value="PL">
+              <svg data-part="flag" viewBox="0 0 3 2" aria-hidden="true"><rect width="3" height="1" fill="#fff"/><rect y="1" width="3" height="1" fill="#dc143c"/></svg>
+              <span data-part="name">Poland</span>
+              <span data-part="code">+48</span>
+            </option>
+          </optgroup>
+          <hr>
+          <optgroup label="All countries">
+            <legend>All countries</legend>
+            <option value="EE">
+              <svg data-part="flag" viewBox="0 0 3 2" aria-hidden="true"><rect width="3" height=".67" fill="#0072ce"/><rect y=".67" width="3" height=".67" fill="#000"/><rect y="1.33" width="3" height=".67" fill="#fff"/></svg>
+              <span data-part="name">Estonia</span>
+              <span data-part="code">+372</span>
+            </option>
+            <option value="FR">
+              <svg data-part="flag" viewBox="0 0 3 2" aria-hidden="true"><rect width="1" height="2" fill="#002395"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ed2939"/></svg>
+              <span data-part="name">France</span>
+              <span data-part="code">+33</span>
+            </option>
+            <option value="DE">
+              <svg data-part="flag" viewBox="0 0 3 2" aria-hidden="true"><rect width="3" height=".67" fill="#000"/><rect y=".67" width="3" height=".67" fill="#dd0000"/><rect y="1.33" width="3" height=".67" fill="#ffce00"/></svg>
+              <span data-part="name">Germany</span>
+              <span data-part="code">+49</span>
+            </option>
+            <option value="IT">
+              <svg data-part="flag" viewBox="0 0 3 2" aria-hidden="true"><rect width="1" height="2" fill="#009246"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ce2b37"/></svg>
+              <span data-part="name">Italy</span>
+              <span data-part="code">+39</span>
+            </option>
+            <option value="JP">
+              <svg data-part="flag" viewBox="0 0 3 2" aria-hidden="true"><rect width="3" height="2" fill="#fff"/><circle cx="1.5" cy="1" r=".6" fill="#bc002d"/></svg>
+              <span data-part="name">Japan</span>
+              <span data-part="code">+81</span>
+            </option>
+            <option value="LT">
+              <svg data-part="flag" viewBox="0 0 3 2" aria-hidden="true"><rect width="3" height=".67" fill="#fdb913"/><rect y=".67" width="3" height=".67" fill="#006a44"/><rect y="1.33" width="3" height=".67" fill="#c1272d"/></svg>
+              <span data-part="name">Lithuania</span>
+              <span data-part="code">+370</span>
+            </option>
+            <option value="NL">
+              <svg data-part="flag" viewBox="0 0 3 2" aria-hidden="true"><rect width="3" height=".67" fill="#ae1c28"/><rect y=".67" width="3" height=".67" fill="#fff"/><rect y="1.33" width="3" height=".67" fill="#21468b"/></svg>
+              <span data-part="name">Netherlands</span>
+              <span data-part="code">+31</span>
+            </option>
+            <option value="ES">
+              <svg data-part="flag" viewBox="0 0 3 2" aria-hidden="true"><rect width="3" height="2" fill="#aa151b"/><rect y=".5" width="3" height="1" fill="#f1bf00"/></svg>
+              <span data-part="name">Spain</span>
+              <span data-part="code">+34</span>
+            </option>
+            <option value="SE">
+              <svg data-part="flag" viewBox="0 0 3 2" aria-hidden="true"><rect width="3" height="2" fill="#006aa7"/><rect x=".94" width=".375" height="2" fill="#fecc00"/><rect y=".81" width="3" height=".375" fill="#fecc00"/></svg>
+              <span data-part="name">Sweden</span>
+              <span data-part="code">+46</span>
+            </option>
+          </optgroup>
+        </select>
+      </select-picker>
+      <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="67 123 4567" required aria-describedby="phone-hint">
+    </div>
+    <small data-part="hint" id="phone-hint">We text a code to this number when you sign in.</small>
+    <small data-part="error">Enter a phone number, like 67 123 4567.</small>
+  </div>
+  <button type="submit" data-variant="solid">Send code</button>
+</form>

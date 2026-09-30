@@ -1,0 +1,52 @@
+<article class="mini-player-page" aria-labelledby="mini-player-title">
+  <div class="mini-player-frame">
+    <p class="mini-player-away">Playing in the mini player</p>
+    <mini-player id="mini-player" aria-label="Harbor at dawn">
+      <div class="mini-player-screen" data-playing>
+        <div class="mini-player-art" aria-hidden="true"></div>
+        <span class="mini-player-live">Live</span>
+        <div class="mini-player-bar">
+          <button type="button" class="mini-player-button" data-mini-player-play aria-label="Pause">
+            <svg class="mini-player-pause" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg>
+            <svg class="mini-player-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L18.6 12z" fill="currentColor"/></svg>
+          </button>
+          <span class="mini-player-name">Harbor at dawn</span>
+          <button type="button" class="mini-player-button mini-player-in-page" commandfor="mini-player" command="--pop-out" aria-label="Pop out the video">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><rect x="12" y="11.5" width="7" height="5" rx="1" fill="currentColor" stroke="none"/></svg>
+          </button>
+          <button type="button" class="mini-player-button mini-player-out" commandfor="mini-player" command="--pop-in" aria-label="Back to the page">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m15.5 8.5-5 5M10.5 9.5v4h4"/></svg>
+          </button>
+          <button type="button" class="mini-player-button mini-player-out" data-mini-player-close aria-label="Close the player">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg>
+          </button>
+        </div>
+      </div>
+      <div slot="placeholder">
+        <p>Playing in a picture-in-picture window.</p>
+        <button type="button" commandfor="mini-player" command="--pop-in">Bring it back</button>
+      </div>
+    </mini-player>
+  </div>
+
+  <header class="mini-player-head">
+    <h2 id="mini-player-title">Harbor at dawn</h2>
+    <p>Live from the north pier · 1,284 watching</p>
+  </header>
+
+  <div class="mini-player-story">
+    <p>The fishing boats leave around five, when the light over the breakwater turns from blue to amber. Scroll on: the stream follows you into the corner, and comes back when you return.</p>
+    <p>Most of the fleet is small: open boats with one outboard, crewed by two people who have worked the same stretch of water for decades. They set lines before sunrise and are back before the market hall opens.</p>
+    <p>By seven the market hall is open and the first crates are on the ice: mackerel in spring, herring in autumn, crab whenever the pots come up full. Restaurants send someone at six to get the pick of it.</p>
+    <p>The larger trawlers leave from the east basin. You can hear them before you see them; the harbor master’s radio picks up their calls as they clear the lighthouse.</p>
+    <h3>Up next</h3>
+    <ol class="mini-player-next">
+      <li><strong>Market hall opens</strong><span>6:30</span></li>
+      <li><strong>Ferry to the islands</strong><span>7:15</span></li>
+      <li><strong>Lighthouse at low tide</strong><span>8:00</span></li>
+      <li><strong>Net menders</strong><span>9:10</span></li>
+      <li><strong>Boatyard in winter</strong><span>12:00</span></li>
+      <li><strong>Evening catch</strong><span>18:40</span></li>
+    </ol>
+  </div>
+</article>

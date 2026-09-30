@@ -205,4 +205,22 @@ describe('useListbox', () => {
     expect(input.hasAttribute('aria-activedescendant')).toBe(false)
     expect(options.some((option) => option.hasAttribute('data-highlighted'))).toBe(false)
   })
+
+  it('clears aria-activedescendant on the old target when the target goes away', async () => {
+    const options = ['A', 'B'].map((label) => h('div', { role: 'option' }, label))
+    const input = h('input')
+    document.body.append(input, h('div', { role: 'listbox' }, ...options))
+    const target = ref<HTMLElement | null>(input)
+    const { result: listbox } = inApp(() => {
+      const state = useListbox({ items: options })
+      state.bindActiveDescendant(target)
+      return state
+    })
+    listbox.move(1)
+    await nextTick()
+    expect(input.hasAttribute('aria-activedescendant')).toBe(true)
+    target.value = null
+    await nextTick()
+    expect(input.hasAttribute('aria-activedescendant')).toBe(false)
+  })
 })

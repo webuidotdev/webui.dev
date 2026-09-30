@@ -1,0 +1,204 @@
+<!--
+  Playground page for <combo-box>: an HTML fragment, not a full document.
+  apps/playground wraps it in a page shell that loads the CSS and this folder's define.ts
+  from source, and adds toolbar toggles (theme, direction, no CSS, polyfills).
+  Playwright e2e tests open this page at /elements/combo-box/.
+-->
+<style>
+  .pg-grid { display: grid; gap: var(--space-7, 2.5rem); padding: var(--space-5, 1.5rem); max-inline-size: 64rem; }
+  .pg-grid section { display: grid; gap: var(--space-3, 0.75rem); justify-items: start; }
+  .pg-grid h2 { margin: 0; font-size: var(--text-heading, 1.125rem); }
+  .pg-grid p { margin: 0; max-inline-size: 60ch; color: var(--color-text-secondary, GrayText); }
+  .pg-field { display: grid; gap: var(--space-2, 0.5rem); inline-size: min(100%, 22rem); }
+  .pg-log { margin: 0; padding-inline-start: 1.25rem; font: var(--text-caption, 0.8125rem) / 1.4 var(--font-mono, monospace); }
+  .pg-actions { display: flex; flex-wrap: wrap; gap: var(--space-2, 0.5rem); }
+  .pg-palette { inline-size: min(40rem, 100% - 2rem); padding: 0; }
+  .pg-palette > combo-box > input { min-block-size: 3rem; border: 0; border-block-end: 1px solid var(--color-border-separator, GrayText); border-radius: 0; background: none; font-size: var(--text-heading, 1.125rem); }
+</style>
+
+<div class="pg-grid">
+  <section aria-labelledby="basic-heading">
+    <h2 id="basic-heading">Autocomplete</h2>
+    <p>Typing filters and highlights the best match; ↓ opens, Enter chooses, Escape closes and then clears. Keywords: “lemberg” finds Lviv.</p>
+    <form class="pg-field" id="pg-form">
+      <label for="pg-city">City</label>
+      <combo-box id="pg-city-box" name="city">
+        <input id="pg-city" placeholder="Start typing" autocomplete="off">
+        <div data-part="listbox">
+          <div role="option" data-value="kyiv">Kyiv</div>
+          <div role="option" data-value="lviv" data-keywords="lemberg lwow">Lviv</div>
+          <div role="option" data-value="kharkiv">Kharkiv</div>
+          <div role="option" data-value="odesa" aria-disabled="true">Odesa</div>
+          <div data-part="separator" role="none"></div>
+          <div role="group" aria-labelledby="pg-abroad">
+            <div data-part="group-label" id="pg-abroad">Abroad</div>
+            <div role="option" data-value="warsaw">Warsaw</div>
+            <div role="option" data-value="vilnius">Vilnius</div>
+          </div>
+        </div>
+        <p data-part="empty" hidden>No cities found</p>
+      </combo-box>
+      <div class="pg-actions">
+        <button type="submit">Submit</button>
+        <button type="reset">Reset</button>
+        <button type="button" commandfor="pg-city-box" command="--open">Open</button>
+        <button type="button" commandfor="pg-city-box" command="--clear">Clear</button>
+      </div>
+    </form>
+    <ol class="pg-log" data-log aria-live="polite"></ol>
+  </section>
+
+  <section aria-labelledby="rich-heading">
+    <h2 id="rich-heading">Field with icons, rich rows, popup with a message</h2>
+    <div class="pg-field">
+      <label for="pg-airport">Flying from</label>
+      <combo-box id="pg-airport-box" name="from">
+        <div data-part="field">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3 3"/></svg>
+          <input id="pg-airport" placeholder="City or airport" autocomplete="off">
+          <button type="button" data-part="clear" commandfor="pg-airport-box" command="--clear" aria-label="Clear"></button>
+          <button type="button" data-part="trigger" aria-label="Show airports"></button>
+        </div>
+        <div data-part="popup">
+          <div data-part="listbox">
+            <div role="option" data-value="KBP" data-label="Kyiv (KBP)" data-keywords="kiev boryspil"><span data-part="text"><span data-part="label">Kyiv Boryspil</span><span data-part="description">Kyiv, Ukraine</span></span><span data-part="meta">KBP</span></div>
+            <div role="option" data-value="WAW" data-label="Warsaw (WAW)" data-keywords="warszawa chopin"><span data-part="text"><span data-part="label">Warsaw Chopin</span><span data-part="description">Warsaw, Poland</span></span><span data-part="meta">WAW</span></div>
+            <div role="option" data-value="VNO" data-label="Vilnius (VNO)"><span data-part="text"><span data-part="label">Vilnius International</span><span data-part="description">Vilnius, Lithuania</span></span><span data-part="meta">VNO</span></div>
+            <div role="option" data-value="LIS" data-label="Lisbon (LIS)" data-keywords="lisboa"><span data-part="text"><span data-part="label">Lisbon Humberto Delgado</span><span data-part="description">Lisbon, Portugal</span></span><span data-part="meta">LIS</span></div>
+          </div>
+          <p data-part="empty" hidden>No airports match.</p>
+        </div>
+      </combo-box>
+    </div>
+  </section>
+
+  <section aria-labelledby="async-heading">
+    <h2 id="async-heading">Async search (fake API, 400 ms)</h2>
+    <p>filter="none" free: the page answers the search event, sets loading and replaces the options.</p>
+    <div class="pg-field">
+      <label for="pg-people">Person</label>
+      <combo-box id="pg-people-box" filter="none" free>
+        <input id="pg-people" type="search" placeholder="Search people" autocomplete="off">
+        <div data-part="popup">
+          <div data-part="listbox" aria-label="People"></div>
+          <p data-part="loading" hidden>Searching…</p>
+          <p data-part="empty" hidden>Nobody matches.</p>
+        </div>
+      </combo-box>
+    </div>
+  </section>
+
+  <section aria-labelledby="both-heading">
+    <h2 id="both-heading">Inline completion</h2>
+    <p>aria-autocomplete="both": the rest of the best match is typed for you and selected.</p>
+    <div class="pg-field">
+      <label for="pg-lang">Language</label>
+      <combo-box name="language" filter="startswith">
+        <input id="pg-lang" aria-autocomplete="both" autocomplete="off">
+        <div data-part="listbox">
+          <div role="option">English</div><div role="option">Estonian</div><div role="option">French</div>
+          <div role="option">German</div><div role="option">Polish</div><div role="option">Portuguese</div>
+          <div role="option">Spanish</div><div role="option">Ukrainian</div>
+        </div>
+      </combo-box>
+    </div>
+  </section>
+
+  <section aria-labelledby="datalist-heading">
+    <h2 id="datalist-heading">Datalist</h2>
+    <p>The browser draws the suggestions; the element adds the form value, commit events and search.</p>
+    <div class="pg-field">
+      <label for="pg-fruit">Fruit</label>
+      <combo-box name="fruit" free>
+        <input id="pg-fruit" list="pg-fruits">
+        <datalist id="pg-fruits"><option value="Apple"></option><option value="Banana"></option><option value="Cherry"></option><option value="Mango"></option></datalist>
+      </combo-box>
+    </div>
+  </section>
+
+  <section aria-labelledby="palette-heading" dir="auto">
+    <h2 id="palette-heading">Command palette (inline, in a dialog)</h2>
+    <p>⌘K or Ctrl+K opens it. No animation: it is opened from the keyboard many times a day.</p>
+    <button type="button" commandfor="pg-palette" command="show-modal" aria-keyshortcuts="Meta+K">Search commands</button>
+    <dialog id="pg-palette" class="pg-palette" closedby="any" aria-label="Command palette">
+      <combo-box inline>
+        <input aria-label="Search commands" placeholder="Type a command…" autocomplete="off" autofocus>
+        <div data-part="listbox">
+          <div role="group" aria-labelledby="pg-pages"><div data-part="group-label" id="pg-pages">Pages</div>
+            <div role="option" data-value="home">Home</div>
+            <div role="option" data-value="settings" data-keywords="preferences">Settings <kbd data-part="shortcut">G S</kbd></div>
+          </div>
+          <div role="group" aria-labelledby="pg-actions"><div data-part="group-label" id="pg-actions">Actions</div>
+            <div role="option" data-value="theme" data-keywords="dark light">Toggle theme</div>
+            <div role="option" data-value="reset">Reset password</div>
+          </div>
+        </div>
+        <p data-part="empty" hidden>No commands</p>
+      </combo-box>
+    </dialog>
+  </section>
+
+  <section aria-labelledby="rtl-heading" dir="rtl" lang="ar">
+    <h2 id="rtl-heading">من اليمين إلى اليسار</h2>
+    <div class="pg-field">
+      <label for="pg-rtl">المدينة</label>
+      <combo-box name="rtl-city">
+        <input id="pg-rtl" autocomplete="off">
+        <div data-part="listbox">
+          <div role="option">القاهرة</div><div role="option">دبي</div><div role="option">الرياض</div><div role="option">عمّان</div>
+        </div>
+      </combo-box>
+    </div>
+  </section>
+</div>
+
+<script type="module">
+  import { init } from '@ui/core/hotkeys'
+  init()
+
+  const log = document.querySelector('[data-log]')
+  const write = (text) => {
+    const item = document.createElement('li')
+    item.textContent = text
+    log.prepend(item)
+  }
+  const city = document.querySelector('#pg-city-box')
+  city.addEventListener('select', (event) => write(`select: ${event.detail.value}`))
+  city.addEventListener('change', () => write(`change: ${city.value}`))
+  city.addEventListener('search', (event) => write(`search: “${event.detail.query}”`))
+  document.querySelector('#pg-form').addEventListener('submit', (event) => {
+    event.preventDefault()
+    write(`submit: city=${new FormData(event.target).get('city')}`)
+  })
+
+  const people = ['Ada Lovelace', 'Alan Turing', 'Grace Hopper', 'Hedy Lamarr', 'Katherine Johnson', 'Margaret Hamilton', 'Radia Perlman']
+  const peopleBox = document.querySelector('#pg-people-box')
+  const list = peopleBox.querySelector('[data-part~="listbox"]')
+  peopleBox.addEventListener('search', async ({ detail: { query, signal } }) => {
+    if (!query.trim()) return list.replaceChildren()
+    peopleBox.loading = true
+    try {
+      await new Promise((resolve, reject) => {
+        const timer = setTimeout(resolve, 400)
+        signal.addEventListener('abort', () => (clearTimeout(timer), reject(signal.reason)))
+      })
+      const found = people.filter((name) => name.toLowerCase().includes(query.toLowerCase()))
+      list.replaceChildren(...found.map((name) => {
+        const option = document.createElement('div')
+        option.setAttribute('role', 'option')
+        option.textContent = name
+        return option
+      }))
+      peopleBox.loading = false
+    } catch {
+      // aborted: the next search owns the loading state
+    }
+  })
+
+  const palette = document.querySelector('#pg-palette')
+  palette.querySelector('combo-box').addEventListener('select', (event) => {
+    event.preventDefault()
+    write(`palette: ${event.detail.value}`)
+    palette.close()
+  })
+</script>

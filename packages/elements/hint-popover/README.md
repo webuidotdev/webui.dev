@@ -1,0 +1,53 @@
+# hint-popover
+
+An accessible, customizable tooltip. The host is the bubble: triggers point at it with `interestfor`, and it opens on hover (after a delay), keyboard focus (at once) and touch long-press. User docs live in `apps/website/content/elements/hint-popover.md`; the behavior spec is `docs/specs/hint-popover.md`.
+
+- **APG pattern:** [Tooltip](https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/), and WCAG 1.4.13 (content on hover or focus)
+- **Headless pattern:** A, the host is the popover (docs/plan.md §3.2)
+- **Status:** experimental
+
+## Anatomy
+
+```html
+<button interestfor="save-hint" aria-keyshortcuts="Meta+S">Save</button>
+<hint-popover id="save-hint">          <!-- popover="hint" is added when missing -->
+  Save changes                          <!-- text only: no links, buttons or fields -->
+  <span data-part="arrow"></span>       <!-- optional -->
+  <span data-part="shortcut" aria-hidden="true"> <kbd dir="ltr">⌘S</kbd></span>   <!-- added by the element from aria-keyshortcuts; keys read left to right -->
+</hint-popover>
+```
+
+The shadow template is a bare default slot. The element adds one node, `[data-part=shortcut]`; one the author wrote is left alone.
+
+## Files
+
+| File | What |
+|---|---|
+| `schema.ts` | The schema, and the `HintPopover` class: it adds `popover="hint"`, applies `open` before the behavior loads, wires descriptions at idle (and for triggers added later), and records the last pointer and scroll |
+| `HintPopover.ce.vue` | Behavior: delays, the delay group, the hoverable bridge, dismissal, anchoring, shortcut and descriptions. One set of delegated document listeners serves every mounted hint |
+| `shortcut.ts` | The shortcut part (`formatShortcut` and its key label tables). A lazy chunk, loaded with the first trigger that has `aria-keyshortcuts` |
+| `anchor-fallback.ts` | Placement without CSS anchor positioning. A lazy chunk, loaded only in engines that lack it (not counted in the size budgets, `tooling/scripts/size.mjs`) |
+| `mechanics.css` | The UA popover chrome reset, `overflow: visible` for the arrow, and the default placement a hint uses before the behavior mounts |
+
+## Decisions
+
+- **`popover="hint"`** where supported (Chrome 151, Firefox 153, Safari Technology Preview and the WebKit build Playwright 1.63 tests), otherwise the value falls back to `manual` and the element closes sibling hints itself. An author's own `popover` value is kept.
+- **The element owns the timing.** Native interest invokers, and the interestfor polyfill, each have their own delays and dismissal. The element tracks hover, keyboard focus and presses on triggers in every engine, and cancels an `interest` event that arrives before its own timer. `interest-delay` on the triggers mirrors `delay` and `close-delay`. For the polyfill, `--interest-delay-*` is set out of reach (`3600s`), because its events can't be canceled. What's left for the platform is long-press, plus the tooltip semantics where the engine has them.
+- **The delay group** is module-level: while a hint opened by hover or focus is open, or within 300 ms of one closing, the next one opens at once with `:state(instant)`. Hints opened by script, `open`, a command or a long-press don't start it, so an onboarding hint left open doesn't make the first hover instant. A scroll close ends the group. Keyboard focus is always instant. Closes are instant except when the pointer wanders off (the only close with motion).
+- **WCAG 1.4.13.** Hoverable: the gap between the trigger and the hint is a bridge, measured from both boxes, so the pointer can cross it however slowly it moves. The hint closes `close-delay` after the pointer leaves the trigger, the bridge and the hint. Dismissible: Escape closes the hint only. The keydown is consumed through `useDismiss`, so a modal under it stays open. Persistent: nothing closes it on a timer.
+- **Pressing a trigger** hides its hint until the pointer leaves or focus moves on, so a menu or dialog the button opens isn't covered. Escape does the same.
+- **Scrolling** the trigger's scroller or the page closes pointer hints. A hint opened by keyboard focus stays, because focus may have scrolled the trigger into view. Engines send pointerover when content scrolls under a still pointer; within 300 ms of a scroll that isn't hover, so the trigger waits for a pointermove at a new position (native interest for it is canceled meanwhile). This also covers a dormant hint woken by such a pointerover.
+- **A tap never shows a hint.** Touch pointerover/out are ignored, and a short press cancels the platform's interest. A tap leaves `:hover` behind in Chromium, so the class records the last pointer type (passive document listeners), and a hint that wakes after a tap doesn't read that `:hover` as hover. A long-press hint stays after the finger lifts (Chromium's `loseinterest` on the touch's pointerleave is canceled) and closes on the next tap, as with the polyfill.
+- **Descriptions** are always explicit: `ariaDescribedByElements` on every trigger, after any description the author gave it, set at idle before anyone interacts. Chromium's interest invokers describe a trigger only while their own interest lasts, and not at all for a target with a role, so relying on them would leave keyboard focus undescribed. When the hint's words only repeat the trigger's accessible name (icon buttons: `aria-label="Bold"` and a "Bold" hint), the hint is left out rather than read twice. The author's own list is read again on every wiring: a list that differs from what the element last wrote is the author's change and is kept (the interestfor polyfill's one-time overwrite with the hint's id is the exception). One MutationObserver per tree that holds hints watches `interestfor` and `aria-describedby`: triggers added or re-pointed later are wired at idle, and a trigger pointed elsewhere gets its old list back. While mounted, a hint watches its own content: a framework replacing its text gets the shortcut back and the name check runs again. The shortcut node is `aria-hidden`, because the trigger's `aria-keyshortcuts` announces it and glyphs such as ⌘ read badly; it starts with a space so a hidden hint's text never runs into it. The role is `tooltip` through ElementInternals.
+- **Disabled triggers** (`:disabled`) get no hint, as in the platform. `aria-disabled` triggers keep theirs; the docs recommend them for unavailable actions that need an explanation.
+- **Anchoring** is `useAnchor` with the trigger as the implicit anchor (`showPopover({ source })`). Named anchors, needed where implicit anchoring is missing, go into a rule in the hint's own tree keyed by its `id` (element-api §3.10). Every opening re-measures (`update()`): a close and a reopening in the same task merge into one open-to-open `toggle`, and the box never changes size in between. Without CSS anchor positioning the hint is placed once per opening above or below its trigger, clamped to the viewport. A single-side placement (for example `block-start`) keeps an 8px gutter from the viewport edge through insets on the cross axis (`inset-inline` or `inset-block`), which shrink the position area instead of moving the box. Firefox keeps the old implicit anchor when a popover is hidden and shown again with another `source` in the same task (a switch between triggers, or a focusout and focusin pair), so an opening from a new trigger toggles `position-anchor` once to make it resolve. The anchor watch (a trigger removed while its hint shows closes it) follows every opening, including switches.
+- **Before the behavior mounts** (or if its chunk fails to load), a hint the platform opens through `interestfor` would sit unanchored at the viewport's corner. The mechanics anchor it to the implicit anchor with the default placement and offset (`position-area: block-start`, `margin-block-end: 6px`), as `pop-over` does. The component zeroes that margin on mount, and turns every margin `useAnchor` removes into `0px`, so the mechanics' offset never shows through after a placement change. Placement and offset changes re-measure, because a new `position-area` moves the box without resizing it.
+- **Lazy parts.** The shortcut and the placement without anchor positioning are separate chunks, so a page whose triggers have no `aria-keyshortcuts`, on an engine with anchor positioning, never downloads them. Hover and focus on a trigger with `aria-keyshortcuts` fetch the shortcut chunk while the delay runs; a hint opened before it arrives shows the shortcut a moment later, and anchoring follows the new size. Long-press stays in the component: it is a few hundred bytes, and its tap and press bookkeeping must be in place for the first touch's pointerdown and pointerup, before any chunk could arrive.
+- **`--arrow-offset`** is the length part of `--transform-origin`: where the trigger's center meets the edge that faces it. The skin clamps it clear of the rounded corners.
+- **Activation:** `interest`. Dormant hints cost one `popover` attribute and one idle task that wires descriptions. The component picks up the interest that woke it (`:focus-visible` or `:hover` on a trigger), because that event has finished dispatching by the time the lazy chunk mounts.
+- **Moving the element** closes its popover without events; the class tells the component on reconnect, so `open` and `:state(open)` follow.
+- **Writes on author nodes:** `ariaDescribedByElements` on triggers, the `popover` attribute on the host, the shortcut node inside the host. The inline `anchor-name` goes on a trigger only where implicit anchors are missing. Never `class` or `style`.
+
+## Tests
+
+`hint-popover.test.ts` runs in both projects on all three engines. Regression tests cover the review findings: an author changing or removing `aria-describedby`, a trigger added later, the shortcut kept out of the description (CDP), a shared hint switching triggers and the old one removed, a framework replacing the text, content scrolling under a still pointer, an open-by-script hint not warming the group, the long-press hint staying after lift, and the viewport gutter. Hover uses real pointer input (`userEvent.hover`), because `:hover`, native interest and the polyfill all react to real moves; timings are read from event timestamps. Anchoring tests park the pointer in a corner before rendering: a pointer left over a new trigger opens that trigger's hint at once through the delay group. Real touch exists only in Chromium, so the long-press test skips elsewhere. The accessibility tree assertions use CDP, so they run in Chromium only; `ariaDescribedByElements` is checked everywhere. The perf test connects 1,000 dormant hints and expects a median under 50 ms.

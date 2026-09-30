@@ -1,0 +1,595 @@
+/*
+  The look of <combo-box>, from tokens: the input reads as the base's text field (or a
+  [data-part=field] box around it, with icons and buttons), and the list floats below it as the
+  base's popover material. Options share select-picker's vocabulary: data-part="icon | avatar |
+  label | description | meta | shortcut" inside each [role=option]. Groups take a
+  [data-part=group-label]; separators are [data-part=separator].
+*/
+@keyframes combo-box-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@layer ui.skins {
+  /* ------------------------------------------------------------ component tokens
+     The field reads the base's field hooks (--field-height-override…), so a combo box matches
+     the inputs around it. The list has its own. */
+  :where(combo-box) {
+    --combo-box-height: var(--field-height-override, var(--control-height-md));
+    --combo-box-padding: var(--field-padding-override, var(--space-3));
+    --combo-box-radius: var(--field-radius-override, var(--radius-lg));
+    --combo-box-list-radius: var(--combo-box-list-radius-override, var(--radius-xl));
+    --combo-box-list-padding: var(--combo-box-list-padding-override, var(--space-1));
+    --combo-box-offset: var(--combo-box-offset-override, var(--space-1));
+    --combo-box-max-height: var(--combo-box-max-height-override, 20rem);
+    --combo-box-icon-size: var(--combo-box-icon-size-override, 1.125rem);
+    --combo-box-avatar-size: var(--combo-box-avatar-size-override, 1.5rem);
+    --combo-box-option-height: var(--combo-box-option-height-override, var(--control-height-sm));
+    --combo-box-option-radius: calc(var(--combo-box-list-radius) - var(--combo-box-list-padding));
+    --combo-box-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.25 6.25 3.75 3.75 3.75-3.75'/%3E%3C/svg%3E");
+    --combo-box-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 8.5 3 3 6-6.75'/%3E%3C/svg%3E");
+    --combo-box-cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='m4.5 4.5 7 7m0-7-7 7'/%3E%3C/svg%3E");
+    display: block;
+    min-inline-size: 0;
+  }
+
+  /* ------------------------------------------------------------ before definition
+     The field renders as it will; a popup list and the messages wait for the behavior, so a
+     page never flashes the whole list. An inline list shows as it will. */
+  :where(combo-box:not(:defined)) {
+    display: block;
+  }
+
+  :where(combo-box:not(:defined):not([inline])) :where([data-part~="popup"], [data-part~="listbox"]),
+  :where(combo-box:not(:defined)) :where([data-part~="empty"], [data-part~="loading"]) {
+    display: none;
+  }
+
+  /* ------------------------------------------------------------ the field
+     A bare input fills the element. A [data-part=field] is the box instead: the input inside it
+     goes borderless, and icons, a clear button or a trigger sit on the same line. */
+  :where(combo-box) :where(input:not([type="hidden"])) {
+    inline-size: 100%;
+  }
+
+  :where(combo-box) :where([data-part~="field"]) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: var(--combo-box-height);
+    padding-inline: calc(var(--combo-box-padding) * var(--density)) calc(var(--space-1) * var(--density));
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--combo-box-radius);
+    background-color: var(--color-bg-surface);
+    color: var(--color-text-secondary);
+    cursor: text;
+    transition:
+      border-color var(--duration-hover) ease,
+      background-color var(--duration-hover) ease;
+  }
+
+  /* Without buttons at the end, the padding is even on both sides. */
+  :where(combo-box) :where([data-part~="field"]:not(:has(> button))) {
+    padding-inline-end: calc(var(--combo-box-padding) * var(--density));
+  }
+
+  :where(combo-box) :where([data-part~="field"]) > :where(input) {
+    flex: 1;
+    align-self: stretch;
+    min-inline-size: 0;
+    min-block-size: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--color-text-primary);
+    outline: none;
+  }
+
+  /* Icons in the field: outline, secondary, on the text's optical line. */
+  :where(combo-box) :where([data-part~="field"]) > :where(svg, [data-part~="icon"]) {
+    flex: none;
+    inline-size: var(--combo-box-icon-size);
+    block-size: var(--combo-box-icon-size);
+  }
+
+  /* Focus reads as the border thickening, like every field. */
+  :where(combo-box) :where([data-part~="field"]:has(> input:focus-visible)) {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(var(--focus-ring-width) / -2);
+    border-color: var(--focus-ring-color);
+  }
+
+  :where(combo-box) :where([data-part~="field"]:has(> input:is(:user-invalid, [aria-invalid="true"]))) {
+    border-color: var(--color-danger-solid);
+  }
+
+  :where(combo-box) :where([data-part~="field"]:has(> input:is(:user-invalid, [aria-invalid="true"])):has(> input:focus-visible)) {
+    outline-color: var(--color-danger-solid);
+  }
+
+  :where(combo-box) :where([data-part~="field"]:has(> input:disabled)) {
+    border-color: var(--color-border-default);
+    background-color: var(--color-bg-sunken);
+    color: var(--color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  :where(combo-box) :where([data-part~="field"]:has(> input:read-only:not(:disabled))) {
+    background-color: var(--color-bg-sunken);
+  }
+
+  /* <combo-box disabled>, or a disabled fieldset around it: the field reads as disabled too. */
+  :where(combo-box:disabled) :where([data-part~="field"]),
+  :where(combo-box:disabled) > :where(input:not([type="hidden"])) {
+    border-color: var(--color-border-default);
+    background-color: var(--color-bg-sunken);
+    color: var(--color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  :where(combo-box:disabled) :where([data-part~="field"]) > :where(input, button) {
+    color: inherit;
+    cursor: not-allowed;
+  }
+
+  /* The browser's own clear button in search inputs (Chromium, Safari): a [data-part=clear]
+     button with command="--clear" does it the same way in every browser. */
+  :where(combo-box) :where(input[type="search"])::-webkit-search-cancel-button {
+    display: none;
+    appearance: none;
+  }
+
+  /* Buttons in the field (the trigger, a clear button): quiet icon buttons, concentric with the
+     field, with a touch-sized hit area. */
+  :where(combo-box) :where([data-part~="field"]) > :where(button) {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    inline-size: calc(var(--combo-box-height) - 2px - 2 * var(--space-1));
+    block-size: calc(var(--combo-box-height) - 2px - 2 * var(--space-1));
+    min-inline-size: var(--target-min);
+    min-block-size: var(--target-min);
+    padding: 0;
+    border: 0;
+    border-radius: calc(var(--combo-box-radius) - var(--space-1));
+    background-color: transparent;
+    box-shadow: none;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :where(combo-box) :where([data-part~="field"]) > :where(button) > :where(svg) {
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+
+  @media (hover: hover) {
+    :where(combo-box) :where([data-part~="field"]) > :where(button:hover:not(:disabled)) {
+      background-color: var(--color-bg-hover);
+      color: var(--color-text-primary);
+    }
+  }
+
+  :where(combo-box) :where([data-part~="field"]) > :where(button:active:not(:disabled)) {
+    background-color: var(--color-bg-active);
+  }
+
+  /* An empty trigger draws a chevron; an empty [data-part=clear] draws a cross. */
+  :where(combo-box) :where([data-part~="trigger"]:empty)::before,
+  :where(combo-box) :where([data-part~="clear"]:empty)::before {
+    content: "";
+    inline-size: 1rem;
+    block-size: 1rem;
+    background-color: currentColor;
+    mask: var(--combo-box-chevron) center / contain no-repeat;
+  }
+
+  :where(combo-box) :where([data-part~="clear"]:empty)::before {
+    mask-image: var(--combo-box-cross);
+  }
+
+  /* Nothing to clear: the clear button steps aside (needs a placeholder on the input). */
+  :where(combo-box:has(input:placeholder-shown)) :where([data-part~="clear"]) {
+    display: none;
+  }
+
+  @media (pointer: coarse) {
+    :where(combo-box) :where([data-part~="field"]) > :where(button)::after {
+      content: "";
+      position: absolute;
+      inset: 50% auto auto 50%;
+      inline-size: var(--target-touch);
+      block-size: var(--target-touch);
+      translate: -50% -50%;
+    }
+  }
+
+  /* Loading: a spinner at the end of the field. It keeps turning under reduced motion (the
+     spinner token slows down instead): it reports status. */
+  :where(combo-box:state(loading)) :where([data-part~="field"])::after {
+    content: "";
+    flex: none;
+    order: 1;
+    inline-size: 1rem;
+    block-size: 1rem;
+    margin-inline: var(--space-1);
+    border-radius: var(--radius-full);
+    background: conic-gradient(from 0deg, transparent 10%, currentColor);
+    color: var(--color-text-secondary);
+    mask: radial-gradient(farthest-side, transparent calc(100% - 2px), currentColor calc(100% - 1.5px));
+    animation: combo-box-spin var(--duration-spinner) linear infinite;
+  }
+
+  :where(combo-box:state(loading)) {
+    cursor: progress;
+  }
+
+  /* One loading cue: a visible [data-part=loading] message replaces the field's spinner. */
+  :where(combo-box:state(loading):has([data-part~="loading"]:not([hidden], [hidden] *, [popover]:not(:popover-open) *))) :where([data-part~="field"])::after {
+    content: none;
+  }
+
+  /* ------------------------------------------------------------ the popup
+     The popup is the listbox, or a [data-part=popup] around it. It keeps the base's popover
+     material (surface, edge, shadow) and sits one step off the field, at least as wide. */
+  :where(combo-box) :where([data-part~="popup"], [data-part~="listbox"][popover]) {
+    box-sizing: border-box;
+    max-block-size: min(var(--combo-box-max-height), 60dvh);
+    margin-block: var(--combo-box-offset);
+    padding: var(--combo-box-list-padding);
+    border-radius: var(--combo-box-list-radius);
+    color: var(--color-text-primary);
+    font-size: var(--text-control);
+    line-height: var(--leading-snug);
+  }
+
+  /* A popup around the list stacks its header, list and footer; the list scrolls in between. */
+  :where(combo-box) :where([data-part~="popup"]:is(:popover-open, :not([popover]))) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  :where(combo-box) :where([data-part~="popup"]) :where([data-part~="listbox"]) {
+    flex: 0 1 auto;
+    min-block-size: 0;
+  }
+
+  /* No anchor positioning (:state(fallback)): the popup sits in flow, over what follows. */
+  :where(combo-box:state(fallback)) :where([data-part~="popup"], [data-part~="listbox"]:not([data-part~="popup"] *)) {
+    border: 1px solid transparent;
+    background-color: var(--material-overlay);
+    box-shadow: var(--material-edge), var(--shadow-3), var(--shadow-border);
+  }
+
+  /* ------------------------------------------------------------ the list
+     Its height follows its content at once as results come and go (typing never animates), and
+     it scrolls past the cap. */
+  :where(combo-box) :where([data-part~="listbox"]) {
+    box-sizing: border-box;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block: var(--combo-box-list-padding);
+    outline: none;
+  }
+
+  /* Inline (a command palette): the list is part of the page, under the field. */
+  :where(combo-box:state(inline)) :where([data-part~="listbox"]) {
+    max-block-size: var(--combo-box-max-height);
+    padding: var(--combo-box-list-padding);
+    font-size: var(--text-control);
+    line-height: var(--leading-snug);
+  }
+
+  /* Rows: media, text, meta; concentric with the list (radius − padding). */
+  :where(combo-box) :where([role="option"]) {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: var(--combo-box-option-height);
+    padding-block: calc(var(--space-2) * var(--density) - 0.125rem);
+    padding-inline: var(--space-2);
+    border-radius: var(--combo-box-option-radius);
+    color: var(--color-text-primary);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    scroll-margin-block: var(--combo-box-list-padding);
+  }
+
+  /* One highlight for the pointer and the keys: no transition, it follows them at once. */
+  :where(combo-box) :where([role="option"][data-highlighted]) {
+    background-color: var(--color-bg-active);
+  }
+
+  :where(combo-box) :where([role="option"][data-highlighted]:active) {
+    background-color: color-mix(in oklab, var(--color-bg-active), var(--color-text-primary) 6%);
+  }
+
+  /* More contrast: the highlight also gets an edge, so it never rests on a faint fill alone. */
+  @media (prefers-contrast: more) {
+    :where(combo-box) :where([role="option"][data-highlighted]) {
+      outline: 2px solid var(--color-border-strong);
+      outline-offset: -2px;
+    }
+  }
+
+  /* The committed option: a checkmark at the end and a heavier label. */
+  :where(combo-box) :where([role="option"][aria-selected="true"]) {
+    font-weight: var(--weight-medium);
+  }
+
+  :where(combo-box) :where([role="option"][aria-selected="true"])::after {
+    content: "";
+    flex: none;
+    order: 99;
+    inline-size: 1rem;
+    block-size: 1rem;
+    margin-inline-start: auto;
+    background-color: currentColor;
+    color: var(--color-accent-text);
+    mask: var(--combo-box-check) center / contain no-repeat;
+  }
+
+  :where(combo-box) :where([role="option"][aria-disabled="true"]) {
+    background-color: transparent;
+    color: var(--color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  /* Rich options: the same data-part names as select-picker. */
+  :where(combo-box) :where([role="option"]) :where([data-part~="icon"], [role="option"] > svg) {
+    flex: none;
+    inline-size: var(--combo-box-icon-size);
+    block-size: var(--combo-box-icon-size);
+    color: var(--color-text-secondary);
+  }
+
+  :where(combo-box) :where([role="option"][data-highlighted]) :where([data-part~="icon"], [role="option"] > svg) {
+    color: var(--color-text-primary);
+  }
+
+  :where(combo-box) :where([role="option"]) :where([data-part~="avatar"]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    inline-size: var(--combo-box-avatar-size);
+    block-size: var(--combo-box-avatar-size);
+    overflow: hidden;
+    border-radius: var(--radius-full);
+    background-color: var(--color-bg-active);
+    color: var(--color-text-secondary);
+    font-size: max(0.625rem, var(--combo-box-avatar-size) * 0.42);
+    font-weight: var(--weight-medium);
+    letter-spacing: 0;
+    text-transform: uppercase;
+    object-fit: cover;
+    outline: 1px solid var(--color-border-image);
+    outline-offset: -1px;
+  }
+
+  /* Initials from data-initials="AL", drawn rather than written, so they stay out of the label. */
+  :where(combo-box) :where([data-part~="avatar"][data-initials])::before {
+    content: attr(data-initials);
+  }
+
+  :where(combo-box) :where([role="option"]) :where([data-part~="text"]) {
+    display: grid;
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  :where(combo-box) :where([role="option"]) :where([data-part~="label"]) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  :where(combo-box) :where([role="option"]) :where([data-part~="description"]) {
+    overflow: hidden;
+    color: var(--combo-box-detail-color, var(--color-text-secondary));
+    font-size: var(--text-caption);
+    font-weight: var(--weight-regular);
+    line-height: var(--leading-caption);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  :where(combo-box) :where([role="option"]) :where([data-part~="meta"], [data-part~="shortcut"]) {
+    flex: none;
+    margin-inline-start: auto;
+    padding-inline-start: var(--space-3);
+    color: var(--combo-box-detail-color, var(--color-text-secondary));
+    font-size: var(--text-caption);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--weight-regular);
+  }
+
+  /* A checkmark follows the meta instead of pushing it. */
+  :where(combo-box) :where([role="option"][aria-selected="true"]:has([data-part~="meta"], [data-part~="shortcut"]))::after {
+    margin-inline-start: 0;
+  }
+
+  :where(combo-box) :where([role="option"][aria-disabled="true"]) {
+    --combo-box-detail-color: var(--color-text-disabled);
+  }
+
+  /* Groups: a quiet heading above their rows; the gap between groups is twice the one within. */
+  :where(combo-box) :where([data-part~="group-label"]) {
+    display: block;
+    padding-block: var(--space-2) var(--space-1);
+    padding-inline: var(--space-2);
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-caption);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  :where(combo-box) :where([role="group"] + [role="group"]) {
+    margin-block-start: var(--space-1);
+  }
+
+  :where(combo-box) :where([data-part~="separator"], [role="separator"]) {
+    block-size: 0;
+    margin-block: var(--space-1);
+    margin-inline: calc(-1 * var(--combo-box-list-padding));
+    border: 0;
+    border-block-start: 1px solid var(--color-border-separator);
+  }
+
+  /* ------------------------------------------------------------ messages
+     The empty and loading parts: calm, centered, in the list's rhythm. */
+  :where(combo-box) :where([data-part~="empty"], [data-part~="loading"]) {
+    margin: 0;
+    padding: var(--space-4) var(--space-3);
+    color: var(--color-text-secondary);
+    font-size: var(--text-control);
+    line-height: var(--leading-snug);
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  :where(combo-box) :where([data-part~="loading"]) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+  }
+
+  :where(combo-box) :where([data-part~="loading"])::before {
+    content: "";
+    flex: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+    border-radius: var(--radius-full);
+    background: conic-gradient(from 0deg, transparent 10%, currentColor);
+    mask: radial-gradient(farthest-side, transparent calc(100% - 2px), currentColor calc(100% - 1.5px));
+    animation: combo-box-spin var(--duration-spinner) linear infinite;
+  }
+
+  /* Messages outside a popup sit under the field, like a hint. */
+  :where(combo-box:not(:state(inline))) > :where([data-part~="empty"], [data-part~="loading"]) {
+    padding: var(--space-2) 0 0;
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+    text-align: start;
+  }
+
+  /* ------------------------------------------------------------ motion
+     The popup keeps the base popover's recipe: it grows out of the field (--enter-scale from
+     --transform-origin, --duration-menu, --ease-out) and leaves faster. Opening from the keys,
+     typing, and closing on a choice are instant (:state(instant)). The list's height never
+     animates: it changes with every keystroke. Under reduced motion the popup only fades. */
+  @media (prefers-reduced-motion: no-preference) {
+    /* The trigger's chevron turns while the popup is open. */
+    :where(combo-box) :where([data-part~="trigger"]:empty)::before {
+      transition: rotate var(--duration-menu) var(--ease-out);
+    }
+  }
+
+  :where(combo-box:state(open)) :where([data-part~="trigger"]:empty)::before {
+    rotate: 180deg;
+  }
+
+  /* Instant: no entrance, no exit. */
+  :where(combo-box:state(instant)) :where([data-part~="popup"], [data-part~="listbox"][popover]) {
+    transition-duration: 0ms;
+  }
+
+  :where(combo-box:state(instant)) :where([data-part~="trigger"]:empty)::before {
+    transition-duration: 0ms;
+  }
+
+  /* ------------------------------------------------------------ right-to-left
+     Logical properties cover the layout. The chevron, the checkmark and the cross are
+     symmetrical or read the same both ways, so nothing flips. */
+
+  /* ------------------------------------------------------------ forced colors
+     Every state gets a system color cue: the popup and the field keep a real border, the
+     highlight is Highlight, the checkmark and the icons paint in CanvasText. */
+  @media (forced-colors: active) {
+    :where(combo-box) :where([data-part~="field"]) {
+      border-color: CanvasText;
+    }
+
+    :where(combo-box) :where([data-part~="field"]:has(> input:focus-visible)) {
+      outline-color: Highlight;
+      border-color: Highlight;
+    }
+
+    :where(combo-box) :where([data-part~="field"]:has(> input:is(:user-invalid, [aria-invalid="true"]))) {
+      border-width: 2px;
+      border-color: CanvasText;
+    }
+
+    :where(combo-box) :where([data-part~="field"]:has(> input:disabled)) {
+      border-color: GrayText;
+      color: GrayText;
+    }
+
+    :where(combo-box) :where([data-part~="popup"], [data-part~="listbox"][popover]) {
+      border-color: CanvasText;
+    }
+
+    :where(combo-box:state(inline)) :where([data-part~="listbox"]) {
+      border: 1px solid CanvasText;
+    }
+
+    :where(combo-box) :where([role="option"][data-highlighted]) {
+      background-color: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+
+    :where(combo-box) :where([role="option"][data-highlighted]) :where([data-part~="description"], [data-part~="meta"], [data-part~="shortcut"], [data-part~="icon"], [data-part~="avatar"]) {
+      color: HighlightText;
+    }
+
+    /* The highlighted row opts out of forced colors: its avatar keeps no token color there. */
+    :where(combo-box) :where([role="option"][data-highlighted]) :where([data-part~="avatar"]) {
+      background-color: transparent;
+      outline-color: currentColor;
+    }
+
+    :where(combo-box:disabled) :where([data-part~="field"]) {
+      border-color: GrayText;
+      color: GrayText;
+    }
+
+    :where(combo-box) :where([role="option"][aria-selected="true"])::after,
+    :where(combo-box) :where([data-part~="trigger"]:empty, [data-part~="clear"]:empty)::before {
+      background-color: CanvasText;
+    }
+
+    :where(combo-box) :where([role="option"][data-highlighted][aria-selected="true"])::after {
+      background-color: HighlightText;
+    }
+
+    :where(combo-box) :where([role="option"][aria-disabled="true"]) {
+      color: GrayText;
+    }
+
+    :where(combo-box) :where([data-part~="separator"], [role="separator"]) {
+      border-color: CanvasText;
+    }
+
+    :where(combo-box:state(loading)) :where([data-part~="field"])::after,
+    :where(combo-box) :where([data-part~="loading"])::before {
+      color: CanvasText;
+      forced-color-adjust: none;
+    }
+  }
+}

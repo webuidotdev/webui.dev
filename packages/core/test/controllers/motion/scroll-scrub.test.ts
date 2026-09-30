@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { claimScrub, releaseScrub, scrubOwner } from '../../../src/controllers/scroll-claims'
 import { supportsScrollTimelines, useScrollScrub } from '../../../src/controllers/scroll-scrub'
+import { supportsScrollTimelines as supportCheck } from '../../../src/controllers/scroll-support'
 import { cleanup, css, frame, h, inScope } from './harness'
 
 afterEach(() => {
@@ -100,5 +102,87 @@ describe('useScrollScrub', () => {
     const byName = (name: string) => item.getAnimations().find((animation) => (animation as CSSAnimation).animationName === name)
     expect(byName('fade')?.playState).toBe('paused')
     expect(byName('spin')?.playState).toBe('running')
+  })
+})
+
+describe('useScrollScrub with a range', () => {
+  it('scrubs over the range from layout, as animation-range would', async () => {
+    withoutScrollTimelines()
+    const { scroller, item } = scene()
+    inScope(() => useScrollScrub(item, { source: scroller, range: 'entry' }))
+    // entry: from scrollTop 200 (the item starts to enter) to 300 (fully in).
+    await expect.poll(() => opacity(item)).toBe(0)
+    scroller.scrollTop = 250
+    await expect.poll(() => opacity(item)).toBeCloseTo(0.5, 1)
+    scroller.scrollTop = 300
+    await expect.poll(() => opacity(item)).toBe(1)
+    scroller.scrollTop = 450
+    await expect.poll(() => opacity(item)).toBe(1)
+  })
+
+  it('reads a parsed range and follows a range that changes', async () => {
+    withoutScrollTimelines()
+    const { scroller, item } = scene()
+    const { ref } = await import('vue')
+    const range = ref<string>('contain')
+    inScope(() => useScrollScrub(item, { source: scroller, range }))
+    // contain: from 300 (fully in) to 400 (starts to leave).
+    scroller.scrollTop = 350
+    await expect.poll(() => opacity(item)).toBeCloseTo(0.5, 1)
+    range.value = 'exit'
+    // exit: from 400 to 500.
+    await expect.poll(() => opacity(item)).toBe(0)
+  })
+})
+
+describe('claimScrub', () => {
+  it('lets the first owner scrub an animation, until it releases it', () => {
+    const el = h('div', {}, 'Box')
+    document.body.append(el)
+    const animation = el.animate({ opacity: [0, 1] }, 1000)
+    const first = {}
+    const second = {}
+    const released = vi.fn()
+    expect(claimScrub(animation, first, released)).toBe(true)
+    expect(claimScrub(animation, first)).toBe(true)
+    expect(claimScrub(animation, second)).toBe(false)
+    expect(scrubOwner(animation)).toBe(first)
+    releaseScrub(animation, second)
+    expect(released).not.toHaveBeenCalled()
+    releaseScrub(animation, first)
+    expect(released).toHaveBeenCalledTimes(1)
+    expect(scrubOwner(animation)).toBeUndefined()
+    expect(claimScrub(animation, second)).toBe(true)
+  })
+
+  it('keeps two scrubbers off one animation', async () => {
+    withoutScrollTimelines()
+    const { scroller, item } = scene()
+    const other = {}
+    const [animation] = item.getAnimations()
+    if (animation) claimScrub(animation, other)
+    inScope(() => useScrollScrub(item, { source: scroller }))
+    scroller.scrollTop = 350
+    await frame()
+    await frame()
+    // Someone else holds it: this scrubber left it alone.
+    expect(animation?.playState).toBe('running')
+    if (animation) releaseScrub(animation, other)
+  })
+
+  it('shares one claim between scrubbers that pass the same owner', async () => {
+    withoutScrollTimelines()
+    const { scroller, item } = scene()
+    const owner = {}
+    const [animation] = item.getAnimations()
+    if (animation) claimScrub(animation, owner)
+    inScope(() => useScrollScrub(item, { source: scroller, owner }))
+    expect(animation?.playState).toBe('paused')
+  })
+})
+
+describe('supportsScrollTimelines', () => {
+  it('lives in a module without Motion and is re-exported', () => {
+    expect(supportCheck).toBe(supportsScrollTimelines)
   })
 })

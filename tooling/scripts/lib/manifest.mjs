@@ -2,6 +2,7 @@
 // is the only input (docs/contracts/element-api.md §3); prop semantics mirror @ui/core:
 // attribute = kebab-case unless `attribute: false | 'name'`, Object/Array props are
 // property-only, Boolean props reflect by default, value props follow input semantics.
+import ts from 'typescript'
 import { kebab } from './elements.mjs'
 
 export const schemaVersion = '2.1.0'
@@ -36,7 +37,15 @@ const nativeEvents = new Map([
 
 const clean = (object) => Object.fromEntries(Object.entries(object).filter(([, value]) => value !== undefined && value !== ''))
 
-const named = (entries) => (entries ?? []).map((entry) => (typeof entry === 'string' ? { name: entry } : clean({ name: entry.name, description: entry.description })))
+/**
+ * `slots`, `parts`, `states`, `commands`, `timelines` and `cssVars`: plain names, `{ name, description }`
+ * entries, or a `{ name: description }` record (the schema's NamedList form).
+ */
+const named = (entries) => {
+  if (!entries) return []
+  if (!Array.isArray(entries)) return Object.entries(entries).map(([name, description]) => clean({ name, description }))
+  return entries.map((entry) => (typeof entry === 'string' ? { name: entry } : clean({ name: entry.name, description: entry.description })))
+}
 
 /**
  * `side: { type: String as PropType<'top' | 'bottom'> }` is a cast, invisible at runtime:
@@ -103,15 +112,53 @@ function eventEntry(name, definition = {}) {
   })
 }
 
+/** Splits `a: A, b?: { c: C, d: D }` at the commas that separate parameters. */
+function splitParams(text) {
+  const parts = []
+  let depth = 0
+  let start = 0
+  for (let index = 0; index < text.length; index++) {
+    const char = text[index]
+    if ('([{<'.includes(char)) depth++
+    else if (')]}'.includes(char) || (char === '>' && text[index - 1] !== '=')) depth--
+    else if (char === ',' && depth === 0) {
+      parts.push(text.slice(start, index))
+      start = index + 1
+    }
+  }
+  parts.push(text.slice(start))
+  return parts.map((part) => part.trim()).filter(Boolean)
+}
+
+/** The schema's `params: '(id: string, options?: Options)'` as CEM parameters. */
+function parameters(text) {
+  const parts = splitParams(text.trim().replace(/^\(|\)$/g, ''))
+  const parsed = parts.map((part) => part.match(/^(\.\.\.)?([A-Za-z_$][\w$]*)(\?)?\s*:\s*([\s\S]+)$/))
+  if (parsed.some((match) => !match)) return [{ name: 'args', type: { text: text.replace(/^\(|\)$/g, '') }, description: 'Parameters, as declared by the schema.' }]
+  return parsed.map(([, rest, name, optional, type]) => clean({ name, type: { text: type.trim() }, optional: optional ? true : undefined, rest: rest ? true : undefined }))
+}
+
+/**
+ * Exported type aliases and interfaces of a schema source, with their doc comments. The types
+ * and the manifest carry them, so members such as `corner: MiniPlayerCorner` resolve.
+ */
+export function exportedTypes(source) {
+  const file = ts.createSourceFile('schema.ts', source, ts.ScriptTarget.Latest, true)
+  return file.statements
+    .filter((statement) => (ts.isTypeAliasDeclaration(statement) || ts.isInterfaceDeclaration(statement)) && statement.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword))
+    .map((statement) => {
+      const comments = ts.getLeadingCommentRanges(source, statement.getFullStart()) ?? []
+      const docComment = comments.findLast((range) => source.startsWith('/**', range.pos))
+      return { name: statement.name.text, text: source.slice(docComment ? docComment.pos : statement.getStart(), statement.end).trim() }
+    })
+}
+
 function methodEntry(name, definition = {}) {
-  const parameters = definition.params
-    ? [{ name: 'args', type: { text: definition.params.replace(/^\(|\)$/g, '') }, description: 'Parameters, as declared by the schema.' }]
-    : undefined
   return clean({
     kind: 'method',
     name,
     description: definition.description,
-    parameters,
+    parameters: definition.params ? parameters(definition.params) : undefined,
     return: definition.returns ? { type: { text: definition.returns } } : undefined,
   })
 }
@@ -127,6 +174,7 @@ const formMembers = [
 /** The CEM class declaration of one element. */
 export function declaration(schema, { name, source = '' }) {
   const sourceTypes = propTypesFromSource(source)
+  const types = exportedTypes(source)
   const props = Object.entries(schema.props ?? {}).map(([key, definition]) => normalizeProp(key, definition, sourceTypes))
   const value = props.find((prop) => prop.key === 'value' && prop.attribute && !prop.reflect)
 
@@ -182,6 +230,8 @@ export function declaration(schema, { name, source = '' }) {
     activate: schema.activate ?? 'connect',
     role: schema.role,
     formAssociated: schema.formAssociated || undefined,
+    // Exported type aliases and interfaces of the schema, emitted into the element's types.
+    types: types.length ? types : undefined,
   })
 }
 
@@ -196,14 +246,16 @@ export function manifest(entries) {
     modules: entries.flatMap(({ tag, name, schema, source }) => {
       const paths = modulePaths(tag)
       const reference = { name, module: paths.module }
+      const element = declaration(schema, { name, source })
       return [
         {
           kind: 'javascript-module',
           path: paths.module,
-          declarations: [declaration(schema, { name, source })],
+          declarations: [element],
           exports: [
             { kind: 'js', name, declaration: reference },
             { kind: 'js', name: 'default', declaration: reference },
+            ...(element.types ?? []).map((type) => ({ kind: 'js', name: type.name, declaration: { name: type.name, module: paths.module } })),
           ],
         },
         {

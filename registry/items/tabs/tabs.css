@@ -1,0 +1,98 @@
+/*
+  Tabs: a product details card. <tab-group> switches the panels; the skin draws the tab list, the
+  sliding underline and the panel transition. This file only lays out the card and the content.
+
+    .tabs          the card
+    .tabs-panel    a panel's content
+*/
+@layer ui.components {
+  .tabs {
+    display: grid;
+    gap: var(--space-2);
+    inline-size: min(100%, 40rem);
+    padding: var(--space-5) var(--space-5) var(--space-6);
+    border: 1px solid transparent;
+    border-radius: var(--radius-2xl);
+    background-color: var(--material-surface);
+    box-shadow: var(--material-edge), var(--shadow-border);
+  }
+
+  .tabs-title {
+    margin: 0;
+    font-size: var(--text-heading);
+    line-height: var(--leading-heading);
+    text-wrap: balance;
+  }
+
+  /* The tab list runs to the card's edges, so its hairline does too. */
+  .tabs [role="tablist"] {
+    margin-inline: calc(var(--space-5) * -1);
+    padding-inline: calc(var(--space-5) - var(--space-3));
+  }
+
+  .tabs-panel {
+    display: grid;
+    gap: var(--space-3);
+    max-inline-size: var(--measure);
+  }
+
+  .tabs-panel :is(p, ul, dl, blockquote) {
+    margin: 0;
+  }
+
+  .tabs-panel p {
+    text-wrap: pretty;
+  }
+
+  .tabs-panel ul {
+    display: grid;
+    gap: var(--space-1);
+    padding-inline-start: var(--space-5);
+  }
+
+  .tabs-specs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+    gap: var(--space-3);
+  }
+
+  .tabs-specs div {
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-bg-sunken);
+  }
+
+  .tabs-specs dt {
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+  }
+
+  .tabs-specs dd {
+    margin: 0;
+    font-weight: var(--weight-semibold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabs-rating strong {
+    font-size: var(--text-title);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabs-panel blockquote {
+    display: grid;
+    gap: var(--space-1);
+    padding-inline-start: var(--space-4);
+    border-inline-start: 2px solid var(--color-border-default);
+  }
+
+  .tabs-panel blockquote footer {
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+  }
+
+  @media (forced-colors: active) {
+    .tabs {
+      border-color: CanvasText;
+    }
+  }
+}

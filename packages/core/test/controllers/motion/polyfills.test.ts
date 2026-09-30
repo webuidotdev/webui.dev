@@ -36,6 +36,26 @@ describe('polyfill loader', () => {
   })
 })
 
+describe('invokers polyfill', () => {
+  it('lets a click on a button with `command` and no `commandfor` do nothing, as natively, instead of throwing', async () => {
+    const report = await ready
+    const errors: unknown[] = []
+    const onError = (event: ErrorEvent) => errors.push(event.error)
+    window.addEventListener('error', onError)
+    const button = h('button', { type: 'button', command: '--dismiss' }, 'Dismiss')
+    const box = h('div', {}, button)
+    document.body.append(box)
+    const paths: EventTarget[][] = []
+    box.addEventListener('click', (event) => paths.push(event.composedPath()))
+    button.click()
+    window.removeEventListener('error', onError)
+    expect(errors).toEqual([])
+    // Later listeners see the real path, the button included.
+    expect(paths[0]).toContain(button)
+    if (report.invokers === 'polyfill') expect('commandForElement' in button).toBe(true)
+  })
+})
+
 describe('CloseWatcherShim', () => {
   it('closes the newest watcher on Escape: cancel, then close', async () => {
     const log: string[] = []

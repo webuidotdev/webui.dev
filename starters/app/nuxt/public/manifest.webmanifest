@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Example",
   "short_name": "Example",
-  "description": "An installable app shell: a header with search, a navigation drawer that becomes a sidebar at 64rem, a tab bar on phones, a command palette on ⌘K and settings in a sheet.",
+  "description": "An installable app shell: a header with search, a sidebar that becomes a swipeable drawer below 64rem, a tab bar on phones that tucks away while you scroll, a command palette on ⌘K, toasts and settings in a sheet.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "/",

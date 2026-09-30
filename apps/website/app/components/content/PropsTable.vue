@@ -37,7 +37,7 @@ withDefaults(defineProps<{ rows?: Row[]; caption?: string; name?: string }>(), {
           <th scope="row"><code>{{ row.name }}</code></th>
           <td><code v-if="row.type" class="reference-type">{{ row.type }}</code></td>
           <td><code v-if="row.default !== undefined && row.default !== ''">{{ row.default }}</code><span v-else aria-label="None">—</span></td>
-          <td>{{ row.description }}</td>
+          <td class="reference-description">{{ row.description }}</td>
         </tr>
       </tbody>
     </table>

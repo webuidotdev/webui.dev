@@ -47,11 +47,6 @@
     max-inline-size: 72ch;
   }
 
-  & > p,
-  & li {
-    text-wrap: pretty;
-  }
-
   & :is(ul, ol):not([role="list"]) > li + li {
     margin-block-start: var(--space-2);
   }
@@ -81,7 +76,7 @@
     color: var(--color-text-secondary);
     font-weight: var(--weight-regular);
     opacity: 0;
-    transition: opacity var(--duration-press) ease;
+    transition: opacity var(--duration-hover) ease;
   }
 
   & :is(h2, h3, h4) > a:focus-visible::after {
@@ -100,13 +95,6 @@
 }
 
 /* ------------------------------------------------------------------ callouts */
-
-/* The design system spans the icon over nine grid rows, and the gaps between the empty rows add
-   space under a short callout (packages/css/src/components/callout.css). The icon is shorter than
-   a line, so the first row is enough. */
-.callout > svg:first-child {
-  grid-row: 1;
-}
 
 .prose-callout {
   font-size: var(--text-body);
@@ -178,7 +166,6 @@
 }
 
 .prose-table > table {
-  inline-size: 100%;
   font-size: var(--text-control);
 }
 
@@ -215,7 +202,7 @@
   border-radius: var(--radius-xl);
   background-color: var(--color-bg-surface);
   box-shadow: var(--shadow-border);
-  transition: box-shadow var(--duration-press) ease;
+  transition: box-shadow var(--duration-hover) ease;
 
   &:has(a:focus-visible) {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);

@@ -1,0 +1,186 @@
+<!--
+  Playground page for <select-picker>: an HTML fragment, not a full document.
+  apps/playground wraps it in a page shell that loads the CSS and this folder's define.ts
+  from source, and adds toolbar toggles (theme, direction, no CSS, polyfills).
+  Playwright e2e tests open this page at /elements/select-picker/.
+  Firefox shows the fallback picker; Chromium and Safari 27 the customizable select.
+-->
+<style>
+  .pg-grid { display: grid; gap: var(--space-7, 2.5rem); padding: var(--space-5, 1.5rem); max-inline-size: 64rem; }
+  .pg-grid section { display: grid; gap: var(--space-3, 0.75rem); justify-items: start; }
+  .pg-grid h2 { margin: 0; font-size: var(--text-heading, 1.125rem); }
+  .pg-grid p { margin: 0; max-inline-size: 60ch; color: var(--color-text-secondary, GrayText); }
+  .pg-field { display: grid; gap: var(--space-2, 0.5rem); inline-size: min(100%, 18rem); }
+  .pg-row { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3, 0.75rem); }
+  .pg-clear { display: flex; align-items: center; gap: var(--space-2, 0.5rem); inline-size: min(100%, 22rem); }
+  .pg-clear select-picker { flex: 1; }
+  .pg-log { margin: 0; padding-inline-start: 1.25rem; font: var(--text-caption, 0.8125rem) / 1.4 var(--font-mono, monospace); }
+  .pg-swatch { inline-size: 0.75rem; block-size: 0.75rem; border-radius: 50%; background: currentColor; }
+</style>
+
+<div class="pg-grid">
+  <section aria-labelledby="basic-heading">
+    <h2 id="basic-heading">Placeholder, groups and a disabled option</h2>
+    <p>Arrows open without choosing, typing jumps to a match, Enter or Space chooses, Escape closes.</p>
+    <div class="pg-field">
+      <label for="pg-country">Country</label>
+      <select-picker>
+        <select id="pg-country" name="country" required>
+          <button><selectedcontent></selectedcontent></button>
+          <option value="" disabled selected>Choose a country</option>
+          <optgroup label="Europe">
+            <legend>Europe</legend>
+            <option value="fr">France</option>
+            <option value="de">Germany</option>
+            <option value="pl">Poland</option>
+            <option value="ua">Ukraine</option>
+          </optgroup>
+          <hr>
+          <optgroup label="Asia">
+            <legend>Asia</legend>
+            <option value="jp">Japan</option>
+            <option value="kr" disabled>Korea (unavailable)</option>
+            <option value="vn">Vietnam</option>
+          </optgroup>
+        </select>
+      </select-picker>
+    </div>
+  </section>
+
+  <section aria-labelledby="rich-heading">
+    <h2 id="rich-heading">Rich options</h2>
+    <p>Avatars, a description and a count, named with data-part so both paths style them.</p>
+    <div class="pg-field">
+      <label for="pg-owner">Assignee</label>
+      <select-picker>
+        <select id="pg-owner" name="owner">
+          <button><selectedcontent></selectedcontent></button>
+          <option value="ada" selected><span data-part="avatar" data-initials="AL" aria-hidden="true"></span><span data-part="text"><span>Ada Lovelace</span><span data-part="description">Engineering lead</span></span><span data-part="meta">12</span></option>
+          <option value="alan"><span data-part="avatar" data-initials="AT" aria-hidden="true"></span><span data-part="text"><span>Alan Turing</span><span data-part="description">Research</span></span><span data-part="meta">4</span></option>
+          <option value="grace"><span data-part="avatar" data-initials="GH" aria-hidden="true"></span><span data-part="text"><span>Grace Hopper</span><span data-part="description">Compilers</span></span><span data-part="meta">31</span></option>
+        </select>
+      </select-picker>
+    </div>
+  </section>
+
+  <section aria-labelledby="clear-heading">
+    <h2 id="clear-heading">Clear, open and close from outside</h2>
+    <div class="pg-clear">
+      <select-picker id="pg-status-picker">
+        <select id="pg-status" name="status" aria-label="Status">
+          <button><selectedcontent></selectedcontent></button>
+          <option value="">Any status</option>
+          <option value="open"><span class="pg-swatch" data-part="icon" aria-hidden="true"></span> Open</option>
+          <option value="review">In review</option>
+          <option value="done" selected>Done</option>
+        </select>
+      </select-picker>
+      <button type="button" data-variant="ghost" data-size="sm" commandfor="pg-status-picker" command="--clear">Clear</button>
+    </div>
+    <div class="pg-row">
+      <button type="button" commandfor="pg-status-picker" command="--open">Open</button>
+      <button type="button" commandfor="pg-status-picker" command="--close">Close</button>
+    </div>
+  </section>
+
+  <section aria-labelledby="loading-heading">
+    <h2 id="loading-heading">Loading options</h2>
+    <p>The options arrive after a second; <code>loading</code> shows a spinner and marks the select busy.</p>
+    <div class="pg-field">
+      <label for="pg-city">City</label>
+      <select-picker id="pg-city-picker" loading>
+        <select id="pg-city" name="city">
+          <button><selectedcontent></selectedcontent></button>
+          <option value="" disabled selected>Loading cities…</option>
+        </select>
+      </select-picker>
+    </div>
+    <button type="button" data-reload>Load again</button>
+  </section>
+
+  <section aria-labelledby="states-heading">
+    <h2 id="states-heading">Disabled, invalid, touch</h2>
+    <div class="pg-row">
+      <div class="pg-field">
+        <label for="pg-size">Size</label>
+        <select-picker><select id="pg-size" disabled><option>Medium</option></select></select-picker>
+      </div>
+      <div class="pg-field">
+        <label for="pg-plan">Plan</label>
+        <select-picker>
+          <select id="pg-plan" aria-invalid="true" aria-describedby="pg-plan-error">
+            <option value="" selected>Choose a plan</option>
+            <option value="free">Free</option>
+            <option value="pro">Pro</option>
+          </select>
+        </select-picker>
+        <small id="pg-plan-error">Choose a plan to continue.</small>
+      </div>
+      <div class="pg-field">
+        <label for="pg-touch">Customizable on touch too</label>
+        <select-picker native-on-touch="false">
+          <select id="pg-touch"><option>Small</option><option selected>Medium</option><option>Large</option></select>
+        </select-picker>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="form-heading">
+    <h2 id="form-heading">Form submit</h2>
+    <form class="pg-row" data-form>
+      <div class="pg-field">
+        <label for="pg-speed">Shipping</label>
+        <select-picker>
+          <select id="pg-speed" name="shipping" required>
+            <option value="" disabled selected>Choose a speed</option>
+            <option value="standard">Standard, 3–5 days</option>
+            <option value="express">Express, 1–2 days</option>
+          </select>
+        </select-picker>
+      </div>
+      <button type="submit" data-variant="solid">Continue</button>
+      <button type="reset">Reset</button>
+    </form>
+    <ol class="pg-log" data-log aria-live="polite"></ol>
+  </section>
+</div>
+
+<script type="module">
+  const log = document.querySelector('[data-log]')
+  const write = (text) => {
+    const item = document.createElement('li')
+    item.textContent = text
+    log.prepend(item)
+  }
+
+  // The select's own events: the element never adds any.
+  for (const type of ['input', 'change']) {
+    document.addEventListener(type, (event) => {
+      if (event.target.closest?.('select-picker')) write(`${type}: ${event.target.name || event.target.id} = "${event.target.value}"`)
+    })
+  }
+
+  document.querySelector('[data-form]').addEventListener('submit', (event) => {
+    event.preventDefault()
+    write(`submit: ${new URLSearchParams(new FormData(event.target))}`)
+  })
+
+  const cities = ['Kyiv', 'Lviv', 'Odesa', 'Kharkiv', 'Dnipro']
+  const picker = document.querySelector('#pg-city-picker')
+  const select = document.querySelector('#pg-city')
+  const load = () => {
+    picker.loading = true
+    const button = select.querySelector(':scope > button')
+    select.replaceChildren(...(button ? [button] : []))
+    const prompt = new Option('Loading cities…', '', true, true)
+    prompt.disabled = true
+    select.append(prompt)
+    setTimeout(() => {
+      prompt.textContent = 'Choose a city'
+      for (const city of cities) select.append(new Option(city, city.toLowerCase()))
+      picker.loading = false
+    }, 1000)
+  }
+  document.querySelector('[data-reload]').addEventListener('click', load)
+  load()
+</script>

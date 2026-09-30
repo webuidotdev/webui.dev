@@ -33,6 +33,23 @@
 /* end components */
 
 /* skins: generated */
+@import "./skins/combo-box.css";
+@import "./skins/context-menu.css";
+@import "./skins/dropdown-menu.css";
+@import "./skins/form-field.css";
+@import "./skins/hint-popover.css";
+@import "./skins/mini-player.css";
+@import "./skins/pop-over.css";
+@import "./skins/scroll-area.css";
+@import "./skins/scroll-carousel.css";
+@import "./skins/scroll-scene.css";
+@import "./skins/select-picker.css";
+@import "./skins/sheet-view.css";
+@import "./skins/sortable-list.css";
+@import "./skins/swipe-actions.css";
+@import "./skins/tab-group.css";
+@import "./skins/toast-region.css";
+@import "./skins/view-stack.css";
 /* end skins */
 
 @import "./utilities.css";

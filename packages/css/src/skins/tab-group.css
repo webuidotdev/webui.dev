@@ -1,0 +1,567 @@
+/*
+  The look of <tab-group>: a row of quiet tabs over a separator, with one indicator that slides
+  to the selected tab through anchor positioning (the element exposes nothing extra: the
+  selected tab is the anchor, the tab list's ::after is the indicator). Three looks, chosen on
+  the tab list:
+
+    <div role="tablist">                              underline (default)
+    <div role="tablist" data-variant="segmented">     a raised thumb in a sunken track
+    <tab-group orientation="vertical">                a sidebar list; the thumb slides up and down
+
+  Panels switch inside a view transition that shifts them a short way in the direction of
+  travel (forward and back from the tab order, mirrored right to left, vertical for vertical
+  tabs). The element starts it only for pointer and programmatic changes, never for the
+  keyboard or under reduced motion; --duration-tab: 0ms turns every animation here off. Where
+  element-scoped transitions are missing, the element copies the group's --duration-tab and
+  --tab-shift onto the document's transition, so both work on the group in every engine.
+
+  Firefox doesn't transition an anchored inset when the anchor changes: there the indicator
+  moves to the selected tab without sliding.
+
+  Never style a panel's display: hidden="until-found" keeps inactive panels in the page with
+  content-visibility, so find-in-page can reach them.
+*/
+/* The tab list's edge fades animate with its scroll position, so they are registered. */
+@property --tab-list-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --tab-list-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@layer ui.skins {
+  /* ------------------------------------------------------------ component tokens */
+  :where(tab-group) {
+    --tab-height: var(--tab-height-override, var(--control-height-md));
+    --tab-padding: var(--tab-padding-override, var(--space-3));
+    --tab-gap: var(--tab-gap-override, var(--space-1));
+    --tab-radius: var(--tab-radius-override, var(--radius-md));
+    --tab-indicator-height: var(--tab-indicator-height-override, 2px);
+    --tab-indicator-color: var(--tab-indicator-color-override, var(--color-accent-solid));
+    --tab-panel-gap: var(--tab-panel-gap-override, var(--space-5));
+    --tab-list-width: var(--tab-list-width-override, 13rem);
+    --tab-shift: var(--tab-shift-override, var(--space-5));
+    --segmented-height: var(--segmented-height-override, var(--control-height-md));
+    --segmented-padding: var(--segmented-padding-override, 0.1875rem);
+    --segmented-radius: var(--segmented-radius-override, var(--radius-lg));
+    display: block;
+    min-inline-size: 0;
+    /* Each group's indicator finds its own selected tab, nested groups included. */
+    anchor-scope: --tab;
+  }
+
+  /* ------------------------------------------------------------ before definition
+     Tabs and panels already have their final look (the rules below don't wait for the element);
+     only the vertical grid needs the attribute until the state exists. */
+  :where(tab-group:not(:defined)) {
+    display: block;
+  }
+
+  /* Vertical panels travel a shorter way: the list sits beside them. */
+  :where(tab-group:state(vertical), tab-group[orientation="vertical"]:not(:defined)) {
+    --tab-shift: var(--tab-shift-override, var(--space-4));
+  }
+
+  :where(tab-group[orientation="vertical"]:not(:defined)) {
+    display: grid;
+    grid-template-columns: minmax(0, var(--tab-list-width)) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--tab-panel-gap);
+  }
+
+  /* ------------------------------------------------------------ tab list */
+  :where(tab-group) :where([role="tablist"], [data-part="tablist"]) {
+    position: relative;
+    display: flex;
+    gap: var(--tab-gap);
+    min-inline-size: 0;
+    isolation: isolate;
+  }
+
+  /* Underline: a scrolling row over a hairline. Many tabs scroll sideways; the selected one is
+     kept in view by the element, and an edge fades while there is more to see that way (where
+     scroll-driven animations exist; elsewhere the clipped tab is the cue). */
+  :where(tab-group) :where([role="tablist"], [data-part="tablist"]):where(:not([data-variant="segmented"], [aria-orientation="vertical"])) {
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    scroll-padding-inline: var(--space-6);
+    box-shadow: inset 0 -1px 0 var(--color-border-separator);
+  }
+
+  :where(tab-group) :where([role="tablist"], [data-part="tablist"]):where(:not([data-variant="segmented"], [aria-orientation="vertical"]))::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* No overflow means an inactive timeline, and no fade. */
+  @supports (animation-timeline: scroll()) {
+    :where(tab-group) :where([role="tablist"], [data-part="tablist"]):where(:not([data-variant="segmented"], [aria-orientation="vertical"])) {
+      --tab-list-fade-size: var(--space-6);
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        var(--color-text-primary) var(--tab-list-fade-start),
+        var(--color-text-primary) calc(100% - var(--tab-list-fade-end)),
+        transparent
+      );
+      animation: tab-group-list-fade linear both;
+      animation-timeline: scroll(self inline);
+    }
+
+    :where(tab-group) :where([role="tablist"], [data-part="tablist"]):where(:not([data-variant="segmented"], [aria-orientation="vertical"])):where(:dir(rtl)) {
+      mask-image: linear-gradient(
+        to left,
+        transparent,
+        var(--color-text-primary) var(--tab-list-fade-start),
+        var(--color-text-primary) calc(100% - var(--tab-list-fade-end)),
+        transparent
+      );
+    }
+
+    /* Text at the edges stays at full contrast here: the clipped tab is the cue. */
+    @media (forced-colors: active), (prefers-contrast: more) {
+      :where(tab-group) :where([role="tablist"], [data-part="tablist"]) {
+        mask-image: none;
+        animation: none;
+      }
+    }
+  }
+
+  /* Segmented: a sunken track sized to its content, segments of equal width. */
+  :where(tab-group) :where([role="tablist"], [data-part="tablist"])[data-variant="segmented"] {
+    display: inline-grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0;
+    max-inline-size: 100%;
+    padding: var(--segmented-padding);
+    border: 1px solid transparent;
+    border-radius: var(--segmented-radius);
+    background-color: var(--color-bg-active);
+  }
+
+  /* Vertical: a sidebar list beside the panels. */
+  :where(tab-group:state(vertical)) {
+    display: grid;
+    grid-template-columns: minmax(0, var(--tab-list-width)) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--tab-panel-gap);
+  }
+
+  /* The list takes the first column; every panel shares the second column's first row, so the
+     hidden ones (still in the page for find-in-page) stack under the visible one. */
+  :where(tab-group:state(vertical), tab-group[orientation="vertical"]:not(:defined)) > * {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  :where(tab-group:state(vertical), tab-group[orientation="vertical"]:not(:defined)) > :first-child {
+    grid-column: 1;
+  }
+
+  :where(tab-group) :where([role="tablist"][aria-orientation="vertical"]) {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  /* Narrow (a phone, a slim column): the list stacks above the panel instead of squeezing it. */
+  :where(tab-group:state(vertical), tab-group[orientation="vertical"]:not(:defined)) {
+    container: tab-group / inline-size;
+  }
+
+  @container tab-group (width < 32rem) {
+    :where(tab-group:state(vertical), tab-group[orientation="vertical"]:not(:defined)) > * {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+
+    :where(tab-group:state(vertical), tab-group[orientation="vertical"]:not(:defined)) > :first-child {
+      grid-row: 1;
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* ------------------------------------------------------------ tabs
+     The base button look (surface, shadow border, press scale) gives way to quiet text: the
+     indicator is the selection, and color is the hover. */
+  :where(tab-group) :where([role="tab"]) {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-block-size: var(--tab-height);
+    margin: 0;
+    padding-block: 0;
+    padding-inline: calc(var(--tab-padding) * var(--density));
+    border: 0;
+    border-radius: var(--tab-radius);
+    background-color: transparent;
+    box-shadow: none;
+    color: var(--color-text-secondary);
+    font: inherit;
+    font-size: var(--text-control);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-tight);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition:
+      color var(--duration-hover) ease,
+      background-color var(--duration-hover) ease;
+  }
+
+  :where(tab-group) :where([role="tab"]) :where(svg) {
+    flex: none;
+    inline-size: 1.125em;
+    block-size: 1.125em;
+  }
+
+  /* Icon-side padding −2px for optical balance (DESIGN.md). */
+  :where(tab-group) :where([role="tab"]):has(> svg:first-child) {
+    padding-inline-start: calc(var(--tab-padding) * var(--density) - 2px);
+  }
+
+  /* A count or badge in a tab stays secondary. */
+  :where(tab-group) :where([role="tab"]) > :where([data-part="count"]) {
+    color: var(--color-text-secondary);
+    font-weight: var(--weight-regular);
+  }
+
+  :where(tab-group) :where([role="tab"][aria-selected="true"]) {
+    color: var(--color-text-primary);
+  }
+
+  /* No press scale: a row of shrinking labels jitters, and the indicator already answers. */
+  :where(tab-group) :where([role="tab"]):active {
+    scale: none;
+  }
+
+  :where(tab-group) :where([role="tab"]):where(:active:not([aria-selected="true"], :disabled, [aria-disabled="true"])) {
+    background-color: var(--color-bg-active);
+  }
+
+  @media (hover: hover) {
+    :where(tab-group) :where([role="tab"]):where(:hover:not([aria-selected="true"], :disabled, [aria-disabled="true"])) {
+      background-color: var(--color-bg-hover);
+      box-shadow: none;
+      color: var(--color-text-primary);
+    }
+
+    /* On a track, hover is text only: a second fill would compete with the thumb. */
+    :where(tab-group) :where([data-variant="segmented"]) :where([role="tab"]):where(:hover:not([aria-selected="true"], :disabled, [aria-disabled="true"])) {
+      background-color: transparent;
+    }
+  }
+
+  :where(tab-group) :where([role="tab"]):where(:disabled, [aria-disabled="true"]) {
+    opacity: 1;
+    color: var(--color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  /* The ring sits inside the tab: a scrolling tab list clips anything outside it. */
+  :where(tab-group) :where([role="tab"]):focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  }
+
+  :where(tab-group) :where([data-variant="segmented"]) :where([role="tab"]) {
+    min-block-size: calc(var(--segmented-height) - 2 * var(--segmented-padding) - 2px);
+    padding-inline: var(--space-3);
+    border-radius: calc(var(--segmented-radius) - var(--segmented-padding));
+  }
+
+  /* A segment's hit area runs over the track's padding and border, so the target is the whole
+     track height: 40px, 44px on touch (--segmented-height). */
+  :where(tab-group) :where([data-variant="segmented"]) :where([role="tab"])::before {
+    content: "";
+    position: absolute;
+    inset-block: calc((var(--segmented-padding) + 1px) * -1);
+    inset-inline: 0;
+  }
+
+  :where(tab-group) :where([role="tablist"][aria-orientation="vertical"]) > :where([role="tab"]),
+  :where(tab-group) :where([role="tablist"][aria-orientation="vertical"]) :where([role="tab"]) {
+    justify-content: flex-start;
+    inline-size: 100%;
+    text-align: start;
+    border-radius: var(--radius-lg);
+  }
+
+  /* Hit areas on touch: underline and vertical tabs are at least 44px tall through
+     --control-height-*, segments reach the track's 44px through their ::before, and a narrow tab
+     is at least 44px wide. */
+  @media (pointer: coarse) {
+    :where(tab-group) :where([role="tab"]) {
+      min-inline-size: var(--target-touch);
+    }
+  }
+
+  /* ------------------------------------------------------------ indicator
+     The selected tab is the anchor; the tab list's ::after follows it. Without anchor positioning
+     (or anchor-scope, which keeps nested groups apart) the selected tab draws the same shape
+     itself, without the slide. */
+  @supports (anchor-name: --tab) and (anchor-scope: --tab) {
+    :where(tab-group) :where([role="tab"][aria-selected="true"]) {
+      anchor-name: --tab;
+    }
+
+    :where(tab-group) :where([role="tablist"], [data-part="tablist"])::after {
+      content: "";
+      position: absolute;
+      position-anchor: --tab;
+      pointer-events: none;
+    }
+
+    /* Underline: under the label, inset by the tab's padding, as long as the text. */
+    :where(tab-group) :where([role="tablist"], [data-part="tablist"]):where(:not([data-variant="segmented"], [aria-orientation="vertical"]))::after {
+      inset-block-end: 0;
+      inset-inline-start: calc(anchor(start) + var(--tab-padding) * var(--density));
+      inset-inline-end: calc(anchor(end) + var(--tab-padding) * var(--density));
+      block-size: var(--tab-indicator-height);
+      border-radius: var(--radius-full) var(--radius-full) 0 0;
+      background-color: var(--tab-indicator-color);
+    }
+
+    /* Segmented and vertical: a thumb behind the label. */
+    :where(tab-group) :where([role="tablist"], [data-part="tablist"]):where([data-variant="segmented"], [aria-orientation="vertical"])::after {
+      z-index: -1;
+      inset-block: anchor(start) anchor(end);
+      inset-inline: anchor(start) anchor(end);
+    }
+
+    /* In dark, a raised fill plus a lift: the thumb must read lighter than the translucent track. */
+    :where(tab-group) :where([role="tablist"], [data-part="tablist"]):where([data-variant="segmented"])::after {
+      border-radius: calc(var(--segmented-radius) - var(--segmented-padding));
+      background-color: light-dark(var(--color-bg-surface), var(--color-bg-raised));
+      background-image: linear-gradient(light-dark(transparent, var(--color-bg-active)), light-dark(transparent, var(--color-bg-active)));
+      box-shadow: var(--shadow-border), var(--shadow-1);
+    }
+
+    :where(tab-group) :where([role="tablist"][aria-orientation="vertical"])::after {
+      border-radius: var(--radius-lg);
+      background-color: var(--color-bg-active);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      :where(tab-group) :where([role="tablist"], [data-part="tablist"])::after {
+        transition: inset var(--duration-tab) var(--ease-in-out);
+      }
+
+      /* Arrow keys move the indicator at once: keyboard-initiated actions don't animate. */
+      :where(tab-group) :where([role="tablist"], [data-part="tablist"]):has(:focus-visible)::after,
+      :where(tab-group[instant]) :where([role="tablist"], [data-part="tablist"])::after {
+        transition: none;
+      }
+    }
+  }
+
+  @supports not ((anchor-name: --tab) and (anchor-scope: --tab)) {
+    :where(tab-group) :where([role="tablist"]:not([data-variant="segmented"], [aria-orientation="vertical"])) :where([role="tab"][aria-selected="true"])::after {
+      content: "";
+      position: absolute;
+      inset-block-end: 0;
+      inset-inline: calc(var(--tab-padding) * var(--density));
+      block-size: var(--tab-indicator-height);
+      border-radius: var(--radius-full) var(--radius-full) 0 0;
+      background-color: var(--tab-indicator-color);
+    }
+
+    :where(tab-group) :where([data-variant="segmented"]) :where([role="tab"][aria-selected="true"]) {
+      background-color: light-dark(var(--color-bg-surface), var(--color-bg-raised));
+      background-image: linear-gradient(light-dark(transparent, var(--color-bg-active)), light-dark(transparent, var(--color-bg-active)));
+      box-shadow: var(--shadow-border), var(--shadow-1);
+    }
+
+    :where(tab-group) :where([role="tablist"][aria-orientation="vertical"]) :where([role="tab"][aria-selected="true"]) {
+      background-color: var(--color-bg-active);
+    }
+  }
+
+  /* ------------------------------------------------------------ panels */
+  :where(tab-group:not(:state(vertical))) > :where([role="tabpanel"], [data-part="panels"]) {
+    margin-block-start: var(--space-4);
+  }
+
+  :where(tab-group) :where([role="tabpanel"]):focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+    border-radius: var(--radius-md);
+  }
+
+  /* The pager scrolls sideways: a page's ring would be clipped at its edges. */
+  :where(tab-group:state(swipe)) > :where([data-part="panels"]) > :where([role="tabpanel"]):focus-visible {
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  }
+
+  /* ------------------------------------------------------------ panel transitions
+     The pseudo-elements hang off the group (element-scoped transitions) or the root (document
+     transitions, where only the panel moves and the rest of the page swaps at once). */
+  @media (prefers-reduced-motion: no-preference) {
+    :is(:root, tab-group):active-view-transition-type(tab-group)::view-transition-old(root) {
+      animation: none;
+      opacity: 0;
+    }
+
+    :is(:root, tab-group):active-view-transition-type(tab-group)::view-transition-new(root) {
+      animation: none;
+    }
+
+    /* The box morphs between the two panels' sizes (on-screen movement: ease-in-out), and clips
+       the old snapshot, which would otherwise paint over the content below a shorter panel. */
+    :is(:root, tab-group):active-view-transition-type(tab-group)::view-transition-group(tab-panel) {
+      overflow: clip;
+      animation-duration: var(--duration-tab);
+      animation-timing-function: var(--ease-in-out);
+    }
+
+    :is(:root, tab-group):active-view-transition-type(tab-group)::view-transition-old(tab-panel) {
+      animation: tab-group-panel-out calc(var(--duration-tab) * var(--duration-exit-factor)) var(--ease-out) both;
+    }
+
+    :is(:root, tab-group):active-view-transition-type(tab-group)::view-transition-new(tab-panel) {
+      animation: tab-group-panel-in var(--duration-tab) var(--ease-out) both;
+    }
+
+    /* The new panel comes from the side of travel, the old one leaves the other way. */
+    :is(:root, tab-group):active-view-transition-type(tab-group):active-view-transition-type(forward)::view-transition-image-pair(tab-panel) {
+      --tab-group-dx: var(--tab-shift, var(--space-5));
+    }
+
+    :is(:root, tab-group):active-view-transition-type(tab-group):active-view-transition-type(back)::view-transition-image-pair(tab-panel) {
+      --tab-group-dx: calc(var(--tab-shift, var(--space-5)) * -1);
+    }
+
+    /* Right to left, forward is to the left. */
+    :is(:root, tab-group):active-view-transition-type(tab-group):active-view-transition-type(rtl):active-view-transition-type(forward)::view-transition-image-pair(tab-panel) {
+      --tab-group-dx: calc(var(--tab-shift, var(--space-5)) * -1);
+    }
+
+    :is(:root, tab-group):active-view-transition-type(tab-group):active-view-transition-type(rtl):active-view-transition-type(back)::view-transition-image-pair(tab-panel) {
+      --tab-group-dx: var(--tab-shift, var(--space-5));
+    }
+
+    /* Vertical tabs: the next panel rises from below. */
+    :is(:root, tab-group):active-view-transition-type(tab-group):active-view-transition-type(vertical):active-view-transition-type(forward)::view-transition-image-pair(tab-panel) {
+      --tab-group-dx: 0px;
+      --tab-group-dy: var(--tab-shift, var(--space-4));
+    }
+
+    :is(:root, tab-group):active-view-transition-type(tab-group):active-view-transition-type(vertical):active-view-transition-type(back)::view-transition-image-pair(tab-panel) {
+      --tab-group-dx: 0px;
+      --tab-group-dy: calc(var(--tab-shift, var(--space-4)) * -1);
+    }
+  }
+
+  /* ------------------------------------------------------------ more contrast */
+  @media (prefers-contrast: more) {
+    :where(tab-group) :where([role="tablist"], [data-part="tablist"]):where(:not([data-variant="segmented"], [aria-orientation="vertical"])) {
+      box-shadow: inset 0 -1px 0 var(--color-border-strong);
+    }
+
+    /* Unselected labels get stronger; disabled ones keep their color, so the state still shows. */
+    :where(tab-group) :where([role="tab"]):where(:not(:disabled, [aria-disabled="true"])) {
+      color: var(--color-text-primary);
+    }
+
+    /* Selection can't rest on a faint fill: the thumbs get an edge. */
+    :where(tab-group) :where([role="tablist"], [data-part="tablist"]):where([data-variant="segmented"], [aria-orientation="vertical"])::after,
+    :where(tab-group) :where([data-variant="segmented"], [aria-orientation="vertical"]) :where([role="tab"][aria-selected="true"]) {
+      box-shadow: inset 0 0 0 1px var(--color-border-strong);
+    }
+
+    :where(tab-group) :where([data-variant="segmented"], [aria-orientation="vertical"]) :where([role="tab"][aria-selected="true"]) {
+      font-weight: var(--weight-semibold);
+    }
+  }
+
+  /* ------------------------------------------------------------ forced colors
+     Fills and shadows go. The indicator and the thumb paint in Highlight (selection), the
+     selected segment's label in HighlightText, and the hairline and the track in CanvasText. */
+  @media (forced-colors: active) {
+    :where(tab-group) :where([role="tablist"], [data-part="tablist"]):where(:not([data-variant="segmented"], [aria-orientation="vertical"])) {
+      border-block-end: 1px solid CanvasText;
+      box-shadow: none;
+    }
+
+    :where(tab-group) :where([role="tablist"], [data-part="tablist"])[data-variant="segmented"] {
+      border-color: CanvasText;
+    }
+
+    :where(tab-group) :where([role="tablist"], [data-part="tablist"])::after,
+    :where(tab-group) :where([role="tab"][aria-selected="true"])::after {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      background-image: none;
+      box-shadow: none;
+    }
+
+    :where(tab-group) :where([data-variant="segmented"], [aria-orientation="vertical"]) :where([role="tab"][aria-selected="true"]) {
+      forced-color-adjust: none;
+      color: HighlightText;
+    }
+
+    @supports not ((anchor-name: --tab) and (anchor-scope: --tab)) {
+      :where(tab-group) :where([data-variant="segmented"], [aria-orientation="vertical"]) :where([role="tab"][aria-selected="true"]) {
+        background-color: Highlight;
+      }
+    }
+
+    :where(tab-group) :where([role="tab"]):where(:disabled, [aria-disabled="true"]) {
+      color: GrayText;
+    }
+
+    /* The selected segment or row sits on Highlight: its ring is drawn in HighlightText, inset
+       past the edge so it reads on the thumb. */
+    :where(tab-group) :where([data-variant="segmented"], [aria-orientation="vertical"]) :where([role="tab"][aria-selected="true"]):focus-visible {
+      outline-color: HighlightText;
+      outline-offset: calc(var(--focus-ring-width) * -2);
+    }
+  }
+}
+
+@keyframes tab-group-panel-out {
+  to {
+    opacity: 0;
+    translate: calc(var(--tab-group-dx, 0px) * -1) calc(var(--tab-group-dy, 0px) * -1);
+  }
+}
+
+@keyframes tab-group-panel-in {
+  from {
+    opacity: 0;
+    translate: var(--tab-group-dx, 0px) var(--tab-group-dy, 0px);
+  }
+}
+
+@keyframes tab-group-list-fade {
+  0% {
+    --tab-list-fade-start: 0px;
+    --tab-list-fade-end: var(--tab-list-fade-size);
+  }
+
+  10%,
+  90% {
+    --tab-list-fade-start: var(--tab-list-fade-size);
+    --tab-list-fade-end: var(--tab-list-fade-size);
+  }
+
+  100% {
+    --tab-list-fade-start: var(--tab-list-fade-size);
+    --tab-list-fade-end: 0px;
+  }
+}

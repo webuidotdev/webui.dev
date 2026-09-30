@@ -161,6 +161,33 @@ export class Definition {
     }
   }
 
+  #preloading: Promise<void> | undefined
+
+  /**
+   * Loads a lazy component without mounting anything (the element class's `preload()`). Once it has
+   * loaded, `component()` returns it synchronously, so an activation mounts in its own task.
+   * `idle` defers the import to an idle moment; either way the load starts once per definition.
+   */
+  preload(options: { idle?: boolean } = {}): Promise<void> {
+    if (this.#component || typeof this.schema.component !== 'function') return Promise.resolve()
+    if (this.#preloading) return this.#preloading
+    const load = () =>
+      Promise.resolve(this.component()).then(
+        () => undefined,
+        (error: unknown) => {
+          this.#preloading = undefined
+          throw error
+        },
+      )
+    if (!options.idle || this.#loading) return (this.#preloading = load())
+    this.#preloading = new Promise<void>((resolve, reject) => {
+      const run = () => void load().then(resolve, reject)
+      if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 2000 })
+      else setTimeout(run, 200)
+    })
+    return this.#preloading
+  }
+
   /** The component, or a promise while a lazy import is loading. `undefined` without a component. */
   component(): Component | Promise<Component> | undefined {
     if (this.#component) return this.#component

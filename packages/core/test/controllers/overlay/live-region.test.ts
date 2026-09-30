@@ -80,4 +80,32 @@ describe('useLiveRegion', () => {
     expect(status()[0]!.parentElement!.parentElement).toBe(document.body)
     expect(status()).toHaveLength(1)
   })
+
+  it('joins a burst into one announcement with `join`, and settles each message', async () => {
+    const { result } = inScope(() => useLiveRegion({ join: true }))
+    // Nothing left over from earlier tests joins this burst.
+    result.clear()
+    const [region] = status()
+    const settled: string[] = []
+    void result.announce('Saved.').then(() => settled.push('first'))
+    void result.announce('2 items moved.').then(() => settled.push('second'))
+    await expect.poll(() => region!.textContent).toBe('Saved. 2 items moved.')
+    expect(settled).toEqual(['first', 'second'])
+    expect(result.delay()).toBeGreaterThan(0)
+  })
+
+  it('moves into the topmost modal dialog even when focus is not inside it', async () => {
+    const { result } = inScope(() => useLiveRegion())
+    const lower = h('dialog', { 'aria-label': 'Settings' }, h('button', {}, 'Lower'))
+    const upper = h('dialog', { 'aria-label': 'Confirm' }, 'Sure?')
+    document.body.append(lower, upper)
+    lower.showModal()
+    upper.showModal()
+    ;(document.activeElement as HTMLElement | null)?.blur()
+    result.announce('Deleted')
+    expect(upper.contains(status()[0]!)).toBe(true)
+    await expect.poll(() => status()[0]!.textContent).toBe('Deleted')
+    upper.close()
+    lower.close()
+  })
 })

@@ -16,6 +16,21 @@ The element sources. One folder per element, named after its tag, with the files
 
 Start one with `pnpm new:element <tag>`, which copies [`_template`](_template) (a small disclosure element that shows every file). Folders starting with `_` are never built, published or listed.
 
+## Shared code
+
+An element never imports another element's files (`from '../<tag>/…'`). What several elements need lives in `@ui/core`:
+
+| Need | From `@ui/core` |
+|---|---|
+| keyboard or pointer, for "keyboard-initiated actions never animate" | `modality()`, `keyboardInitiated()`, `trackModality()`, `useModality()`, `lastPointer()` |
+| invokers of a popover host | `invokersOf()`, `kindOf()`, `firstInvoker()`, `watchInvokers()` |
+| document-scoped rules (named anchors, author popups) | `setDocumentRule(host, key, declarations, { target? })` |
+| the popover host lifecycle (open state, presence, anchoring, aria-expanded) | `usePopoverHost(context, options)`, `setOpeningSource()` |
+| menus (the shared model and one menu's behavior) | `menus`, `openers`, `intents`, `openMenu()`, `closeMenu()`, `applyIntent()`, `ownerMenu()`, `rootOf()`, `submenuOf()`, `useMenu(context, options)` |
+| a long press before the behavior loads, and keeping a press from light-dismissing | `createLongPress()`, `capturePress()` |
+| ElementInternals before mount (states from the class) | `internalsOf(element)` |
+| warming a lazy behavior chunk | `ElementClass.preload({ idle: true })` |
+
 ## Tests
 
 `vitest.config.ts` runs every `<tag>/*.test.ts` in Chromium, Firefox and WebKit, in two projects:

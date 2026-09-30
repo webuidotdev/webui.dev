@@ -1,6 +1,6 @@
 # App starter · Vite
 
-An installable app shell: a header with search, a navigation drawer that becomes a sidebar at 64rem, a tab bar on phones, a command palette on ⌘K and settings in a sheet.
+An installable app shell: a header with search, a sidebar that becomes a swipeable drawer below 64rem, a tab bar on phones that tucks away while you scroll, a command palette on ⌘K, toasts and settings in a sheet.
 
 Built on the latest recommended HTML boilerplate and the webui.dev design system. Created with:
 
@@ -62,21 +62,26 @@ Left out on purpose: `X-UA-Compatible`, `shrink-to-fit`, `msapplication-*`, `mas
 ## Behavior
 
 - A skip link is the first focusable element. `<main id="main" tabindex="-1">` is the skip link target.
-- Below 64rem the navigation is a popover drawer; the rest of the page is inert while it is open. From 64rem it is a sticky sidebar. Without the popover API it simply stays in the page.
-- On phones a tab bar holds the main destinations, with safe-area padding; the header keeps only the menu and the title.
+- From 64rem the navigation is a sidebar. Below it, the menu button opens the same links in a modal drawer (`<dialog>` with `<sheet-view side="start">`): the rest of the page is inert, Escape, a tap outside or a swipe back closes it, and following a link closes it too.
+- On phones a floating tab bar holds the main destinations, with safe-area padding; the header keeps only the menu and the title. The bar shrinks to its icons while the content scrolls down and comes back when you scroll up, reach the end or move keyboard focus into it.
 - ⌘K or Ctrl+K opens the command palette; it opens without animation because it is used many times a day.
-- Modal tasks use `<dialog>` with `command="show-modal"`; `closedby="any"` closes settings on a click outside (polyfilled where missing).
-- The shell is `100dvh` tall, the page does not rubber-band (`overscroll-behavior: none`), and `--keyboard-inset` tells bars pinned to the bottom how much the on-screen keyboard covers in Safari.
+- Modal tasks use `<dialog>` with `command="show-modal"`; `closedby="any"` closes the drawer, the palette and settings on a click outside (polyfilled where missing). Creating a project confirms it with a toast.
+- The shell is `100dvh` tall and the content scrolls inside it, the page does not rubber-band (`overscroll-behavior: none`), and `--keyboard-inset` keeps dialogs on phones above the on-screen keyboard in Safari.
 
-## Extension points
+## Elements
 
-The shell uses the platform today and marks where elements take over as they ship (search for `Extension point`):
+The shell is plain HTML; five elements add what the platform doesn't do yet. `webui.dev/autoloader` defines each one the first time it appears.
 
-- The navigation drawer is a `[popover]`; the drawer pattern moves it into `<dialog><sheet-view side="start">` to swipe it closed.
-- The command palette is a `<dialog>` filtered by a few lines of script; the command-palette pattern turns it into `<combo-box inline>` with groups and keywords.
-- Settings open in a `<dialog>` that becomes a bottom sheet on phones; wrap its panel in `<sheet-view>` to drag it between detents.
-- The tab bar is static; the minimizing-tab-bar pattern shrinks it while scrolling.
-- A `<toast-region>` goes at the end of `<body>` to confirm actions such as "Project created".
+| Element | Where | What it adds |
+| --- | --- | --- |
+| `<sheet-view side="start">` | the navigation drawer below 64rem | slides in from the start edge, follows the finger and swipes back to close |
+| `<sheet-view detents="medium large">` | the settings sheet | rests at half height, drags up to full height and down to close; the grabber moves it from the keyboard |
+| `<combo-box inline>` | the command palette (⌘K or Ctrl+K) | filters pages and actions as you type, with keywords ("preferences" finds Settings), groups, arrow keys and Enter |
+| `<scroll-area>` | the content | reports the scroll direction, so the tab bar on phones tucks into its icons while you scroll down |
+| `<toast-region>` | the end of `<body>` | confirms actions such as "Project created", politely announced; Alt+T moves focus to it |
+| `<hint-popover>` | the icon buttons | names each one on hover, keyboard focus or a long press |
+
+To add a command, add a `role="option"` to the palette with `data-href` (a page), `data-dialog` (the id of a dialog to open) or `data-action` (handled in `src/shell.js`), and `data-keywords` for other words that should find it. To confirm an action, call `toast({ title, description, type })` from the same file.
 
 ## Make it yours
 
@@ -92,4 +97,4 @@ The shell uses the platform today and marks where elements take over as they shi
 
 ## Browser support
 
-Baseline features are used natively. Newer ones are progressive: speculation rules only prerender in Chromium, invoker commands and `closedby` are polyfilled where missing, `text-scale` is ignored outside Chromium, `theme-color` only tints Chromium's toolbar. Without JavaScript every page still renders, links and forms work, and the color scheme follows the device.
+Baseline features are used natively. Newer ones are progressive: speculation rules only prerender in Chromium, invoker commands, interest invokers and `closedby` are polyfilled where missing, `text-scale` is ignored outside Chromium, `theme-color` only tints Chromium's toolbar. Without JavaScript every page still renders, links and forms work, and the color scheme follows the device.

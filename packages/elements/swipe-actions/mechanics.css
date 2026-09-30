@@ -1,0 +1,90 @@
+/*
+  Shadow-root mechanics of <swipe-actions>: the host is a horizontal scroll-snap container.
+  In order: the full-swipe room of the leading side, the leading actions, the content (as wide as
+  the row), the trailing actions, and the full-swipe room of the trailing side. Snap points are the
+  outer edges of that room (a full swipe), each group of actions (open) and the content (closed).
+  No colors, shadows, fonts, radii or spacing here; outer styles beat :host rules.
+*/
+:host {
+  display: flex;
+  /* A containing block for the leading actions while they wait out of the row (below). */
+  position: relative;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  /* The gesture is the affordance: no scrollbar under every row. */
+  scrollbar-width: none;
+}
+
+/* :host beats the UA's [hidden] rule, so it's restated (a recipe hides a removed row this way). */
+:host([hidden]) {
+  display: none;
+}
+
+:host::-webkit-scrollbar {
+  display: none;
+}
+
+/* The content is as wide as the row. A fling stops at every resting point it passes: from an open
+   side back to closed, and from closed at the actions, never straight through to a full swipe. */
+::slotted(:not([slot])) {
+  flex: 0 0 100%;
+  min-inline-size: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+::slotted([slot="leading"]),
+::slotted([slot="trailing"]) {
+  flex: none;
+  scroll-snap-stop: always;
+}
+
+::slotted([slot="leading"]) {
+  scroll-snap-align: start;
+}
+
+::slotted([slot="trailing"]) {
+  scroll-snap-align: end;
+}
+
+/* The room a full swipe travels through: the rest of the row beside the actions. Resting at its
+   outer edge, the content is just out of view and the actions sit at the far side. */
+[part="spacer-leading"] {
+  flex: 0 0 max(0px, 100% - var(--leading-size, 0px));
+  scroll-snap-align: start;
+}
+
+[part="spacer-trailing"] {
+  flex: 0 0 max(0px, 100% - var(--trailing-size, 0px));
+  scroll-snap-align: end;
+}
+
+/* The full swipe is a snap point only while it is armed (the finger is past halfway through the
+   room): a fling that lifts short of that comes back to the actions, however fast it was. */
+:host(:not(:state(armed))) [part^="spacer"] {
+  scroll-snap-align: none;
+}
+
+/* Until behavior mounts the row starts at scroll position 0, which would show the leading
+   actions: they wait out of the row, before its start, where no scroll can reach them. */
+slot[name="leading"]:not([data-mounted])::slotted(*) {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 100%;
+}
+
+/* Script moves the row by writing scrollLeft every frame: a mouse drag and its release (dragging),
+   or a glide to a resting point (moving). With snapping on, the browser would re-snap each write,
+   and `scroll-snap-stop` would hold a glide at the actions. The state clears once it arrives. */
+:host(:state(dragging)),
+:host(:state(moving)) {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+}
+
+:host(:state(dragging)) {
+  -webkit-user-select: none;
+  user-select: none;
+}

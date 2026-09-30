@@ -1,0 +1,21 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "hover-card",
+  "type": "registry:pattern",
+  "title": "Hover card",
+  "description": "A preview of a person or link that opens on hover, focus or a long press, and that the pointer can move into, built from pop-over with interestfor and popover=\"hint\".",
+  "files": [
+    { "path": "hover-card.html", "target": "hover-card/hover-card.html" },
+    { "path": "hover-card.css", "target": "hover-card/hover-card.css" }
+  ],
+  "dependencies": ["pop-over"],
+  "categories": ["overlays"],
+  "docs": "`interestfor` on the link points at the card. Browsers with interest invokers open it after a short hover or when the link gets keyboard focus, keep it open while the pointer moves into it, close it on Escape, and link it to the trigger with `aria-details`. Load `webui.dev/polyfills` for Firefox and Safari; `<pop-over>` adds the long press on touch screens everywhere.\n\nThe card may hold links and buttons, but never put information only in it: the link itself should lead to the same place. Change the delays on the trigger with `--interest-delay-start` and `--interest-delay-end`.",
+  "meta": {
+    "platform": ["interest-invokers", "popover-hint", "popover", "anchor-positioning"],
+    "apg": "https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html",
+    "wave": "W1",
+    "status": "experimental",
+    "demo": "hover-card.html"
+  }
+}

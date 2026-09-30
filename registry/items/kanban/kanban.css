@@ -1,0 +1,234 @@
+/*
+  Kanban: a board of columns whose cards move within a column and between columns, by a grip, by
+  the keyboard (Space, arrows including Left and Right to change columns, Space) or by the arrow
+  buttons on each card (WCAG 2.5.7): up and down within the column, previous and next column.
+  Every column is a <sortable-list group="kanban"> around a list named by the column's heading:
+  lists of one group exchange items, an empty column still takes cards, and screen readers hear
+  the column's name with every step.
+
+    .kanban               the board: a hidden heading and the columns
+    .kanban-columns       the columns side by side; a snap row on narrow screens
+    .kanban-column        a column: its heading and its <sortable-list>
+    .kanban-card          a card's content (the list item is the skin's; the card is this)
+    .kanban-card-moves    the card's move buttons: previous column, up, down, next column
+    .kanban-empty         shown while a column has no cards
+
+  The cards' arrows run --move with data-to="previous-list", "up", "down" and "next-list". Any
+  list of the group takes the command, so the buttons keep working after their card changes
+  columns.
+*/
+@layer ui.components {
+  .kanban {
+    --kanban-column-width: 17rem;
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  .kanban-columns {
+    display: grid;
+    grid-auto-columns: minmax(var(--kanban-column-width), 1fr);
+    grid-auto-flow: column;
+    gap: var(--space-3);
+    align-items: start;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding-block-end: var(--space-2);
+    scroll-padding-inline: var(--space-4);
+  }
+
+  /* Phones: one column and a peek of the next; the row snaps column by column. */
+  @media (max-width: 40rem) {
+    .kanban-columns {
+      grid-auto-columns: min(85%, var(--kanban-column-width));
+      padding-inline: var(--space-4);
+      scroll-snap-type: x mandatory;
+    }
+
+    .kanban-column {
+      scroll-snap-align: start;
+    }
+
+    /* While a card is carried, the row scrolls freely: mandatory snapping would swallow the
+       auto-scroll's small steps, and the card could never reach a column further away. */
+    .kanban-columns:has(sortable-list:state(dragging)) {
+      scroll-snap-type: none;
+    }
+  }
+
+  .kanban-column {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+    min-inline-size: 0;
+  }
+
+  .kanban-column > h3 {
+    margin: 0;
+    padding-inline: var(--space-2);
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-caption);
+  }
+
+  /* ------------------------------------------------------------ the column's list
+     The skin's list, as a sunken well of raised cards. */
+  .kanban-column sortable-list {
+    --sortable-list-gap-override: var(--space-2);
+    --sortable-list-padding-override: var(--space-2);
+    --sortable-list-radius-override: var(--radius-2xl);
+    --sortable-list-bg-override: var(--color-bg-sunken);
+    --sortable-list-shadow-override: none;
+    --sortable-list-item-padding-override: 0px;
+    --sortable-list-item-radius-override: var(--radius-lg);
+    --sortable-list-item-bg-override: var(--color-bg-surface);
+    --sortable-list-item-shadow-override: var(--shadow-border);
+    --sortable-list-item-height-override: auto;
+    --sortable-list-empty-height-override: 7rem;
+    position: relative;
+  }
+
+  /* The empty message sits over the empty well; it never takes clicks. */
+  .kanban-empty {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    padding: var(--space-4);
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .kanban-column sortable-list:not(:state(empty)) > .kanban-empty,
+  .kanban-column sortable-list:not(:defined):has(li) > .kanban-empty {
+    display: none;
+  }
+
+  /* ------------------------------------------------------------ cards */
+  /* The title and grip on top; the tag and assignee below, with the arrows between them. On
+     touch screens the arrows take a row of their own, at full touch size. */
+  .kanban-card {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "head head head"
+      "tag moves avatar";
+    align-items: center;
+    gap: var(--space-2) var(--space-1);
+    min-inline-size: 0;
+    padding: var(--space-3);
+    padding-inline-end: var(--space-2);
+  }
+
+  .kanban-card-head {
+    grid-area: head;
+    display: flex;
+    align-items: start;
+    gap: var(--space-2);
+  }
+
+  .kanban-card-head strong {
+    flex: 1;
+    padding-block-start: var(--space-1);
+    font-weight: var(--weight-medium);
+    text-wrap: pretty;
+  }
+
+  .kanban-card-head [data-part="handle"] {
+    margin-block-start: calc(var(--space-1) * -1);
+  }
+
+  /* The meta row's tag and avatar take their own cells, around the arrows. */
+  .kanban-card-meta {
+    display: contents;
+  }
+
+  .kanban-card-meta .badge {
+    grid-area: tag;
+    justify-self: start;
+  }
+
+  .kanban-avatar {
+    display: inline-grid;
+    place-items: center;
+    grid-area: avatar;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    margin-inline-end: var(--space-1);
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent-subtle-bg);
+    color: var(--color-accent-text);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+  }
+
+  /* ------------------------------------------------------------ move buttons */
+  .kanban-card-moves {
+    grid-area: moves;
+    display: flex;
+    margin-block: calc(var(--space-1) * -1);
+  }
+
+  /* Four arrows share the row with the tag and the assignee: narrow, at least --target-min wide. */
+  .kanban-card-moves button {
+    --button-height: var(--control-height-sm);
+    --button-padding: var(--space-1);
+    background-color: transparent;
+    box-shadow: none;
+    color: var(--color-text-secondary);
+  }
+
+  @media (pointer: coarse) {
+    .kanban-card {
+      grid-template-areas:
+        "head head head"
+        "tag . avatar"
+        "moves moves moves";
+    }
+
+    .kanban-card-moves {
+      justify-content: space-between;
+    }
+
+    .kanban-card-moves button {
+      min-inline-size: var(--target-touch);
+    }
+  }
+
+  /* The column arrows point the way the columns flow. */
+  .kanban-card-moves [data-to$="-list"] svg:dir(rtl) {
+    scale: -1 1;
+  }
+
+  .kanban-card-moves svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.75;
+  }
+
+  @media (hover: hover) {
+    .kanban-card-moves button:hover:not([aria-disabled="true"]) {
+      background-color: var(--color-bg-hover);
+      color: var(--color-text-primary);
+    }
+  }
+
+  /* ------------------------------------------------------------ the lifted card
+     A slight tilt while it follows the pointer (the skin's item transition turns it over 160 ms),
+     straightened as it lands. Not for keyboard drags, and not under reduced motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    .kanban sortable-list:not(:state(instant)) li[data-dnd-dragging]:not([data-dnd-dropping]) {
+      rotate: 1.5deg;
+    }
+  }
+
+  .kanban li[data-dnd-dragging] .kanban-card-moves {
+    opacity: 0;
+  }
+}

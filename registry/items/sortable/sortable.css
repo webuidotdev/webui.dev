@@ -1,0 +1,137 @@
+/*
+  Sortable: a ranked list people reorder by dragging a grip, with the keyboard (Space, arrows,
+  Space) or with the arrow buttons on each row (WCAG 2.5.7). <sortable-list name="priority"> moves
+  the rows, announces every step, keeps the arrows aria-disabled at the ends and submits the order
+  with the form; reset puts the first order back.
+
+    .sortable           the form: header, list, actions
+    .sortable-list      the <sortable-list>; its rows are the skin's, tuned with its -override tokens
+    .sortable-text      a row's title and description
+    .sortable-actions   reset and submit
+
+  Each row shows its rank. The number is a CSS counter: while a row is lifted it drops out of the
+  count, and the slot where it will land shows its number, so the ranks read correctly at every step.
+*/
+@layer ui.components {
+  .sortable {
+    display: grid;
+    gap: var(--space-4);
+    inline-size: min(100%, 34rem);
+    margin-inline: auto;
+  }
+
+  .sortable-header > * {
+    margin: 0;
+  }
+
+  .sortable-header h2 {
+    font-size: var(--text-heading);
+    line-height: var(--leading-heading);
+    text-wrap: balance;
+  }
+
+  .sortable-header p {
+    margin-block-start: var(--space-1);
+    color: var(--color-text-secondary);
+    font-size: var(--text-control);
+    text-wrap: pretty;
+  }
+
+  /* ------------------------------------------------------------ rows */
+  .sortable-list {
+    --sortable-list-item-height-override: var(--control-height-lg);
+  }
+
+  .sortable-list ol {
+    counter-reset: sortable-rank;
+  }
+
+  .sortable-list li {
+    counter-increment: sortable-rank;
+  }
+
+  .sortable-list li::before {
+    content: counter(sortable-rank);
+    order: 1;
+    flex: none;
+    min-inline-size: 1.5rem;
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--weight-medium);
+    text-align: center;
+  }
+
+  /* The handle leads, the rank follows it, then the text and the arrows. */
+  .sortable-list li > [data-part="handle"] {
+    order: 0;
+  }
+
+  .sortable-list li > .sortable-text {
+    order: 2;
+  }
+
+  .sortable-list li > button[command="--move"] {
+    order: 3;
+  }
+
+  /* The top three ship: their ranks take the accent. */
+  .sortable-list li:nth-child(-n + 3 of :not([data-dnd-dragging]))::before {
+    color: var(--color-accent-text);
+  }
+
+  /* A lifted row leaves the count; its slot keeps the number. */
+  .sortable-list li[data-dnd-dragging] {
+    counter-increment: none;
+  }
+
+  .sortable-list li[data-dnd-dragging]::before {
+    visibility: hidden;
+  }
+
+  /* The slot is an invisible copy of the row: its rank shows through. */
+  .sortable-list li[data-dnd-placeholder]::before {
+    visibility: visible;
+  }
+
+  .sortable-text {
+    display: grid;
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .sortable-text strong {
+    font-weight: var(--weight-medium);
+  }
+
+  .sortable-text span {
+    overflow: hidden;
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sortable-list button[command="--move"] svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.75;
+  }
+
+  /* ------------------------------------------------------------ actions */
+  .sortable-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-3);
+  }
+
+  /* Phones: the rows are touch targets already; one line per row keeps the list scannable. */
+  @media (max-width: 30rem) {
+    .sortable-text span {
+      display: none;
+    }
+  }
+}

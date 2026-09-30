@@ -9,6 +9,8 @@ import {
   parseShortcuts,
   useHotkeys,
 } from '../../../src/controllers/hotkeys'
+import { formatShortcut as formatFromModule } from '../../../src/controllers/hotkeys-format'
+import * as hotkeysModule from '../../../src/modules/hotkeys'
 import { destroy, init } from '../../../src/modules/hotkeys'
 import { cleanup, h, inScope } from './harness'
 
@@ -49,6 +51,12 @@ describe('shortcut parsing and formatting', () => {
     expect(formatShortcut('F2', { apple: false })).toBe('F2')
     expect(formatShortcut('/ Meta+K', { apple: true })).toBe('/')
     expect(formatShortcut('')).toBe('')
+  })
+
+  it('keeps formatting in its own module, re-exported where it was', () => {
+    // Matching code (useHotkeys, matchesShortcut) doesn't import the label tables.
+    expect(formatShortcut).toBe(formatFromModule)
+    expect(hotkeysModule.formatShortcut).toBe(formatFromModule)
   })
 
   it('matches key presses, mapping Meta to Control off Apple platforms', () => {

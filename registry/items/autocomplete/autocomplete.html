@@ -1,0 +1,59 @@
+<form class="autocomplete">
+  <div class="field">
+    <label for="autocomplete-from">Flying from</label>
+    <combo-box id="autocomplete-box" name="from" required>
+      <div data-part="field">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 13.5 8 11V8.25l4.75 2v-1.5L8 5.75V2.5a1 1 0 0 0-2 0v3.25L1.25 8.75v1.5l4.75-2V11l1.5 2.5"/></svg>
+        <input id="autocomplete-from" placeholder="City or airport" autocomplete="off" autocapitalize="off" spellcheck="false" required aria-describedby="autocomplete-hint">
+        <button type="button" data-part="clear" commandfor="autocomplete-box" command="--clear" aria-label="Clear"></button>
+      </div>
+      <div data-part="popup">
+        <div data-part="listbox">
+          <div role="option" data-value="KBP" data-label="Kyiv (KBP)" data-keywords="kiev boryspil ukraine">
+            <span data-part="text"><span data-part="label">Kyiv Boryspil</span><span data-part="description">Kyiv, Ukraine</span></span>
+            <span data-part="meta">KBP</span>
+          </div>
+          <div role="option" data-value="LWO" data-label="Lviv (LWO)" data-keywords="lemberg danylo halytskyi ukraine">
+            <span data-part="text"><span data-part="label">Lviv Danylo Halytskyi</span><span data-part="description">Lviv, Ukraine</span></span>
+            <span data-part="meta">LWO</span>
+          </div>
+          <div role="option" data-value="WAW" data-label="Warsaw (WAW)" data-keywords="warszawa chopin okecie poland">
+            <span data-part="text"><span data-part="label">Warsaw Chopin</span><span data-part="description">Warsaw, Poland</span></span>
+            <span data-part="meta">WAW</span>
+          </div>
+          <div role="option" data-value="KRK" data-label="Kraków (KRK)" data-keywords="krakow cracow balice poland">
+            <span data-part="text"><span data-part="label">Kraków John Paul II</span><span data-part="description">Kraków, Poland</span></span>
+            <span data-part="meta">KRK</span>
+          </div>
+          <div role="option" data-value="VNO" data-label="Vilnius (VNO)" data-keywords="wilno lithuania">
+            <span data-part="text"><span data-part="label">Vilnius International</span><span data-part="description">Vilnius, Lithuania</span></span>
+            <span data-part="meta">VNO</span>
+          </div>
+          <div role="option" data-value="BER" data-label="Berlin (BER)" data-keywords="brandenburg willy brandt germany">
+            <span data-part="text"><span data-part="label">Berlin Brandenburg</span><span data-part="description">Berlin, Germany</span></span>
+            <span data-part="meta">BER</span>
+          </div>
+          <div role="option" data-value="VIE" data-label="Vienna (VIE)" data-keywords="wien schwechat austria">
+            <span data-part="text"><span data-part="label">Vienna International</span><span data-part="description">Vienna, Austria</span></span>
+            <span data-part="meta">VIE</span>
+          </div>
+          <div role="option" data-value="CDG" data-label="Paris (CDG)" data-keywords="charles de gaulle roissy france">
+            <span data-part="text"><span data-part="label">Paris Charles de Gaulle</span><span data-part="description">Paris, France</span></span>
+            <span data-part="meta">CDG</span>
+          </div>
+          <div role="option" data-value="LIS" data-label="Lisbon (LIS)" data-keywords="lisboa humberto delgado portugal">
+            <span data-part="text"><span data-part="label">Lisbon Humberto Delgado</span><span data-part="description">Lisbon, Portugal</span></span>
+            <span data-part="meta">LIS</span>
+          </div>
+          <div role="option" data-value="TLL" data-label="Tallinn (TLL)" data-keywords="lennart meri estonia" aria-disabled="true">
+            <span data-part="text"><span data-part="label">Tallinn Lennart Meri</span><span data-part="description">No flights this season</span></span>
+            <span data-part="meta">TLL</span>
+          </div>
+        </div>
+        <p data-part="empty" hidden>No airports match. Try a city or a three-letter code.</p>
+      </div>
+    </combo-box>
+    <small data-part="hint" id="autocomplete-hint">Type a city, an airport or its code, like “WAW”.</small>
+  </div>
+  <button type="submit" data-variant="solid">Find flights</button>
+</form>

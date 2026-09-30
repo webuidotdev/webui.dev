@@ -7,6 +7,7 @@ export type DemoDevice = 'desktop' | 'tablet' | 'phone'
 export type DemoScheme = 'light' | 'dark'
 export type DemoTheme = 'default' | 'glass' | 'mono'
 export type DemoDirection = 'ltr' | 'rtl'
+export type DemoFit = 'content' | 'viewport'
 
 export interface DemoFiles {
   html: string
@@ -26,7 +27,7 @@ export interface DemoDocumentOptions extends DemoState {
   title: string
   files: DemoFiles
   /** `content`: the frame grows with the page (desktop); `viewport`: a fixed device screen. */
-  fit: 'content' | 'viewport'
+  fit: DemoFit
   /** Center the content in the stage. */
   center?: boolean
   /** Stage padding, a CSS length. */
@@ -60,6 +61,9 @@ const themeFiles: DemoTheme[] = ['glass', 'mono', 'default']
  * rules for prefers-reduced-motion are rewritten in place (same-origin sheets), and
  * matchMedia() answers for it, with change events, so element code reacts too.
  */
+/** The message a demo frame posts to its page when an asset failed to load. */
+export const demoAssetError = 'demo:asset-error'
+
 export const demoRuntime = `(() => {
   const root = document.documentElement
   const feature = /prefers-reduced-motion/
@@ -122,14 +126,81 @@ export const demoRuntime = `(() => {
   }).observe(root, { attributes: true, attributeFilter: ['data-reduced-motion'] })
   document.addEventListener('DOMContentLoaded', restyle)
   addEventListener('load', restyle)
+
+  // Forms: a demo page has nowhere to send them. A submit that the page's own script left alone
+  // (it runs first: this listener is on the window) stays on the page and says so, instead of
+  // navigating the frame to an error page.
+  let statusTimer = 0
+  addEventListener('submit', (event) => {
+    const form = event.target
+    if (event.defaultPrevented || !(form instanceof HTMLFormElement)) return
+    const method = (event.submitter?.getAttribute('formmethod') || form.getAttribute('method') || '').toLowerCase()
+    if (method === 'dialog') return
+    event.preventDefault()
+    form.setAttribute('data-submitted', '')
+    const action = event.submitter?.getAttribute('formaction') || form.getAttribute('action')
+    let status = document.querySelector('[data-demo-status]')
+    if (!status) {
+      status = document.createElement('div')
+      status.setAttribute('data-demo-status', '')
+      status.setAttribute('role', 'status')
+      status.popover = 'manual'
+      document.body.append(status)
+    }
+    if (status.matches(':popover-open')) status.hidePopover()
+    status.replaceChildren()
+    status.showPopover()
+    // Filled after it shows, so screen readers announce it.
+    requestAnimationFrame(() => {
+      const title = document.createElement('strong')
+      title.textContent = 'Submitted.'
+      status.append(title, \` On a real page, the form would go to \${action || 'your server'}.\`)
+    })
+    clearTimeout(statusTimer)
+    statusTimer = setTimeout(() => status.hidePopover(), 5000)
+    form.addEventListener('input', () => form.removeAttribute('data-submitted'), { once: true })
+  })
+
+  // Tells the page around the frame when a stylesheet or module failed to load (the dev server
+  // restarting, for one), so it can load the demo again once the files are back.
+  const report = (url) => {
+    try {
+      if (parent !== window) parent.postMessage({ type: '${demoAssetError}', url: String(url || '') }, '*')
+    } catch {}
+  }
+  addEventListener('error', (event) => {
+    const target = event.target
+    if (target instanceof HTMLScriptElement || target instanceof HTMLLinkElement) report(target.src || target.href)
+  }, true)
+  addEventListener('unhandledrejection', (event) => {
+    const reason = event.reason
+    if (reason instanceof TypeError && /module|import/i.test(reason.message)) report(reason.message)
+  })
 })()`
 
+// Centered stages drop the flow margins of their blocks, with no specificity so the demo's CSS
+// still wins. Dialogs and popovers keep theirs: the browser centers them with `margin: auto`.
 const frameStyle = `
 :root { --demo-padding: var(--space-5); }
 body { margin: 0; padding: var(--demo-padding); }
 html[data-fit="content"] body { min-block-size: var(--demo-min-height, 0px); }
 body[data-center] { display: flex; flex-wrap: wrap; place-content: center; align-items: center; gap: var(--space-4); }
-body[data-center] > * { margin: 0; }
+:where(body[data-center] > :not(dialog, [popover])) { margin: 0; }
+[data-demo-status] {
+  position: fixed;
+  inset: auto var(--space-4) max(var(--space-4), env(safe-area-inset-bottom, 0px));
+  max-inline-size: 26rem;
+  margin-inline: auto;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-inverse);
+  box-shadow: var(--shadow-3);
+  color: var(--color-text-inverse);
+  font-size: var(--text-control);
+  line-height: var(--leading-snug);
+  text-wrap: pretty;
+}
+[data-demo-status] strong { color: inherit; }
 `
 
 const escapeText = (value: string) =>

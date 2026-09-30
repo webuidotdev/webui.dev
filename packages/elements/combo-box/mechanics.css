@@ -1,0 +1,9 @@
+/*
+  Shadow-root mechanics only. The element renders nothing of its own: the input, the list and
+  the messages are your markup in light DOM, and the look lives in
+  packages/css/src/skins/combo-box.css. The popup's anchoring is written per instance into a
+  document-scoped sheet (anchor names are tree-scoped, docs/contracts/element-api.md §3.10).
+*/
+:host {
+  display: block;
+}

@@ -1,0 +1,482 @@
+/*
+  The look of <sortable-list>: your <ul>/<ol> (or [data-part="items"]) and its items, from tokens.
+
+  At rest, a vertical list is an inset grouped card: rows with a quiet grip on the start side, the
+  row under the pointer lit when the whole row drags. orientation="horizontal" turns the items into
+  chips on a wrapping row, orientation="grid" into tiles.
+
+  While dragging, the drag and drop library marks the lifted item with [data-dnd-dragging] (and
+  [data-dnd-dropping] while it lands), moves it into the top layer as a manual popover, and leaves
+  an invisible copy, [data-dnd-placeholder], where it will drop. The skin lifts the item (a raised
+  material, a deeper shadow and a 2% scale), draws the placeholder as a soft slot, and lands the
+  item back at rest over the library's 250 ms --ease-out drop. Other items make room over the same
+  250 ms. Both are instant under reduced motion and for keyboard drags (the element's mechanics
+  hold the other items still); :state(instant) marks a drag picked up with the keyboard, so the
+  lift doesn't animate either.
+
+  The popover base styles ([popover] in the base layer) would also reach the lifted item, so every
+  property they set is set again here.
+
+  Tokens (set the -override on any ancestor, e.g. a pattern's column):
+    --sortable-list-gap, -padding, -radius, -bg, -shadow           the list
+    --sortable-list-item-height, -item-padding, -item-radius, -item-bg, -item-shadow   an item
+    --sortable-list-lift-shadow, -lift-scale                       the lifted item
+    --sortable-list-slot-bg                                        the slot it leaves
+    --sortable-list-empty-height                                   an empty list, which still takes drops
+    --sortable-list-tile-size                                      grid columns
+*/
+@keyframes sortable-list-lift {
+  from {
+    scale: 1;
+  }
+
+  to {
+    scale: var(--sortable-list-lift-scale);
+  }
+}
+
+@keyframes sortable-list-land {
+  from {
+    scale: var(--sortable-list-lift-scale);
+  }
+
+  to {
+    scale: 1;
+  }
+}
+
+@layer ui.skins {
+  /* ------------------------------------------------------------ component tokens */
+  :where(sortable-list) {
+    --sortable-list-gap: var(--sortable-list-gap-override, 2px);
+    --sortable-list-padding: var(--sortable-list-padding-override, var(--space-1));
+    --sortable-list-radius: var(--sortable-list-radius-override, var(--radius-xl));
+    --sortable-list-bg: var(--sortable-list-bg-override, var(--material-surface));
+    --sortable-list-shadow: var(--sortable-list-shadow-override, var(--material-edge), var(--shadow-border));
+    --sortable-list-item-height: var(--sortable-list-item-height-override, var(--control-height-md));
+    --sortable-list-item-padding: var(--sortable-list-item-padding-override, var(--space-3));
+    /* Concentric with the card: outer radius minus its padding. */
+    --sortable-list-item-radius: var(
+      --sortable-list-item-radius-override,
+      max(var(--radius-xs), calc(var(--sortable-list-radius) - var(--sortable-list-padding)))
+    );
+    --sortable-list-item-bg: var(--sortable-list-item-bg-override, transparent);
+    --sortable-list-item-shadow: var(--sortable-list-item-shadow-override, none);
+    --sortable-list-lift-bg: var(--sortable-list-lift-bg-override, var(--material-raised));
+    --sortable-list-lift-shadow: var(--sortable-list-lift-shadow-override, var(--material-edge), var(--shadow-4), var(--shadow-border));
+    --sortable-list-lift-scale: var(--sortable-list-lift-scale-override, 1.02);
+    --sortable-list-slot-bg: var(--sortable-list-slot-bg-override, var(--color-bg-hover));
+    --sortable-list-tile-size: var(--sortable-list-tile-size-override, 7.5rem);
+    /* An empty list keeps a row's height, so it still takes a drop. */
+    --sortable-list-empty-height: var(
+      --sortable-list-empty-height-override,
+      calc(var(--control-height-md) + 2 * var(--sortable-list-padding) + 2px)
+    );
+    --sortable-list-handle-size: var(--sortable-list-handle-size-override, var(--control-height-sm));
+    --sortable-list-grip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23000'%3E%3Ccircle cx='5.75' cy='3.5' r='1.25'/%3E%3Ccircle cx='10.25' cy='3.5' r='1.25'/%3E%3Ccircle cx='5.75' cy='8' r='1.25'/%3E%3Ccircle cx='10.25' cy='8' r='1.25'/%3E%3Ccircle cx='5.75' cy='12.5' r='1.25'/%3E%3Ccircle cx='10.25' cy='12.5' r='1.25'/%3E%3C/svg%3E");
+    display: block;
+  }
+
+  /* ------------------------------------------------------------ before definition
+     Custom elements are inline until defined; everything else below already applies, so the list
+     keeps its final layout while the behavior loads. */
+  :where(sortable-list:not(:defined)) {
+    display: block;
+  }
+
+  /* ------------------------------------------------------------ the list */
+  :where(sortable-list) > :where(ul, ol),
+  :where(sortable-list) :where([data-part="items"]) {
+    display: grid;
+    gap: var(--sortable-list-gap);
+    margin: 0;
+    padding: var(--sortable-list-padding);
+    border: 1px solid transparent;
+    border-radius: var(--sortable-list-radius);
+    background-color: var(--sortable-list-bg);
+    box-shadow: var(--sortable-list-shadow);
+    list-style: none;
+    transition:
+      background-color var(--duration-hover) ease,
+      box-shadow var(--duration-hover) ease;
+  }
+
+  /* An empty list keeps a row's height, so it still takes a drop. */
+  :where(sortable-list:state(empty)) > :where(ul, ol),
+  :where(sortable-list:state(empty)) :where([data-part="items"]) {
+    min-block-size: var(--sortable-list-empty-height);
+  }
+
+  /* ------------------------------------------------------------ items */
+  :where(sortable-list) > :where(ul, ol) > :where(*),
+  :where(sortable-list) :where([data-part="items"]) > :where(*) {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: var(--sortable-list-item-height);
+    margin: 0;
+    padding-block: calc(var(--space-1) * var(--density));
+    padding-inline: var(--sortable-list-item-padding);
+    border: 1px solid transparent;
+    border-radius: var(--sortable-list-item-radius);
+    background-color: var(--sortable-list-item-bg);
+    box-shadow: var(--sortable-list-item-shadow);
+    color: var(--color-text-primary);
+    font-size: var(--text-control);
+    line-height: var(--leading-snug);
+    /* rotate: a pattern may tilt the lifted item; the drag keeps this transition, not transforms. */
+    transition:
+      background-color var(--duration-hover) ease,
+      box-shadow var(--duration-hover) ease,
+      rotate var(--duration-press) var(--ease-out);
+  }
+
+  /* A handle leads: the row's padding on that side matches the handle's own inset. */
+  :where(sortable-list) > :where(ul, ol) > :where(:has(> [data-part="handle"]:first-child)),
+  :where(sortable-list) :where([data-part="items"]) > :where(:has(> [data-part="handle"]:first-child)) {
+    padding-inline-start: var(--space-1);
+  }
+
+  /* The base's list rhythm doesn't belong in a sortable list. */
+  :where(sortable-list) > :where(ul, ol) > :where(li + li) {
+    margin-block-start: 0;
+  }
+
+  /* ------------------------------------------------------------ the handle
+     A quiet grip, not a neutral button. An empty handle gets the six-dot grip drawn for it. */
+  :where(sortable-list) :where([data-part="handle"]) {
+    --button-height: var(--sortable-list-handle-size);
+    position: relative;
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--sortable-list-handle-size);
+    min-inline-size: var(--sortable-list-handle-size);
+    block-size: var(--sortable-list-handle-size);
+    min-block-size: var(--sortable-list-handle-size);
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: calc(var(--sortable-list-item-radius) - var(--space-1) / 2);
+    background-color: transparent;
+    box-shadow: none;
+    color: var(--color-text-secondary);
+    font-size: var(--text-control);
+    line-height: 1;
+    cursor: grab;
+    scale: none;
+  }
+
+  :where(sortable-list) :where([data-part="handle"]:empty)::before {
+    content: "";
+    inline-size: 1rem;
+    block-size: 1rem;
+    background-color: currentColor;
+    mask: var(--sortable-list-grip) center / contain no-repeat;
+  }
+
+  :where(sortable-list) :where([data-part="handle"]:active),
+  :where(sortable-list) :where([data-part="handle"][aria-pressed="true"]) {
+    background-color: var(--color-bg-active);
+    color: var(--color-text-primary);
+    cursor: grabbing;
+  }
+
+  /* 44px of touch target on coarse pointers, without growing the grip. */
+  @media (pointer: coarse) {
+    :where(sortable-list) :where([data-part="handle"])::after {
+      content: "";
+      position: absolute;
+      inset: 50% auto auto 50%;
+      inline-size: max(100%, var(--target-touch));
+      block-size: max(100%, var(--target-touch));
+      translate: -50% -50%;
+    }
+  }
+
+  /* Rows without a handle drag as a whole: the row is the grip. */
+  :where(sortable-list) > :where(ul, ol) > :where(:not(:has([data-part="handle"]))),
+  :where(sortable-list) :where([data-part="items"]) > :where(:not(:has([data-part="handle"]))) {
+    cursor: grab;
+  }
+
+  /* A pressed row answers at once, before a long press on touch screens lifts it. */
+  :where(sortable-list:not(:state(disabled), :state(dragging))) > :where(ul, ol) > :where(:not(:has([data-part="handle"]))):active,
+  :where(sortable-list:not(:state(disabled), :state(dragging))) :where([data-part="items"]) > :where(:not(:has([data-part="handle"]))):active {
+    background-color: var(--color-bg-active);
+  }
+
+  :where(sortable-list) > :where(ul, ol) > :where(:not(:has([data-part="handle"]))):focus-visible,
+  :where(sortable-list) :where([data-part="items"]) > :where(:not(:has([data-part="handle"]))):focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+
+  @media (hover: hover) {
+    :where(sortable-list) :where([data-part="handle"]):where(:hover:not([aria-disabled="true"])) {
+      background-color: var(--color-bg-hover);
+      color: var(--color-text-primary);
+    }
+
+    :where(sortable-list:not(:state(dragging), :state(disabled))) > :where(ul, ol) > :where(:not(:has([data-part="handle"]))):hover,
+    :where(sortable-list:not(:state(dragging), :state(disabled))) :where([data-part="items"]) > :where(:not(:has([data-part="handle"]))):hover {
+      background-color: var(--color-bg-hover);
+    }
+  }
+
+  /* ------------------------------------------------------------ move buttons
+     Buttons with command="--move" inside an item (WCAG 2.5.7): small, quiet and pushed to the
+     end of the row. The element keeps them aria-disabled at the edges; they stay focusable. */
+  :where(sortable-list) :where(li, [data-part="items"] > *) > :where(button[command="--move"]) {
+    --button-height: var(--control-height-sm);
+    --button-padding: var(--space-2);
+    background-color: transparent;
+    box-shadow: none;
+    color: var(--color-text-secondary);
+  }
+
+  /* The first move button of a row takes the free space before it. */
+  :where(sortable-list) :where(li, [data-part="items"] > *) > :where(button[command="--move"]:not(button[command="--move"] ~ *)) {
+    margin-inline-start: auto;
+  }
+
+  :where(sortable-list) :where(li, [data-part="items"] > *) > :where(button[command="--move"][aria-disabled="true"]) {
+    opacity: var(--opacity-disabled);
+  }
+
+  /* The drag alternative gets the full touch target on coarse pointers, like the grips. */
+  @media (pointer: coarse) {
+    :where(sortable-list) :where(li, [data-part="items"] > *) > :where(button[command="--move"]) {
+      min-inline-size: var(--target-touch);
+    }
+  }
+
+  @media (hover: hover) {
+    :where(sortable-list) :where(li, [data-part="items"] > *) > :where(button[command="--move"]):where(:hover:not([aria-disabled="true"])) {
+      background-color: var(--color-bg-hover);
+      box-shadow: none;
+      color: var(--color-text-primary);
+    }
+  }
+
+  /* ------------------------------------------------------------ dragging
+     The lifted item, in the top layer. Everything the base's [popover] rule sets comes back to
+     the item's own look, raised: a material, a deeper shadow, the same radius. */
+  :where(sortable-list) :where([data-dnd-dragging]) {
+    padding-block: calc(var(--space-1) * var(--density));
+    border: 1px solid transparent;
+    border-radius: var(--sortable-list-item-radius);
+    background-color: var(--sortable-list-lift-bg);
+    backdrop-filter: blur(var(--material-blur)) saturate(var(--material-saturate));
+    box-shadow: var(--sortable-list-lift-shadow);
+    color: var(--color-text-primary);
+    opacity: 1;
+    overscroll-behavior: auto;
+    transform-origin: center;
+    scale: none;
+    cursor: grabbing;
+  }
+
+  :where(sortable-list) :where([data-dnd-dragging]) :where([data-part="handle"]) {
+    background-color: var(--color-bg-active);
+    color: var(--color-text-primary);
+  }
+
+  /* The slot the item leaves, and will land in. */
+  :where(sortable-list) :where([data-dnd-placeholder])::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    background-color: var(--sortable-list-slot-bg);
+    box-shadow: inset 0 0 0 1px var(--color-border-separator);
+    visibility: visible;
+  }
+
+  /* No hover highlights while something is on the move. */
+  :where(sortable-list:state(dragging)) {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* A list of a group that the item hovers takes an accent edge (a column on a board). */
+  :where(sortable-list[group]:state(over)) > :where(ul, ol),
+  :where(sortable-list[group]:state(over)) :where([data-part="items"]) {
+    background-color: color-mix(in oklab, var(--sortable-list-bg), var(--color-accent-solid) 4%);
+    box-shadow: var(--material-edge), 0 0 0 1px var(--color-accent-border);
+  }
+
+  /* Empty lists of the group show where they take items while a drag runs. */
+  :where(sortable-list[group]:state(empty):state(dragging)) > :where(ul, ol),
+  :where(sortable-list[group]:state(empty):state(dragging)) :where([data-part="items"]) {
+    outline: 1px dashed var(--color-border-default);
+    outline-offset: calc(-1 * var(--sortable-list-padding) - 1px);
+  }
+
+  /* ------------------------------------------------------------ disabled */
+  :where(sortable-list:state(disabled)) :where([data-part="handle"]) {
+    opacity: var(--opacity-disabled);
+    cursor: not-allowed;
+  }
+
+  :where(sortable-list:state(disabled)) > :where(ul, ol) > :where(:not(:has([data-part="handle"]))),
+  :where(sortable-list:state(disabled)) :where([data-part="items"]) > :where(:not(:has([data-part="handle"]))) {
+    color: var(--color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  /* ------------------------------------------------------------ horizontal: chips on a row */
+  :where(sortable-list[orientation="horizontal"]) {
+    --sortable-list-gap: var(--sortable-list-gap-override, var(--space-2));
+    --sortable-list-padding: var(--sortable-list-padding-override, 0px);
+    --sortable-list-bg: var(--sortable-list-bg-override, transparent);
+    --sortable-list-shadow: var(--sortable-list-shadow-override, none);
+    --sortable-list-item-height: var(--sortable-list-item-height-override, var(--control-height-sm));
+    --sortable-list-item-radius: var(--sortable-list-item-radius-override, var(--radius-full));
+    --sortable-list-item-bg: var(--sortable-list-item-bg-override, var(--color-bg-surface));
+    --sortable-list-item-shadow: var(--sortable-list-item-shadow-override, var(--shadow-border));
+    --sortable-list-handle-size: var(--sortable-list-handle-size-override, 1.5rem);
+  }
+
+  :where(sortable-list[orientation="horizontal"]) > :where(ul, ol),
+  :where(sortable-list[orientation="horizontal"]) :where([data-part="items"]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  :where(sortable-list[orientation="horizontal"]) > :where(ul, ol) > :where(*),
+  :where(sortable-list[orientation="horizontal"]) :where([data-part="items"]) > :where(*) {
+    gap: var(--space-1);
+    padding-block: 0;
+    white-space: nowrap;
+  }
+
+  @media (hover: hover) {
+    :where(sortable-list[orientation="horizontal"]:not(:state(dragging), :state(disabled))) > :where(ul, ol) > :where(:not(:has([data-part="handle"]))):hover,
+    :where(sortable-list[orientation="horizontal"]:not(:state(dragging), :state(disabled))) :where([data-part="items"]) > :where(:not(:has([data-part="handle"]))):hover {
+      background-color: var(--sortable-list-item-bg);
+      box-shadow: var(--shadow-border-hover);
+    }
+  }
+
+  /* ------------------------------------------------------------ grid: tiles */
+  :where(sortable-list[orientation="grid"]) {
+    --sortable-list-gap: var(--sortable-list-gap-override, var(--space-2));
+    --sortable-list-padding: var(--sortable-list-padding-override, 0px);
+    --sortable-list-bg: var(--sortable-list-bg-override, transparent);
+    --sortable-list-shadow: var(--sortable-list-shadow-override, none);
+    --sortable-list-item-radius: var(--sortable-list-item-radius-override, var(--radius-lg));
+    --sortable-list-item-bg: var(--sortable-list-item-bg-override, var(--color-bg-surface));
+    --sortable-list-item-shadow: var(--sortable-list-item-shadow-override, var(--shadow-border));
+    --sortable-list-lift-scale: var(--sortable-list-lift-scale-override, 1.04);
+  }
+
+  :where(sortable-list[orientation="grid"]) > :where(ul, ol),
+  :where(sortable-list[orientation="grid"]) :where([data-part="items"]) {
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--sortable-list-tile-size), 100%), 1fr));
+  }
+
+  :where(sortable-list[orientation="grid"]) > :where(ul, ol) > :where(*),
+  :where(sortable-list[orientation="grid"]) :where([data-part="items"]) > :where(*) {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    padding: 0;
+    overflow: clip;
+  }
+
+  /* A photo fills its tile, with the image hairline. */
+  :where(sortable-list[orientation="grid"]) :where(:is(ul, ol, [data-part="items"]) > *) > :where(img, svg, video, picture) {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+
+  :where(sortable-list[orientation="grid"]) :where(:is(ul, ol, [data-part="items"]) > *)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    outline: 1px solid var(--color-border-image);
+    outline-offset: -1px;
+    pointer-events: none;
+  }
+
+  /* A handle floats over the tile's corner, on a small material. */
+  :where(sortable-list[orientation="grid"]) :where(:is(ul, ol, [data-part="items"]) > *) > :where([data-part="handle"]) {
+    position: absolute;
+    inset-block-start: var(--space-1);
+    inset-inline-start: var(--space-1);
+    background-color: var(--material-overlay);
+    backdrop-filter: blur(var(--material-blur)) saturate(var(--material-saturate));
+    box-shadow: var(--material-edge), var(--shadow-1);
+    color: var(--color-text-primary);
+  }
+
+  /* ------------------------------------------------------------ motion
+     Lift and land follow the drag: 160 ms --ease-out up (press timing), the library's 250 ms
+     --ease-out down. Only under no-preference, and not for keyboard drags (:state(instant)). */
+  @media (prefers-reduced-motion: no-preference) {
+    :where(sortable-list:not(:state(instant))) :where([data-dnd-dragging]:not([data-dnd-dropping])) {
+      animation: sortable-list-lift var(--duration-press) var(--ease-out) both;
+    }
+
+    :where(sortable-list:not(:state(instant))) :where([data-dnd-dragging][data-dnd-dropping]) {
+      animation: sortable-list-land 250ms var(--ease-out) both;
+    }
+  }
+
+  /* ------------------------------------------------------------ forced colors
+     Shadows and fills go: the list, the lifted item and the slot keep a real edge, the hovered
+     list of a group a dashed outline, and the drawn grip paints CanvasText. */
+  @media (forced-colors: active) {
+    :where(sortable-list) > :where(ul, ol),
+    :where(sortable-list) :where([data-part="items"]) {
+      border-color: CanvasText;
+    }
+
+    :where(sortable-list[orientation="horizontal"]) > :where(ul, ol),
+    :where(sortable-list[orientation="horizontal"]) :where([data-part="items"]),
+    :where(sortable-list[orientation="grid"]) > :where(ul, ol),
+    :where(sortable-list[orientation="grid"]) :where([data-part="items"]) {
+      border-style: none;
+    }
+
+    :where(sortable-list[orientation="horizontal"]) > :where(ul, ol) > :where(*),
+    :where(sortable-list[orientation="horizontal"]) :where([data-part="items"]) > :where(*),
+    :where(sortable-list[orientation="grid"]) > :where(ul, ol) > :where(*),
+    :where(sortable-list[orientation="grid"]) :where([data-part="items"]) > :where(*) {
+      border-color: CanvasText;
+    }
+
+    :where(sortable-list) :where([data-dnd-dragging]) {
+      border: 2px solid CanvasText;
+    }
+
+    :where(sortable-list) :where([data-dnd-placeholder])::after {
+      border: 1px dashed CanvasText;
+    }
+
+    :where(sortable-list[group]:state(over)) > :where(ul, ol),
+    :where(sortable-list[group]:state(over)) :where([data-part="items"]) {
+      outline: 2px dashed CanvasText;
+      outline-offset: 2px;
+    }
+
+    :where(sortable-list) :where([data-part="handle"]:empty)::before {
+      background-color: CanvasText;
+    }
+
+    :where(sortable-list:state(disabled)) :where([data-part="handle"]),
+    :where(sortable-list:state(disabled)) :where([data-part="handle"]:empty)::before {
+      color: GrayText;
+      background-color: GrayText;
+    }
+
+    :where(sortable-list:state(disabled)) :where([data-part="handle"]) {
+      background-color: transparent;
+    }
+  }
+}

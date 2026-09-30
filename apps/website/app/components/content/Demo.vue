@@ -11,12 +11,14 @@
 //   ::
 //
 // html, css and js blocks run; other languages are shown only. Attributes: title, device
-// (desktop | tablet | phone), height (smallest stage height), padding, align (center | start),
-// theme, scheme, dir, hide-code. A pattern page gets its registry files the same way.
+// (desktop | tablet | phone), height (smallest stage height), fit (content | viewport: on
+// desktop, a fixed-height window that scrolls, for fixed overlays and scroll effects), padding,
+// align (center | start), theme, scheme, dir, hide-code. A pattern page gets its registry files
+// the same way.
 import { defineComponent, h } from 'vue'
 import DemoView from '~/components/demo/View.vue'
 import { codeFiles } from '~/utils/demo-files'
-import type { DemoDevice, DemoScheme, DemoTheme } from '#shared/demo'
+import type { DemoDevice, DemoFit, DemoScheme, DemoTheme } from '#shared/demo'
 
 const length = (value?: string | number) => {
   if (value === undefined || value === '') return undefined
@@ -32,6 +34,7 @@ export default defineComponent({
     title: { type: String, default: undefined },
     device: { type: String, default: 'desktop' },
     height: { type: [String, Number], default: undefined },
+    fit: { type: String, default: 'content' },
     padding: { type: String, default: undefined },
     align: { type: String, default: 'center' },
     pattern: { type: String, default: undefined },
@@ -48,6 +51,7 @@ export default defineComponent({
         title: props.title ?? (props.pattern ? sentence(props.pattern) : undefined),
         device: oneOf<DemoDevice>(props.device, ['desktop', 'tablet', 'phone']) ?? 'desktop',
         minHeight: length(props.height),
+        fit: oneOf<DemoFit>(props.fit, ['content', 'viewport']) ?? 'content',
         padding: length(props.padding),
         center: props.align !== 'start',
         theme: oneOf<DemoTheme>(props.theme, ['default', 'glass', 'mono']),

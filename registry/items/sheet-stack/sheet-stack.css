@@ -1,0 +1,283 @@
+/*
+  Sheet stack: sheets opened from inside sheets. Each one is its own <dialog>, nested in the
+  panel of the sheet below. The sheet-view skin steps a covered sheet back (smaller, lifted,
+  dimmer) in step with the sheet above it; this recipe also sends the page back behind the
+  first sheet, bound to the same --sheet timeline, and lays out the three panels.
+*/
+@layer ui.components {
+  /* ------------------------------------------------------------ the page behind */
+  .sheet-stack-page {
+    display: grid;
+    align-content: start;
+    gap: var(--space-5);
+    min-block-size: 100dvh;
+    padding: var(--space-4) var(--space-fluid-2);
+    background-color: var(--color-bg-page);
+    transform-origin: 50% 0;
+  }
+
+  .sheet-stack-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    & strong {
+      font-size: var(--text-title);
+      line-height: var(--leading-title);
+    }
+  }
+
+  .sheet-stack-account {
+    position: relative;
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: none;
+    box-shadow: none;
+
+    /* The 40px avatar keeps a 44px hit area. */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: min(0px, (100% - var(--target-touch)) / 2);
+    }
+  }
+
+  .sheet-stack-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    align-content: start;
+    gap: var(--space-3);
+
+    & article {
+      padding: var(--space-4);
+      border-radius: var(--radius-xl);
+      background-color: var(--color-bg-surface);
+      box-shadow: var(--shadow-border);
+    }
+
+    & h2 {
+      margin: 0;
+      color: var(--color-text-secondary);
+      font-size: var(--text-caption);
+      font-weight: var(--weight-medium);
+    }
+
+    & p {
+      margin: var(--space-1) 0 0;
+      font-size: var(--text-heading);
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--weight-semibold);
+    }
+  }
+
+  /* The page recedes as the first sheet rises, frame by frame on its --sheet timeline. With a
+     second sheet open two timelines share the name, so the page holds its receded values. */
+  @media (prefers-reduced-motion: no-preference) {
+    body:has(.sheet-stack > sheet-view:state(open)) .sheet-stack-page {
+      overflow: clip;
+      animation: sheet-stack-page linear both;
+      animation-timeline: --sheet;
+    }
+
+    body:has(.sheet-stack > sheet-view:state(covered)) .sheet-stack-page {
+      animation: none;
+      scale: var(--sheet-stack-page-scale);
+      translate: 0 var(--sheet-stack-page-offset);
+      border-radius: var(--radius-2xl);
+    }
+
+    /* Without scroll timelines (Firefox), the page moves with the sheet's own curve. */
+    @supports not (animation-timeline: scroll()) {
+      .sheet-stack-page {
+        transition:
+          scale var(--duration-sheet) var(--ease-drawer),
+          translate var(--duration-sheet) var(--ease-drawer),
+          border-radius var(--duration-sheet) var(--ease-drawer);
+      }
+
+      body:has(.sheet-stack > sheet-view:state(open)) .sheet-stack-page {
+        animation: none;
+        scale: var(--sheet-stack-page-scale);
+        translate: 0 var(--sheet-stack-page-offset);
+        border-radius: var(--radius-2xl);
+      }
+    }
+  }
+
+  :root {
+    --sheet-stack-page-scale: 0.94;
+    --sheet-stack-page-offset: calc(env(safe-area-inset-top, 0px) + var(--space-3));
+  }
+
+  /* ------------------------------------------------------------ panels */
+  .sheet-stack-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+
+    & svg {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+
+  .sheet-stack-header {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: var(--space-2);
+    margin-inline: calc(var(--space-2) - var(--sheet-padding));
+
+    & h2 {
+      grid-column: 2;
+      margin: 0;
+      font-size: var(--text-body);
+      font-weight: var(--weight-semibold);
+      line-height: var(--leading-snug);
+    }
+
+    & > button:first-child:not(:only-of-type) {
+      grid-column: 1;
+      justify-self: start;
+    }
+
+    & > button:last-child {
+      grid-column: 3;
+      justify-self: end;
+    }
+  }
+
+  .sheet-stack-profile {
+    justify-content: flex-start;
+    gap: var(--space-3);
+    inline-size: 100%;
+    min-block-size: 4.5rem;
+    padding-inline: var(--space-3);
+    border-radius: var(--radius-xl);
+    background-color: var(--color-bg-hover);
+    box-shadow: none;
+    text-align: start;
+
+    & > span:not(.avatar) {
+      display: grid;
+      flex: 1;
+    }
+
+    & strong {
+      font-size: var(--text-body);
+    }
+
+    & small {
+      color: var(--color-text-secondary);
+      font-size: var(--text-caption);
+      font-weight: var(--weight-regular);
+    }
+
+    & > svg {
+      color: var(--color-text-secondary);
+    }
+  }
+
+  @media (hover: hover) {
+    .sheet-stack-profile:hover {
+      background-color: var(--color-bg-active);
+    }
+  }
+
+  .sheet-stack-list {
+    margin: 0;
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-xl);
+    background-color: var(--color-bg-hover);
+    list-style: none;
+
+    & li {
+      margin: 0;
+    }
+
+    & li + li {
+      border-block-start: 1px solid var(--color-border-separator);
+    }
+
+    & label {
+      min-block-size: 3.25rem;
+    }
+  }
+
+  .sheet-stack-photo {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+
+    & .avatar {
+      --avatar-size-override: 5rem;
+    }
+  }
+
+  /* The third sheet: a short list of choices floating over the other two. */
+  .sheet-stack-choices {
+    gap: var(--space-1);
+
+    & h2 {
+      margin: 0 0 var(--space-2);
+      color: var(--color-text-secondary);
+      font-size: var(--text-caption);
+      font-weight: var(--weight-medium);
+      text-align: center;
+    }
+
+    & button {
+      min-block-size: 3.25rem;
+      border: 0;
+      /* Concentric with the floating panel: its radius minus its padding. */
+      border-radius: var(--radius-2xl);
+      background-color: var(--color-bg-hover);
+      box-shadow: none;
+      font-size: var(--text-body);
+      font-weight: var(--weight-regular);
+    }
+
+    & button[data-tone="danger"] {
+      color: var(--color-danger-text);
+    }
+
+    & button:last-child {
+      margin-block-start: var(--space-2);
+      font-weight: var(--weight-semibold);
+    }
+  }
+
+  @media (hover: hover) {
+    .sheet-stack-choices button:hover {
+      background-color: var(--color-bg-active);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .sheet-stack-list,
+    .sheet-stack-profile,
+    .sheet-stack-choices button,
+    .sheet-stack-cards article {
+      border: 1px solid CanvasText;
+    }
+  }
+}
+
+@keyframes sheet-stack-page {
+  from {
+    scale: 1;
+    translate: 0 0;
+    border-radius: 0;
+  }
+
+  to {
+    scale: var(--sheet-stack-page-scale);
+    translate: 0 var(--sheet-stack-page-offset);
+    border-radius: var(--radius-2xl);
+  }
+}

@@ -1,0 +1,107 @@
+/*
+  Floating sheet: a short prompt that floats clear of the screen edges, rounded all round.
+  data-variant="floating" on the panel is the sheet-view skin's detached look; detents="content"
+  makes the sheet exactly as tall as what it says. The recipe lays out the prompt.
+*/
+@layer ui.components {
+  .floating-sheet-panel {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    text-align: center;
+
+    & svg {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    & h2 {
+      max-inline-size: 22ch;
+      margin: var(--space-2) 0 0;
+      font-size: var(--text-title);
+      line-height: var(--leading-title);
+      text-wrap: balance;
+    }
+
+    & p {
+      max-inline-size: 34ch;
+      margin: 0;
+      color: var(--color-text-secondary);
+      text-wrap: pretty;
+    }
+  }
+
+  /* Clear of the close button. */
+  .floating-sheet-icon {
+    margin-block-start: var(--space-5);
+    display: grid;
+    place-items: center;
+    inline-size: 4rem;
+    block-size: 4rem;
+    border-radius: var(--radius-2xl);
+    background-color: var(--color-accent-subtle-bg);
+    color: var(--color-accent-text);
+
+    & svg {
+      inline-size: 2rem;
+      block-size: 2rem;
+    }
+  }
+
+  /* Round, in the corner, concentric with the panel's radius. 30px to look at, 44px to hit. */
+  .floating-sheet-close {
+    position: absolute;
+    inset-block-start: var(--space-4);
+    inset-inline-end: var(--space-4);
+    inline-size: 1.875rem;
+    block-size: 1.875rem;
+    min-inline-size: 0;
+    min-block-size: 0;
+    padding: 0;
+    border-radius: var(--radius-full);
+    background-color: var(--color-bg-hover);
+    box-shadow: none;
+    color: var(--color-text-secondary);
+
+    & > svg {
+      inline-size: 1rem;
+      block-size: 1rem;
+      stroke-width: 2.25;
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: calc((1.875rem - var(--target-touch)) / 2);
+    }
+  }
+
+  @media (hover: hover) {
+    .floating-sheet-close:hover {
+      background-color: var(--color-bg-active);
+      color: var(--color-text-primary);
+    }
+  }
+
+  .floating-sheet-actions {
+    display: grid;
+    gap: var(--space-2);
+    inline-size: 100%;
+    margin-block-start: var(--space-5);
+
+    & button {
+      inline-size: 100%;
+      border-radius: var(--radius-full);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .floating-sheet-icon,
+    .floating-sheet-close {
+      border: 1px solid CanvasText;
+    }
+  }
+}

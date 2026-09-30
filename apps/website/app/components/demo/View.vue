@@ -1,9 +1,10 @@
 <script setup lang="ts">
 // A live demo: the snippet runs in an iframe that loads the built package from /ui, framed as a
-// desktop page (height follows the content), a tablet or a phone. The toolbar changes the color
+// desktop page (height follows the content, or a fixed viewport with `fit="viewport"`), a tablet
+// or a phone. The toolbar changes the color
 // scheme, theme, direction and motion preference of the live document, without a reload. The
 // frame is created when it nears the viewport; the code below it is server-rendered.
-import { applyDemoState, demoDocument, demoThemes, devices, type DemoDevice, type DemoDirection, type DemoScheme, type DemoState, type DemoTheme } from '#shared/demo'
+import { applyDemoState, demoDocument, demoThemes, devices, type DemoDevice, type DemoDirection, type DemoFit, type DemoScheme, type DemoState, type DemoTheme } from '#shared/demo'
 import { runnableFiles, type CodeFile } from '~/utils/demo-files'
 
 const props = withDefaults(
@@ -11,8 +12,13 @@ const props = withDefaults(
     files: CodeFile[]
     title?: string
     device?: DemoDevice
-    /** Smallest stage height on desktop, a CSS length. */
+    /** Smallest stage height on desktop, a CSS length; the viewport's height with `fit="viewport"`. */
     minHeight?: string
+    /**
+     * Desktop only. `content`: the frame grows with the page. `viewport`: the frame is a fixed
+     * window that scrolls, so fixed overlays stay in view and scroll-driven effects run.
+     */
+    fit?: DemoFit
     padding?: string
     center?: boolean
     theme?: DemoTheme
@@ -22,7 +28,7 @@ const props = withDefaults(
     src?: string
     hideCode?: boolean
   }>(),
-  { device: 'desktop', minHeight: '10rem', center: true, dir: 'ltr', hideCode: false },
+  { device: 'desktop', minHeight: undefined, fit: 'content', center: true, dir: 'ltr', hideCode: false },
 )
 
 const appearance = useAppearance()
@@ -44,7 +50,9 @@ const state = computed<DemoState>(() => ({
   reducedMotion: reducedMotion.value,
 }))
 const dark = computed(() => state.value.scheme === 'dark')
-const fit = computed(() => (device.value === 'desktop' ? 'content' : 'viewport'))
+const fit = computed<DemoFit>(() => (device.value === 'desktop' ? props.fit : 'viewport'))
+/** Desktop stage height: at least this with content fit, exactly this with viewport fit. */
+const stageHeight = computed(() => props.minHeight ?? (props.fit === 'viewport' ? '30rem' : '10rem'))
 
 const deviceOptions = (Object.keys(devices) as DemoDevice[]).map((value) => ({ value, label: devices[value].label }))
 
@@ -68,7 +76,7 @@ function documentFor(origin = '') {
     fit: fit.value,
     center: props.center,
     padding: props.padding,
-    minHeight: props.minHeight,
+    minHeight: stageHeight.value,
     origin,
     ...state.value,
   })
@@ -143,6 +151,9 @@ onBeforeUnmount(() => {
   visibility?.disconnect()
   resize?.disconnect()
 })
+
+// Back from a dev server restart: load the demo again once its files are served.
+useDemoRecovery(frame, reload)
 
 const frameHeight = computed(() => (fit.value === 'content' && contentHeight.value ? `${contentHeight.value}px` : undefined))
 
@@ -222,7 +233,7 @@ function onThemeChange(event: Event) {
       </div>
     </div>
 
-    <div ref="stage" class="demo-stage" :data-fit="fit">
+    <div ref="stage" class="demo-stage" :data-fit="fit" :data-device="device">
       <p v-if="assets.css === false" class="demo-notice callout" data-tone="warning" role="note">
         <SiteIcon name="warning" />
         <span>The demo stylesheet isn’t built yet. Run <code>pnpm build:ui</code>, then reload.</span>
@@ -232,7 +243,7 @@ function onThemeChange(event: Event) {
         <span>The elements aren’t built yet, so they stay plain HTML. Run <code>pnpm build:ui</code>, then reload.</span>
       </p>
 
-      <DeviceFrame :device="device" :height="fit === 'content' ? (frameHeight ?? minHeight) : undefined">
+      <DeviceFrame :device="device" :height="device === 'desktop' ? (frameHeight ?? stageHeight) : undefined">
         <iframe
           v-if="active"
           ref="frame"

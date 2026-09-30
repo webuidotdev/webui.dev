@@ -1,0 +1,21 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "rich-select",
+  "type": "registry:pattern",
+  "title": "Rich select",
+  "description": "A phone number field whose country code is a select with flags, names and calling codes in the list and only the flag and the code in the field, built from select-picker.",
+  "files": [
+    { "path": "rich-select.html", "target": "rich-select/rich-select.html" },
+    { "path": "rich-select.css", "target": "rich-select/rich-select.css" }
+  ],
+  "dependencies": ["select-picker"],
+  "categories": ["forms"],
+  "docs": "The country code is a plain `<select>` inside `<select-picker>`, so it submits as `phone-country`. Each option's value is the country's ISO code (`UA`), not its calling code: calling codes repeat (+1 is the United States and Canada, +44 the United Kingdom, Jersey and Guernsey), and a select with repeated values restores, resets and autofills the first of them. Look the calling code up on the server. `autocomplete=\"country\"` fills in the country of the person's saved address. Chrome, Edge and Safari 27 draw the picker themselves; Firefox gets the element's fallback picker with the same markup. Touch screens keep the system picker, which shows each option's text: write it so it reads well alone (\"Ukraine +380\").\n\nEach option names its content with `data-part`: `flag`, `name` and `code`. The CSS styles each name twice, once as `[data-part~=\"…\"]` for the browser's picker and once as `::part(…)` for the fallback picker, whose copies live in the element's shadow root. The field hides `name`, so it stays as narrow as a flag and a code.\n\nAdd your own countries with the same three parts and a unique value each. Keep a short `Suggested` group at the top for the countries your customers use most.",
+  "meta": {
+    "platform": ["customizable-select", "popover", "anchor-positioning", "user-pseudos", "has"],
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-select-only/",
+    "wave": "W1",
+    "status": "experimental",
+    "demo": "rich-select.html"
+  }
+}

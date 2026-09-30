@@ -1,0 +1,20 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "list-transitions",
+  "type": "registry:pattern",
+  "title": "List transitions",
+  "description": "A list whose cards glide to their new places when it is filtered or shuffled, and grow in or shrink away as they come and go, built from a view transition with match-element names.",
+  "files": [
+    { "path": "list-transitions.html", "target": "list-transitions/list-transitions.html" },
+    { "path": "list-transitions.css", "target": "list-transitions/list-transitions.css" },
+    { "path": "list-transitions.js", "target": "list-transitions/list-transitions.js" }
+  ],
+  "categories": ["collections", "motion"],
+  "docs": "The filter is a segmented control of native radios and the list a plain `<ul>`. The script changes the DOM the ordinary way (it sets `hidden` on the cards that don't match, or appends them in a new order) inside `document.startViewTransition()` with the `list-transitions` type. While that type is active the CSS names every card with `view-transition-name: match-element`, so each one gets its own snapshot without an id or a name to keep unique, and the browser animates the difference.\n\nA card that stays has an old and a new snapshot and moves. A card that arrives has only a new one and a card that leaves only an old one: `::view-transition-new(*.list-item):only-child` and `::view-transition-old(*.list-item):only-child` pick those out for the entry and the exit.\n\nLoad the script after the markup:\n\n```html\n<script type=\"module\" src=\"/ui/list-transitions/list-transitions.js\"></script>\n```\n\nWithout view transitions, under reduced motion and for changes made from the keyboard the list updates at once. Where `match-element` is missing the script names each card after its `id`, so give every item one.",
+  "meta": {
+    "platform": ["view-transitions", "active-view-transition", "view-transition-class", "constructed-stylesheets", "has", "anchor-positioning"],
+    "wave": "W1",
+    "status": "experimental",
+    "demo": "list-transitions.html"
+  }
+}

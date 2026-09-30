@@ -1,0 +1,88 @@
+<nav class="navigation-menu" aria-label="Main">
+  <ul class="navigation-menu-list" role="list">
+    <li>
+      <button type="button" class="navigation-menu-trigger" commandfor="navigation-menu-products" command="toggle-popover" aria-expanded="false" interestfor="navigation-menu-products">
+        Products
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+      </button>
+      <pop-over id="navigation-menu-products" class="navigation-menu-panel" popover placement="block-end" adaptive="(width < 40rem)">
+        <div class="navigation-menu-surface">
+          <ul class="navigation-menu-content navigation-menu-grid" role="list">
+            <li>
+              <a href="#analytics">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V11M12 19V5M19 19v-5"/></svg>
+                <strong>Analytics</strong>
+                <span>See where people find you and what they do next.</span>
+              </a>
+            </li>
+            <li>
+              <a href="#payments">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10.5h18M7 15h3"/></svg>
+                <strong>Payments</strong>
+                <span>Take cards and wallets in 40 currencies.</span>
+              </a>
+            </li>
+            <li>
+              <a href="#automations">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></svg>
+                <strong>Automations</strong>
+                <span>Send the right email when an order ships.</span>
+              </a>
+            </li>
+            <li>
+              <a href="#storefront">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5 5.5 4h13L20 9.5M4 9.5V20h16V9.5M4 9.5h16M9.5 20v-5h5v5"/></svg>
+                <strong>Storefront</strong>
+                <span>A shop that loads fast on every phone.</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </pop-over>
+    </li>
+
+    <li>
+      <button type="button" class="navigation-menu-trigger" commandfor="navigation-menu-solutions" command="toggle-popover" aria-expanded="false" interestfor="navigation-menu-solutions">
+        Solutions
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+      </button>
+      <pop-over id="navigation-menu-solutions" class="navigation-menu-panel" popover placement="block-end" adaptive="(width < 40rem)">
+        <div class="navigation-menu-surface">
+          <ul class="navigation-menu-content navigation-menu-stack" role="list">
+            <li><a href="#startups"><strong>Startups</strong><span>Launch in a weekend.</span></a></li>
+            <li><a href="#retail"><strong>Retail</strong><span>One stock count for shop and site.</span></a></li>
+            <li><a href="#nonprofits"><strong>Nonprofits</strong><span>Donations with no platform fee.</span></a></li>
+          </ul>
+        </div>
+      </pop-over>
+    </li>
+
+    <li>
+      <button type="button" class="navigation-menu-trigger" commandfor="navigation-menu-resources" command="toggle-popover" aria-expanded="false" interestfor="navigation-menu-resources">
+        Resources
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+      </button>
+      <pop-over id="navigation-menu-resources" class="navigation-menu-panel" popover placement="block-end" adaptive="(width < 40rem)">
+        <div class="navigation-menu-surface">
+          <div class="navigation-menu-content navigation-menu-columns">
+            <div>
+              <h2 class="navigation-menu-heading" id="navigation-menu-learn">Learn</h2>
+              <ul class="navigation-menu-stack" role="list" aria-labelledby="navigation-menu-learn">
+                <li><a href="#guides"><strong>Guides</strong><span>From first sale to first hire.</span></a></li>
+                <li><a href="#changelog"><strong>Changelog</strong><span>What shipped this month.</span></a></li>
+                <li><a href="#community"><strong>Community</strong><span>Ask people who run shops too.</span></a></li>
+              </ul>
+            </div>
+            <a class="navigation-menu-feature" href="#report">
+              <span class="navigation-menu-feature-art" aria-hidden="true"></span>
+              <strong>The 2026 checkout report</strong>
+              <span>What 12,000 shops learned about abandoned carts.</span>
+            </a>
+          </div>
+        </div>
+      </pop-over>
+    </li>
+
+    <li><a class="navigation-menu-trigger" href="#pricing">Pricing</a></li>
+  </ul>
+</nav>

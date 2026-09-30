@@ -1,0 +1,351 @@
+/* The default look of <form-field>: label, hints, control, error and counter in one column, the error with an icon, the counter beside it. */
+
+/*
+  Layout. The field is a grid: every part spans the full width in the order the author wrote
+  it, except the error (first column) and the counter (second column, trailing edge), which
+  share the last row. A hint right under the label sits closer to it than to the control, so
+  the two read as one group. Checkbox and radio fields line their messages up with the label
+  text, not with the box.
+
+  Visibility. The element writes the message into [data-part="error"] only while it shows one
+  and sets aria-invalid on the control, so the part shows when the field is invalid and has
+  text. Before the element is defined (or without JavaScript), :user-invalid reveals any
+  message the author wrote in the part.
+
+  Motion. A message fades in (200 ms, --ease-out, a 4 px drop) when it appears while focus is
+  elsewhere: after Tab, or on a failed submit. While the person types, on first paint and
+  before the element runs, it appears at once. Under reduced motion it only fades. Nothing
+  animates on the way out.
+
+  Tokens (set the -override on any ancestor):
+    --form-field-gap          space between the parts (--space-2)
+    --form-field-hint-gap     space between a label and the hint under it (--space-1)
+*/
+@layer ui.skins {
+  /* ------------------------------------------------------------ component tokens and layout */
+  :where(form-field) {
+    --form-field-gap: var(--form-field-gap-override, var(--space-2));
+    --form-field-hint-gap: var(--form-field-hint-gap-override, var(--space-1));
+    /* The width of a checkbox or radio (a switch below), so messages line up with its label. */
+    --form-field-choice-size: 1.125rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--form-field-gap);
+    align-content: start;
+    min-inline-size: 0;
+  }
+
+  :where(form-field) > :where(*) {
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+    margin: 0;
+  }
+
+  /* The label and a hint right under it are one group. */
+  :where(form-field) > :where(label, legend) + :where([data-part="hint"]) {
+    margin-block-start: calc(var(--form-field-hint-gap) - var(--form-field-gap));
+  }
+
+  /* A group's legend is the field's name, so it reads like a label, not a section heading. */
+  :where(form-field) > :where(fieldset) > :where(legend) {
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-snug);
+  }
+
+  /* Choices in a group: each row is at least 24 px tall (44 px on touch), so targets never
+     overlap. The padding grows the row around the first line, which the box is centered on. */
+  :where(form-field) > :where(fieldset) > :where(label:has(> :is([type="checkbox"], [type="radio"]))) {
+    --form-field-choice-row: 1.5rem;
+    padding-block: max(0px, (var(--form-field-choice-row) - 1lh) / 2);
+  }
+
+  /* ------------------------------------------------------------ label */
+  :where(form-field) > :where(label) {
+    color: var(--color-text-primary);
+    font-size: var(--text-control);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-snug);
+    text-wrap: pretty;
+    transition: color var(--duration-hover) ease;
+  }
+
+  /* A label that holds a checkbox or radio reads as content, not as a field name. */
+  :where(form-field) > :where(label:has(> :is([type="checkbox"], [type="radio"]))) {
+    font-weight: var(--weight-regular);
+  }
+
+  /* Required: a marker after the label, or after the legend of a group. Screen readers already
+     announce `required`, so the marker has empty alternative text. */
+  :where(form-field:is(:state(required), :has(:is(input, select, textarea):required))) > :where(label)::after,
+  :where(form-field:is(:state(required), :has(:is(input, select, textarea):required))) > :where(fieldset) > :where(legend)::after {
+    content: "\a0*";
+    content: "\a0*" / "";
+    color: var(--color-danger-text);
+    font-weight: var(--weight-medium);
+  }
+
+  /* A label that holds a checkbox is a flex row: the marker follows the text, not the row's gap. */
+  :where(form-field) > :where(label:has(> :is([type="checkbox"], [type="radio"])))::after {
+    margin-inline-start: calc(var(--space-2) * -1);
+  }
+
+  /* ------------------------------------------------------------ hints */
+  :where(form-field) :where([data-part="hint"]) {
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+    text-wrap: pretty;
+    transition: color var(--duration-hover) ease;
+  }
+
+  /* A list of rules as the hint. */
+  :where(form-field) > :where(ul, ol)[data-part="hint"] {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  /* ------------------------------------------------------------ error */
+  :where(form-field) > :where([data-part="error"]) {
+    display: none;
+    grid-column: 1;
+    align-items: flex-start;
+    gap: var(--space-1);
+    color: var(--color-danger-text);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-caption);
+    text-wrap: pretty;
+    /* The browser's own messages come in its language: keep their punctuation where it belongs
+       in a page of the other direction. */
+    unicode-bidi: plaintext;
+  }
+
+  /* Never color alone: an icon leads the message. */
+  :where(form-field) > :where([data-part="error"])::before {
+    content: "";
+    flex: none;
+    inline-size: 1.125em;
+    block-size: 1.125em;
+    margin-block-start: calc((1lh - 1.125em) / 2);
+    background-color: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23000' d='M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1Zm0 9.25a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8Zm0-6a.75.75 0 0 0-.75.75v3.5a.75.75 0 0 0 1.5 0V5A.75.75 0 0 0 8 4.25Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+
+  :where(form-field:is(:state(invalid), :has([aria-invalid="true"]), :not(:defined):has(:user-invalid))) > :where([data-part="error"]:not(:empty)) {
+    display: flex;
+  }
+
+  /* ------------------------------------------------------------ counter */
+  :where(form-field) > :where([data-part="counter"]) {
+    grid-column: 2;
+    justify-self: end;
+    margin-inline-start: var(--space-3);
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    /* The text's own direction, so "12 of 280" reads right in a right-to-left page and back. */
+    unicode-bidi: plaintext;
+    transition: color var(--duration-hover) ease;
+  }
+
+  :where(form-field:is(:state(near-limit), :state(at-limit))) > :where([data-part="counter"]) {
+    color: var(--color-warning-text);
+  }
+
+  /* At the limit, typing does nothing: the weight says why, in every color mode. */
+  :where(form-field:state(at-limit)) > :where([data-part="counter"]) {
+    font-weight: var(--weight-semibold);
+  }
+
+  /* ------------------------------------------------------------ checkbox and radio fields */
+  /* A checkbox before its label: the box in its own column, everything else beside it. */
+  :where(form-field:has(> :is([type="checkbox"], [type="radio"]))) {
+    grid-template-columns: var(--form-field-choice-size) minmax(0, 1fr) auto;
+    column-gap: var(--space-2);
+
+    & > :where(*) {
+      grid-column: 2 / -1;
+    }
+
+    & > :where([type="checkbox"], [type="radio"]) {
+      grid-column: 1;
+      align-self: start;
+      /* Centered on the label's first line; --choice-size is the control's own height. */
+      margin-block-start: calc((var(--text-control) * var(--leading-snug) - var(--choice-size, var(--form-field-choice-size))) / 2);
+    }
+
+    & > :where(label) {
+      font-weight: var(--weight-regular);
+    }
+
+    & > :where([data-part="error"]) {
+      grid-column: 2;
+    }
+
+    & > :where([data-part="counter"]) {
+      grid-column: 3;
+    }
+  }
+
+  /* A label that wraps its checkbox: messages start where the label text starts. */
+  :where(form-field:has(> label > :is([type="checkbox"], [type="radio"]))) > :where([data-part="hint"], [data-part="error"]) {
+    padding-inline-start: calc(var(--form-field-choice-size) + var(--space-2));
+  }
+
+  @media (pointer: coarse) {
+    :where(form-field) {
+      --form-field-choice-size: 1.25rem;
+    }
+
+    :where(form-field) > :where(fieldset) > :where(label:has(> :is([type="checkbox"], [type="radio"]))) {
+      --form-field-choice-row: 2.75rem;
+    }
+  }
+
+  /* A switch is wider than a checkbox: its column (or the indent of its messages) follows. */
+  :where(form-field:has(> [type="checkbox"]:is([role="switch"], [switch]), > label > [type="checkbox"]:is([role="switch"], [switch]))) {
+    --form-field-choice-size: var(--switch-width-override, 2.5rem);
+  }
+
+  /* ------------------------------------------------------------ disabled */
+  :where(form-field:is(:state(disabled), :has(:is(input, select, textarea):disabled))) > :where(label, [data-part="hint"], [data-part="counter"]) {
+    color: var(--color-text-disabled);
+  }
+
+  :where(form-field:is(:state(disabled), :has(:is(input, select, textarea):disabled))) > :where(label) {
+    cursor: not-allowed;
+  }
+
+  :where(form-field:is(:state(disabled), :has(:is(input, select, textarea):disabled))) > :where(label)::after,
+  :where(form-field:is(:state(disabled), :has(:is(input, select, textarea):disabled))) > :where(fieldset) > :where(legend)::after {
+    color: var(--color-text-disabled);
+  }
+
+  /* ------------------------------------------------------------ radio groups with nothing chosen
+     Every radio of such a group matches :indeterminate, which the base paints like :checked.
+     Inside a field they rest unchecked (the invalid edge still comes from the base). */
+  :where(form-field) :where(input[type="radio"]:indeterminate) {
+    background-color: var(--color-bg-surface);
+
+    &:where(:not([aria-invalid="true"], :user-invalid)) {
+      border-color: var(--color-border-strong);
+    }
+
+    &::before {
+      opacity: 0;
+    }
+  }
+
+  @media (hover: hover) {
+    :where(form-field) :where(input[type="radio"]:indeterminate:hover:not(:disabled)) {
+      background-color: color-mix(in oklab, var(--color-bg-surface), var(--color-text-primary) 5%);
+    }
+  }
+
+  /* ------------------------------------------------------------ the field decides when it's invalid
+     The base marks :user-invalid controls red. Once the element runs, the message and the red
+     edge follow its timing (validate-on, validate handlers) through aria-invalid instead, so a
+     control that the browser considers user-invalid gets its resting edge back until then. */
+  :where(form-field:defined) :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="hidden"], [type="image"], [type="button"], [type="submit"], [type="reset"]), textarea, select):where(:user-invalid:not([aria-invalid="true"])) {
+    border-color: var(--color-border-strong);
+
+    &:where(:focus-visible) {
+      border-color: var(--focus-ring-color);
+      outline-color: var(--focus-ring-color);
+    }
+
+    &:where(:disabled) {
+      border-color: var(--color-border-default);
+    }
+  }
+
+  :where(form-field:defined) :where(input:is([type="checkbox"], [type="radio"])):where(:user-invalid:not([aria-invalid="true"])) {
+    border-color: var(--color-border-strong);
+
+    &:where(:checked, :indeterminate) {
+      border-color: var(--tone-solid, var(--color-accent-solid));
+    }
+  }
+
+  @media (hover: hover) {
+    :where(form-field:defined) :where(input:is([type="checkbox"], [type="radio"])):where(:user-invalid:not([aria-invalid="true"])):where(:hover:is(:checked, :indeterminate):not(:disabled)) {
+      border-color: var(--tone-solid-hover, var(--color-accent-solid-hover));
+    }
+  }
+
+  /* select-picker's skin gives its customizable <select> a resting border in this layer and
+     marks only its fallback trigger invalid, so the native path would lose the red edge. The
+     field restores it (the tag selector outweighs that skin's zero-specificity rule). */
+  form-field :where(select-picker:state(native) > select[aria-invalid="true"]) {
+    border-color: var(--color-danger-solid);
+
+    &:where(:focus-visible) {
+      outline-color: var(--color-danger-solid);
+    }
+  }
+
+  /* ------------------------------------------------------------ motion
+     Enter only: the message fades in with a short drop when focus has moved on (Tab, submit).
+     While typing it swaps at once. Only a field that has run for two frames animates
+     (:state(ready)), so an error already in the page, server-rendered or not yet upgraded,
+     never does. */
+  @media (prefers-reduced-motion: no-preference) {
+    :where(form-field:state(ready):not(:focus-within)) > :where([data-part="error"]) {
+      transition:
+        opacity var(--duration-menu) var(--ease-out),
+        translate var(--duration-menu) var(--ease-out);
+
+      @starting-style {
+        opacity: 0;
+        translate: 0 calc(var(--space-1) * -1);
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(form-field:state(ready):not(:focus-within)) > :where([data-part="error"]) {
+      transition: opacity var(--duration-menu) var(--ease-out);
+
+      @starting-style {
+        opacity: 0;
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------ forced colors
+     The message keeps its icon and text; the control gets the base's heavier border next to it.
+     The icon is a mask over currentColor, which Chromium turns into the canvas here. */
+  @media (forced-colors: active) {
+    :where(form-field) > :where([data-part="error"])::before {
+      background-color: CanvasText;
+    }
+
+    /* The resting edges of the base's forced-colors rules, for controls it would mark invalid. */
+    :where(form-field:defined) :where(input, textarea, select):where(:user-invalid:not([aria-invalid="true"])) {
+      border-width: 1px;
+
+      &:where(:disabled) {
+        border-color: GrayText;
+      }
+    }
+
+    :where(form-field:defined) :where(input:is([type="checkbox"], [type="radio"])):where(:user-invalid:not([aria-invalid="true"])) {
+      border-color: CanvasText;
+
+      &:where(:checked, :indeterminate) {
+        border-color: Highlight;
+      }
+
+      &:where(:disabled) {
+        border-color: GrayText;
+      }
+    }
+
+    /* Highlight means chosen here; a radio of a group with nothing chosen isn't. */
+    :where(form-field) :where(input[type="radio"]:indeterminate:not(:disabled)) {
+      border-color: CanvasText;
+    }
+  }
+}

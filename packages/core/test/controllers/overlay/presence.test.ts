@@ -142,4 +142,47 @@ describe('usePresence', () => {
     stop()
     expect(box.hasAttribute('data-starting')).toBe(false)
   })
+
+  it('prepare() turns starting on synchronously, and a canceled open undoes it on the next frame', async () => {
+    const { box, log, show, state, prepare, present } = setup()
+    prepare()
+    expect(box.hasAttribute('data-starting')).toBe(true)
+    expect(present.value).toBe(true)
+    // The open never lands: back to closed.
+    await frame()
+    await frame()
+    expect(state.value).toBe('closed')
+    expect(box.hasAttribute('data-starting')).toBe(false)
+    // A prepared open runs its starting frame as usual.
+    prepare()
+    show()
+    await nextTick()
+    expect(state.value).toBe('starting')
+    await expect.poll(() => state.value).toBe('open')
+    expect(log.filter((entry) => entry === 'starting:true')).toHaveLength(2)
+  })
+
+  it('enter() plays the entrance for an element that is already open', async () => {
+    const box = h('div', {}, 'Panel')
+    document.body.append(box)
+    const states: string[] = []
+    const { result } = inScope(() => usePresence(box, ref(true), { onState: (name, on) => states.push(`${name}:${on}`) }))
+    expect(result.state.value).toBe('open')
+    result.enter()
+    expect(result.state.value).toBe('starting')
+    await expect.poll(() => result.state.value).toBe('open')
+    expect(states).toEqual(['starting:true', 'starting:false'])
+  })
+
+  it('onOpen runs for every open, and once at setup when already open', async () => {
+    const open = ref(true)
+    const calls: boolean[] = []
+    inScope(() => usePresence(h('div'), open, { onOpen: (atSetup) => calls.push(atSetup) }))
+    expect(calls).toEqual([true])
+    open.value = false
+    await nextTick()
+    open.value = true
+    await nextTick()
+    expect(calls).toEqual([true, false])
+  })
 })

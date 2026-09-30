@@ -1,0 +1,112 @@
+/* Context menu with preview: a conversation where a long press lifts the message out of the
+   thread, over the dimmed page, with its actions beside it. A right-click opens the same menu at
+   the pointer. The lift, the scrim and the menu come from the context-menu skin; this file draws
+   the thread. */
+@layer ui.components {
+  .context-menu-preview {
+    display: flex;
+    flex-direction: column;
+    inline-size: min(100%, 26rem);
+    min-block-size: 100%;
+    margin-inline: auto;
+    background: var(--color-bg-page);
+  }
+
+  .context-menu-preview-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    border-block-end: var(--bar-border-width, 1px) solid var(--color-border-separator);
+  }
+
+  .context-menu-preview-avatar {
+    display: grid;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: var(--radius-full);
+    background: var(--color-accent-subtle-bg);
+    color: var(--color-accent-text);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-semibold);
+  }
+
+  .context-menu-preview-name {
+    font-weight: var(--weight-semibold);
+  }
+
+  .context-menu-preview-thread {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin: 0;
+    padding: var(--space-4);
+    list-style: none;
+  }
+
+  .context-menu-preview-day {
+    align-self: center;
+    margin-block: var(--space-2);
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+  }
+
+  /* A message: a bubble on its sender's side. Its text is content: long-pressing it opens the menu,
+     so the element turns selection off only while the finger rests. */
+  .context-menu-preview-message {
+    max-inline-size: 78%;
+    padding: var(--space-2) var(--space-3);
+    border-radius: 1.125rem;
+    background: var(--color-bg-sunken);
+    color: var(--color-text-primary);
+    line-height: var(--leading-snug);
+    text-wrap: pretty;
+    cursor: default;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .context-menu-preview-message[data-from="me"] {
+    align-self: flex-end;
+    background: var(--color-accent-solid);
+    color: var(--color-text-on-accent);
+  }
+
+  .context-menu-preview-message:focus-visible {
+    outline: 2px solid var(--color-border-focus);
+    outline-offset: 2px;
+  }
+
+  /* The bubble sinks a little while the finger rests, then the preview lifts it. */
+  @media (prefers-reduced-motion: no-preference) {
+    .context-menu-preview-message {
+      transition: scale var(--duration-press) var(--ease-out);
+    }
+
+    .context-menu-preview-message:active {
+      scale: var(--press-scale);
+      transition-duration: 500ms;
+    }
+  }
+
+  /* The menu's icons are strokes. */
+  .context-menu-preview-menu svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* The preview is the bubble itself: no platter behind it, and the bubble's own corners. */
+  .context-menu-preview-menu {
+    --context-menu-preview-background-override: transparent;
+    --context-menu-preview-radius-override: 1.125rem;
+  }
+
+  @media (forced-colors: active) {
+    .context-menu-preview-message {
+      border: 1px solid CanvasText;
+    }
+  }
+}

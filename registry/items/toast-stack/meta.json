@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "toast-stack",
+  "type": "registry:pattern",
+  "title": "Toast stack",
+  "description": "An app's notifications in one corner: a saved state that follows a promise, Undo after removing something, a copied link from plain markup and a failure that waits to be read, built from toast-region.",
+  "files": [
+    { "path": "toast-stack.html", "target": "toast-stack/toast-stack.html" },
+    { "path": "toast-stack.css", "target": "toast-stack/toast-stack.css" },
+    { "path": "toast-stack.js", "target": "toast-stack/toast-stack.js" }
+  ],
+  "dependencies": ["toast-region"],
+  "categories": ["feedback"],
+  "docs": "Put one `<toast-region>` near the end of `<body>` and give it an id. Buttons show toasts without script through `commandfor` and `command=\"--toast\"`, with `data-title`, `data-description` and `data-type`. From script, call `show()`: a `promise` turns one toast from loading into its result, and an `action` adds a button such as Undo.\n\nToasts are announced politely and never take focus. They stay at least five seconds and wait while the pointer or focus is on them; toasts with an action, and errors, stay until dismissed. Keep Undo reachable somewhere else too, because a toast is easy to miss. Alt+T moves focus to the stack.\n\nLoad `toast-stack.js` as a module (`<script type=\"module\">`); it waits for the element to be defined.",
+  "meta": {
+    "platform": ["popover", "invoker-commands", "starting-style", "move-before", "web-animations"],
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/alert/",
+    "wave": "W2",
+    "status": "experimental",
+    "demo": "toast-stack.html"
+  }
+}

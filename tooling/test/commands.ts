@@ -1,11 +1,16 @@
 /// <reference types="@vitest/browser-playwright" />
-// Server-side browser commands for gesture tests. They run in Node next to Playwright and
-// drive real input (trusted pointer, wheel and touch events), which synthetic events can't
-// replace: pointer capture, native scrolling, scroll snap and momentum only react to real input.
-// Register them in a Vitest browser config: `browser: { commands }`. Tests call them through
-// the helpers in gestures.ts.
+// Server-side browser commands. They run in Node next to Playwright:
+// - gestures drive real input (trusted pointer, wheel and touch events), which synthetic events
+//   can't replace: pointer capture, native scrolling, scroll snap and momentum only react to
+//   real input. Tests call them through gestures.ts.
+// - `emulateMedia` sets user preferences (reduced motion, forced colors, contrast, color scheme)
+//   that a page can't fake: CSS media queries and matchMedia() both follow it. See media.ts.
+// - `screenshotPath` names a file in the ignored visual QA folder. See screenshots.ts.
+// Register them in a Vitest browser config: `browser: { commands }` (tooling/test/config.ts does).
+import { join, relative, resolve as resolvePath, sep } from 'node:path'
 import type { BrowserCommand, BrowserCommandContext } from 'vitest/node'
 import type { DragOptions, GestureInput, LongPressOptions, Point, SwipeOptions, WheelOptions } from './gesture-options.ts'
+import { MEDIA_FEATURES, type MediaOptions } from './media-options.ts'
 
 const wait = (ms: number) => (ms > 0 ? new Promise<void>((resolve) => setTimeout(resolve, ms)) : Promise.resolve())
 
@@ -108,4 +113,47 @@ export const pointerLongPress: BrowserCommand<[selector: string, options?: LongP
   return 'mouse'
 }
 
-export const commands = { pointerDrag, touchSwipe, pointerWheel, pointerLongPress }
+const MEDIA_VALUES: { [K in keyof MediaOptions]-?: readonly Exclude<MediaOptions[K], undefined>[] } = {
+  reducedMotion: ['reduce', 'no-preference', null],
+  forcedColors: ['active', 'none', null],
+  contrast: ['more', 'no-preference', null],
+  colorScheme: ['light', 'dark', null],
+  media: ['screen', 'print', null],
+}
+
+/**
+ * Emulates media features for the whole test page (every frame) through Playwright's
+ * `page.emulateMedia()`. Keys left out keep their value; `null` turns one off.
+ */
+export const emulateMedia: BrowserCommand<[options: MediaOptions]> = async (ctx, options) => {
+  const settings: MediaOptions = {} // explicit: filled key by key
+  for (const [key, value] of Object.entries(options ?? {})) {
+    const feature = MEDIA_FEATURES.find((name) => name === key)
+    if (!feature) throw new Error(`emulateMedia: unknown media feature "${key}". Use ${MEDIA_FEATURES.join(', ')}.`)
+    if (value === undefined) continue
+    const allowed: readonly unknown[] = MEDIA_VALUES[feature] // explicit: widened so includes() takes any value
+    if (!allowed.includes(value)) throw new Error(`emulateMedia: ${feature} can't be ${JSON.stringify(value)}. Use ${allowed.map((item) => JSON.stringify(item)).join(', ')}.`)
+    Object.assign(settings, { [feature]: value })
+  }
+  await ctx.page.emulateMedia(settings)
+}
+
+/** The repository's ignored folder for ad-hoc visual QA screenshots (see screenshots.ts). */
+export const screenshotDir = resolvePath(import.meta.dirname, '../visual/qa')
+
+const FILE_NAME = /^[\w.-]+$/
+
+/**
+ * Absolute path for a QA screenshot: `tooling/visual/qa/<test file>/<name>-<engine>.png`, with
+ * the test file relative to the repository. Only names inside that folder are handed out.
+ */
+export const screenshotPath: BrowserCommand<[name: string], string> = (ctx, name) => {
+  if (!FILE_NAME.test(name)) throw new Error(`screenshotPath: "${name}" isn't a plain file name (letters, digits, ".", "_", "-").`)
+  const repository = resolvePath(import.meta.dirname, '../..')
+  const testFile = ctx.testPath ? relative(repository, ctx.testPath) : 'unknown'
+  const path = join(screenshotDir, testFile, `${name}-${ctx.project.config.browser.name}.png`)
+  if (!path.startsWith(screenshotDir + sep)) throw new Error(`screenshotPath: ${path} is outside ${screenshotDir}.`)
+  return path
+}
+
+export const commands = { pointerDrag, touchSwipe, pointerWheel, pointerLongPress, emulateMedia, screenshotPath }

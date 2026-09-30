@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "command-palette",
+  "type": "registry:pattern",
+  "title": "Command palette",
+  "description": "A ⌘K dialog to search and run commands, with groups, keywords, shortcuts and nested pages, built from a native dialog and combo-box with an always-visible list.",
+  "files": [
+    { "path": "command-palette.html", "target": "command-palette/command-palette.html" },
+    { "path": "command-palette.css", "target": "command-palette/command-palette.css" },
+    { "path": "command-palette.js", "target": "command-palette/command-palette.js" }
+  ],
+  "dependencies": ["combo-box"],
+  "categories": ["navigation", "overlays"],
+  "docs": "The palette is a native `<dialog>`: the button opens it with `command=\"show-modal\"`, `closedby=\"any\"` closes it on Escape or a press outside, and focus comes back to the button. Inside, `<combo-box inline>` keeps the list visible under the field and highlights the best match as you type, so Enter runs it. Each option's `data-keywords` are aliases: \"preferences\" finds Settings.\n\nThe shortcut is the button's `aria-keyshortcuts=\"Meta+K\"` (⌘K on Apple devices, Ctrl+K elsewhere). Start the shortcut module once in your entry module:\n\n```js\nimport { init } from 'webui.dev/hotkeys'\ninit()\n```\n\nThe script runs the commands: it cancels the element's `select` event (so the field keeps the search, not the command's name), closes the dialog and calls `run()`, which you replace with your own. An option with `data-page` opens the `<template data-page>` of that name as a nested page: its options replace the list, a chip names the page, and Backspace or Escape on the empty field goes back. Load the script after the markup:\n\n```html\n<script type=\"module\" src=\"/ui/command-palette/command-palette.js\"></script>\n```\n\nThe palette doesn't animate: you open it many times a day, from the keyboard. On phones it sits at the top, above the keyboard, and the key hints hide.",
+  "meta": {
+    "platform": ["dialog", "invoker-commands", "dialog-closedby", "form-associated-custom-elements", "state", "template"],
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/",
+    "wave": "W2",
+    "status": "experimental",
+    "demo": "command-palette.html"
+  }
+}

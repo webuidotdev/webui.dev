@@ -21,6 +21,7 @@ Wave 1 · pattern B (enhance native children) · flagship ★. Plan §6.3.
   - `--clear` (reset to the placeholder or empty option, firing native `input`/`change`);
   - `:state(loading)` / `:state(empty)` for async options (`loading` attribute);
   - SSR/hydration hardening (re-create `<button><selectedcontent>` if a framework stripped it).
+  - **Closing the picker** (`--close`, `--clear`): no platform API closes an open customizable picker (`showPicker()` opens it; there is no `hidePicker()`). The element forces one style resolution with `appearance: auto` on the select (an adopted `::slotted(select)` rule, read back with `getComputedStyle`, then removed), which closes the picker in Chromium and WebKit without painting a frame. Replace this with the platform API once one exists.
 - **Fallback path (Firefox, older engines) 🧩:**
   - Render an APG select-only combobox from the same options: a `part="trigger"` button in the shadow template (label mirrors the selected option's content, cloned safely), plus an anchored `part="listbox"` popover (`popover="auto"`) rendering option clones with `role=option`.
   - Typeahead, arrows, Home/End, Enter/Space select, Esc closes, focus returns.

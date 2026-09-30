@@ -1,0 +1,71 @@
+@layer ui.components {
+  .rich-select {
+    display: grid;
+    gap: var(--space-5);
+    inline-size: min(100%, 22rem);
+
+    & > button[type="submit"] {
+      justify-self: start;
+    }
+  }
+
+  /* The calling code and the number side by side; the code field is as narrow as "+380". */
+  .rich-select-phone {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: var(--space-2);
+
+    & > input {
+      inline-size: 100%;
+    }
+  }
+
+  /*
+    Each rule below has two halves. `[data-part~="…"]` styles the options where the browser draws
+    the picker (and its copy in <selectedcontent>). `::part(…)` styles the fallback picker's
+    copies in the element's shadow root, prefixed with `value-` in the field. The skin doesn't
+    know flag, name or code, so these rules are the only ones that apply to them.
+  */
+
+  /* Flags: 3:2 with a hairline, so white stripes keep their edge on a white surface. */
+  .rich-select-country [data-part~="flag"],
+  .rich-select-country::part(flag),
+  .rich-select-country::part(value-flag) {
+    flex: none;
+    inline-size: 1.2rem;
+    block-size: 0.8rem;
+    border-radius: var(--radius-xs);
+    outline: 1px solid var(--color-border-image);
+    outline-offset: -1px;
+    overflow: hidden;
+    forced-color-adjust: none;
+  }
+
+  /* The field shows the flag and the code; the list shows the country's name too. */
+  .rich-select-country selectedcontent [data-part~="flag"],
+  .rich-select-country::part(value-flag) {
+    display: inline-block;
+    margin-inline-end: var(--space-1);
+    vertical-align: -0.0625rem;
+  }
+
+  .rich-select-country selectedcontent [data-part~="name"],
+  .rich-select-country::part(value-name) {
+    display: none;
+  }
+
+  .rich-select-country [data-part~="code"],
+  .rich-select-country::part(code),
+  .rich-select-country::part(value-code) {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* In the list the code trails the name, quieter. */
+  .rich-select-country option [data-part~="code"],
+  .rich-select-country::part(code) {
+    margin-inline-start: auto;
+    padding-inline-start: var(--space-5);
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+  }
+}

@@ -1,0 +1,21 @@
+/*
+  <scroll-scene> mechanics. The scene is a block box that your content flows in; it adds no
+  nodes, no overflow and no paint. The --scene timeline is declared by document-scoped rules
+  (schema.ts), because timeline names don't cross the shadow boundary. Effects live in your CSS
+  or in the skin (packages/css/src/skins/scroll-scene.css). Authors override any rule here,
+  because outer styles beat :host rules.
+*/
+:host {
+  display: block;
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+/* --scene-progress doesn't inherit, so a frame restyles only the scene. Children that ask for it
+   with `--scene-progress: inherit` inherit from the slot in the flat tree, not from the host:
+   the slot passes the host's value on. */
+slot {
+  --scene-progress: inherit;
+}

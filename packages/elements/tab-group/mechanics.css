@@ -1,0 +1,9 @@
+/*
+  Shadow-root mechanics of <tab-group>: the host is a plain block around the author's tab list
+  and panels. The swipe pager and the view-transition name of the visible panel live in the
+  schema's documentMechanics, because the panels sit beyond ::slotted() in swipe mode.
+  No colors, shadows, fonts, radii or spacing here; outer styles beat :host rules.
+*/
+:host {
+  display: block;
+}

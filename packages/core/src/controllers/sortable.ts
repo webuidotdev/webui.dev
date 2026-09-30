@@ -1,7 +1,19 @@
 import { CollisionPriority, configure, type UniqueIdentifier } from '@dnd-kit/abstract'
-import { Accessibility, DragDropManager, Droppable, Feedback, type DragEndEvent, type DragOverEvent } from '@dnd-kit/dom'
+import {
+  Accessibility,
+  DragDropManager,
+  Droppable,
+  Feedback,
+  PointerActivationConstraints,
+  PointerSensor,
+  StyleInjector,
+  type DragEndEvent,
+  type DragOverEvent,
+  type DragStartEvent,
+} from '@dnd-kit/dom'
 import { isSortable, Sortable } from '@dnd-kit/dom/sortable'
-import { getCurrentScope, onScopeDispose, toValue, watch, type MaybeRefOrGetter } from 'vue'
+import { getCurrentScope, onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter, type ShallowRef } from 'vue'
+import { useLiveRegion } from './live-region'
 
 // Reorderable lists on `@dnd-kit/dom`: pointer, touch and keyboard sensors, auto-scroll,
 // drag feedback and screen-reader announcements. Lists that share a `group` share one manager,
@@ -13,6 +25,16 @@ import { getCurrentScope, onScopeDispose, toValue, watch, type MaybeRefOrGetter 
 //   order), with `moveBefore()` where available so moved nodes keep focus and state.
 // - `event` (framework-owned DOM): after the drop the dragged node goes back where it was, and
 //   `onReorder` reports the new order for the framework to render.
+//
+// Around the library:
+// - announcements go through `useLiveRegion` (the library's own region sits in <body>, which is
+//   inert while a modal dialog is open), and `over` is built once the item has moved;
+// - `onBeforeReorder` can refuse a drop before its animation; a refused drop is a cancel, and a
+//   canceled drop between lists goes back to the list it came from;
+// - keyboard drags don't animate (DESIGN.md) and keep focus on the grip;
+// - grips don't carry `aria-pressed="false"` or the deprecated `aria-grabbed` at rest;
+// - the library's styles never become `<style>` elements, which a strict `style-src` blocks: its
+//   drag feedback rules are adopted once per root as a constructable sheet, in `@layer ui.mechanics`.
 
 export interface SortableReorder {
   /** The item that moved. */
@@ -29,33 +51,67 @@ export interface SortableReorder {
   order: Element[]
 }
 
+/** What an announcement is about. */
+export interface SortableAnnouncementContext {
+  /** The item being dragged. */
+  item: Element
+  /** The list the drag started in. */
+  sourceList: Element
+  /** The list the item is in now (the same as `sourceList` within one list). */
+  targetList: Element
+}
+
+type Announce = (name: string, position: number, total: number, context: SortableAnnouncementContext) => string
+
 export interface SortableAnnouncements {
   /** `Picked up Milk. Position 1 of 3.` */
-  start: (name: string, position: number, total: number) => string
-  /** `Milk moved to position 2 of 3.` */
-  over: (name: string, position: number, total: number) => string
+  start: Announce
+  /** `Milk moved to position 2 of 3.` Built once the item has moved; spoken after it rests for 500 ms. */
+  over: Announce
   /** `Milk dropped at position 2 of 3.` */
-  drop: (name: string, position: number, total: number) => string
-  /** `Movement canceled. Milk returned to position 1 of 3.` */
-  cancel: (name: string, position: number, total: number) => string
+  drop: Announce
+  /** `Movement canceled. Milk returned to position 1 of 3.` The item is back in its list when it is built. */
+  cancel: Announce
+}
+
+/** The drag in a group right now. */
+export interface SortableDragState {
+  /** `dragging` while the item follows the input, `dropping` until the drop has settled. */
+  status: 'idle' | 'dragging' | 'dropping'
+  /** How the drag started: keyboard drags don't animate. */
+  modality: 'pointer' | 'keyboard' | null
+  /** The dragged item. */
+  item: Element | null
+  /** The list that holds the item now. */
+  list: Element | null
 }
 
 export interface SortableOptions {
   /** The list's items in order, for example the slotted `li` elements. Items live inside the list element. */
   items: MaybeRefOrGetter<readonly Element[] | null | undefined>
   /** Drag only from this part of each item: a selector inside the item, or a function. */
-  handle?: string | ((item: Element) => Element | null | undefined)
+  handle?: MaybeRefOrGetter<string | ((item: Element) => Element | null | undefined) | undefined>
   /** Lists with the same group exchange items. */
-  group?: string
-  /** `dom` (default) keeps the moved nodes; `event` restores the DOM and only reports. */
-  mode?: 'dom' | 'event'
+  group?: MaybeRefOrGetter<string | undefined>
+  /** `dom` (default) keeps the moved nodes; `event` restores the DOM and only reports. Read at each drop. */
+  mode?: MaybeRefOrGetter<'dom' | 'event' | undefined>
   disabled?: MaybeRefOrGetter<boolean | undefined>
+  /**
+   * Called at the drop, before its animation, once per list whose order would change (the list
+   * the item leaves first). Returning `false` refuses the move: the drop counts as a cancel.
+   */
+  onBeforeReorder?: (detail: SortableReorder) => boolean | void
   /** Called once per list whose order changed, after the drop has settled. */
   onReorder?: (detail: SortableReorder) => void
-  /** Localized announcements; positions are 1-based. The first list of a group decides. */
-  announcements?: Partial<SortableAnnouncements>
+  /** Localized announcements; positions are 1-based; `''` says nothing. The first list of a group decides. */
+  announcements?: MaybeRefOrGetter<Partial<SortableAnnouncements> | undefined>
   /** Screen-reader instructions for the drag handles. The first list of a group decides. */
-  instructions?: string
+  instructions?: MaybeRefOrGetter<string | undefined>
+  /**
+   * What announcements call an item. Default: its `aria-label`, `aria-labelledby` or `data-label`,
+   * else its text without controls, handles and `aria-hidden` decoration. The first list of a group decides.
+   */
+  itemName?: (item: Element) => string
 }
 
 const DEFAULT_ANNOUNCEMENTS: SortableAnnouncements = {
@@ -71,11 +127,60 @@ const DEFAULT_INSTRUCTIONS =
 /** `--ease-out`: other items make room quickly. */
 const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)'
 const SHIFT = { duration: 250, easing: EASE_OUT, idle: false }
+/** How long an item rests on a new place before `over` is spoken (the library's own debounce). */
+const OVER_DELAY = 500
+
+/**
+ * The library's drag feedback rules (the lifted item in the top layer, the invisible placeholder),
+ * in `@layer ui.mechanics` and adopted as a constructable sheet: no `<style>` element, no layer
+ * named after the library. Idle nodes never match them.
+ */
+const FEEDBACK_RULES = `@layer ui.mechanics {
+:where([data-dnd-dragging]) {
+  position: fixed !important;
+  pointer-events: none !important;
+  touch-action: none;
+  z-index: calc(infinity);
+  top: var(--dnd-top, 0px) !important;
+  left: var(--dnd-left, 0px) !important;
+  right: unset !important;
+  bottom: unset !important;
+  width: var(--dnd-width, auto);
+  max-width: var(--dnd-width, auto);
+  height: var(--dnd-height, auto);
+  max-height: var(--dnd-height, auto);
+  margin: 0;
+  overflow: visible;
+  transform: var(--dnd-transform, none) !important;
+  transition: var(--dnd-transition) !important;
+  will-change: translate;
+}
+:where([data-dnd-dragging]) * {
+  pointer-events: none !important;
+}
+:where([data-dnd-dragging]:not([data-dnd-dropping])) {
+  translate: var(--dnd-translate) !important;
+}
+:where([data-dnd-dragging][style*="--dnd-scale"]) {
+  scale: var(--dnd-scale) !important;
+  transform-origin: var(--dnd-transform-origin) !important;
+}
+:where([data-dnd-dragging])::backdrop,
+:where([data-dnd-overlay]:not([data-dnd-dragging])) {
+  display: none;
+  visibility: hidden;
+}
+:where([data-dnd-placeholder]) {
+  transition: none;
+}
+:where([data-dnd-placeholder="hidden"]) {
+  visibility: hidden;
+}
+}`
 
 interface ListState {
   id: string
   el: HTMLElement
-  mode: 'dom' | 'event'
   sortables: Map<Element, Sortable>
   container: Droppable | undefined
   options: SortableOptions
@@ -83,9 +188,11 @@ interface ListState {
 }
 
 interface Shared {
+  id: string
   manager: DragDropManager
   lists: Set<ListState>
   dragging: boolean
+  drag: ShallowRef<SortableDragState>
   destroy(): void
 }
 
@@ -115,11 +222,103 @@ export function moveNode(parent: Node & ParentNode, node: Node, before: Node | n
   parent.insertBefore(node, reference)
 }
 
-function label(el: Element | null | undefined) {
-  if (!el) return ''
-  const text = el.getAttribute('aria-label') ?? el.textContent ?? ''
-  return text.replace(/\s+/g, ' ').trim().slice(0, 80)
+/* ------------------------------------------------------------------ styles */
+
+/** Roots the drag feedback rules were adopted in. */
+const feedbackRoots = new WeakSet<Document | ShadowRoot>()
+let feedbackSheet: CSSStyleSheet | undefined
+
+/** Adopts the drag feedback rules in the root of `el` (and the document), once each. */
+function adoptFeedback(el: Element) {
+  const roots = [el.ownerDocument, el.getRootNode()].filter((root): root is Document | ShadowRoot => root instanceof Document || root instanceof ShadowRoot)
+  for (const root of roots) {
+    if (feedbackRoots.has(root)) continue
+    feedbackRoots.add(root)
+    if (!feedbackSheet) {
+      feedbackSheet = new CSSStyleSheet()
+      feedbackSheet.replaceSync(FEEDBACK_RULES)
+    }
+    root.adoptedStyleSheets = [...root.adoptedStyleSheets, feedbackSheet]
+  }
 }
+
+/** Rules the library's plugins register while a manager of ours is built: shown only during a drag. */
+const dragRules = new WeakMap<object, Set<string>>()
+/** The manager being built right now: its plugins register their rules in the constructor. */
+let building: object | undefined
+let patched = false
+
+/**
+ * The library injects its plugins' CSS as `<style>` elements in documents. Managers built here
+ * take the rules instead: the feedback rules are adopted up front (FEEDBACK_RULES), the rest
+ * (the grabbing cursor, no text selection) only while a drag runs.
+ */
+function takeOverStyles() {
+  if (patched) return
+  patched = true
+  const original = StyleInjector.prototype.register
+  StyleInjector.prototype.register = function register(this: StyleInjector, cssRules: string) {
+    const owner = building ?? (this as unknown as { manager?: object }).manager // explicit: `manager` is protected in the typings
+    const rules = owner ? dragRules.get(owner) : undefined
+    if (!rules) return original.call(this, cssRules)
+    if (!cssRules.includes('data-dnd-')) rules.add(cssRules)
+    return () => {
+      rules.delete(cssRules)
+    }
+  }
+}
+
+/** Adopts the drag-time rules of `manager` in `roots` until the returned cleanup runs. */
+function adoptDragRules(manager: object, roots: Iterable<Document | ShadowRoot>) {
+  const rules = [...(dragRules.get(manager) ?? [])]
+  if (!rules.length) return () => {}
+  const sheet = new CSSStyleSheet()
+  sheet.replaceSync(`@layer ui.mechanics { ${rules.join('\n')} }`)
+  const adopted = [...new Set(roots)]
+  for (const root of adopted) root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet]
+  return () => {
+    for (const root of adopted) root.adoptedStyleSheets = root.adoptedStyleSheets.filter((entry) => entry !== sheet)
+  }
+}
+
+/* ------------------------------------------------------------------ names */
+
+/** Controls and decoration inside an item that are not part of its name. */
+const NOT_NAME = 'button, input, select, textarea, [data-part="handle"], [aria-hidden="true"], [hidden], template, script, style'
+
+const collapse = (text: string) => text.replace(/\s+/g, ' ').trim()
+
+/**
+ * What screen readers call an item: its `aria-label`, `aria-labelledby` or `data-label`, else its
+ * text without handles, controls, fields and hidden decoration ("Write docs", not "⠿ Write docs Move up").
+ */
+function defaultItemName(item: Element, handle?: Element | null) {
+  let own = item.getAttribute('aria-label')
+  if (own === null && item.hasAttribute('aria-labelledby')) {
+    const root = item.getRootNode() as Document | ShadowRoot // explicit: getElementById exists on both roots
+    own = (item.getAttribute('aria-labelledby') ?? '')
+      .split(/\s+/)
+      .map((id) => (id ? (root.getElementById?.(id)?.textContent ?? '') : ''))
+      .join(' ')
+  }
+  own ??= item.getAttribute('data-label')
+  if (own && collapse(own)) return collapse(own).slice(0, 80)
+  const parts: string[] = []
+  const walker = document.createTreeWalker(item, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+    acceptNode: (node) =>
+      node instanceof Element && node !== item && (node === handle || node.matches(NOT_NAME)) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+  })
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (node.nodeType === Node.TEXT_NODE) parts.push(node.nodeValue ?? '')
+    else if (node instanceof HTMLImageElement && node.alt) parts.push(` ${node.alt} `)
+    // Blocks separate words, as they do in accessible names: "Standup notes 9:30", not "notes9:30".
+    else if (node instanceof Element && !getComputedStyle(node).display.startsWith('inline')) parts.push(' ')
+  }
+  const text = collapse(parts.join(''))
+  return (text || collapse(item.textContent ?? '')).slice(0, 80)
+}
+
+/* ------------------------------------------------------------------ helpers */
 
 /** In document order. */
 function ordered(elements: Iterable<Element>) {
@@ -151,12 +350,42 @@ function applyOrder(list: HTMLElement, order: readonly Element[]) {
   }
 }
 
-function createShared(key: string | undefined, options: SortableOptions): Shared {
+function resolveHandle(options: SortableOptions, item: Element) {
+  const handle = toValue(options.handle)
+  if (!handle) return undefined
+  if (typeof handle === 'function') return handle(item) ?? undefined
+  try {
+    return item.querySelector(handle) ?? undefined
+  } catch {
+    return undefined
+  }
+}
+
+const IDLE: SortableDragState = Object.freeze({ status: 'idle', modality: null, item: null, list: null })
+
+function createShared(key: string | undefined, first: SortableOptions): Shared {
   const lists = new Set<ListState>()
-  const text = { ...DEFAULT_ANNOUNCEMENTS, ...options.announcements }
+  const id = `group-${++sequence}`
+  const { announce } = useLiveRegion()
+  const drag = shallowRef<SortableDragState>(IDLE)
+
+  /** The list whose options speak for the group: the first one. */
+  const lead = () => [...lists][0]?.options ?? first
+  const text = () => ({ ...DEFAULT_ANNOUNCEMENTS, ...toValue(lead().announcements) })
+  const nameOf = (item: Element | null | undefined) => {
+    if (!item) return ''
+    const custom = lead().itemName
+    if (custom) return custom(item)
+    const list = [...lists].find((entry) => entry.sortables.has(item))
+    return defaultItemName(item, list ? resolveHandle(list.options, item) : null)
+  }
+  const say = (message: string) => {
+    if (message) announce(message)
+  }
+
   const listOf = (group: UniqueIdentifier | undefined) => [...lists].find((list) => list.id === group)
-  const totalOf = (group: UniqueIdentifier | undefined) =>
-    [...lists].reduce((sum, list) => sum + [...list.sortables.values()].filter((entry) => entry.group === group).length, 0)
+  const allSortables = () => [...lists].flatMap((list) => [...list.sortables.values()])
+  const totalOf = (group: UniqueIdentifier | undefined) => new Set(allSortables().filter((entry) => entry.group === group)).size
   /** The model order of a list: dnd-kit's (optimistic) indices, which are the new order in both modes. */
   const orderOf = (list: ListState) =>
     [...lists]
@@ -170,54 +399,109 @@ function createShared(key: string | undefined, options: SortableOptions): Shared
       defaults.map((plugin) => {
         if (plugin === Accessibility) {
           return configure(Accessibility, {
+            id,
             // Plain names for the generated instruction and live-region ids.
             idPrefix: { description: 'sortable-instructions', announcement: 'sortable-announcement' },
-            screenReaderInstructions: { draggable: options.instructions ?? DEFAULT_INSTRUCTIONS },
-            announcements: {
-              dragstart: ({ operation: { source } }) =>
-                isSortable(source) ? text.start(label(source.element), source.sortable.index + 1, totalOf(source.sortable.group)) : undefined,
-              // Announced from the hovered item, whose place the dragged one is about to take; hovering
-              // itself (right after pick-up, and after each move) is not a move.
-              dragover: ({ operation: { source, target } }) => {
-                if (!isSortable(source) || !target) return undefined
-                if (!isSortable(target)) return [...lists].some((list) => list.container === target) ? text.over(label(source.element), 1, 1) : undefined
-                if (target.sortable === source.sortable) return undefined
-                const joins = target.sortable.group !== source.sortable.group
-                return text.over(label(source.element), target.sortable.index + 1, totalOf(target.sortable.group) + (joins ? 1 : 0))
-              },
-              dragend: ({ operation: { source }, canceled }) => {
-                if (!isSortable(source)) return undefined
-                const { sortable } = source
-                return canceled
-                  ? text.cancel(label(source.element), sortable.initialIndex + 1, totalOf(sortable.initialGroup))
-                  : text.drop(label(source.element), sortable.index + 1, totalOf(sortable.group))
-              },
-            },
+            screenReaderInstructions: { draggable: toValue(first.instructions) ?? DEFAULT_INSTRUCTIONS },
+            // Announcements go through the shared live region (below).
+            announcements: {},
           })
         }
         // Keyboard moves don't animate (DESIGN.md); pointer drops settle with `--ease-out`.
         if (plugin === Feedback) return Feedback.configure({ keyboardTransition: null, dropAnimation: { duration: 250, easing: EASE_OUT } })
         return plugin
       }),
+    sensors: (defaults) =>
+      defaults.map((sensor) =>
+        sensor === PointerSensor
+          ? PointerSensor.configure({
+              // A press on a grip drags after 3 px; anywhere else (a whole item) only after a 250 ms hold.
+              activationConstraints: (event, source) => {
+                const target = event.target
+                const handle = source.handle
+                if (handle && target instanceof Node && (handle === target || handle.contains(target))) {
+                  return [new PointerActivationConstraints.Distance({ value: 3 })]
+                }
+                return [new PointerActivationConstraints.Delay({ value: 250, tolerance: 5 })]
+              },
+            })
+          : sensor,
+      ),
   })
 
   /** Where the dragged node was, to put it back in `event` mode. */
   let origin: { element: Element; parent: Node & ParentNode; next: Node | null } | undefined
+  let overTimer: ReturnType<typeof setTimeout> | undefined // explicit: the timer handle type differs between DOM and Node typings
+  let unadopt = () => {}
+  let focusWatch: MutationObserver | undefined
+  /** Keyboard drags: each sortable's own transition, to restore when the drag settles. */
+  const transitions = new Map<Sortable, Sortable['transition']>()
 
   const shared: Shared = {
+    id,
     manager,
     lists,
     dragging: false,
+    drag,
     destroy() {
       for (const unsubscribe of subscriptions) unsubscribe()
+      clearTimeout(overTimer)
+      unadopt()
+      focusWatch?.disconnect()
       manager.destroy()
       if (key !== undefined && groups.get(key) === shared) groups.delete(key)
     },
   }
 
+  const context = (item: Element, sortable: { initialGroup: UniqueIdentifier | undefined; group: UniqueIdentifier | undefined }) => {
+    const sourceList = listOf(sortable.initialGroup)?.el ?? item.parentElement ?? item
+    const targetList = listOf(sortable.group)?.el ?? sourceList
+    return { item, sourceList, targetList }
+  }
+
   const settle = () => {
     shared.dragging = false
+    focusWatch?.disconnect()
+    focusWatch = undefined
+    unadopt()
+    unadopt = () => {}
+    for (const [sortable, transition] of transitions) sortable.transition = transition
+    transitions.clear()
+    drag.value = IDLE
     for (const list of lists) list.sync()
+  }
+
+  /** Keyboard drags: the library moves the carried item with a plain insert, which drops focus. */
+  const keepFocus = (element: Element, handle: Element | null | undefined) => {
+    const active = document.activeElement
+    if (active && active !== document.body && active.isConnected) return
+    const target = handle ?? element
+    if (target instanceof HTMLElement || target instanceof SVGElement) target.focus({ preventScroll: true })
+  }
+
+  /**
+   * A drop canceled (or refused) over another list: the library only puts an item back inside the
+   * list it started in, so it goes back to its origin list and index here, before the drop animation.
+   */
+  const restoreOrigin = (sortable: Sortable) => {
+    const home = listOf(sortable.initialGroup)
+    const element = sortable.element
+    if (!home || !element || sortable.group === sortable.initialGroup) return
+    const away = sortable.group
+    const others = allSortables()
+      .filter((entry) => entry !== sortable && entry.group === home.id && entry.element)
+      .toSorted((a, b) => a.index - b.index)
+      .map((entry) => entry.element as Element)
+    const before = others[sortable.initialIndex] ?? others.at(-1)?.nextElementSibling ?? null
+    home.el.insertBefore(element, before && before.parentNode === home.el ? before : null)
+    sortable.group = sortable.initialGroup
+    for (const group of [home.id, away]) {
+      const members = allSortables().filter((entry) => entry.group === group && entry.element)
+      ordered(members.map((entry) => entry.element as Element)).forEach((el, index) => {
+        const entry = members.find((member) => member.element === el)
+        if (entry) entry.index = index
+      })
+    }
   }
 
   const subscriptions = [
@@ -227,48 +511,117 @@ function createShared(key: string | undefined, options: SortableOptions): Shared
       origin = element?.parentNode ? { element, parent: element.parentNode, next: element.nextSibling } : undefined
     }),
 
+    manager.monitor.addEventListener('dragstart', (event: DragStartEvent) => {
+      const { source } = event.operation
+      if (!isSortable(source) || !source.element) return
+      const item = source.element
+      const keyboard = typeof KeyboardEvent !== 'undefined' && event.nativeEvent instanceof KeyboardEvent
+      const home = listOf(source.sortable.group)
+      drag.value = { status: 'dragging', modality: keyboard ? 'keyboard' : 'pointer', item, list: home?.el ?? null }
+      const roots = [document as Document | ShadowRoot, ...[...lists].map((list) => list.el.getRootNode()).filter((root): root is ShadowRoot => root instanceof ShadowRoot)]
+      unadopt = adoptDragRules(manager, roots)
+      if (keyboard) {
+        // Keyboard moves don't animate: the other items take their places at once.
+        for (const sortable of new Set(allSortables())) {
+          transitions.set(sortable, sortable.transition)
+          sortable.transition = null
+        }
+        const handle = source.handle
+        focusWatch = new MutationObserver(() => keepFocus(item, handle))
+        for (const list of lists) focusWatch.observe(list.el, { childList: true })
+      }
+      const { sortable } = source
+      say(text().start(nameOf(item), sortable.index + 1, totalOf(sortable.group), context(item, sortable)))
+    }),
+
     // Dropping into an empty list: its container is the only target, so the item moves there.
     manager.monitor.addEventListener('dragover', (event: DragOverEvent) => {
       const { source, target } = event.operation
-      if (!isSortable(source) || !target || isSortable(target)) return
-      const list = [...lists].find((entry) => entry.container === target)
-      const node = source.sortable.element
-      if (!list || !node || source.sortable.group === list.id) return
-      const previous = listOf(source.sortable.group)
-      moveNode(list.el, node, null)
-      source.sortable.group = list.id
-      source.sortable.index = 0
-      if (!previous) return
-      // Close the gap the item left behind.
-      const rest = [...lists]
-        .flatMap((entry) => [...entry.sortables.values()])
-        .filter((entry) => entry !== source.sortable && entry.group === previous.id)
-        .toSorted((a, b) => a.index - b.index)
-      rest.forEach((entry, index) => (entry.index = index))
+      if (!isSortable(source) || !target) return
+      if (!isSortable(target)) {
+        const list = [...lists].find((entry) => entry.container === target)
+        const node = source.sortable.element
+        if (list && node && source.sortable.group !== list.id) {
+          const previous = listOf(source.sortable.group)
+          moveNode(list.el, node, null)
+          source.sortable.group = list.id
+          source.sortable.index = 0
+          if (previous) {
+            // Close the gap the item left behind.
+            const rest = allSortables()
+              .filter((entry) => entry !== source.sortable && entry.group === previous.id)
+              .toSorted((a, b) => a.index - b.index)
+            rest.forEach((entry, index) => (entry.index = index))
+          }
+        } else if (!list) return
+      } else if (target.sortable === source.sortable) {
+        // Hovering itself (right after pick-up, and after each move) is not a move.
+        return
+      }
+      // Spoken once the item rests, and built then: the library moves it after this event.
+      const { sortable } = source
+      const item = source.element
+      clearTimeout(overTimer)
+      overTimer = setTimeout(() => {
+        if (!item || drag.value.status !== 'dragging') return
+        say(text().over(nameOf(item), sortable.index + 1, totalOf(sortable.group), context(item, sortable)))
+      }, OVER_DELAY)
+      requestAnimationFrame(() => {
+        if (drag.value.status !== 'dragging' || drag.value.item !== item) return
+        const list = listOf(sortable.group)?.el ?? null
+        if (list !== drag.value.list) drag.value = { ...drag.value, list }
+      })
     }),
 
     manager.monitor.addEventListener('dragend', (event: DragEndEvent) => {
+      clearTimeout(overTimer)
       const { source } = event.operation
       const moved = origin
       origin = undefined
-      if (!isSortable(source) || event.canceled) {
+      if (!isSortable(source)) {
         void whenIdle(manager).then(settle)
         return
       }
       const { sortable } = source
+      const item = source.element
+      drag.value = { ...drag.value, status: 'dropping' }
       const from = sortable.initialIndex
       const to = sortable.index
       const sourceList = listOf(sortable.initialGroup)
       const targetList = listOf(sortable.group)
-      const item = source.element
-      if (!sourceList || !targetList || !item || (sourceList === targetList && from === to)) {
+      const changed = !!sourceList && !!targetList && !!item && (sourceList !== targetList || from !== to)
+      const involved = changed ? [...new Set([sourceList!, targetList!])] : []
+      const orders = new Map(involved.map((list) => [list, orderOf(list)]))
+      const detail = (list: ListState): SortableReorder => ({ item: item!, from, to, source: sourceList!.el, target: targetList!.el, order: orders.get(list) ?? [] })
+
+      let canceled = event.canceled
+      // Every list whose order changes can refuse the move, the list the item leaves first.
+      if (!canceled && changed && involved.some((list) => list.options.onBeforeReorder?.(detail(list)) === false)) {
+        canceled = true
+        // The same event object reaches the library's own listeners next: the drop becomes a cancel.
+        ;(event as { canceled: boolean }).canceled = true
+        manager.dragOperation.canceled = true
+      }
+
+      if (canceled) {
+        restoreOrigin(sortable)
+        if (item) {
+          const home = listOf(sortable.initialGroup)
+          const total = home ? totalOf(home.id) : totalOf(sortable.initialGroup)
+          say(text().cancel(nameOf(item), from + 1, total, { item, sourceList: home?.el ?? item.parentElement ?? item, targetList: home?.el ?? item.parentElement ?? item }))
+        }
         void whenIdle(manager).then(settle)
         return
       }
-      const involved = [...new Set([sourceList, targetList])]
-      const orders = new Map(involved.map((list) => [list, orderOf(list)]))
+
+      if (item) say(text().drop(nameOf(item), to + 1, totalOf(sortable.group), context(item, sortable)))
+      if (!changed || !sourceList || !targetList || !item) {
+        void whenIdle(manager).then(settle)
+        return
+      }
       void whenIdle(manager).then(() => {
-        if (involved.some((list) => list.mode === 'event')) {
+        const eventMode = involved.some((list) => toValue(list.options.mode) === 'event')
+        if (eventMode) {
           if (moved?.element === item) moveNode(moved.parent, item, moved.next)
         } else {
           for (const list of involved) applyOrder(list.el, orders.get(list) ?? [])
@@ -280,9 +633,7 @@ function createShared(key: string | undefined, options: SortableOptions): Shared
           }
         }
         settle()
-        for (const list of involved) {
-          list.options.onReorder?.({ item, from, to, source: sourceList.el, target: targetList.el, order: orders.get(list) ?? [] })
-        }
+        for (const list of involved) list.options.onReorder?.(detail(list))
       })
     }),
   ]
@@ -291,32 +642,56 @@ function createShared(key: string | undefined, options: SortableOptions): Shared
   return shared
 }
 
+/** Builds a group's manager with the library's style registrations taken over. */
+function buildShared(key: string | undefined, options: SortableOptions) {
+  takeOverStyles()
+  const marker = {}
+  dragRules.set(marker, new Set())
+  building = marker
+  try {
+    const shared = createShared(key, options)
+    // The rules registered while building belong to this manager from now on.
+    dragRules.set(shared.manager, dragRules.get(marker) ?? new Set())
+    return shared
+  } finally {
+    building = undefined
+    dragRules.delete(marker)
+  }
+}
+
+/**
+ * Removes the deprecated `aria-grabbed` the library writes on grips, and `aria-pressed="false"` at
+ * rest, which would make every grip a toggle button (§1.1: ARIA on managed parts). A lifted item's
+ * grip keeps `aria-pressed="true"`.
+ */
+function tidyActivator(el: Element, dragging: boolean) {
+  if (el.hasAttribute('aria-grabbed')) el.removeAttribute('aria-grabbed')
+  if (!dragging && el.getAttribute('aria-pressed') === 'false') el.removeAttribute('aria-pressed')
+}
+
 /**
  * Makes the items of `list` reorderable with pointer, touch and keyboard (Space or Enter picks
  * up, arrows move, Space or Enter drops, Escape cancels), with screen-reader announcements.
  * Recipes should also offer move buttons (WCAG 2.5.7).
  */
 export function useSortable(list: MaybeRefOrGetter<HTMLElement | null | undefined>, options: SortableOptions) {
-  const mode = options.mode ?? 'dom'
-
-  const resolveHandle = (item: Element) => {
-    const { handle } = options
-    if (!handle) return undefined
-    return (typeof handle === 'string' ? item.querySelector(handle) : handle(item)) ?? undefined
-  }
+  /** The group's drag, for states: follows the group the list is in. */
+  const drag = shallowRef<SortableDragState>(IDLE)
 
   const stop = watch(
-    () => toValue(list),
-    (el, _, onCleanup) => {
+    [() => toValue(list), () => toValue(options.group)],
+    ([el, group], _, onCleanup) => {
       if (!el) return
-      const shared = (options.group !== undefined ? groups.get(options.group) : undefined) ?? createShared(options.group, options)
+      adoptFeedback(el)
+      const shared = (group !== undefined ? groups.get(group) : undefined) ?? buildShared(group, options)
       const { manager } = shared
-      const state: ListState = { id: `list-${++sequence}`, el, mode, sortables: new Map(), container: undefined, options, sync }
+      const state: ListState = { id: `list-${++sequence}`, el, sortables: new Map(), container: undefined, options, sync }
       // Grouped lists also accept drops on the list itself, so an empty list can receive items.
-      if (options.group !== undefined) {
+      if (group !== undefined) {
         state.container = new Droppable({ id: state.id, element: el, collisionPriority: CollisionPriority.Low }, manager)
       }
       shared.lists.add(state)
+      const stopDrag = watch(shared.drag, (value) => (drag.value = value), { immediate: true })
 
       function sync() {
         if (shared.dragging && !manager.dragOperation.status.idle) return
@@ -341,26 +716,49 @@ export function useSortable(list: MaybeRefOrGetter<HTMLElement | null | undefine
             sortable = previous?.sortables.get(item)
             previous?.sortables.delete(item)
           }
+          const handle = resolveHandle(options, item)
           if (sortable) {
             sortable.index = index
             sortable.group = state.id
-            sortable.handle = resolveHandle(item)
+            sortable.handle = handle
             sortable.disabled = disabled
           } else {
-            sortable = new Sortable(
-              { id: idFor(item), index, element: item, handle: resolveHandle(item), group: state.id, transition: SHIFT, disabled },
-              manager,
-            )
+            sortable = new Sortable({ id: idFor(item), index, element: item, handle, group: state.id, transition: SHIFT, disabled }, manager)
           }
           state.sortables.set(item, sortable)
+          tidyActivator(handle ?? item, shared.dragging)
         })
         if (state.container) state.container.disabled = items.length > 0
       }
 
-      const stopItems = watch([() => toValue(options.items), () => toValue(options.disabled)], sync, { immediate: true })
+      const stopItems = watch([() => toValue(options.items), () => toValue(options.disabled), () => toValue(options.handle)], sync, { immediate: true })
+
+      // Instructions follow the option (the first list of the group decides).
+      const stopInstructions = watch(
+        () => toValue(options.instructions),
+        (instructions) => {
+          if ([...shared.lists][0] !== state) return
+          const node = document.getElementById(`sortable-instructions-${shared.id}`)
+          const next = instructions ?? DEFAULT_INSTRUCTIONS
+          if (node && node.textContent !== next) node.textContent = next
+        },
+      )
+
+      // The library marks grips as toggle buttons; at rest they are plain buttons again.
+      // Only activators: an author toggle button inside an item keeps its aria-pressed.
+      const activators = () => new Set([...state.sortables.keys()].map((item) => resolveHandle(options, item) ?? item))
+      const grips = new MutationObserver((records) => {
+        const own = activators()
+        for (const record of records) if (record.target instanceof Element && own.has(record.target)) tidyActivator(record.target, shared.dragging)
+      })
+      grips.observe(el, { subtree: true, attributes: true, attributeFilter: ['aria-pressed', 'aria-grabbed'] })
 
       onCleanup(() => {
         stopItems()
+        stopInstructions()
+        stopDrag()
+        grips.disconnect()
+        drag.value = IDLE
         for (const sortable of state.sortables.values()) sortable.destroy()
         state.sortables.clear()
         state.container?.destroy()
@@ -373,5 +771,5 @@ export function useSortable(list: MaybeRefOrGetter<HTMLElement | null | undefine
 
   if (getCurrentScope()) onScopeDispose(stop)
 
-  return { stop }
+  return { stop, drag }
 }

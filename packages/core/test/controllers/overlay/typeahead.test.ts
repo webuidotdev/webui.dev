@@ -94,4 +94,16 @@ describe('useTypeahead', () => {
     items[1]!.dispatchEvent(new KeyboardEvent('keydown', { key: 't', bubbles: true, cancelable: true }))
     expect(found).toBe(2)
   })
+
+  it('says whether a search is in progress, so Space can join it', async () => {
+    const { type, searching, reset } = setup(80)
+    expect(searching()).toBe(false)
+    type('b')
+    expect(searching()).toBe(true)
+    reset()
+    expect(searching()).toBe(false)
+    type('b')
+    await sleep(120)
+    expect(searching()).toBe(false)
+  })
 })

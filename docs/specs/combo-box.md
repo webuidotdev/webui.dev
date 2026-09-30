@@ -31,6 +31,7 @@ Wave 2 · pattern B. Plan §6.6.
   - Enter accepts the active option; Esc closes, then clears on a second Esc;
   - Home/End in the list (when the list is active), Tab accepts (optional).
 - **Filtering** (`useListbox`): `filter="contains|startswith|fuzzy|none"`, ranked, with `data-keywords` aliases. Non-matching options get `hidden` (an allowed attribute); empty groups are hidden.
+- **Ranking picks the highlight, never the DOM order.** The best match (exact, prefix, word start, inside a word, all words, fuzzy; keywords just below the label) is the option highlighted while typing, so Enter chooses it. The element never reorders your nodes, and the arrows follow the document. Sort results in your markup, or on your server, when order matters.
 - `[data-part=empty]` shows when there are no results; `:state(loading)` when `loading` is set.
 - **Async:** the `search` event (`detail: { query, signal }`) is debounced (150 ms). The app replaces the options, and the element re-reads them via MutationObserver.
 - **Value** (form-associated via ElementInternals, `name` on the host):

@@ -26,7 +26,8 @@ Wave 1 · pattern B · flagship ★. Plan §6.8.
   - Slides get `role=group`, `aria-roledescription="slide"` and a "n of N" label (localized).
 - **Host semantics:** `role=region` + `aria-roledescription="carousel"` via ElementInternals, and a name from `aria-label`.
 - **Controls:** any buttons with `commandfor` + `--prev`/`--next`/`--go` (`data-index`).
-  - The element sets `aria-disabled` on prev/next at the edges (from `useScrollState` sentinels in the shadow root) and `aria-current` on marker buttons.
+  - The element sets `aria-disabled` on prev/next at the edges and `aria-current` on marker buttons.
+  - **Edges come from geometry, not sentinels.** Shadow sentinels would be in-flow children of the host, and the host's slide layout (grid or flex) would turn them into tracks. The element reads `scrollLeft` and `scrollWidth` on `scroll` (once a frame), `scrollend` and resize instead, right-to-left offsets included.
   - `loop` (Boolean): next from the last slide goes to the first (instant jump under reduced motion; no DOM cloning).
 - **Keyboard:** when the host has focus (`tabindex=0` if no focusable slide content), ←/→ move by one slide (RTL aware), Home/End.
 - **Autoplay (WCAG 2.2.2):**
@@ -38,7 +39,7 @@ Wave 1 · pattern B · flagship ★. Plan §6.8.
 - **CSS Soon mode:** the `native-controls` attribute adds `::scroll-button`/`::scroll-marker` styles in the skin (Chrome 135+). The element then skips its own control wiring where the pseudo-elements exist.
 
 ## API
-- **Attributes/props:** `index` (Number, reflect false), `loop`, `autoplay` (duration string), `align` (`start` | `center`), `native-controls`.
+- **Attributes/props:** `index` (Number, reflect false), `loop`, `autoplay` (duration string), `snap-align` (`start` | `center`), `native-controls`. Not `align`: Chromium maps an `align` attribute on any element to `text-align`, so the carousel's text would center.
 - **Events:** `slidechange`.
 - **Commands:** `--prev`, `--next`, `--go`, `--toggle-autoplay`.
 - **States:** `at-start`, `at-end`, `dragging`, `playing`, `overflow`.

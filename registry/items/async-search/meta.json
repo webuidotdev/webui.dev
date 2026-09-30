@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "async-search",
+  "type": "registry:pattern",
+  "title": "Async search",
+  "description": "A search field whose suggestions come from a server as you type, with loading and empty states and stale answers aborted, built from combo-box.",
+  "files": [
+    { "path": "async-search.html", "target": "async-search/async-search.html" },
+    { "path": "async-search.css", "target": "async-search/async-search.css" },
+    { "path": "async-search.js", "target": "async-search/async-search.js" }
+  ],
+  "dependencies": ["combo-box"],
+  "categories": ["forms"],
+  "docs": "`<combo-box filter=\"none\">` leaves the filtering to your server: when typing pauses (150 ms, `debounce` changes it), the element fires `search` with the query and an `AbortSignal`. The script sets `loading`, fetches with that signal, replaces the options and clears `loading`. The next search aborts the previous request, so a slow answer never overwrites a newer one. The element notices the new options on its own, announces how many there are, and shows the empty message when there are none.\n\nThe field is `free`: Enter submits whatever is typed, like any search box, and nothing is highlighted until the arrows move into the list. Choosing a suggestion fills the field with the person's name. The clear button runs the element's `--clear` command; the skin hides the browser's own clear button in search inputs, so the field looks the same everywhere. While results load, the \"Searching…\" row stands in for the field's spinner, so there is one loading cue at a time. Load the script after the markup:\n\n```html\n<script type=\"module\" src=\"/ui/async-search/async-search.js\"></script>\n```\n\nReplace `searchPeople()` with a `fetch()` to your endpoint. Build options with `document.createElement`, never from HTML strings: names come from your users.",
+  "meta": {
+    "platform": ["popover", "anchor-positioning", "form-associated-custom-elements", "abortable-fetch", "state"],
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-autocomplete-list/",
+    "wave": "W2",
+    "status": "experimental",
+    "demo": "async-search.html"
+  }
+}

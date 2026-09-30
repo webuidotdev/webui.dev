@@ -1,0 +1,128 @@
+<!--
+  Playground page for <toast-region>: an HTML fragment, not a full document.
+  apps/playground wraps it in a page shell that loads the CSS and this folder's define.ts from
+  source, and adds toolbar toggles (theme, direction, no CSS, polyfills).
+  Playwright e2e tests open this page at /elements/toast-region/.
+-->
+<h1>Toast region</h1>
+
+<toast-region id="toasts"></toast-region>
+
+<section aria-labelledby="types-heading">
+  <h2 id="types-heading">Types</h2>
+  <p>Declarative, with <code>command="--toast"</code> and data attributes. Hover or focus the stack to spread it out and pause the timers; press Alt+T to move focus to it.</p>
+  <div class="row">
+    <button type="button" commandfor="toasts" command="--toast" data-title="Event created" data-description="Friday, March 6 at 9:00">Default</button>
+    <button type="button" commandfor="toasts" command="--toast" data-type="success" data-title="Changes saved" data-description="Your profile is up to date.">Success</button>
+    <button type="button" commandfor="toasts" command="--toast" data-type="info" data-title="New version available" data-description="Reload to get the latest fixes.">Info</button>
+    <button type="button" commandfor="toasts" command="--toast" data-type="warning" data-title="Storage almost full" data-description="You have 200 MB left.">Warning</button>
+    <button type="button" commandfor="toasts" command="--toast" data-type="error" data-title="Could not send" data-description="Check your connection and try again.">Error (stays)</button>
+  </div>
+</section>
+
+<section aria-labelledby="script-heading">
+  <h2 id="script-heading">From script</h2>
+  <div class="row">
+    <button type="button" data-demo="undo">Archive, with Undo</button>
+    <button type="button" data-demo="promise">Save (promise)</button>
+    <button type="button" data-demo="fail">Save and fail</button>
+    <button type="button" data-demo="burst">Burst of five</button>
+    <button type="button" commandfor="toasts" command="--expand">Toggle expanded</button>
+    <button type="button" commandfor="toasts" command="--dismiss">Dismiss all</button>
+  </div>
+</section>
+
+<section aria-labelledby="position-heading">
+  <h2 id="position-heading">Position</h2>
+  <label>
+    Position
+    <select data-position>
+      <option>bottom-end</option>
+      <option>bottom-center</option>
+      <option>bottom-start</option>
+      <option>top-end</option>
+      <option>top-center</option>
+      <option>top-start</option>
+    </select>
+  </label>
+</section>
+
+<section aria-labelledby="template-heading">
+  <h2 id="template-heading">Custom template</h2>
+  <toast-region id="custom" position="top-center" max="2">
+    <template>
+      <div>
+        <strong data-field="title"></strong>
+        <p data-field="description"></p>
+        <button type="button" data-field="action"></button>
+        <button type="button" command="--dismiss" aria-label="Dismiss">×</button>
+      </div>
+    </template>
+  </toast-region>
+  <button type="button" commandfor="custom" command="--toast" data-title="Invite sent" data-description="We emailed ana@example.com." data-action="Copy link">Show from the template</button>
+</section>
+
+<section aria-labelledby="modal-heading">
+  <h2 id="modal-heading">Inside a modal</h2>
+  <button type="button" commandfor="settings" command="show-modal">Open settings</button>
+  <dialog id="settings" aria-labelledby="settings-title" closedby="any">
+    <h3 id="settings-title">Settings</h3>
+    <p>Toasts shown now appear above this dialog and stay clickable.</p>
+    <button type="button" data-demo="undo">Archive, with Undo</button>
+    <button type="button" commandfor="settings" command="close">Close</button>
+  </dialog>
+</section>
+
+<section aria-labelledby="events-heading">
+  <h2 id="events-heading">Events</h2>
+  <ol data-log aria-live="off"></ol>
+</section>
+
+<style>
+  .row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+</style>
+
+<script type="module">
+  const region = document.getElementById('toasts')
+  const log = document.querySelector('[data-log]')
+  await customElements.whenDefined('toast-region')
+
+  const write = (text) => {
+    const item = document.createElement('li')
+    item.textContent = text
+    log.prepend(item)
+  }
+  document.addEventListener('toastshow', (event) => write(`toastshow ${event.detail.id}`))
+  document.addEventListener('toastclose', (event) => write(`toastclose ${event.detail.id} (${event.detail.reason})`))
+
+  const later = (ms, fail) => new Promise((resolve, reject) => setTimeout(() => (fail ? reject(new Error('The server is not responding.')) : resolve('report.pdf')), ms))
+  let archived = 0
+
+  const demos = {
+    undo() {
+      archived++
+      region.show({
+        title: `${archived} conversation${archived === 1 ? '' : 's'} archived`,
+        action: { label: 'Undo', onClick: () => region.show({ title: 'Moved back to the inbox', type: 'success' }) },
+      })
+    },
+    promise() {
+      region.show({ promise: later(1800), loading: 'Saving report…', success: (name) => ({ title: 'Report saved', description: `${name} is in your files.` }), error: 'Could not save' })
+    },
+    fail() {
+      region.show({ promise: later(1800, true), loading: 'Saving report…', success: 'Saved', error: (error) => ({ title: 'Could not save the report', description: error.message }) })
+    },
+    burst() {
+      for (const n of [1, 2, 3, 4, 5]) region.show({ title: `Upload ${n} of 5 finished`, type: 'success' })
+    },
+  }
+
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-demo]')
+    if (button) demos[button.dataset.demo]?.()
+  })
+
+  document.querySelector('[data-position]').addEventListener('change', (event) => {
+    region.position = event.target.value
+  })
+</script>

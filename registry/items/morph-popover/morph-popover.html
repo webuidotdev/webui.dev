@@ -1,0 +1,26 @@
+<button type="button" class="morph-popover-trigger" commandfor="new-reminder" command="toggle-popover">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  <span>New reminder</span>
+</button>
+
+<pop-over id="new-reminder" class="morph-popover" popover morph adaptive="(width < 40rem)" placement="block-end">
+  <form class="morph-popover-panel" role="dialog" aria-labelledby="new-reminder-title">
+    <div class="morph-popover-header">
+      <h2 id="new-reminder-title" class="morph-popover-title">New reminder</h2>
+      <button type="button" class="morph-popover-close" data-variant="ghost" data-size="sm" data-icon-only aria-label="Close" commandfor="new-reminder" command="hide-popover">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <label class="morph-popover-field">
+      <span class="visually-hidden">Reminder</span>
+      <input name="title" placeholder="Call the venue about Friday" autocomplete="off" required autofocus>
+    </label>
+    <fieldset class="morph-popover-chips">
+      <legend class="visually-hidden">When</legend>
+      <label><input type="radio" name="when" value="today" checked> Today</label>
+      <label><input type="radio" name="when" value="tomorrow"> Tomorrow</label>
+      <label><input type="radio" name="when" value="weekend"> This weekend</label>
+    </fieldset>
+    <button type="submit" class="morph-popover-submit" data-variant="solid">Add reminder</button>
+  </form>
+</pop-over>

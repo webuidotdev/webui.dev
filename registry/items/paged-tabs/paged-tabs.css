@@ -1,0 +1,119 @@
+/*
+  Paged tabs: a full-screen feed. On touch screens and in narrow windows the sections are pages
+  you swipe between (tab-group's swipe mode: a native scroll-snap pager); elsewhere they are
+  ordinary tabs. The bar stays on top; each page scrolls on its own.
+
+    .paged-tabs          the group, the height of the screen
+    .paged-tabs-bar      title and tab strip
+    .paged-tabs-page     one page: it scrolls, the pager doesn't grow with it
+*/
+@layer ui.components {
+  .paged-tabs {
+    display: flex;
+    flex-direction: column;
+    block-size: 100dvh;
+    min-block-size: 0;
+  }
+
+  .paged-tabs-bar {
+    position: relative;
+    z-index: var(--z-sticky);
+    display: grid;
+    gap: var(--space-2);
+    padding:
+      max(var(--space-4), env(safe-area-inset-top, 0px))
+      max(var(--space-4), env(safe-area-inset-right, 0px))
+      0
+      max(var(--space-4), env(safe-area-inset-left, 0px));
+    background-color: var(--color-bg-page);
+  }
+
+  .paged-tabs-bar h1 {
+    margin: 0;
+    font-size: var(--text-title);
+    line-height: var(--leading-title);
+  }
+
+  /* The strip runs to the screen's edges; its first tab lines up with the title. */
+  .paged-tabs-bar [role="tablist"] {
+    margin-inline: calc(var(--space-4) * -1);
+    padding-inline: calc(var(--space-4) - var(--space-3));
+    scroll-padding-inline: var(--space-8);
+    mask-image: linear-gradient(to right, transparent, var(--color-text-primary) var(--space-4), var(--color-text-primary) calc(100% - var(--space-6)), transparent);
+  }
+
+  .paged-tabs-bar [role="tablist"]:dir(rtl) {
+    mask-image: linear-gradient(to left, transparent, var(--color-text-primary) var(--space-4), var(--color-text-primary) calc(100% - var(--space-6)), transparent);
+  }
+
+  /* The pager fills what the bar leaves; the element makes it scroll sideways and snap. */
+  .paged-tabs > [data-part="panels"] {
+    flex: 1;
+    min-block-size: 0;
+    margin: 0;
+  }
+
+  .paged-tabs-page {
+    display: grid;
+    align-content: start;
+    gap: var(--space-4);
+    block-size: 100%;
+    padding:
+      var(--space-4)
+      max(var(--space-4), env(safe-area-inset-right, 0px))
+      max(var(--space-6), env(safe-area-inset-bottom, 0px))
+      max(var(--space-4), env(safe-area-inset-left, 0px));
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+
+  /* As ordinary tabs (wide screens), the page flows under the bar. */
+  .paged-tabs:not(:state(swipe)) > [data-part="panels"] {
+    overflow-y: auto;
+  }
+
+  .paged-tabs:not(:state(swipe)) .paged-tabs-page {
+    block-size: auto;
+    overflow-y: visible;
+    max-inline-size: 40rem;
+  }
+
+  .paged-tabs-story {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .paged-tabs-story h2 {
+    margin: var(--space-2) 0 0;
+    font-size: var(--text-heading);
+    line-height: var(--leading-heading);
+    text-wrap: balance;
+  }
+
+  .paged-tabs-story p {
+    margin: 0;
+    color: var(--color-text-secondary);
+    text-wrap: pretty;
+  }
+
+  .paged-tabs-art {
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-xl);
+    background:
+      radial-gradient(circle at 75% 25%, var(--color-accent-subtle-bg-hover), transparent 45%),
+      linear-gradient(135deg, var(--color-accent-subtle-bg-active), var(--color-info-subtle-bg-active));
+    box-shadow: inset 0 0 0 1px var(--color-border-image);
+  }
+
+  .paged-tabs-story:nth-child(2n) .paged-tabs-art {
+    background:
+      radial-gradient(circle at 25% 70%, var(--color-warning-subtle-bg-hover), transparent 50%),
+      linear-gradient(160deg, var(--color-success-subtle-bg-active), var(--color-accent-subtle-bg-hover));
+  }
+
+  @media (forced-colors: active), (prefers-contrast: more) {
+    .paged-tabs-bar [role="tablist"] {
+      mask-image: none;
+    }
+  }
+}

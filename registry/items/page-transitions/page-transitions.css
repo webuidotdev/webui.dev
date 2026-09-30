@@ -1,0 +1,253 @@
+/*
+  Page transitions: navigations slide with their direction. Going deeper (a message from the
+  inbox) moves the new content in from the inline end; going back moves it in from the start.
+  The header and the content are snapshots of their own: the header stays put while the content
+  under it slides, clipped to its own box.
+
+  Between documents (a multi-page site) this is @view-transition, with the direction added by
+  the script's pageswap and pagereveal listeners from the Navigation API. Inside one document
+  (a single-page app) the script intercepts navigations and runs the same transition. Both use
+  the types `page` and `forward` or `back`: two types, so other transitions that say forward or
+  back (tabs, for one) never pick up the page slide.
+
+    .page-transitions-header   the bar that stays (view-transition-name: page-header)
+    .page-transitions-main     the content that slides (view-transition-name: page-content)
+    .page-transitions-view     one page of the single-page demo: a section named by its id
+    --page-transitions-shift   how far the pages travel (1.5rem; mirrored in right-to-left)
+*/
+@layer ui.components {
+  :root {
+    --page-transitions-shift: 1.5rem;
+  }
+
+  :root:dir(rtl) {
+    --page-transitions-shift: -1.5rem;
+  }
+
+  .page-transitions {
+    display: grid;
+    align-content: start;
+    inline-size: min(100%, 32rem);
+    border-radius: var(--radius-xl);
+    background-color: var(--material-surface);
+    box-shadow: var(--material-edge), var(--shadow-border);
+    overflow: clip;
+  }
+
+  .page-transitions-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: var(--control-height-lg);
+    padding-inline: var(--space-2) var(--space-4);
+    border-block-end: 1px solid var(--color-border-separator);
+    view-transition-name: page-header;
+  }
+
+  .page-transitions-app {
+    margin: 0 0 0 auto;
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+  }
+
+  .page-transitions-back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-block-size: var(--control-height-md);
+    padding-inline: var(--space-1) var(--space-2);
+    border-radius: var(--radius-lg);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+
+    & > svg {
+      inline-size: 1.25em;
+      block-size: 1.25em;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    &:dir(rtl) > svg {
+      scale: -1 1;
+    }
+
+    &:active {
+      background-color: var(--color-bg-active);
+    }
+  }
+
+  @media (hover: hover) {
+    .page-transitions-back:hover {
+      background-color: var(--color-bg-hover);
+    }
+  }
+
+  .page-transitions-main {
+    view-transition-name: page-content;
+  }
+
+  .page-transitions-view {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+    padding: var(--space-5);
+
+    & h2 {
+      margin: 0;
+      font-size: var(--text-title);
+      line-height: var(--leading-title);
+      text-wrap: balance;
+    }
+
+    /* The heading takes focus after a navigation, so screen readers start on the new page;
+       a pointer navigation doesn't need to see a ring there. */
+    & h2:focus:not(:focus-visible) {
+      outline: none;
+    }
+
+    & p {
+      margin: 0;
+      text-wrap: pretty;
+    }
+  }
+
+  .page-transitions-meta {
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+  }
+
+  .page-transitions-list {
+    display: grid;
+    margin: 0 calc(-1 * var(--space-3));
+    padding: 0;
+    list-style: none;
+
+    & li {
+      margin: 0;
+    }
+
+    & a {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0 var(--space-3);
+      padding: var(--space-3);
+      border-radius: var(--radius-lg);
+      color: var(--color-text-primary);
+      text-decoration: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    & a:active {
+      background-color: var(--color-bg-active);
+    }
+
+    & span {
+      grid-column: 1;
+      overflow: hidden;
+      color: var(--color-text-secondary);
+      font-size: var(--text-control);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    & time {
+      grid-area: 1 / 2;
+      color: var(--color-text-secondary);
+      font-size: var(--text-caption);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  @media (hover: hover) {
+    .page-transitions-list a:hover {
+      background-color: var(--color-bg-hover);
+    }
+  }
+}
+
+/* ------------------------------------------------------------ between documents
+   Outside the layers, like the design system's own opt-in. Both pages need it; the base
+   stylesheet already declares it, so this repeats it for pages without the design system.
+   Under reduced motion the navigation happens at once. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+/* ------------------------------------------------------------ the slide
+   The old content leaves faster than the new one arrives (150ms against 250ms, both on
+   --ease-out). Only opacity and translate move; the content's box resizes to the new page
+   and clips both. Everything else crossfades quickly in place. */
+:root:active-view-transition-type(page) {
+  &::view-transition {
+    pointer-events: none;
+  }
+
+  &::view-transition-group(*) {
+    animation-duration: 250ms;
+    animation-timing-function: var(--ease-out);
+  }
+
+  &::view-transition-old(*),
+  &::view-transition-new(*) {
+    animation-duration: 150ms;
+  }
+
+  &::view-transition-group(page-content) {
+    overflow: clip;
+  }
+
+  &::view-transition-old(page-content) {
+    animation: page-transitions-out 150ms var(--ease-out) both;
+  }
+
+  &::view-transition-new(page-content) {
+    animation: page-transitions-in 250ms var(--ease-out) both;
+  }
+}
+
+:root:active-view-transition-type(page):active-view-transition-type(back) {
+  &::view-transition-old(page-content) {
+    animation-name: page-transitions-out-back;
+  }
+
+  &::view-transition-new(page-content) {
+    animation-name: page-transitions-in-back;
+  }
+}
+
+@keyframes page-transitions-out {
+  to {
+    opacity: 0;
+    translate: calc(-1 * var(--page-transitions-shift, 1.5rem)) 0;
+  }
+}
+
+@keyframes page-transitions-in {
+  from {
+    opacity: 0;
+    translate: var(--page-transitions-shift, 1.5rem) 0;
+  }
+}
+
+@keyframes page-transitions-out-back {
+  to {
+    opacity: 0;
+    translate: var(--page-transitions-shift, 1.5rem) 0;
+  }
+}
+
+@keyframes page-transitions-in-back {
+  from {
+    opacity: 0;
+    translate: calc(-1 * var(--page-transitions-shift, 1.5rem)) 0;
+  }
+}

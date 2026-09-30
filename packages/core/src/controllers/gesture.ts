@@ -86,6 +86,17 @@ export function rubberband(offset: number, dimension: number, constant = RUBBERB
   return (offset * dimension * constant) / (dimension + constant * Math.abs(offset))
 }
 
+/**
+ * The inverse of `rubberband`: the pull (px) past the boundary that shows as `offset`. A drag that
+ * grabs a rubber-banded element mid-release starts from the pull, not from what is on screen.
+ * The band never reaches `dimension`, so an offset at or beyond it reads as nearly all of it.
+ */
+export function unrubberband(offset: number, dimension: number, constant = RUBBERBAND) {
+  if (!offset || dimension <= 0 || constant <= 0) return 0
+  const shown = Math.min(Math.abs(offset), dimension * 0.99)
+  return (Math.sign(offset) * shown * dimension) / (constant * (dimension - shown))
+}
+
 /** `value` inside `[min, max]`, rubber-banded outside it instead of a hard stop. */
 export function resist(value: number, min: number, max: number, dimension: number, constant = RUBBERBAND) {
   if (value < min) return min - rubberband(min - value, dimension, constant)

@@ -1,0 +1,54 @@
+/*
+  Shadow-root mechanics of <view-stack>. The host is a plain block around the author's views;
+  one view is shown and the rest are hidden (document mechanics keep them hidden whatever
+  display the author gives them). No colors, shadows, fonts, radii or spacing here; outer
+  styles beat :host rules.
+*/
+:host {
+  display: block;
+  /* Swapping views must not scroll the page: scroll anchoring would otherwise pick a node in the
+     view that is being hidden and shift the page (and the transition's snapshots) to follow it. */
+  overflow-anchor: none;
+}
+
+/* The edge swipe needs horizontal pointer moves: vertical panning and pinch zoom stay native.
+   Only while there is somewhere to go back to, the swipe is on and history is off. The views
+   get it too: touch-action is reset at every scroll container, and skinned views scroll, so a
+   rule on the host alone would let the browser take a horizontal pan that starts in a view.
+   Horizontal scrollers inside a view still pan. */
+:host(:state(can-go-back):not([swipe-back="false"], [history])),
+:host(:state(can-go-back)[history="none"]:not([swipe-back="false"])),
+:host(:state(can-go-back):not([swipe-back="false"], [history])) ::slotted([data-view]),
+:host(:state(can-go-back)[history="none"]:not([swipe-back="false"])) ::slotted([data-view]) {
+  touch-action: pan-y pinch-zoom;
+}
+
+/* During the swipe the previous view sits under the current one, clipped to the host, and the
+   scrim sits between them. The element scrubs `translate` on both views and `opacity` on the
+   scrim through paused Web Animations; nothing is written per frame. */
+:host(:state(swiping)) {
+  position: relative;
+  overflow: clip;
+  isolation: isolate;
+}
+
+:host(:state(swiping)) ::slotted([data-view][inert]) {
+  position: absolute;
+  inset: 0;
+}
+
+:host(:state(swiping)) ::slotted([data-view]:not([hidden], [inert])) {
+  position: relative;
+  z-index: 1;
+}
+
+[part="scrim"] {
+  display: none;
+  pointer-events: none;
+}
+
+:host(:state(swiping)) [part="scrim"] {
+  display: block;
+  position: absolute;
+  inset: 0;
+}

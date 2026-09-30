@@ -1,0 +1,20 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "scroll-reveal",
+  "type": "registry:pattern",
+  "title": "Scroll reveal",
+  "description": "A feature section whose heading, cards and picture rise into place as they enter the screen, once, following the scroll exactly, built on scroll-scene.",
+  "files": [
+    { "path": "scroll-reveal.html", "target": "scroll-reveal/scroll-reveal.html" },
+    { "path": "scroll-reveal.css", "target": "scroll-reveal/scroll-reveal.css" }
+  ],
+  "dependencies": ["scroll-scene"],
+  "categories": ["scroll"],
+  "docs": "Each block is its own `<scroll-scene once>`, so each one reveals as it arrives. The effects are CSS animations on the scene's `--scene` timeline, limited to the scene's range:\n\n```css\n.scroll-reveal-card {\n  animation: scroll-reveal-rise var(--ease-out) both;\n  animation-timeline: --scene;\n  animation-range: var(--scene-range);\n}\n```\n\nThe `range` attribute sets where the reveal starts and ends (`entry 0% cover 50%`: from the first pixel on screen until the block's middle reaches the middle of the screen). `once` holds each block revealed when its range completes, so scrolling back up doesn't hide what you've read.\n\nThree across, the columns arrive a beat apart: each column narrows its own range inside the scene's, and repeats it in `--animation-range` for browsers where `animation-range` doesn't parse (Firefox, where the element scrubs the same animations).\n\nContent is never hidden waiting for script: before the element loads, and without scroll-driven animations, the effects rest at their end. Under reduced motion every effect becomes a fade.",
+  "meta": {
+    "platform": ["autonomous-custom-elements", "scroll-driven-animations", "web-animations", "clip-path", "relative-color", "prefers-reduced-motion"],
+    "wave": "W3",
+    "status": "experimental",
+    "demo": "scroll-reveal.html"
+  }
+}

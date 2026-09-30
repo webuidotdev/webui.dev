@@ -6,6 +6,10 @@
 //   ::tiers{features="popover,anchor-positioning"}
 //   ::tiers{tag="sheet-view"}
 //   ::tiers{pattern="alert-dialog"}
+//
+// Notes follow the page: on an element's or pattern's page (or with `context`), that element's
+// own fallbacks replace the generic ones. Related features (anchor positioning and its parts)
+// share one row.
 import { browsers, tiers } from '#shared/tiers'
 
 interface Feature {
@@ -21,13 +25,20 @@ interface Feature {
   note?: string
   mdn?: string
   webstatus: string
+  detail?: string
+  related?: Feature[]
 }
 
-const props = withDefaults(defineProps<{ features?: string; tag?: string; pattern?: string }>(), {
+const props = withDefaults(defineProps<{ features?: string; tag?: string; pattern?: string; context?: string }>(), {
   features: undefined,
   tag: undefined,
   pattern: undefined,
+  context: undefined,
 })
+
+const route = useRoute()
+/** The element or pattern whose notes apply: named, or the page this list is on. */
+const context = computed(() => props.context ?? props.tag ?? props.pattern ?? route.path.match(/^\/(?:elements|patterns)\/([a-z\d-]+)\/?$/)?.[1])
 
 const { data: ids } = await useAsyncData(
   `tiers-ids:${props.features ?? ''}:${props.tag ?? ''}:${props.pattern ?? ''}`,
@@ -47,8 +58,8 @@ const { data: ids } = await useAsyncData(
 )
 
 const { data } = await useFetch<{ features: Feature[] }>('/api/features', {
-  key: `tiers:${ids.value.join(',')}`,
-  query: { ids: ids.value.join(',') },
+  key: `tiers:${ids.value.join(',')}:${context.value ?? ''}`,
+  query: { ids: ids.value.join(','), ...(context.value ? { context: context.value } : {}) },
   default: () => ({ features: [] }),
 })
 
@@ -72,6 +83,17 @@ function support(feature: Feature) {
   const shown = browsers.filter((browser) => browser.id !== 'safari_ios' || feature.support.safari_ios !== feature.support.safari)
   return shown.map((browser) => ({ name: browser.name, version: feature.support[browser.id] }))
 }
+
+/** Text with `code` spans, as the override notes in features.json write them. */
+function segments(text: string) {
+  return text.split('`').map((part, index) => ({ part, code: index % 2 === 1 }))
+}
+
+/** "Chrome 125+, Safari 26+" for a related feature: only the browsers that have it. */
+function supportSummary(feature: Feature) {
+  const having = support(feature).filter((browser) => browser.version)
+  return having.length ? having.map((browser) => `${browser.name} ${browser.version}+`).join(', ') : 'No browser yet'
+}
 </script>
 
 <template>
@@ -94,7 +116,22 @@ function support(feature: Feature) {
           <span>{{ browser.version ? `${browser.version}+` : 'No' }}</span>
         </li>
       </ul>
+      <p v-if="feature.detail" class="tiers-detail">
+        <template v-for="(segment, index) in segments(feature.detail)" :key="index"><code v-if="segment.code">{{ segment.part }}</code><template v-else>{{ segment.part }}</template></template>
+      </p>
       <p v-if="feature.note" class="tiers-note">{{ feature.note }}</p>
+      <ul v-if="feature.related?.length" role="list" class="tiers-related" :aria-label="`Parts of ${feature.name}`">
+        <li v-for="part in feature.related" :key="part.id">
+          <div class="tiers-head">
+            <p class="tiers-name">
+              <a :href="part.mdn ?? part.webstatus">{{ part.name }}</a>
+            </p>
+            <TierBadge :tier="part.tier" />
+          </div>
+          <p class="tiers-status">{{ status(part) }} · {{ supportSummary(part) }}</p>
+          <p v-if="part.note" class="tiers-note">{{ part.note }}</p>
+        </li>
+      </ul>
     </li>
   </ul>
   <p v-else-if="tag" class="tiers-empty">The platform features of <code>&lt;{{ tag }}&gt;</code> are listed once it is in the Custom Elements Manifest.</p>

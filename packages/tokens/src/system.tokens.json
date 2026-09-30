@@ -179,7 +179,12 @@
       "border": { "$value": "{red.7}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "CanvasText" } } } } },
       "solid": { "$value": "{red.9}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "ButtonFace" } } } } },
       "solid-hover": { "$value": "{red.10}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "ButtonFace" } } } } },
-      "text": { "$value": "{red.11}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "CanvasText" } } } } }
+      "text": { "$value": "{red.11}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "CanvasText" } } } } },
+      "border-strong": {
+        "$description": "The edge of an invalid form control: halfway between the solid and the text step, so it sits further from every background than --color-border-strong, in both schemes and under prefers-contrast: more (the solid alone darkens toward a dark card there).",
+        "$value": "{red.9}",
+        "$extensions": { "ui": { "css": "color-mix(in oklab, {red.9}, {red.11} 50%)", "when": { "forced-colors": { "css": "CanvasText" } } } }
+      }
     },
     "warning": {
       "subtle-bg": { "$value": "{amber.3}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "Canvas" } } } } },

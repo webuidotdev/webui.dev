@@ -1,0 +1,37 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "minimizing-tab-bar",
+  "type": "registry:pattern",
+  "title": "Minimizing tab bar",
+  "description": "A floating glass tab bar that tucks into a compact icon bar while the content scrolls toward more and returns when you scroll back, built on scroll-area's direction states and :has().",
+  "files": [
+    {
+      "path": "minimizing-tab-bar.html",
+      "target": "minimizing-tab-bar/minimizing-tab-bar.html"
+    },
+    {
+      "path": "minimizing-tab-bar.css",
+      "target": "minimizing-tab-bar/minimizing-tab-bar.css"
+    }
+  ],
+  "dependencies": [
+    "scroll-area"
+  ],
+  "categories": [
+    "navigation",
+    "scroll"
+  ],
+  "docs": "The scroll area reports which way the content moves (`:state(direction-down)`, after 8px of travel, so jitter never flips it) and whether its end is in view. The bar reads both through `:has()`:\n\n```css\n.tab-screen:has(> scroll-area:state(direction-down):not(:state(at-end))) > .tab-bar:not(:has(:focus-visible)) { --tab-bar-minimized: 1; }\n```\n\nThe bar comes back when the content scrolls back, at the end of the content, under a mouse pointer and whenever keyboard focus is inside it, so it never hides from keyboard users. A tap on a tab doesn't hold it open: tapping leaves focus and a sticky hover behind, so the rule reads `:focus-visible` and gates hover on `(hover: hover) and (pointer: fine)`. Labels only fade, so screen readers still read every tab. Mark the current tab with `aria-current=\"page\"`.\n\nThe screen fills the viewport (`100dvh`); inside a larger page, give `.tab-screen` its own height. Under reduced motion the labels crossfade and the bar and its icons stay put. Tab labels and icons use primary text, which keeps 4.5:1 on glass over any content; the current tab is filled, tinted and bolder.\n\nThe scroll area is the screen's `role=\"main\"`: it holds the page's content, and the tab bar stays outside it.",
+  "meta": {
+    "platform": [
+      "has",
+      "state",
+      "backdrop-filter",
+      "linear-easing",
+      "nesting"
+    ],
+    "wave": "W1",
+    "status": "experimental",
+    "demo": "minimizing-tab-bar.html"
+  }
+}

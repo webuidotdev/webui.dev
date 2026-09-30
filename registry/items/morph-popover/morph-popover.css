@@ -1,0 +1,132 @@
+@layer ui.components {
+  /* A pill that grows into the panel. Less padding on the icon side balances the glyph. */
+  .morph-popover-trigger {
+    gap: var(--space-2);
+    padding-inline: calc(var(--space-4) - 2px) var(--space-4);
+    border-radius: var(--radius-full);
+
+    & > svg {
+      inline-size: 1.125em;
+      block-size: 1.125em;
+    }
+  }
+
+  .morph-popover {
+    --pop-over-radius-override: var(--radius-2xl);
+  }
+
+  .morph-popover-panel {
+    display: grid;
+    gap: var(--space-4);
+    inline-size: min(22rem, 100vw - 2 * var(--space-4));
+    margin: 0;
+  }
+
+  .morph-popover-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .morph-popover-title {
+    margin: 0;
+    font-size: var(--text-heading);
+    line-height: var(--leading-heading);
+    text-wrap: balance;
+  }
+
+  /* The close button sits in the corner, its hit area inside the panel's padding. */
+  .morph-popover-close {
+    margin: calc(var(--space-2) * -1);
+    color: var(--color-text-secondary);
+
+    & > svg {
+      inline-size: 1.125em;
+      block-size: 1.125em;
+    }
+  }
+
+  .morph-popover-field > input {
+    inline-size: 100%;
+  }
+
+  .morph-popover-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    & > label {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      min-block-size: var(--control-height-sm);
+      padding-inline: var(--space-3);
+      border-radius: var(--radius-full);
+      background-color: var(--color-bg-hover);
+      color: var(--color-text-secondary);
+      font-size: var(--text-control);
+      font-weight: var(--weight-medium);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition:
+        background-color var(--duration-hover) ease,
+        color var(--duration-hover) ease;
+    }
+
+    /* The radio stays for keyboard, forms and screen readers; the chip is its hit area. */
+    & input {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      opacity: 0;
+      cursor: inherit;
+    }
+
+    & > label:has(:checked) {
+      background-color: var(--color-accent-subtle-bg);
+      color: var(--color-accent-text);
+    }
+
+    & > label:has(:focus-visible) {
+      outline: var(--focus-ring-width) solid var(--focus-ring-color);
+      outline-offset: var(--focus-ring-offset);
+    }
+  }
+
+  @media (hover: hover) {
+    .morph-popover-chips > label:not(:has(:checked)):hover {
+      background-color: var(--color-bg-active);
+      color: var(--color-text-primary);
+    }
+  }
+
+  /* On phones the panel is a sheet: the submit button spans it, within the thumb's reach. */
+  .morph-popover-submit {
+    justify-self: end;
+  }
+
+  .morph-popover:state(sheet) .morph-popover-submit {
+    justify-self: stretch;
+    min-block-size: var(--control-height-lg);
+  }
+
+  @media (forced-colors: active) {
+    .morph-popover-chips > label {
+      border: 1px solid CanvasText;
+    }
+
+    .morph-popover-chips > label:has(:checked) {
+      background-color: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+  }
+}

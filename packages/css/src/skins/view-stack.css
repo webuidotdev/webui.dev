@@ -1,0 +1,448 @@
+/*
+  The default look of <view-stack>: opaque views that scroll on their own, a bar with a back
+  button and a title that appears when the large title scrolls under it, the push and pop
+  transitions (a slide with the covered view parallaxed and dimmed, or a zoom out of the
+  invoker), and the dimmed, parallaxed view revealed by the edge swipe.
+
+    <view-stack id="settings">
+      <section data-view="root">
+        <div data-part="header"><span data-part="title" aria-hidden="true">Settings</span></div>
+        <h2 data-part="large-title">Settings</h2>
+        …
+      </section>
+      <section data-view="wifi" hidden>
+        <div data-part="header">
+          <button commandfor="settings" command="--back">Settings</button>
+          <h2 data-part="title">Wi-Fi</h2>
+        </div>
+        …
+      </section>
+    </view-stack>
+*/
+@layer ui.skins {
+  /* ------------------------------------------------------------ component tokens
+     Each reads an empty override hook, e.g. :root { --view-stack-parallax-override: 0% }.
+     The transition values are also declared on :root: where element-scoped view transitions
+     are missing, the pseudo-elements of a document transition inherit from the root, so set
+     their overrides on :root. */
+  :where(:root, view-stack) {
+    /* How far the covered view moves toward the start (the element reads it for the swipe). */
+    --view-stack-parallax: var(--view-stack-parallax-override, 30%);
+    /* Brightness of the covered view. */
+    --view-stack-dim: var(--view-stack-dim-override, 0.92);
+    --view-stack-duration: var(--view-stack-duration-override, var(--spring-default-duration));
+    --view-stack-easing: var(--view-stack-easing-override, var(--spring-default));
+    /* Scale of the view behind a zoom. */
+    --view-stack-recede-scale: var(--view-stack-recede-scale-override, 0.94);
+    /* Corner radius the zoom starts from (on pop, ends on): match the tiles that zoom. */
+    --view-stack-zoom-radius: var(--view-stack-zoom-radius-override, var(--radius-2xl));
+  }
+
+  :where(view-stack) {
+    --view-stack-bg: var(--view-stack-bg-override, var(--color-bg-page));
+    --view-stack-header-height: var(--view-stack-header-height-override, 2.75rem);
+    --view-stack-gutter: var(--view-stack-gutter-override, var(--space-4));
+    --view-stack-scrim: var(--view-stack-scrim-override, color-mix(in oklab, var(--color-bg-overlay) 45%, transparent));
+    display: block;
+    color: var(--color-text-primary);
+  }
+
+  /* ------------------------------------------------------------ before definition
+     Only the view marked visible shows (the hidden attribute does that); the bars and titles
+     below are already styled, so nothing shifts when the element upgrades. */
+  :where(view-stack:not(:defined)) {
+    display: block;
+  }
+
+  :where(view-stack:not(:defined)) > :where([data-view][hidden]) {
+    display: none;
+  }
+
+  /* ------------------------------------------------------------ views
+     Opaque, because the swipe reveals the previous view under the current one. Each view fills
+     a stack with a set height and scrolls on its own, which keeps each view's scroll position;
+     in a stack of auto height the view is as tall as its content. */
+  :where(view-stack) > :where([data-view]) {
+    box-sizing: border-box;
+    block-size: 100%;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    background-color: var(--view-stack-bg);
+  }
+
+  /* Headings take focus after a push (tabindex="-1"): a ring only for keyboard users. A view
+     without a heading takes focus itself; its ring goes inside, where the view doesn't clip it. */
+  :where(view-stack) :where([data-view] [tabindex="-1"], [data-view][tabindex="-1"]):focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  :where(view-stack) > :where([data-view]):focus-visible {
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  }
+
+  /* ------------------------------------------------------------ header
+     A bar at the top of each view: back button at the start, title in the middle, anything
+     else at the end. Transparent over a large title; glass once the title has gone under it,
+     and always on views without a large title. */
+  :where(view-stack) :where([data-part="header"]) {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--z-sticky);
+    display: grid;
+    /* The side columns keep room for the back chevron however long the title is; the title
+       truncates first, then the back label. */
+    grid-template-columns: minmax(var(--control-height-md), 1fr) minmax(0, auto) minmax(var(--control-height-md), 1fr);
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: var(--view-stack-header-height);
+    padding-block: var(--space-1);
+    padding-inline: var(--space-2);
+    border-block-end: var(--bar-border-width) solid transparent;
+    background-color: transparent;
+    transition:
+      background-color var(--duration-hover) ease,
+      border-color var(--duration-hover) ease,
+      box-shadow var(--duration-hover) ease;
+  }
+
+  :where(view-stack) :where([data-part="header"]) > :where(*) {
+    grid-column: 3;
+    justify-self: end;
+  }
+
+  :where(view-stack) :where([data-part="header"]) > :where([command="--back"], [data-part="leading"]) {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  :where(view-stack) > :where([data-view]:not(:has([data-part="large-title"]))) :where([data-part="header"]),
+  :where(view-stack:state(collapsed)) > :where([data-view]) :where([data-part="header"]) {
+    border-block-end-color: var(--color-border-separator);
+    background-color: var(--material-glass);
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    box-shadow: var(--glass-edge);
+  }
+
+  /* ------------------------------------------------------------ titles */
+  :where(view-stack) :where([data-part="title"]) {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: center;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    margin: 0;
+    overflow: hidden;
+    color: var(--color-text-primary);
+    font-size: var(--text-body);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-heading);
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* With a large title, the small one waits until the large one has scrolled under the bar. */
+  :where(view-stack) > :where([data-view]:has([data-part="large-title"])) :where([data-part="title"]) {
+    opacity: 0;
+    transition: opacity calc(var(--duration-menu) * var(--duration-exit-factor)) var(--ease-out);
+  }
+
+  :where(view-stack:state(collapsed)) > :where([data-view]) :where([data-part="title"]) {
+    opacity: 1;
+    transition-duration: var(--duration-menu);
+  }
+
+  :where(view-stack) :where([data-part="large-title"]) {
+    margin: 0;
+    padding-block: var(--space-1) var(--space-3);
+    padding-inline: var(--view-stack-gutter);
+    color: var(--color-text-primary);
+    font-size: var(--text-display);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+  }
+
+  /* ------------------------------------------------------------ back button
+     A quiet accent button with a chevron (drawn here unless the button brings its own icon).
+     Its label names the view it returns to. A long label (or a translation) ends in an ellipsis
+     inside its column, after the chevron, so it never runs under the title. The label is a plain
+     text node, so the button is a line box (not flex) and the chevron an inline box. */
+  :where(view-stack) :where([data-part="header"]) > :where(button[command="--back"]) {
+    display: inline-block;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    min-block-size: var(--control-height-md);
+    margin-inline-start: calc(var(--space-1) * -1);
+    padding-block: 0;
+    padding-inline: var(--space-1) var(--space-3);
+    overflow: hidden;
+    line-height: calc(var(--control-height-md) - 2px);
+    text-align: start;
+    text-overflow: ellipsis;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background-color: transparent;
+    box-shadow: none;
+    color: var(--color-accent-text);
+    font-size: var(--text-body);
+    font-weight: var(--weight-regular);
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-touch-callout: none;
+    transition:
+      background-color var(--duration-hover) ease,
+      color var(--duration-hover) ease;
+  }
+
+  :where(view-stack) :where([data-part="header"]) > :where(button[command="--back"]:not(:has(svg)))::before {
+    content: "";
+    display: inline-block;
+    inline-size: 0.75em;
+    block-size: 1.25em;
+    margin-inline-end: var(--space-1);
+    vertical-align: middle;
+    background-color: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 20'%3E%3Cpath d='M10 2 2 10l8 8' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+
+  :where(view-stack) :where([data-part="header"]) > :where(button[command="--back"]) > :where(svg) {
+    display: inline-block;
+    inline-size: 1.25em;
+    block-size: 1.25em;
+    margin-inline-end: var(--space-1);
+    vertical-align: middle;
+  }
+
+  /* The chevron points back: toward the start of the line. */
+  :where(view-stack:dir(rtl)) :where([data-part="header"]) > :where(button[command="--back"])::before,
+  :where(view-stack:dir(rtl)) :where([data-part="header"]) > :where(button[command="--back"]) > :where(svg[data-directional]) {
+    scale: -1 1;
+  }
+
+  @media (hover: hover) {
+    :where(view-stack) :where([data-part="header"]) > :where(button[command="--back"]):where(:hover) {
+      background-color: var(--color-bg-hover);
+    }
+  }
+
+  :where(view-stack) :where([data-part="header"]) > :where(button[command="--back"]):where(:active) {
+    background-color: var(--color-bg-active);
+  }
+
+  /* ------------------------------------------------------------ swipe back
+     The previous view waits under the current one, dimmed by the scrim; the current view casts
+     a shadow on it. The element scrubs both views and the scrim; the gesture gets will-change. */
+  :where(view-stack)::part(scrim) {
+    background-color: var(--view-stack-scrim);
+  }
+
+  :where(view-stack:state(swiping)) > :where([data-view]:not([hidden])) {
+    will-change: translate;
+  }
+
+  :where(view-stack:state(swiping)) > :where([data-view]:not([hidden], [inert])) {
+    box-shadow: var(--shadow-4);
+  }
+
+  /* ------------------------------------------------------------ push and pop
+     View transitions typed view-stack + push|pop (+ zoom, rtl). The element makes them instant
+     under reduced motion and for keyboard-initiated navigation, so the movement below only ever
+     plays for pointer, touch and script. The spring is DESIGN.md's default (no bounce).
+     `:is(:root, view-stack)` covers element-scoped transitions and the document fallback. */
+  @media (prefers-reduced-motion: no-preference) {
+    /* The rest of the stack (and, for a document transition, the page) doesn't crossfade. */
+    :is(:root, view-stack):active-view-transition-type(view-stack)::view-transition-old(root) {
+      animation: none;
+      opacity: 0;
+    }
+
+    :is(:root, view-stack):active-view-transition-type(view-stack)::view-transition-new(root) {
+      animation: none;
+    }
+
+    /* The views travel inside the stack's box, which morphs between their sizes. */
+    :is(:root, view-stack):active-view-transition-type(view-stack)::view-transition-group(view-stack-view) {
+      overflow: clip;
+      animation-duration: var(--view-stack-duration);
+      animation-timing-function: var(--view-stack-easing);
+    }
+
+    :is(:root, view-stack):active-view-transition-type(view-stack)::view-transition-image-pair(view-stack-view) {
+      --view-stack-dir: 1;
+    }
+
+    :is(:root, view-stack):active-view-transition-type(view-stack):active-view-transition-type(rtl)::view-transition-image-pair(view-stack-view) {
+      --view-stack-dir: -1;
+    }
+
+    /* Opaque snapshots: no additive crossfade where they overlap. */
+    :is(:root, view-stack):active-view-transition-type(view-stack)::view-transition-old(view-stack-view),
+    :is(:root, view-stack):active-view-transition-type(view-stack)::view-transition-new(view-stack-view) {
+      mix-blend-mode: normal;
+      animation-duration: var(--view-stack-duration);
+      animation-timing-function: var(--view-stack-easing);
+      animation-fill-mode: both;
+    }
+
+    /* Push: the new view slides in from the inline end over the covered one. */
+    :is(:root, view-stack):active-view-transition-type(view-stack):active-view-transition-type(push)::view-transition-old(view-stack-view) {
+      animation-name: view-stack-cover;
+    }
+
+    :is(:root, view-stack):active-view-transition-type(view-stack):active-view-transition-type(push)::view-transition-new(view-stack-view) {
+      animation-name: view-stack-enter;
+      box-shadow: var(--shadow-4);
+    }
+
+    /* Pop: the same path backwards. The leaving view stays on top. */
+    :is(:root, view-stack):active-view-transition-type(view-stack):active-view-transition-type(pop)::view-transition-old(view-stack-view) {
+      z-index: 1;
+      animation-name: view-stack-leave;
+      box-shadow: var(--shadow-4);
+    }
+
+    :is(:root, view-stack):active-view-transition-type(view-stack):active-view-transition-type(pop)::view-transition-new(view-stack-view) {
+      animation-name: view-stack-uncover;
+    }
+
+    /* Zoom: the view grows out of its invoker (and shrinks back into it), while the view
+       behind recedes a little. The element gives the morph pair (the invoker and the view) the
+       view-transition-class view-stack-morph, so these rules reach the morph and no other named
+       element on the page. The morph's group stacks above the receding view. */
+    :is(:root, view-stack):active-view-transition-type(view-stack):active-view-transition-type(zoom)::view-transition-group(.view-stack-morph) {
+      z-index: 2;
+      animation-duration: var(--view-stack-duration);
+      animation-timing-function: var(--view-stack-easing);
+    }
+
+    :is(:root, view-stack):active-view-transition-type(view-stack):active-view-transition-type(zoom)::view-transition-group(view-stack-view) {
+      z-index: 1;
+    }
+
+    /* The corners open from the tile's radius to the square view on the box's spring, and close
+       again on pop, so the tile and the view read as one surface. */
+    :is(:root, view-stack):active-view-transition-type(view-stack):active-view-transition-type(zoom)::view-transition-image-pair(.view-stack-morph) {
+      overflow: clip;
+      animation: view-stack-corners-open var(--view-stack-duration) var(--view-stack-easing) both;
+    }
+
+    :is(:root, view-stack):active-view-transition-type(view-stack):active-view-transition-type(zoom):active-view-transition-type(pop)::view-transition-image-pair(.view-stack-morph) {
+      animation-name: view-stack-corners-close;
+    }
+
+    /* Both snapshots of the morph fill its box. The content crossfades early, while the box
+       keeps moving; a snapshot shown larger than it was taken fades fastest, so its blown-up
+       text never lingers over the other (the tile on push). */
+    :is(:root, view-stack):active-view-transition-type(view-stack):active-view-transition-type(zoom)::view-transition-old(.view-stack-morph),
+    :is(:root, view-stack):active-view-transition-type(view-stack):active-view-transition-type(zoom)::view-transition-new(.view-stack-morph) {
+      block-size: 100%;
+      object-fit: cover;
+      object-position: top;
+      animation-duration: var(--duration-modal);
+      animation-timing-function: var(--ease-out);
+    }
+
+    :is(:root, view-stack):active-view-transition-type(view-stack):active-view-transition-type(zoom):active-view-transition-type(push)::view-transition-old(.view-stack-morph) {
+      animation-duration: calc(var(--duration-modal) * 0.5);
+    }
+
+    :is(:root, view-stack):active-view-transition-type(view-stack):active-view-transition-type(zoom):active-view-transition-type(push)::view-transition-old(view-stack-view) {
+      animation-name: view-stack-recede;
+      animation-duration: var(--view-stack-duration);
+      animation-timing-function: var(--view-stack-easing);
+    }
+
+    /* Its own keyframes, not the recede reversed: a reversed spring starts slowly and lands
+       with a jolt. */
+    :is(:root, view-stack):active-view-transition-type(view-stack):active-view-transition-type(zoom):active-view-transition-type(pop)::view-transition-new(view-stack-view) {
+      animation-name: view-stack-restore;
+      animation-duration: var(--view-stack-duration);
+      animation-timing-function: var(--view-stack-easing);
+    }
+  }
+
+  /* ------------------------------------------------------------ forced colors
+     Shadows, the glass and the scrim go: the bar gets a real edge, the moving view an outline,
+     and the drawn chevron paints in the button's text color. */
+  @media (forced-colors: active) {
+    :where(view-stack) > :where([data-view]:not(:has([data-part="large-title"]))) :where([data-part="header"]),
+    :where(view-stack:state(collapsed)) > :where([data-view]) :where([data-part="header"]) {
+      border-block-end-color: CanvasText;
+    }
+
+    :where(view-stack) :where([data-part="header"]) > :where(button[command="--back"]) {
+      color: LinkText;
+    }
+
+    :where(view-stack) :where([data-part="header"]) > :where(button[command="--back"]:not(:has(svg)))::before {
+      background-color: LinkText;
+    }
+
+    :where(view-stack:state(swiping)) > :where([data-view]:not([hidden], [inert])) {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+  }
+}
+
+@keyframes view-stack-enter {
+  from {
+    translate: calc(var(--view-stack-dir, 1) * 100%) 0;
+  }
+}
+
+@keyframes view-stack-cover {
+  to {
+    translate: calc(var(--view-stack-dir, 1) * -1 * var(--view-stack-parallax)) 0;
+    filter: brightness(var(--view-stack-dim));
+  }
+}
+
+@keyframes view-stack-leave {
+  to {
+    translate: calc(var(--view-stack-dir, 1) * 100%) 0;
+  }
+}
+
+@keyframes view-stack-uncover {
+  from {
+    translate: calc(var(--view-stack-dir, 1) * -1 * var(--view-stack-parallax)) 0;
+    filter: brightness(var(--view-stack-dim));
+  }
+}
+
+@keyframes view-stack-recede {
+  to {
+    scale: var(--view-stack-recede-scale);
+    filter: brightness(var(--view-stack-dim));
+  }
+}
+
+@keyframes view-stack-restore {
+  from {
+    scale: var(--view-stack-recede-scale);
+    filter: brightness(var(--view-stack-dim));
+  }
+}
+
+@keyframes view-stack-corners-open {
+  from {
+    border-radius: var(--view-stack-zoom-radius);
+  }
+  to {
+    border-radius: 0;
+  }
+}
+
+@keyframes view-stack-corners-close {
+  from {
+    border-radius: 0;
+  }
+  to {
+    border-radius: var(--view-stack-zoom-radius);
+  }
+}

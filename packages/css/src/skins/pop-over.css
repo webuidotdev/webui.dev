@@ -1,0 +1,424 @@
+/* The default look of <pop-over>: a raised panel that grows out of its invoker, with an optional arrow; as a sheet it rises from the bottom edge over a dimmed page. */
+
+/*
+  Structure. The host only positions: this skin takes the base's popover surface off it and puts
+  it on the panel, the host's first element child. The panel is made of the raised material, with
+  a shadow used as a border, --shadow-2, --popover-radius and --pop-over-padding. An optional
+  [data-part="arrow"] points at the anchor: the side and align states place it on the edge that
+  faces the anchor, --anchor-width and --anchor-height center it on the anchor.
+
+  Motion (DESIGN.md). The panel enters in 200 ms from scale(--enter-scale) and opacity 0, growing
+  out of --transform-origin with --ease-out, and leaves at 0.75× that. As a sheet it rises in
+  500 ms on --ease-drawer and leaves the way it came. Opens and closes from the keyboard, and
+  morphs, carry :state(instant) and don't run these transitions. Under reduced motion only the
+  opacity changes. A morph is a view transition on the default spring.
+
+  States. open, starting, ending, instant, sheet, dragging, side-top|right|bottom|left and
+  align-start|center|end. The host has no hover, press, disabled, invalid or loading state of
+  its own: the controls inside the panel carry theirs.
+
+  Tokens (set the -override on the element or any ancestor):
+    --pop-over-padding            panel padding (--space-4)
+    --pop-over-radius             panel corners (--popover-radius, --radius-xl)
+    --pop-over-max-inline-size    widest panel (--container-md)
+    --pop-over-background         panel fill (--material-raised)
+    --pop-over-backdrop-filter    what shows through a translucent panel (the material's blur)
+    --pop-over-shadow             panel depth (--material-edge, --shadow-2, --shadow-border)
+    --pop-over-arrow-size         the arrow's square, before it is turned 45° (10px)
+    --pop-over-sheet-radius       the sheet's top corners (--radius-3xl)
+    --pop-over-sheet-shadow       the sheet's depth (--material-edge, --shadow-3, --shadow-border)
+    --pop-over-sheet-max-inline-size   widest sheet, centered beyond it (40rem)
+    --pop-over-sheet-grabber      the sheet's grabber pill (--color-border-default; transparent hides it)
+*/
+@layer ui.skins {
+  /* ------------------------------------------------------------ component tokens */
+  :where(pop-over) {
+    --pop-over-padding: var(--pop-over-padding-override, var(--space-4));
+    --pop-over-radius: var(--pop-over-radius-override, var(--popover-radius, var(--radius-xl)));
+    --pop-over-max-inline-size: var(--pop-over-max-inline-size-override, var(--container-md));
+    --pop-over-background: var(--pop-over-background-override, var(--material-raised));
+    --pop-over-backdrop-filter: var(--pop-over-backdrop-filter-override, blur(var(--material-blur)) saturate(var(--material-saturate)));
+    --pop-over-shadow: var(--pop-over-shadow-override, var(--material-edge), var(--shadow-2), var(--shadow-border));
+    --pop-over-arrow-size: var(--pop-over-arrow-size-override, 10px);
+    --pop-over-sheet-radius: var(--pop-over-sheet-radius-override, var(--radius-3xl));
+    --pop-over-sheet-shadow: var(--pop-over-sheet-shadow-override, var(--material-edge), var(--shadow-3), var(--shadow-border));
+    --pop-over-sheet-max-inline-size: var(--pop-over-sheet-max-inline-size-override, 40rem);
+    --pop-over-sheet-grabber: var(--pop-over-sheet-grabber-override, var(--color-border-default));
+  }
+
+  /* ------------------------------------------------------------ the host positions
+     The base styles every [popover] as a padded surface (and a hint as a small inverse bubble).
+     Here the host is only the positioner, so all of it moves to the panel. */
+  :where(pop-over) {
+    max-inline-size: none;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    opacity: 1;
+    scale: none;
+    overscroll-behavior: auto;
+    transition: none;
+  }
+
+  /* Leaving the top layer waits for the panel's exit (engines with `overlay`; elsewhere the
+     element keeps the host rendered through :state(ending)). */
+  @supports (overlay: auto) {
+    :where(pop-over) {
+      transition-property: display, overlay;
+      transition-duration: calc(var(--duration-menu) * var(--duration-exit-factor));
+      transition-timing-function: linear;
+      transition-behavior: allow-discrete;
+    }
+
+    :where(pop-over:state(sheet)) {
+      transition-duration: calc(var(--duration-sheet) * var(--duration-exit-factor));
+    }
+
+    :where(pop-over:state(instant)) {
+      transition-duration: 0s;
+    }
+  }
+
+  /* ------------------------------------------------------------ before definition
+     Anchored to the invoker that opens it, as it will be once defined. Without the popover
+     attribute (the element adds it), nothing shows inline in the page. */
+  @supports (anchor-name: --a) and (position-area: block-end) {
+    :where(pop-over:not(:defined)) {
+      inset: auto;
+      margin: 8px 0 0;
+      position-anchor: auto;
+      position-area: block-end span-inline-end;
+      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+      overflow: visible;
+    }
+  }
+
+  :where(pop-over:not(:defined):not([popover])) {
+    display: none;
+  }
+
+  /* ------------------------------------------------------------ panel */
+  :where(pop-over) > :where(:not([data-part])) {
+    box-sizing: border-box;
+    max-inline-size: min(var(--pop-over-max-inline-size), 100vw - 2 * var(--space-4));
+    max-block-size: max(8rem, var(--available-height, 100dvh) - var(--space-4));
+    margin: 0;
+    padding: var(--pop-over-padding);
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid transparent;
+    border-radius: var(--pop-over-radius);
+    background-color: var(--pop-over-background);
+    backdrop-filter: var(--pop-over-backdrop-filter);
+    box-shadow: var(--pop-over-shadow);
+    color: var(--color-text-primary);
+    transform-origin: var(--transform-origin, center);
+  }
+
+  /* As wide as the anchor: the host already is, the panel fills it. */
+  :where(pop-over[match-width]) > :where(:not([data-part])) {
+    max-inline-size: none;
+  }
+
+  /* ------------------------------------------------------------ arrow
+     A square turned 45°, clipped to the half outside the panel. Its two outer edges carry the
+     panel's own ring (--shadow-border), so the tip and the edge it grows from match, in every
+     scheme and contrast. The clip reaches 2px past the edges to keep the ring; the diagonal stays.
+     Hidden until the element knows which side the popover ended up on. */
+  :where(pop-over) > :where([data-part="arrow"]) {
+    position: absolute;
+    box-sizing: border-box;
+    inline-size: var(--pop-over-arrow-size);
+    block-size: var(--pop-over-arrow-size);
+    background-color: var(--pop-over-background);
+    backdrop-filter: var(--pop-over-backdrop-filter);
+    box-shadow: var(--shadow-border);
+    /* Physical, like the turn: the top and left edges end up outside. */
+    clip-path: polygon(-2px -2px, calc(100% + 2px) -2px, -2px calc(100% + 2px));
+    pointer-events: none;
+    visibility: hidden;
+  }
+
+  :where(pop-over:is(:state(side-top), :state(side-right), :state(side-bottom), :state(side-left))) > :where([data-part="arrow"]) {
+    visibility: visible;
+  }
+
+  /* On the edge that faces the anchor, its center on the panel's border, pointing out. */
+  :where(pop-over:state(side-bottom)) > :where([data-part="arrow"]) {
+    top: calc(var(--pop-over-arrow-size) / -2);
+    rotate: 45deg;
+  }
+
+  :where(pop-over:state(side-top)) > :where([data-part="arrow"]) {
+    bottom: calc(var(--pop-over-arrow-size) / -2);
+    rotate: 225deg;
+  }
+
+  :where(pop-over:state(side-right)) > :where([data-part="arrow"]) {
+    left: calc(var(--pop-over-arrow-size) / -2);
+    rotate: -45deg;
+  }
+
+  :where(pop-over:state(side-left)) > :where([data-part="arrow"]) {
+    right: calc(var(--pop-over-arrow-size) / -2);
+    rotate: 135deg;
+  }
+
+  /* Along that edge: over the anchor's center, kept clear of the rounded corners. */
+  :where(pop-over:is(:state(side-top), :state(side-bottom)):state(align-start)) > :where([data-part="arrow"]) {
+    inset-inline-start: max(var(--pop-over-radius), var(--anchor-width, 0px) / 2 - var(--pop-over-arrow-size) / 2);
+  }
+
+  :where(pop-over:is(:state(side-top), :state(side-bottom)):state(align-end)) > :where([data-part="arrow"]) {
+    inset-inline-end: max(var(--pop-over-radius), var(--anchor-width, 0px) / 2 - var(--pop-over-arrow-size) / 2);
+  }
+
+  :where(pop-over:is(:state(side-top), :state(side-bottom)):state(align-center)) > :where([data-part="arrow"]) {
+    inset-inline-start: calc(50% - var(--pop-over-arrow-size) / 2);
+  }
+
+  :where(pop-over:is(:state(side-left), :state(side-right)):state(align-start)) > :where([data-part="arrow"]) {
+    top: max(var(--pop-over-radius), var(--anchor-height, 0px) / 2 - var(--pop-over-arrow-size) / 2);
+  }
+
+  :where(pop-over:is(:state(side-left), :state(side-right)):state(align-end)) > :where([data-part="arrow"]) {
+    bottom: max(var(--pop-over-radius), var(--anchor-height, 0px) / 2 - var(--pop-over-arrow-size) / 2);
+  }
+
+  :where(pop-over:is(:state(side-left), :state(side-right)):state(align-center)) > :where([data-part="arrow"]) {
+    top: calc(50% - var(--pop-over-arrow-size) / 2);
+  }
+
+  /* ------------------------------------------------------------ enter and exit
+     Transitions, so a quick reopen retargets from where the panel is. The starting state lasts
+     one frame; ending lasts until these transitions end. */
+  :where(pop-over) > :where(*) {
+    transition-property: opacity;
+    transition-duration: var(--duration-menu);
+    transition-timing-function: var(--ease-out);
+  }
+
+  :where(pop-over:state(ending)) > :where(*) {
+    transition-duration: calc(var(--duration-menu) * var(--duration-exit-factor));
+  }
+
+  :where(pop-over:is(:state(starting), :state(ending)):not(:state(instant))) > :where(*) {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(pop-over) > :where(:not([data-part])) {
+      transition-property: opacity, scale;
+    }
+
+    :where(pop-over:is(:state(starting), :state(ending)):not(:state(instant))) > :where(:not([data-part])) {
+      scale: var(--enter-scale);
+    }
+  }
+
+  :where(pop-over:state(instant)) > :where(*) {
+    transition-duration: 0s;
+  }
+
+  /* ------------------------------------------------------------ sheet
+     The host is a full-viewport scroller (element mechanics); the panel rests at the bottom edge,
+     full width on phones, and follows the finger down to close. */
+  :where(pop-over:state(sheet)) > :where(:not([data-part])) {
+    inline-size: 100%;
+    max-inline-size: var(--pop-over-sheet-max-inline-size);
+    /* Clear of the status bar and the notch, with viewport-fit=cover too. */
+    max-block-size: calc(100dvh - max(var(--space-7), env(safe-area-inset-top, 0px) + var(--space-3)));
+    margin-inline: auto;
+    /* Physical, like the insets: clear of the sensor housing in landscape. */
+    padding-left: max(var(--pop-over-padding), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--pop-over-padding), env(safe-area-inset-right, 0px));
+    padding-block-end: calc(var(--pop-over-padding) + env(safe-area-inset-bottom, 0px));
+    overscroll-behavior: auto;
+    border-radius: var(--pop-over-sheet-radius) var(--pop-over-sheet-radius) 0 0;
+    box-shadow: var(--pop-over-sheet-shadow);
+    transform-origin: 50% 100%;
+  }
+
+  :where(pop-over:state(sheet):state(dragging)) {
+    cursor: grabbing;
+  }
+
+  /* A grabber says the sheet can be dragged. It is decorative: Escape, a tap on the dimmed page
+     and your own close button are the alternatives to dragging. It hangs from the bottom of the
+     track, over the panel's top edge, so it moves with the sheet but not with a panel whose content
+     scrolls. It fades in as the sheet arrives and leaves at once. Centered with logical insets. */
+  :where(pop-over:state(sheet)) > :where(:not([data-part])) {
+    padding-block-start: calc(var(--pop-over-padding) + var(--space-2));
+  }
+
+  :where(pop-over:state(sheet))::part(sheet-track) {
+    position: relative;
+  }
+
+  :where(pop-over:state(sheet))::part(sheet-track)::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset-block-end: calc(-1 * (var(--space-2) + 0.3125rem));
+    inset-inline: 0;
+    inline-size: 2.25rem;
+    block-size: 0.3125rem;
+    margin-inline: auto;
+    border-radius: var(--radius-full);
+    background-color: var(--pop-over-sheet-grabber);
+    pointer-events: none;
+    transition: opacity var(--duration-menu) var(--ease-out) calc(var(--duration-sheet) * 0.5);
+  }
+
+  :where(pop-over:state(sheet):is(:state(starting), :state(ending)):not(:state(instant)))::part(sheet-track)::after {
+    opacity: 0;
+  }
+
+  :where(pop-over:state(sheet):is(:state(ending), :state(instant)))::part(sheet-track)::after {
+    transition: none;
+  }
+
+  /* The dimmed layer fades in and out with the sheet; its fill follows a drag (below). */
+  :where(pop-over:state(sheet))::part(sheet-backdrop) {
+    transition: opacity var(--duration-sheet) var(--ease-drawer);
+  }
+
+  :where(pop-over:state(sheet))::part(sheet-backdrop)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: var(--color-bg-overlay);
+  }
+
+  :where(pop-over:state(sheet):state(ending))::part(sheet-backdrop) {
+    transition-duration: calc(var(--duration-sheet) * var(--duration-exit-factor));
+  }
+
+  :where(pop-over:state(sheet):is(:state(starting), :state(ending)):not(:state(instant)))::part(sheet-backdrop) {
+    opacity: 0;
+  }
+
+  :where(pop-over:state(sheet):state(instant))::part(sheet-backdrop) {
+    transition-duration: 0s;
+  }
+
+  /* The dimming follows the sheet while it is dragged: the element publishes its scroll
+     progress as the --pop-over-sheet timeline. Opacity, so the compositor runs it. */
+  @supports (animation-timeline: scroll()) {
+    :where(pop-over:state(sheet))::part(sheet-backdrop)::before {
+      animation: pop-over-dim linear both;
+      animation-timeline: --pop-over-sheet;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(pop-over:state(sheet)) > :where(:not([data-part])) {
+      transition-property: translate;
+      transition-duration: var(--duration-sheet);
+      transition-timing-function: var(--ease-drawer);
+    }
+
+    :where(pop-over:state(sheet):state(ending)) > :where(:not([data-part])) {
+      transition-duration: calc(var(--duration-sheet) * var(--duration-exit-factor));
+    }
+
+    /* A sheet slides; it doesn't fade or scale. */
+    :where(pop-over:state(sheet):is(:state(starting), :state(ending)):not(:state(instant))) > :where(:not([data-part])) {
+      opacity: 1;
+      scale: none;
+      translate: 0 100%;
+    }
+
+    :where(pop-over:state(sheet):state(instant)) > :where(:not([data-part])) {
+      transition-duration: 0s;
+    }
+  }
+
+  /* ------------------------------------------------------------ morph
+     A view transition from the invoker to the panel and back. The surface is what morphs: the
+     group grows on the default spring and clips what it holds. Neither snapshot stretches; each
+     keeps its size from the corner the popover grows out of. The one leaving fades out fast, the
+     one arriving fades in. The page around it holds still, and the invoker stays where it is: it
+     is the anchor and the way back. Under reduced motion the element skips the transition. */
+  @media (prefers-reduced-motion: no-preference) {
+    :root:active-view-transition-type(pop-over-morph)::view-transition-group(*) {
+      overflow: clip;
+      border-radius: var(--popover-radius, var(--radius-xl));
+      animation-duration: var(--spring-default-duration);
+      animation-timing-function: var(--spring-default);
+    }
+
+    :root:active-view-transition-type(pop-over-morph)::view-transition-old(*),
+    :root:active-view-transition-type(pop-over-morph)::view-transition-new(*) {
+      block-size: 100%;
+      object-fit: none;
+      object-position: left top;
+      animation-timing-function: var(--ease-out);
+    }
+
+    :root:dir(rtl):active-view-transition-type(pop-over-morph)::view-transition-old(*),
+    :root:dir(rtl):active-view-transition-type(pop-over-morph)::view-transition-new(*) {
+      object-position: right top;
+    }
+
+    :root:active-view-transition-type(pop-over-morph)::view-transition-old(*) {
+      animation-duration: var(--duration-tooltip);
+    }
+
+    :root:active-view-transition-type(pop-over-morph)::view-transition-new(*) {
+      animation-duration: var(--duration-menu);
+    }
+
+    :root:active-view-transition-type(pop-over-morph)::view-transition-group(root) {
+      overflow: visible;
+      border-radius: 0;
+      animation-duration: 0s;
+    }
+
+    :root:active-view-transition-type(pop-over-morph)::view-transition-old(root),
+    :root:active-view-transition-type(pop-over-morph)::view-transition-new(root) {
+      animation-duration: 0s;
+    }
+  }
+
+  /* ------------------------------------------------------------ forced colors
+     Shadows vanish: the panel's transparent border and the arrow's edges take CanvasText. Open
+     is the visible panel itself. */
+  @media (forced-colors: active) {
+    :where(pop-over) > :where(:not([data-part])) {
+      border-color: CanvasText;
+    }
+
+    :where(pop-over) > :where([data-part="arrow"]) {
+      border: 1px solid CanvasText;
+      border-right-color: transparent;
+      border-bottom-color: transparent;
+      background-color: Canvas;
+    }
+
+    :where(pop-over:state(sheet)) > :where(:not([data-part])) {
+      border-block-end-color: transparent;
+    }
+
+    :where(pop-over:state(sheet))::part(sheet-track)::after {
+      forced-color-adjust: none;
+      background-color: CanvasText;
+    }
+  }
+}
+
+@keyframes pop-over-dim {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}

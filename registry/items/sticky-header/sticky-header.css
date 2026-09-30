@@ -1,0 +1,266 @@
+/*
+  Sticky header: a bar that stays at the top of a scrolling screen. At the top of the content it
+  is clear and the page's large title sits under it; once content scrolls under the bar, the bar
+  turns to glass with its scroll edge and the title moves into it. <scroll-area> reports
+  :state(scrolled) and publishes the --scroll timeline, so there is no script.
+
+    .sticky-header-screen        the <scroll-area>: the screen that scrolls (100dvh; give it
+                                 another height inside a page). data-fade="end" keeps the bar
+                                 crisp: the start edge never fades.
+    .sticky-header               the bar, the first child of the scroll area
+    .sticky-header-title         the bar's title (aria-hidden: the large title is the heading)
+    .sticky-header-large-title   the page's <h1>
+    --sticky-header-height       the bar's height, without the safe area
+*/
+@layer ui.components {
+  .sticky-header-screen {
+    --sticky-header-height: calc(var(--target-touch) + var(--space-2));
+    --sticky-header-inset: max(var(--space-4), env(safe-area-inset-left, 0px));
+    display: block;
+    block-size: 100dvh;
+    padding-block-end: max(var(--space-8), env(safe-area-inset-bottom, 0px));
+    /* Focus and scrollIntoView() land below the bar, never under it. */
+    scroll-padding-block-start: calc(var(--sticky-header-height) + env(safe-area-inset-top, 0px) + var(--space-4));
+  }
+
+  /* ------------------------------------------------------------ the bar */
+  .sticky-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--z-sticky);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: var(--sticky-header-height);
+    padding-block-start: env(safe-area-inset-top, 0px);
+    padding-inline: calc(var(--sticky-header-inset) - var(--space-2)) max(var(--space-2), env(safe-area-inset-right, 0px));
+    border-block-end: var(--bar-border-width) solid transparent;
+    background-color: transparent;
+    transition:
+      background-color var(--duration-hover) ease,
+      border-color var(--duration-hover) ease,
+      box-shadow var(--duration-hover) ease;
+
+    /* Scroll edge: content fades out under the bar (glass theme; 0px elsewhere). */
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      inset-block-start: 100%;
+      block-size: var(--scroll-edge-size);
+      background: linear-gradient(to bottom, var(--scroll-edge-color), transparent);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--duration-hover) ease;
+    }
+  }
+
+  /* Content under the bar: glass, the structural border or the scroll edge, as the theme says. */
+  .sticky-header-screen:state(scrolled) > .sticky-header {
+    border-block-end-color: var(--color-border-separator);
+    background-color: var(--material-glass);
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    box-shadow: var(--glass-edge);
+
+    &::after {
+      opacity: 1;
+    }
+  }
+
+  .sticky-header-back {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    gap: var(--space-1);
+    min-block-size: var(--target-touch);
+    padding-inline: var(--space-1) var(--space-2);
+    border-radius: var(--radius-md);
+    /* Primary text: over glass only primary text keeps 4.5:1 whatever scrolls under the bar
+       (DESIGN.md, glass theme). The chevron marks it as the way back. */
+    color: var(--color-text-primary);
+    font-size: var(--text-control);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity var(--duration-hover) ease;
+
+    & svg {
+      flex: none;
+      inline-size: 1.375rem;
+      block-size: 1.375rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* The chevron points back along the reading direction. */
+    &:dir(rtl) svg {
+      scale: -1 1;
+    }
+
+    &:active {
+      opacity: 0.6;
+    }
+  }
+
+  .sticky-header-action {
+    justify-self: end;
+    color: var(--color-text-primary);
+
+    & svg {
+      inline-size: 1.375rem;
+      block-size: 1.375rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+
+  .sticky-header-title {
+    overflow: hidden;
+    max-inline-size: 60vw;
+    font-size: var(--text-body);
+    font-weight: var(--weight-semibold);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    opacity: 0;
+  }
+
+  .sticky-header-large-title {
+    margin: 0;
+    padding: var(--space-2) var(--sticky-header-inset) var(--space-4);
+    font-size: var(--text-display);
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+  }
+
+  /* The title moves into the bar as the large title passes under it: tied to the scroll
+     position where scroll-driven animations exist (the large title fades out as the bar's title
+     fades in), a crossfade on :state(scrolled) elsewhere. Opacity only, so reduced motion keeps it. */
+  @supports (animation-timeline: scroll()) and (animation-range: 0px 1px) {
+    .sticky-header-title {
+      animation: sticky-header-title linear both;
+      animation-timeline: --scroll;
+      animation-range: var(--space-6) calc(var(--space-6) + var(--space-8));
+    }
+
+    .sticky-header-large-title {
+      animation: sticky-header-title linear both reverse;
+      animation-timeline: --scroll;
+      animation-range: var(--space-4) calc(var(--space-6) + var(--space-8));
+    }
+  }
+
+  @supports not ((animation-timeline: scroll()) and (animation-range: 0px 1px)) {
+    .sticky-header-title {
+      transition: opacity var(--duration-hover) ease;
+    }
+
+    .sticky-header-screen:state(scrolled) > .sticky-header > .sticky-header-title {
+      opacity: 1;
+    }
+  }
+
+  /* ------------------------------------------------------------ grouped list */
+  .sticky-header-group {
+    display: grid;
+    gap: var(--space-2);
+    margin-block-end: var(--space-6);
+    padding-inline: var(--sticky-header-inset) max(var(--space-4), env(safe-area-inset-right, 0px));
+
+    & ul {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      border-radius: var(--radius-xl);
+      background-color: var(--color-bg-surface);
+      box-shadow: var(--shadow-border);
+      list-style: none;
+    }
+
+    & li + li {
+      border-block-start: 1px solid var(--color-border-separator);
+    }
+
+    & a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      min-block-size: var(--target-touch);
+      padding: var(--space-3) var(--space-4);
+      color: var(--color-text-primary);
+      text-decoration: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color var(--duration-hover) ease;
+
+      &:active {
+        background-color: var(--color-bg-active);
+      }
+
+      &:focus-visible {
+        outline-offset: calc(var(--focus-ring-width) * -1);
+      }
+    }
+
+    & strong {
+      font-weight: var(--weight-regular);
+    }
+
+    & a span {
+      overflow: hidden;
+      color: var(--color-text-secondary);
+      font-size: var(--text-control);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .sticky-header-group-title {
+    margin: 0;
+    padding-inline: var(--space-4);
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-caption);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+  }
+
+  @media (hover: hover) {
+    .sticky-header-group a:hover {
+      background-color: var(--color-bg-hover);
+    }
+
+    .sticky-header-back:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .sticky-header-screen:state(scrolled) > .sticky-header {
+      border-block-end: 1px solid CanvasText;
+    }
+
+    .sticky-header-group ul {
+      border: 1px solid CanvasText;
+    }
+  }
+}
+
+@keyframes sticky-header-title {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}

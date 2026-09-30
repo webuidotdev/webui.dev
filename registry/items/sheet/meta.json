@@ -1,0 +1,40 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "sheet",
+  "type": "registry:pattern",
+  "title": "Sheet",
+  "description": "A share sheet that opens at half height, expands to full height and closes when dragged down, built from a native dialog and sheet-view with two detents.",
+  "files": [
+    {
+      "path": "sheet.html",
+      "target": "sheet/sheet.html"
+    },
+    {
+      "path": "sheet.css",
+      "target": "sheet/sheet.css"
+    }
+  ],
+  "dependencies": [
+    "sheet-view"
+  ],
+  "categories": [
+    "overlays"
+  ],
+  "docs": "The button opens the dialog with `command=\"show-modal\"`; `sheet-view` turns it into a sheet that rests at `medium` and `large`. Drag the sheet or the grabber, scroll it with a wheel or trackpad, or press the grabber (↑ and ↓ from the keyboard) to move between them. Dragging below the lowest detent, Escape, a tap on the dimmed page (`closedby=\"any\"`) and the close button all close it with the same animation.\n\n**Send** submits the `method=\"dialog\"` form: the sheet animates out and the dialog closes with `returnValue` set to `\"send\"`. Read it on `close`:\n\n```js\nconst dialog = document.getElementById('share-album')\ndialog.addEventListener('close', () => {\n  if (dialog.returnValue === 'send') send(new FormData(dialog.querySelector('form')))\n  dialog.returnValue = ''\n})\n```\n\nWhen the on-screen keyboard opens, the sheet stays above it. Pages that support Firefox and Safari without invoker commands or `closedby` also load `webui.dev/polyfills`.",
+  "meta": {
+    "platform": [
+      "dialog",
+      "invoker-commands",
+      "dialog-closedby",
+      "scroll-snap",
+      "scrollend",
+      "scroll-driven-animations",
+      "virtual-keyboard",
+      "has"
+    ],
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
+    "wave": "W1",
+    "status": "experimental",
+    "demo": "sheet.html"
+  }
+}

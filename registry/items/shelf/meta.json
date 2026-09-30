@@ -1,0 +1,37 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "shelf",
+  "type": "registry:pattern",
+  "title": "Shelf",
+  "description": "A titled row of cards that scrolls sideways, snaps card by card and lets the next card peek past the edge, built on scroll-area with scroll snap and container query units.",
+  "files": [
+    {
+      "path": "shelf.html",
+      "target": "shelf/shelf.html"
+    },
+    {
+      "path": "shelf.css",
+      "target": "shelf/shelf.css"
+    }
+  ],
+  "dependencies": [
+    "scroll-area"
+  ],
+  "categories": [
+    "scroll",
+    "collections"
+  ],
+  "docs": "The row is a native scroller, so touch, trackpads, the scrollbar and the keyboard (Tab moves card to card) all work, and scroll snap rests each swipe on a card. The cards size themselves with container query units so the next one peeks by exactly `--shelf-inset`, and the edge fades only where there is more to see.\n\nLabel the scroll area with the shelf's heading (`aria-labelledby`), leave the `<section>` unnamed so it doesn't add a second landmark with the same name, and write the list as a real `<ul>`. Change the inset on the section:\n\n```css\n.shelf { --shelf-inset: 2rem; }\n```\n\nThe shelf spans its container and insets its own content, so give it the full width of the page and let the cards run to the edges. For paging buttons and slide positions, use `scroll-carousel` instead.",
+  "meta": {
+    "platform": [
+      "scroll-snap",
+      "container-queries",
+      "masks",
+      "relative-color",
+      "media-query-range-syntax"
+    ],
+    "wave": "W1",
+    "status": "experimental",
+    "demo": "shelf.html"
+  }
+}

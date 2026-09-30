@@ -1,0 +1,44 @@
+/*
+  Shadow-root mechanics of <toast-region>: the host is a manual popover pinned to one corner or
+  edge of the viewport by its position states. The UA popover chrome (centering margin, border,
+  padding, background) is reset here; the look, the edge spacing and the stack geometry live in
+  the skin. Authors override any rule, because outer styles beat :host rules.
+*/
+:host {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  overflow: visible;
+  max-inline-size: none;
+  max-block-size: none;
+}
+
+:host(:state(side-top)) {
+  inset-block-start: 0;
+}
+
+:host(:state(side-bottom)) {
+  inset-block-end: 0;
+}
+
+:host(:state(align-start)) {
+  inset-inline-start: 0;
+}
+
+:host(:state(align-end)) {
+  inset-inline-end: 0;
+}
+
+:host(:state(align-center)) {
+  inset-inline: 0;
+  margin-inline: auto;
+}
+
+/* A toast is a swipe surface: the page must not scroll or zoom under the finger. */
+::slotted(:not(template)) {
+  touch-action: none;
+}

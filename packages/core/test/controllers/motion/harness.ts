@@ -78,3 +78,37 @@ export async function mouseReaches(el: Element) {
 }
 
 export const NO_MOUSE = 'mouse input does not reach this background page (run with --no-file-parallelism)'
+
+/**
+ * Blocks the main thread for `ms` (a synchronous wait). Synthetic events carry the time they are
+ * created as `timeStamp`, so a sequence dispatched with busy waits in between has known spacing
+ * that no frame, timer or input-delivery delay can stretch. Keep it short.
+ */
+export function busyWait(ms: number) {
+  const until = performance.now() + ms
+  while (performance.now() < until) {
+    // Spin: timers and frames can't run until the sequence is done.
+  }
+}
+
+/**
+ * Dispatches a synthetic primary-button pointer event at `target` (bubbling and composed, like
+ * real input). Untrusted: no pointer capture and no default actions, only listeners run.
+ */
+export function pointer(target: EventTarget, type: string, clientX: number, clientY: number, init: PointerEventInit = {}) {
+  const event = new PointerEvent(type, {
+    pointerId: 41,
+    pointerType: 'mouse',
+    isPrimary: true,
+    button: type === 'pointermove' ? -1 : 0,
+    buttons: type === 'pointerup' || type === 'pointercancel' ? 0 : 1,
+    clientX,
+    clientY,
+    bubbles: true,
+    composed: true,
+    cancelable: true,
+    ...init,
+  })
+  target.dispatchEvent(event)
+  return event
+}

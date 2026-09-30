@@ -1,0 +1,95 @@
+/*
+  <scroll-area> mechanics: the host is the scroller. Scrollbar colors, fades and the focus ring
+  live in the skin (packages/css/src/skins/scroll-area.css). Authors override any rule here,
+  because outer styles beat :host rules.
+*/
+:host {
+  display: block;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+/* Sideways, the children sit in a row, so the end sentinel lands at the inline end. */
+:host([axis="x"]) {
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+:host([axis="both"]) {
+  overflow: auto;
+}
+
+/* Overscroll stays inside only on an axis that overflows: a scroll container that contains an
+   axis it can't scroll would swallow the page's own scrolling (Chromium 144+, Firefox 150+). */
+:host(:state(overflow-y)) {
+  overscroll-behavior-y: contain;
+}
+
+:host(:state(overflow-x)) {
+  overscroll-behavior-x: contain;
+}
+
+:host([chain]) {
+  overscroll-behavior: auto;
+}
+
+/* Edge sentinels: 1px, invisible, no hit testing, and no net size (a negative margin takes the
+   pixel back). They sit before and after the content, so an edge is "reached" once the first or
+   last line of content is in view. */
+[part~="sentinel-start"],
+[part~="sentinel-end"] {
+  display: block;
+  flex: none;
+  block-size: 1px;
+  pointer-events: none;
+  overflow-anchor: none;
+}
+
+[part~="sentinel-start"] {
+  margin-block-end: -1px;
+}
+
+[part~="sentinel-end"] {
+  margin-block-start: -1px;
+}
+
+/* On both axes they are one pixel wide and stick to the inline start, so horizontal scrolling
+   never takes them out of view. */
+:host([axis="both"]) [part~="sentinel-start"],
+:host([axis="both"]) [part~="sentinel-end"] {
+  position: sticky;
+  inset-inline-start: 0;
+  inline-size: 1px;
+}
+
+/* Sideways they are the first and last item of the row, full height. */
+:host([axis="x"]) [part~="sentinel-start"],
+:host([axis="x"]) [part~="sentinel-end"] {
+  inline-size: 1px;
+  block-size: auto;
+  margin: 0;
+}
+
+:host([axis="x"]) [part~="sentinel-start"] {
+  margin-inline-end: -1px;
+}
+
+:host([axis="x"]) [part~="sentinel-end"] {
+  margin-inline-start: -1px;
+}
+
+/* Stick to bottom: while attached, the end sentinel is the only scroll anchor, so engines with
+   scroll anchoring keep the latest content in view as it grows, before the frame paints. Once
+   the person scrolls away, anchoring works on the content again and keeps their place. */
+:host([stick-to-bottom]:not(:state(detached))) ::slotted(*) {
+  overflow-anchor: none;
+}
+
+:host([stick-to-bottom]) [part~="sentinel-end"] {
+  overflow-anchor: auto;
+}

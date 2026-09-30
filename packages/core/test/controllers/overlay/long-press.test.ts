@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { useLongPress } from '../../../src/controllers/long-press'
+import { capturePress, createLongPress, useLongPress } from '../../../src/controllers/long-press'
 import { cleanup, h, inScope, sleep } from './harness'
 
 afterEach(cleanup)
@@ -102,5 +102,52 @@ describe('useLongPress', () => {
     target.dispatchEvent(pointer('pointerdown'))
     await sleep(100)
     expect(onLongPress).not.toHaveBeenCalled()
+  })
+
+  it('leaves the click on ignored nodes alone', async () => {
+    const target = h('div', {}, h('button', { id: 'item' }, 'Item'))
+    document.body.append(target)
+    const item = target.querySelector('button')!
+    inScope(() => useLongPress(target, { delay: 30, onLongPress: () => {}, ignore: (node) => node === item }))
+    target.dispatchEvent(pointer('pointerdown'))
+    await sleep(60)
+    target.dispatchEvent(pointer('pointerup'))
+    let clicked = 0
+    item.addEventListener('click', () => clicked++)
+    item.click()
+    expect(clicked).toBe(1)
+  })
+
+  it('runs without Vue on any target, with a filter, and fires on demand', async () => {
+    const target = h('div', {}, 'Region')
+    document.body.append(target)
+    const events: string[] = []
+    const press = createLongPress(document, {
+      delay: () => 1000,
+      filter: (event) => target.contains(event.target as Node),
+      onStart: () => events.push('start'),
+      onLongPress: () => events.push('fire'),
+      onEnd: () => events.push('end'),
+      capture: true,
+    })
+    document.body.dispatchEvent(pointer('pointerdown'))
+    expect(press.press()).toBe(null)
+    target.dispatchEvent(pointer('pointerdown'))
+    expect(press.press()).not.toBe(null)
+    // Android's own long-press time comes first: fire now.
+    press.fire()
+    expect(press.fired()).toBe(true)
+    press.cancel()
+    press.stop()
+    expect(events).toEqual(['start', 'fire', 'end'])
+  })
+
+  it('capturePress keeps a popover from light-dismissing on the release of the opening press', () => {
+    const popover = h('div', { popover: 'auto' }, 'Menu')
+    document.body.append(popover)
+    // Without a real pointer down, capturing fails quietly.
+    const release = capturePress(popover, 42)
+    expect(() => release()).not.toThrow()
+    expect(capturePress(popover, null)).toBeTypeOf('function')
   })
 })

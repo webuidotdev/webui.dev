@@ -18,7 +18,7 @@ const { keys, label } = useSearchShortcut()
 </script>
 
 <template>
-  <header class="site-header" :data-drawer="drawer">
+  <header class="site-header navbar" data-sticky :data-drawer="drawer">
     <div class="site-header-bar">
       <button
         type="button"

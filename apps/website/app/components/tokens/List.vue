@@ -19,7 +19,7 @@ withDefaults(defineProps<{ tokens: Token[]; label?: string }>(), { label: 'Token
         <tr v-for="token in tokens" :key="token.name">
           <th scope="row"><code>{{ token.name }}</code></th>
           <td><code class="reference-type">{{ token.css.length > 60 ? `${token.css.slice(0, 57)}…` : token.css }}</code></td>
-          <td>{{ token.description }}</td>
+          <td class="reference-description">{{ token.description }}</td>
         </tr>
       </tbody>
     </table>

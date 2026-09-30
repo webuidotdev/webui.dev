@@ -41,7 +41,7 @@ Accessibility is part of the definition of done for every element, skin and patt
 
 ## Known gaps
 
-- webui.dev is in preview. The first elements ship in 0.2; until then, this statement covers the design system, the patterns, the starters and this site.
+- webui.dev is in preview, and every element is experimental until its release. The elements are tested as described above, but screen reader passes on every platform are finished one release at a time.
 - `prefers-reduced-transparency` exists only in Chromium; elsewhere, translucent materials are measured to stay readable instead.
 - Some patterns rely on features with limited support. Each pattern page lists them with the fallback people get.
 

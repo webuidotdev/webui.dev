@@ -6,7 +6,6 @@
 /* ------------------------------------------------------------------ demo */
 
 .demo {
-  margin: 0;
   border-radius: var(--radius-xl);
   background-color: var(--color-bg-surface);
   box-shadow: var(--shadow-border);
@@ -81,7 +80,8 @@
   background-size: var(--space-5) var(--space-5);
   background-position: -1px -1px;
 
-  &[data-fit="viewport"] {
+  /* Room around a phone or tablet; a desktop window fills the stage. */
+  &:not([data-device="desktop"]) {
     padding: var(--space-6) var(--space-4);
   }
 }
@@ -291,7 +291,6 @@
 /* ------------------------------------------------------------------ reference tables */
 
 .reference-table {
-  inline-size: 100%;
   font-size: var(--text-control);
 
   & th[scope="row"] {
@@ -299,7 +298,7 @@
     white-space: nowrap;
   }
 
-  & td:last-child {
+  & .reference-description {
     min-inline-size: 16rem;
   }
 
@@ -330,7 +329,6 @@
 }
 
 .keyboard-map {
-  inline-size: 100%;
   font-size: var(--text-control);
 
   & th[scope="row"] {
@@ -485,7 +483,6 @@
   display: grid;
   gap: var(--space-2);
   margin: 0;
-  padding: 0;
 }
 
 .tiers-item {
@@ -525,12 +522,35 @@
   border-inline-start: 2px solid var(--color-border-default);
 }
 
+.tiers-detail {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+}
+
+/* Parts of a grouped feature: a quieter list inside its row. */
+.tiers-related {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-1) 0 0;
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-border-separator);
+
+  & > li {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  & .tiers-name {
+    font-size: var(--text-control);
+  }
+}
+
 .tiers-support {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-2);
   margin: 0;
-  padding: 0;
 
   & li {
     display: inline-flex;
@@ -673,7 +693,6 @@
   display: grid;
   gap: 0;
   margin: 0;
-  padding: 0;
 }
 
 .token-color {
@@ -772,7 +791,6 @@
   display: grid;
   gap: var(--space-3);
   margin: 0;
-  padding: 0;
 
   &[data-kind="radius"],
   &[data-kind="shadow"] {
@@ -828,7 +846,6 @@
   display: grid;
   gap: var(--space-3);
   margin: var(--space-3) 0 0;
-  padding: 0;
 }
 
 .token-curves-slow {
@@ -895,7 +912,6 @@
   display: grid;
   gap: var(--space-2);
   margin: 0;
-  padding: 0;
 }
 
 .token-duration {
@@ -1012,7 +1028,7 @@
   background-color: var(--color-bg-surface);
   box-shadow: var(--shadow-border);
   overflow: clip;
-  transition: box-shadow var(--duration-press) ease;
+  transition: box-shadow var(--duration-hover) ease;
 
   &:has(a:focus-visible) {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
@@ -1091,6 +1107,86 @@
 
 .preview:dir(rtl) iframe {
   transform-origin: 100% 0;
+}
+
+/* ------------------------------------------------------------------ element showcase */
+
+.showcase {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+  gap: var(--space-4);
+}
+
+.showcase-tile {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  border-radius: var(--radius-xl);
+  background-color: var(--color-bg-surface);
+  box-shadow: var(--shadow-border);
+  overflow: clip;
+}
+
+.showcase-body {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  border-block-start: 1px solid var(--color-border-separator);
+}
+
+.showcase-title {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: var(--leading-heading);
+
+  & a {
+    color: var(--color-accent-text);
+    text-decoration: none;
+  }
+
+  & code {
+    padding: 0;
+    background: none;
+    font-size: inherit;
+  }
+}
+
+@media (hover: hover) {
+  .showcase-title a:hover {
+    text-decoration: underline;
+  }
+}
+
+.showcase-description {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-control);
+  line-height: var(--leading-snug);
+}
+
+/* A live demo window: a fixed height that scrolls, so overlays have room to open. */
+.demo-live {
+  block-size: 28rem;
+  background-color: var(--color-bg-page);
+
+  & iframe {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    border: 0;
+  }
+
+  /* A phone-sized screen in the middle of the stage. */
+  &[data-device="phone"] {
+    background-color: var(--color-bg-sunken);
+
+    & iframe {
+      max-inline-size: 24.375rem;
+      margin-inline: auto;
+      background-color: var(--color-bg-page);
+      box-shadow: var(--shadow-border);
+    }
+  }
 }
 
 /* ------------------------------------------------------------------ index pages */
@@ -1202,7 +1298,6 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
   gap: var(--space-3);
   margin: 0;
-  padding: 0;
 
   & li {
     display: grid;
@@ -1237,6 +1332,7 @@
   .tiers-item,
   .tier-legend-item,
   .pattern-card,
+  .showcase-tile,
   .element-card,
   .link-card,
   .token-curve,

@@ -1,0 +1,78 @@
+/*
+  Page sheet: a form that covers the page on phones and floats centered on wider screens.
+  One detent, large, so the sheet opens at its full size; on wide screens the panel is shorter
+  than the viewport and a bottom margin lifts it to the middle, so it still rises from the
+  bottom edge and swipes back down. The header stays put while the fields scroll.
+*/
+@layer ui.components {
+  /* The header and the fields manage their own padding, so the header can span the panel. */
+  .page-sheet {
+    --sheet-padding-override: 0px;
+  }
+
+  .page-sheet-panel {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .page-sheet-header {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: var(--space-2);
+    /* Cancel's text lines up with the field labels (a ghost button's padding is --space-4),
+       and Add's edge with the fields' edge. */
+    padding-block: var(--space-3);
+    padding-inline: max(0px, var(--space-fluid-2) - var(--space-4)) var(--space-fluid-2);
+    border-block-end: 1px solid var(--color-border-separator);
+
+    & h2 {
+      margin: 0;
+      font-size: var(--text-body);
+      font-weight: var(--weight-semibold);
+      line-height: var(--leading-snug);
+    }
+
+    & > button:first-child {
+      justify-self: start;
+    }
+
+    & > button:last-child {
+      justify-self: end;
+    }
+  }
+
+  /* The fields scroll inside the panel. No overscroll containment: at the top, a downward
+     swipe goes on to the sheet and closes it. */
+  .page-sheet-body {
+    display: grid;
+    flex: 1;
+    align-content: start;
+    gap: var(--space-5);
+    padding: var(--space-5) var(--space-fluid-2) var(--space-6);
+    overflow-y: auto;
+  }
+
+  .page-sheet-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: var(--space-5) var(--space-3);
+  }
+
+  .page-sheet-body textarea {
+    resize: vertical;
+  }
+
+  /* Wide screens: a centered card, rounded all round, up to 40rem tall. It still rests on the
+     sheet's one detent: the inset lifts it to the middle of the viewport. */
+  @media (width >= 40rem) {
+    .page-sheet {
+      --page-sheet-height: min(40rem, 100cqb - 2 * var(--space-8));
+      --sheet-max-width-override: 34rem;
+      --sheet-size-override: var(--page-sheet-height);
+      --sheet-inset-override: calc((100cqb - var(--page-sheet-height)) / 2);
+      --sheet-edge-radius-override: var(--sheet-radius-override, var(--radius-3xl));
+    }
+  }
+}

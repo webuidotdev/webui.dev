@@ -25,7 +25,7 @@ function member(field) {
 }
 
 function method(entry) {
-  const params = (entry.parameters ?? []).map((param) => (param.name === 'args' ? param.type?.text : `${param.name}${param.optional ? '?' : ''}: ${param.type?.text ?? 'unknown'}`))
+  const params = (entry.parameters ?? []).map((param) => (param.name === 'args' ? param.type?.text : `${param.rest ? '...' : ''}${param.name}${param.optional ? '?' : ''}: ${param.type?.text ?? 'unknown'}`))
   return [...doc([entry.description]), `${entry.name}(${params.join(', ')}): ${entry.return?.type?.text ?? 'unknown'};`]
 }
 
@@ -40,8 +40,12 @@ export function elementDeclaration({ declaration: element }) {
     `${verb}<K extends keyof ${name}EventMap>(type: K, listener: (this: ${name}, event: ${name}EventMap[K]) => unknown, options?: ${options}): void;`,
     `${verb}(type: string, listener: EventListenerOrEventListenerObject, options?: ${options}): void;`,
   ]
+  // The schema's exported types, which members and events refer to by name.
+  const types = (element.types ?? []).flatMap((type) => [type.text, ''])
   return [
-    `export interface ${name}EventMap extends HTMLElementEventMap {`,
+    ...types,
+    // The element's own events replace the base entries of the same name (an `input` that is a plain Event).
+    `export interface ${name}EventMap extends ${events.length ? `Omit<HTMLElementEventMap, ${events.map((event) => quote(event.name)).join(' | ')}>` : 'HTMLElementEventMap'} {`,
     ...indent(events.flatMap((event) => [...doc([event.description]), `${quote(event.name)}: ${event.type?.text ?? 'Event'};`])),
     '}',
     '',

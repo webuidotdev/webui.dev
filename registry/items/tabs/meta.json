@@ -1,0 +1,21 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "tabs",
+  "type": "registry:pattern",
+  "title": "Tabs",
+  "description": "A product details card whose sections switch through tabs with a sliding underline, built on tab-group with find-in-page panels and directional transitions.",
+  "files": [
+    { "path": "tabs.html", "target": "tabs/tabs.html" },
+    { "path": "tabs.css", "target": "tabs/tabs.css" }
+  ],
+  "dependencies": ["tab-group"],
+  "categories": ["navigation"],
+  "docs": "Write the tab list and the panels; `<tab-group>` fills in the roles, ids and relations, keeps one tab stop and adds the arrow keys. Put `hidden=\"until-found\"` on the panels that start hidden, so nothing flashes before the element loads and find-in-page can still open them. Give each tab a `data-value` to name it: it becomes the group's `value`, and with `sync=\"hash\"` the address.\n\nListen for `change` on the group to load a panel's content lazily, and check `event.target`, because form fields in panels send their own `change` events:\n\n```js\ndetails.addEventListener('change', (event) => {\n  if (event.target === details) console.log(event.detail.value)\n})\n```\n\nThe underline and the panel transition come from the skin. For a segmented control look, add `data-variant=\"segmented\"` to the tab list.",
+  "meta": {
+    "platform": ["hidden-until-found", "anchor-positioning", "view-transitions", "active-view-transition"],
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/tabs/",
+    "wave": "W2",
+    "status": "experimental",
+    "demo": "tabs.html"
+  }
+}

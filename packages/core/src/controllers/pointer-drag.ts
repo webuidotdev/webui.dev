@@ -36,6 +36,8 @@ export interface PointerDragOptions {
   /**
    * A scroller to drag 1:1 (mouse drag of a scroll-snap surface): its `scrollLeft`/`scrollTop`
    * follow the pointer. Turn snapping off while dragging, for example through a `dragging` state.
+   * Its offset is read when the drag locks, not at the press, so a scroll still gliding under the
+   * press is picked up where it is.
    */
   scroll?: MaybeRefOrGetter<Element | null | undefined>
   onStart?: (info: DragInfo) => void
@@ -50,6 +52,7 @@ interface Session {
   startY: number
   axis: DragAxis | null
   scroller: Element | null
+  /** The scroller's offset when the drag locked (set at the lock). */
   startLeft: number
   startTop: number
   last: PointerEvent
@@ -132,6 +135,13 @@ export function usePointerDrag(target: MaybeRefOrGetter<HTMLElement | null | und
       // The gesture belongs to the other axis (usually native scrolling): let it go.
       if (axis !== 'both' && locked !== axis) return release(s)
       s.axis = locked
+      // Read at the lock, not at the press: a scroll that was still gliding (momentum, a smooth
+      // scroll, snapping) has moved on since, and the press-time offset would throw the row back.
+      // The offsets count from the grab point, so the lock itself keeps the 1:1 catch-up.
+      if (s.scroller) {
+        s.startLeft = s.scroller.scrollLeft
+        s.startTop = s.scroller.scrollTop
+      }
       start(s, event)
     }
     const samples = typeof event.getCoalescedEvents === 'function' ? event.getCoalescedEvents() : []
@@ -165,8 +175,8 @@ export function usePointerDrag(target: MaybeRefOrGetter<HTMLElement | null | und
       startY: event.clientY,
       axis: null,
       scroller,
-      startLeft: scroller?.scrollLeft ?? 0,
-      startTop: scroller?.scrollTop ?? 0,
+      startLeft: 0,
+      startTop: 0,
       last: event,
       controller,
     }
@@ -177,9 +187,14 @@ export function usePointerDrag(target: MaybeRefOrGetter<HTMLElement | null | und
     view.addEventListener('pointermove', onPointerMove, { capture: true, signal })
     view.addEventListener('pointerup', onPointerEnd, { capture: true, signal })
     view.addEventListener('pointercancel', onPointerEnd, { capture: true, signal })
+    // Only the surface's own capture counts. lostpointercapture bubbles (and crosses shadow
+    // roots, retargeted to their host): a touch is captured implicitly by the element under the
+    // finger, and moving the capture to the surface at the lock makes that descendant lose it on
+    // the next move, which is not a cancel.
     el.addEventListener(
       'lostpointercapture',
       (lost) => {
+        if (lost.composedPath()[0] !== s.el) return
         if (session === s && s.axis && lost.pointerId === s.pointerId) finish(s, s.last, true)
       },
       { signal },

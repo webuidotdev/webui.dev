@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "sidebar",
+  "type": "registry:pattern",
+  "title": "Sidebar",
+  "description": "App navigation beside the page that collapses to its icons with a button or ⌘B and remembers it, and becomes a swipeable drawer on narrow screens, built from CSS grid, a native dialog and sheet-view.",
+  "files": [
+    { "path": "sidebar.html", "target": "sidebar/sidebar.html" },
+    { "path": "sidebar.css", "target": "sidebar/sidebar.css" },
+    { "path": "sidebar.js", "target": "sidebar/sidebar.js" }
+  ],
+  "dependencies": ["sheet-view"],
+  "categories": ["navigation"],
+  "docs": "From 64rem the `<nav>` is the first column of a CSS grid. The collapse button sets `data-sidebar=\"collapsed\"` on the layout: the column narrows to a rail of icons (`data-collapsible=\"icon\"`, the default) or out of view (`data-collapsible=\"offcanvas\"`), and the button's `aria-expanded` follows. `data-variant=\"floating\"` detaches the panel from the edges. The choice is kept in localStorage under `sidebar`, and a one-line inline script at the top of the layout restores it before the first paint. A strict CSP allows that script by the hash of its text, so changing it (even its whitespace) means a new hash.\n\nBelow 64rem the script moves the same `<nav>` into a `<dialog>` with `<sheet-view side=\"start\">`, and the menu button opens it with `command=\"show-modal\"`. Swipe it back, tap the dimmed page or press Escape to close it; following a link closes it too. Without the script the navigation stays in the page, above the content, and both buttons stay hidden.\n\n⌘B (Ctrl+B elsewhere) is the buttons' `aria-keyshortcuts=\"Meta+B\"`: start `webui.dev/hotkeys` in your entry module, or let the script's own listener handle it. Load the script after the markup:\n\n```html\n<script type=\"module\" src=\"/ui/sidebar/sidebar.js\"></script>\n```",
+  "meta": {
+    "platform": ["grid", "dialog", "invoker-commands", "dialog-closedby", "requestclose", "scroll-snap", "localstorage", "move-before", "media-query-range-syntax"],
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/",
+    "wave": "W2",
+    "status": "experimental",
+    "demo": "sidebar.html"
+  }
+}

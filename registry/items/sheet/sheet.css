@@ -1,0 +1,264 @@
+/*
+  Sheet: a share sheet that opens at half height and expands to full height.
+  The sheet-view skin draws the panel, the grabber and the scrim; this recipe lays out what is
+  inside it. Nothing here moves the sheet: sizes come from the detents.
+*/
+@layer ui.components {
+  .sheet-trigger > svg,
+  .sheet-panel svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .sheet-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  /* ------------------------------------------------------------ header */
+  .sheet-header {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: var(--space-3);
+
+    & h2 {
+      margin: 0;
+      font-size: var(--text-heading);
+      line-height: var(--leading-heading);
+      text-wrap: balance;
+    }
+
+    & p {
+      margin: var(--space-1) 0 0;
+      color: var(--color-text-secondary);
+      font-size: var(--text-caption);
+      line-height: var(--leading-caption);
+    }
+  }
+
+  /* A round close button: 30px to look at, 44px to hit. */
+  .sheet-close {
+    position: relative;
+    flex: none;
+    inline-size: 1.875rem;
+    block-size: 1.875rem;
+    min-inline-size: 0;
+    min-block-size: 0;
+    padding: 0;
+    border-radius: var(--radius-full);
+    background-color: var(--color-bg-hover);
+    box-shadow: none;
+    color: var(--color-text-secondary);
+
+    & > svg {
+      inline-size: 1rem;
+      block-size: 1rem;
+      stroke-width: 2.25;
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: calc((1.875rem - var(--target-touch)) / 2);
+    }
+  }
+
+  @media (hover: hover) {
+    .sheet-close:hover {
+      background-color: var(--color-bg-active);
+      color: var(--color-text-primary);
+    }
+  }
+
+  /* ------------------------------------------------------------ people */
+  .sheet-send {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .sheet-people {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    & legend {
+      margin-block-end: var(--space-2);
+      padding: 0;
+      color: var(--color-text-secondary);
+      font-size: var(--text-caption);
+      font-weight: var(--weight-medium);
+    }
+  }
+
+  /* A row that scrolls sideways, bleeding to the panel edges. */
+  .sheet-people-list {
+    display: flex;
+    gap: var(--space-2);
+    margin-inline: calc(-1 * var(--sheet-padding));
+    padding: var(--space-1) var(--sheet-padding);
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-padding-inline: var(--sheet-padding);
+  }
+
+  .sheet-people {
+    & label {
+      position: relative;
+      display: grid;
+      flex: none;
+      justify-items: center;
+      gap: var(--space-2);
+      inline-size: 4.25rem;
+      padding-block: var(--space-1);
+      color: var(--color-text-secondary);
+      font-size: var(--text-caption);
+      line-height: var(--leading-caption);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* The checkbox stays in the page for keyboards and screen readers; the avatar shows it. */
+    & input {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    & .avatar {
+      --avatar-size-override: 3.25rem;
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+      transition: outline-color var(--duration-hover) ease;
+    }
+
+    /* Selected: a ring and a check, so the state isn't color alone. */
+    & label:has(:checked) {
+      color: var(--color-text-primary);
+      font-weight: var(--weight-medium);
+    }
+
+    & label:has(:checked) .avatar {
+      outline-color: var(--color-accent-solid);
+    }
+
+    & label:has(:checked)::after {
+      content: "✓" / "";
+      position: absolute;
+      inset-block-start: calc(var(--space-1) + 2.125rem);
+      inset-inline-end: 0.5rem;
+      display: grid;
+      place-items: center;
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
+      border: 2px solid var(--material-overlay);
+      border-radius: var(--radius-full);
+      background-color: var(--color-accent-solid);
+      color: var(--color-text-on-accent);
+      font-size: 0.6875rem;
+      font-weight: var(--weight-semibold);
+      line-height: 1;
+    }
+
+    & label:has(:focus-visible) .avatar {
+      outline-color: var(--focus-ring-color);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sheet-people label:active .avatar {
+      scale: var(--press-scale);
+    }
+
+    .sheet-people .avatar {
+      transition:
+        outline-color var(--duration-hover) ease,
+        scale var(--duration-press) var(--ease-out);
+    }
+  }
+
+  /* ------------------------------------------------------------ message */
+  .sheet-message {
+    display: flex;
+    gap: var(--space-2);
+
+    & input {
+      flex: 1;
+      min-inline-size: 0;
+      border-radius: var(--radius-full);
+      padding-inline: var(--space-4);
+    }
+
+    & button {
+      border-radius: var(--radius-full);
+    }
+  }
+
+  /* ------------------------------------------------------------ actions
+     A grouped list: rows share one rounded fill, separated by hairlines. The fill is
+     translucent, so it works on every material and theme. */
+  .sheet-actions {
+    margin: 0;
+    padding: 0;
+    border-radius: var(--radius-xl);
+    background-color: var(--color-bg-hover);
+    list-style: none;
+    overflow: hidden;
+
+    & li + li {
+      margin: 0;
+      border-block-start: 1px solid var(--color-border-separator);
+    }
+
+    & button {
+      justify-content: flex-start;
+      gap: var(--space-3);
+      inline-size: 100%;
+      min-block-size: 3.25rem;
+      padding-inline: var(--space-4);
+      border: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+      font-size: var(--text-body);
+      font-weight: var(--weight-regular);
+    }
+
+    & button > svg {
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
+      color: var(--color-text-secondary);
+    }
+
+    & button:active {
+      scale: none;
+      background-color: var(--color-bg-hover);
+    }
+  }
+
+  @media (hover: hover) {
+    .sheet-actions button:hover {
+      background-color: var(--color-bg-hover);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .sheet-actions,
+    .sheet-close {
+      border: 1px solid CanvasText;
+    }
+
+    .sheet-people label:has(:checked) .avatar {
+      outline-color: Highlight;
+    }
+  }
+}

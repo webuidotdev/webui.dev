@@ -1,0 +1,207 @@
+/*
+  The default look of <hint-popover>: a small inverse bubble that grows out of its trigger.
+  Motion follows the tooltip recipe in DESIGN.md (scale 0.97 and opacity from
+  --transform-origin, 125 ms, --ease-out, exits at 0.75x), with no motion at all in the
+  delay group, for keyboard focus and when one hint replaces another (:state(instant)).
+  Rules: src/skins/README.md.
+*/
+@layer ui.skins {
+  /* ------------------------------------------------------------ component tokens
+     Each reads an empty override hook that authors set on any ancestor, for example
+     :root { --hint-max-width-override: 16rem }. */
+  :where(hint-popover) {
+    --hint-radius: var(--hint-radius-override, var(--radius-md));
+    --hint-padding-block: var(--hint-padding-block-override, var(--space-1));
+    --hint-padding-inline: var(--hint-padding-inline-override, var(--space-2));
+    --hint-max-width: var(--hint-max-width-override, 20rem);
+    --hint-bg: var(--hint-bg-override, var(--color-bg-inverse));
+    --hint-color: var(--hint-color-override, var(--color-text-inverse));
+    --hint-arrow-size: var(--hint-arrow-size-override, 0.5rem);
+  }
+
+  /* ------------------------------------------------------------ before definition
+     The hint stays out of the flow, as it will once it upgrades: a popover attribute hides
+     it natively, and without one the text would otherwise show up inline next to its trigger. */
+  :where(hint-popover:not(:defined):not([popover])) {
+    display: none;
+  }
+
+  /* ------------------------------------------------------------ the bubble
+     Never set display here: the closed popover relies on the UA's display: none. Type is set
+     in full because a hint inherits from wherever it sits (a heading, a table cell, a link). */
+  :where(hint-popover) {
+    box-sizing: border-box;
+    max-inline-size: min(var(--hint-max-width), 100% - 2 * var(--space-4));
+    padding: var(--hint-padding-block) var(--hint-padding-inline);
+    /* Painted in forced colors, where the shadow is gone. */
+    border: 1px solid transparent;
+    border-radius: var(--hint-radius);
+    background-color: var(--hint-bg);
+    backdrop-filter: none;
+    box-shadow: var(--shadow-2);
+    color: var(--hint-color);
+    font: var(--weight-regular) var(--text-caption) / var(--leading-caption) var(--font-sans);
+    letter-spacing: normal;
+    text-align: start;
+    text-transform: none;
+    text-wrap: pretty;
+    white-space: normal;
+    overflow-wrap: break-word;
+    cursor: default;
+  }
+
+  /* Touch: the hint comes from a long-press and is read at arm's length, so the text grows. */
+  @media (pointer: coarse) {
+    :where(hint-popover) {
+      --hint-padding-block: var(--hint-padding-block-override, 0.375rem);
+      --hint-padding-inline: var(--hint-padding-inline-override, var(--space-3));
+      font-size: var(--text-sm);
+      line-height: var(--leading-snug);
+    }
+  }
+
+  /* ------------------------------------------------------------ parts
+     The shortcut is added by the element from the trigger's aria-keyshortcuts; it reads as
+     secondary text, not as key caps. */
+  :where(hint-popover) > :where([data-part="shortcut"]) {
+    display: inline-block;
+    margin-inline-start: var(--space-2);
+    white-space: nowrap;
+  }
+
+  :where(hint-popover) > :where([data-part="shortcut"]) :where(kbd) {
+    display: inline;
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: color-mix(in oklab, currentColor 66%, transparent);
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--tracking-wide);
+  }
+
+  /* The arrow: a rotated square half tucked under the bubble (z-index: -1 keeps it below the
+     text), shown once the element knows the side, and pointing at the trigger's center
+     (--arrow-offset) while keeping clear of the rounded corners. A pill radius (--radius-full)
+     only rounds as far as the box allows, so the corner counts at most twice the arrow size,
+     and on a box too small for both corners the arrow keeps to the middle. */
+  :where(hint-popover) > :where([data-part="arrow"]) {
+    --hint-arrow-edge: calc(min(var(--hint-radius), var(--hint-arrow-size) * 2) + var(--hint-arrow-size) * 0.75);
+    --hint-arrow-at: clamp(
+      min(var(--hint-arrow-edge), 50%),
+      var(--arrow-offset, 50%),
+      max(100% - var(--hint-arrow-edge), 50%)
+    );
+    display: none;
+    position: absolute;
+    z-index: -1;
+    inline-size: var(--hint-arrow-size);
+    block-size: var(--hint-arrow-size);
+    background-color: var(--hint-bg);
+    pointer-events: none;
+    rotate: 45deg;
+    translate: -50% -50%;
+  }
+
+  /* Sides are physical, like the states: the arrow sits on the edge that faces the trigger. */
+  :where(hint-popover:state(side-top)) > :where([data-part="arrow"]) {
+    display: block;
+    top: 100%;
+    left: var(--hint-arrow-at);
+    border-bottom-right-radius: var(--radius-xs);
+  }
+
+  :where(hint-popover:state(side-bottom)) > :where([data-part="arrow"]) {
+    display: block;
+    top: 0;
+    left: var(--hint-arrow-at);
+    border-top-left-radius: var(--radius-xs);
+  }
+
+  :where(hint-popover:state(side-left)) > :where([data-part="arrow"]) {
+    display: block;
+    top: var(--hint-arrow-at);
+    left: 100%;
+    border-top-right-radius: var(--radius-xs);
+  }
+
+  :where(hint-popover:state(side-right)) > :where([data-part="arrow"]) {
+    display: block;
+    top: var(--hint-arrow-at);
+    left: 0;
+    border-bottom-left-radius: var(--radius-xs);
+  }
+
+  /* ------------------------------------------------------------ motion
+     Opacity everywhere; scale only under no-preference (the token is 1 under reduce anyway).
+     The exit is shorter than the entrance. Nothing animates on first paint: hints open at
+     load, from the keyboard or inside the delay group carry :state(instant). */
+  :where(hint-popover) {
+    opacity: 0;
+    transform-origin: var(--transform-origin, 50% 100%);
+    transition: opacity calc(var(--duration-tooltip) * var(--duration-exit-factor)) var(--ease-out);
+  }
+
+  :where(hint-popover:popover-open) {
+    opacity: 1;
+    transition-duration: var(--duration-tooltip);
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(hint-popover) {
+      scale: var(--tooltip-scale);
+      transition-property: opacity, scale;
+    }
+
+    :where(hint-popover:popover-open) {
+      scale: 1;
+
+      @starting-style {
+        scale: var(--tooltip-scale);
+      }
+    }
+  }
+
+  /* The exit keeps the hint in the top layer only where overlay can be transitioned; other
+     engines close it at once (DESIGN.md, overlay exits). */
+  @supports (overlay: auto) {
+    :where(hint-popover) {
+      transition-property: opacity, display, overlay;
+      transition-behavior: allow-discrete;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      :where(hint-popover) {
+        transition-property: opacity, scale, display, overlay;
+      }
+    }
+  }
+
+  :where(hint-popover:state(instant)) {
+    transition-duration: 0s;
+  }
+
+  /* ------------------------------------------------------------ forced colors
+     The fill turns Canvas behind CanvasText and the shadow goes, so the transparent border
+     draws the edge. The arrow can't keep its shape as a fill, so it steps aside. */
+  @media (forced-colors: active) {
+    :where(hint-popover) {
+      border-color: CanvasText;
+    }
+
+    :where(hint-popover) > :where([data-part="arrow"]) {
+      display: none;
+    }
+
+    :where(hint-popover) > :where([data-part="shortcut"]) :where(kbd) {
+      color: CanvasText;
+    }
+  }
+}

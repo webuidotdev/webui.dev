@@ -1,0 +1,171 @@
+<!--
+  Playground page for <view-stack>: an HTML fragment, not a full document.
+  apps/playground wraps it in a page shell that loads the CSS and this folder's define.ts
+  from source, and adds toolbar toggles (theme, direction, no CSS, polyfills).
+  Playwright e2e tests open this page at /elements/view-stack/.
+  Try the edge swipe with touch emulation in a phone-sized window: drag from the left edge of
+  a view (the right edge with ?dir=rtl).
+-->
+<style>
+  .pg-grid { display: grid; gap: var(--space-7, 2.5rem); padding: var(--space-5, 1.5rem); max-inline-size: 72rem; }
+  .pg-grid > section { display: grid; gap: var(--space-3, 0.75rem); justify-items: start; }
+  .pg-grid h2.pg-heading { margin: 0; font-size: var(--text-heading, 1.125rem); }
+  .pg-grid > section > p { margin: 0; max-inline-size: 60ch; color: var(--color-text-secondary, GrayText); }
+  .pg-phone { inline-size: min(100%, 24rem); block-size: 44rem; overflow: clip; border: 1px solid var(--color-border-default, CanvasText); border-radius: var(--radius-3xl, 2rem); }
+  .pg-phone > view-stack { block-size: 100%; }
+  .pg-card { inline-size: min(100%, 26rem); overflow: clip; border: 1px solid var(--color-border-default, CanvasText); border-radius: var(--radius-2xl, 1rem); }
+  .pg-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3, 0.75rem); }
+  .pg-log { margin: 0; padding-inline-start: 1.25rem; font: var(--text-caption, 0.8125rem) / 1.4 var(--font-mono, monospace); }
+  .pg-body { padding: var(--space-4, 1rem); display: grid; gap: var(--space-3, 0.75rem); }
+  .pg-body p { margin: 0; }
+  .pg-list { margin: 0 var(--space-4, 1rem) var(--space-5, 1.5rem); padding: 0; list-style: none; overflow: clip; border-radius: var(--radius-xl, 0.75rem); background: var(--color-bg-surface, Canvas); box-shadow: var(--shadow-border, none); }
+  .pg-list > li + li { box-shadow: inset 0 1px 0 var(--color-border-separator, GrayText); }
+  .pg-list button, .pg-list .pg-item { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3, 0.75rem); inline-size: 100%; min-block-size: var(--control-height-lg, 3rem); padding: var(--space-2, 0.5rem) var(--space-4, 1rem); border: 0; border-radius: 0; background: none; box-shadow: none; scale: none; font: inherit; text-align: start; }
+  .pg-list button:active { background: var(--color-bg-active, Highlight); }
+  .pg-list small { color: var(--color-text-secondary, GrayText); font-size: var(--text-control, 0.875rem); }
+  .pg-tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-3, 0.75rem); margin: 0; padding: 0 var(--space-4, 1rem); list-style: none; }
+  .pg-tiles button { display: grid; align-content: end; justify-content: stretch; inline-size: 100%; aspect-ratio: 1; padding: var(--space-3, 0.75rem); border-radius: var(--radius-2xl, 1rem); background: var(--tone-subtle, Canvas); color: var(--tone-text, CanvasText); scale: none; text-align: start; font-weight: var(--weight-semibold, 600); }
+</style>
+
+<div class="pg-grid">
+  <section aria-labelledby="pg-settings-heading">
+    <h2 class="pg-heading" id="pg-settings-heading">Settings drill-down, full height</h2>
+    <p>Three levels deep. Rows slide in, the back button in each bar and the edge swipe (touch) go back, and the large title collapses into the bar as you scroll. The log shows <code>viewchange</code>.</p>
+    <div class="pg-phone">
+      <view-stack id="pg-settings">
+        <section data-view="settings">
+          <div data-part="header"><span data-part="title" aria-hidden="true">Settings</span></div>
+          <h2 data-part="large-title">Settings</h2>
+          <ul class="pg-list" role="list">
+            <li><button type="button" commandfor="pg-settings" command="--push" data-view="wifi">Wi-Fi <small>Home</small></button></li>
+            <li><button type="button" commandfor="pg-settings" command="--push" data-view="general">General</button></li>
+            <li><button type="button" commandfor="pg-settings" command="--push" data-view="display">Display and brightness</button></li>
+          </ul>
+          <ul class="pg-list" role="list">
+            <li class="pg-item">Filler row 1</li><li class="pg-item">Filler row 2</li><li class="pg-item">Filler row 3</li>
+            <li class="pg-item">Filler row 4</li><li class="pg-item">Filler row 5</li><li class="pg-item">Filler row 6</li>
+            <li class="pg-item">Filler row 7</li><li class="pg-item">Filler row 8</li><li class="pg-item">Filler row 9</li>
+            <li class="pg-item">Filler row 10</li><li class="pg-item">Filler row 11</li><li class="pg-item">Filler row 12</li>
+          </ul>
+        </section>
+        <section data-view="wifi" hidden>
+          <div data-part="header">
+            <button type="button" commandfor="pg-settings" command="--back">Settings</button>
+            <span data-part="title" aria-hidden="true">Wi-Fi</span>
+          </div>
+          <h2 data-part="large-title">Wi-Fi</h2>
+          <ul class="pg-list" role="list">
+            <li><label class="pg-item">Wi-Fi <input type="checkbox" role="switch" checked></label></li>
+            <li><button type="button" commandfor="pg-settings" command="--push" data-view="network">Home <small>Connected</small></button></li>
+            <li><button type="button" commandfor="pg-settings" command="--push" data-view="network">Office guest</button></li>
+          </ul>
+        </section>
+        <section data-view="network" hidden>
+          <div data-part="header">
+            <button type="button" commandfor="pg-settings" command="--back">Wi-Fi</button>
+            <h2 data-part="title">Home</h2>
+            <button type="button" commandfor="pg-settings" command="--reset">Done</button>
+          </div>
+          <ul class="pg-list" role="list">
+            <li class="pg-item">IP address <small>192.168.1.24</small></li>
+            <li class="pg-item">Router <small>192.168.1.1</small></li>
+          </ul>
+          <div class="pg-body">
+            <button type="button" commandfor="pg-settings" command="--back" data-view="settings">Back to Settings</button>
+          </div>
+        </section>
+        <section data-view="general" hidden>
+          <div data-part="header">
+            <button type="button" commandfor="pg-settings" command="--back">Settings</button>
+            <span data-part="title" aria-hidden="true">General</span>
+          </div>
+          <h2 data-part="large-title">General</h2>
+          <ul class="pg-list" role="list">
+            <li><button type="button" commandfor="pg-settings" command="--push" data-view="about">About</button></li>
+          </ul>
+        </section>
+        <section data-view="about" hidden>
+          <div data-part="header">
+            <button type="button" commandfor="pg-settings" command="--back">General</button>
+            <h2 data-part="title">About</h2>
+          </div>
+          <div class="pg-body"><p>Version 26.1</p></div>
+        </section>
+        <section data-view="display" hidden>
+          <div data-part="header">
+            <button type="button" commandfor="pg-settings" command="--back">Settings</button>
+            <h2 data-part="title">Display and brightness</h2>
+          </div>
+          <div class="pg-body"><h3>Appearance</h3><p>Light, dark or automatic.</p></div>
+        </section>
+      </view-stack>
+    </div>
+    <ol class="pg-log" data-log aria-live="polite"></ol>
+  </section>
+
+  <section aria-labelledby="pg-zoom-heading">
+    <h2 class="pg-heading" id="pg-zoom-heading">Zoom from a tile</h2>
+    <p>The tiles push with <code>data-transition="zoom"</code>: the view grows out of the tile and shrinks back into it.</p>
+    <div class="pg-phone">
+      <view-stack id="pg-zoom">
+        <section data-view="albums">
+          <div data-part="header"><span data-part="title" aria-hidden="true">Albums</span></div>
+          <h2 data-part="large-title">Albums</h2>
+          <ul class="pg-tiles" role="list">
+            <li><button type="button" data-tone="info" commandfor="pg-zoom" command="--push" data-view="coast" data-transition="zoom">Coast</button></li>
+            <li><button type="button" data-tone="success" commandfor="pg-zoom" command="--push" data-view="forest" data-transition="zoom">Forest</button></li>
+          </ul>
+        </section>
+        <section data-view="coast" hidden>
+          <div data-part="header"><button type="button" commandfor="pg-zoom" command="--back">Albums</button><h2 data-part="title">Coast</h2></div>
+          <div class="pg-body"><p>42 photos</p></div>
+        </section>
+        <section data-view="forest" hidden>
+          <div data-part="header"><button type="button" commandfor="pg-zoom" command="--back">Albums</button><h2 data-part="title">Forest</h2></div>
+          <div class="pg-body"><p>18 photos</p></div>
+        </section>
+      </view-stack>
+    </div>
+  </section>
+
+  <section aria-labelledby="pg-history-heading">
+    <h2 class="pg-heading" id="pg-history-heading">History entries, in a card</h2>
+    <p>With <code>history="hash"</code> every push adds an entry: the browser's back and forward buttons go through the stack, and a reload keeps the view. The stack has no set height, so the card follows each view's height.</p>
+    <div class="pg-row">
+      <button type="button" commandfor="pg-history" command="--back">Back (outside the stack)</button>
+      <button type="button" commandfor="pg-history" command="--reset">Start over</button>
+    </div>
+    <div class="pg-card">
+      <view-stack id="pg-history" history="hash">
+        <section data-view="plans">
+          <div data-part="header"><h2 data-part="title">Choose a plan</h2></div>
+          <ul class="pg-list" role="list">
+            <li><button type="button" commandfor="pg-history" command="--push" data-view="team">Team <small>€12 per seat</small></button></li>
+          </ul>
+        </section>
+        <section data-view="team" hidden>
+          <div data-part="header"><button type="button" commandfor="pg-history" command="--back">Plans</button><h2 data-part="title">Team</h2></div>
+          <div class="pg-body">
+            <p>Shared projects, roles and single sign-on. Billed monthly per seat.</p>
+            <button type="button" data-variant="solid" commandfor="pg-history" command="--push" data-view="checkout">Continue</button>
+          </div>
+        </section>
+        <section data-view="checkout" hidden>
+          <div data-part="header"><button type="button" commandfor="pg-history" command="--back">Team</button><h2 data-part="title">Checkout</h2></div>
+          <div class="pg-body"><p>5 seats · €60 per month</p></div>
+        </section>
+      </view-stack>
+    </div>
+  </section>
+</div>
+
+<script type="module">
+  const log = document.querySelector('[data-log]')
+  document.addEventListener('viewchange', (event) => {
+    const { view, previous, direction } = event.detail
+    const item = document.createElement('li')
+    item.textContent = `${event.target.id}: ${previous} → ${view} (${direction})`
+    log.prepend(item)
+    while (log.children.length > 6) log.lastElementChild.remove()
+  })
+</script>

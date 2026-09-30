@@ -1,0 +1,21 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "fab-menu",
+  "type": "registry:pattern",
+  "title": "FAB menu",
+  "description": "A floating action button that opens a speed dial of labelled actions rising above it: dropdown-menu without a surface, with a staggered entrance.",
+  "files": [
+    { "path": "fab-menu.html", "target": "fab-menu/fab-menu.html" },
+    { "path": "fab-menu.css", "target": "fab-menu/fab-menu.css" }
+  ],
+  "dependencies": ["dropdown-menu"],
+  "categories": ["overlays", "navigation"],
+  "docs": "The floating button opens a `dropdown-menu` placed above it (`placement=\"block-start span-inline-start\"`), so the actions rise from the button and line up with its end edge. The menu's surface is switched off through its skin tokens; each action is a label pill and a round icon, and the whole row is the target.\n\nIt is a real menu: a tap opens it, arrow keys and typing move between actions, Escape or a tap outside closes it, and focus returns to the button. Listen for `select` on the menu and read `event.detail.value`.\n\nThe actions rise one after another with `sibling-index()`; browsers without it show them together, and reduced motion only fades them. Keep it to three to six actions. Pages that support Firefox and Safari without invoker commands also load `webui.dev/polyfills`.",
+  "meta": {
+    "platform": ["popover", "invoker-commands", "anchor-positioning", "sibling-count"],
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/",
+    "wave": "W2",
+    "status": "experimental",
+    "demo": "fab-menu.html"
+  }
+}

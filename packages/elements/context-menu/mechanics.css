@@ -1,0 +1,170 @@
+/*
+  Shadow-root mechanics of <context-menu>: the host is the popover and the menu surface. No
+  colors, shadows, fonts, radii or spacing; the look lives in packages/css/src/skins/context-menu.css.
+  Outer rules (the design system's base, the skin, your CSS) beat these :host rules, except the
+  few marked !important below, which the preview needs.
+*/
+
+/* UA popover chrome reset. A long menu scrolls inside itself, never the page behind it. */
+:host {
+  inset: auto;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  -webkit-touch-callout: none;
+
+  /* The safe-area insets, resolved for the element's own layout of the preview and the menu. */
+  --safe-inset-top: env(safe-area-inset-top, 0px);
+  --safe-inset-right: env(safe-area-inset-right, 0px);
+  --safe-inset-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-inset-left: env(safe-area-inset-left, 0px);
+}
+
+/*
+  Anchored to its source until the behavior has placed it (the element opens itself with
+  showPopover({ source })). The behavior mounts on the first open; until it has, an open menu
+  stays invisible, so the default place never shows.
+*/
+@supports (anchor-name: --a) and (position-area: block-end) {
+  :host {
+    position-anchor: auto;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
+
+@supports not ((anchor-name: --a) and (position-area: block-end)) {
+  :host {
+    inset: 0;
+    margin: auto;
+  }
+}
+
+:host(:popover-open:not(:state(open))) {
+  visibility: hidden;
+}
+
+/*
+  At the pointer: the corner of the menu sits on the point (--pointer-x and --pointer-y, in
+  viewport pixels), and the fallbacks flip it above and before the point when it doesn't fit.
+  No anchor element is needed: the flips are insets around the point.
+*/
+:host(:state(pointer)) {
+  position-area: none;
+  inset: auto;
+  top: var(--pointer-y, 0px);
+  left: var(--pointer-x, 0px);
+  margin: 0;
+  position-try-fallbacks: --context-menu-above, --context-menu-before, --context-menu-above-before;
+}
+
+:host(:state(pointer):dir(rtl)) {
+  left: auto;
+  right: calc(100% - var(--pointer-x, 0px));
+  position-try-fallbacks: --context-menu-above, --context-menu-before-rtl, --context-menu-above-before-rtl;
+}
+
+@position-try --context-menu-above {
+  top: auto;
+  bottom: calc(100% - var(--pointer-y, 0px));
+}
+
+@position-try --context-menu-before {
+  left: auto;
+  right: calc(100% - var(--pointer-x, 0px));
+}
+
+@position-try --context-menu-above-before {
+  top: auto;
+  bottom: calc(100% - var(--pointer-y, 0px));
+  left: auto;
+  right: calc(100% - var(--pointer-x, 0px));
+}
+
+@position-try --context-menu-before-rtl {
+  right: auto;
+  left: var(--pointer-x, 0px);
+}
+
+@position-try --context-menu-above-before-rtl {
+  top: auto;
+  bottom: calc(100% - var(--pointer-y, 0px));
+  right: auto;
+  left: var(--pointer-x, 0px);
+}
+
+/*
+  The preview: a copy of the pressed item, fixed where the item is (--preview-top, -left, -width
+  and -height, in viewport pixels), above the dimmed page. When the menu needs the room, the
+  element moves it by --preview-x and --preview-y and scales it by --preview-fit; it starts and
+  ends in place, so it lifts out of the item and settles back into it. The menu sits
+  where the element computed (--pointer-x and --pointer-y), next to the preview.
+
+  The preview is the host's child but must be positioned against the viewport, so nothing on the
+  host may make it a containing block for fixed descendants while it shows: no transform, filter,
+  backdrop filter, containment or will-change. These are !important because a skin's backdrop
+  filter or entrance scale would otherwise move it.
+*/
+::slotted([data-part="preview"]) {
+  display: none;
+}
+
+:host(:state(preview)) {
+  position-area: none;
+  inset: auto;
+  top: var(--pointer-y, 0px);
+  left: var(--pointer-x, 0px);
+  margin: 0;
+  position-try-fallbacks: none;
+  transform: none !important;
+  translate: none !important;
+  rotate: none !important;
+  scale: none !important;
+  filter: none !important;
+  backdrop-filter: none !important;
+  perspective: none !important;
+  contain: none !important;
+  container-type: normal !important;
+  will-change: auto !important;
+}
+
+:host(:state(preview):dir(rtl)) {
+  left: auto;
+  right: calc(100% - var(--pointer-x, 0px));
+}
+
+:host(:state(preview)) ::slotted([data-part="preview"]) {
+  display: block;
+  position: fixed;
+  inset: auto;
+  top: var(--preview-top, 0px);
+  left: var(--preview-left, 0px);
+  width: var(--preview-width, auto);
+  height: var(--preview-height, auto);
+  margin: 0;
+  box-sizing: border-box;
+  overflow: clip;
+  transform-origin: center;
+  translate: var(--preview-x, 0px) var(--preview-y, 0px);
+  scale: var(--preview-fit, 1);
+}
+
+:host(:state(preview):is(:state(starting), :state(ending))) ::slotted([data-part="preview"]) {
+  translate: none;
+  scale: none;
+}
+
+/*
+  Leaving: stay rendered while the exit animations run. Where `overlay` can't keep the host in the
+  top layer (Firefox, Safari), it paints above the page for that moment instead. A closed menu
+  takes no input: presses go through to the page under it.
+*/
+:host(:state(ending)) {
+  display: block;
+  z-index: 2147483647;
+  pointer-events: none;
+}

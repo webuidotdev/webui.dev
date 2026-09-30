@@ -27,6 +27,7 @@ import { parseArgs } from 'node:util'
 import { gzipSync } from 'node:zlib'
 import { buildableElements, generatedDir, root } from '../../../tooling/scripts/lib/elements.mjs'
 import { coreModules, libraryEntries, packageDir, publishedSpecifier, virtualModules } from './lib/entries.mjs'
+import { stripSchemaDocs } from './lib/schema-docs.mjs'
 import { manifestDeclarations } from './lib/types.mjs'
 
 const { values: options } = parseArgs({
@@ -92,6 +93,8 @@ const [{ build: vite }, { default: vue }, { build: tsdown }] = await Promise.all
 
 /** One Vite library build of every entry. */
 async function library({ outDir, mode, cdn = false }) {
+  const production = mode !== 'development'
+  const stripped = { schemas: 0, descriptions: 0, css: 0 }
   const vueFlags = { __VUE_OPTIONS_API__: 'false', __VUE_PROD_DEVTOOLS__: 'false', __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false' }
   const result = await vite({
     configFile: false,
@@ -99,7 +102,18 @@ async function library({ outDir, mode, cdn = false }) {
     mode,
     logLevel: 'warn',
     publicDir: false,
-    plugins: [vue(), virtualModules(elements)],
+    plugins: [
+      vue(),
+      virtualModules(elements),
+      // Production bundles drop schema descriptions and CSS comments; the manifest and docs read
+      // the sources (scripts/lib/schema-docs.mjs). The development build keeps them.
+      production &&
+        stripSchemaDocs((_, stats) => {
+          stripped.schemas += 1
+          stripped.descriptions += stats.descriptions
+          stripped.css += stats.css
+        }),
+    ],
     define: {
       // `vite build` is always production for import.meta.env; the development build flips it.
       'import.meta.env.DEV': JSON.stringify(mode === 'development'),
@@ -111,6 +125,8 @@ async function library({ outDir, mode, cdn = false }) {
       emptyOutDir: false,
       target: 'es2024',
       minify: cdn ? 'oxc' : false,
+      // `?inline` mechanics CSS ships as a string: minified in production (comments are docs).
+      cssMinify: production ? 'lightningcss' : false,
       sourcemap: false,
       reportCompressedSize: false,
       copyPublicDir: false,
@@ -145,6 +161,7 @@ async function library({ outDir, mode, cdn = false }) {
   const output = [result].flat().flatMap((item) => item.output ?? [])
   const styles = output.filter((file) => file.fileName.endsWith('.css'))
   if (styles.length) log.warn(`element code emitted CSS (${styles.map((file) => file.fileName).join(', ')}): behavior must stay headless, move it to a skin.`)
+  if (production) console.log(`  schemas: ${stripped.descriptions} descriptions and ${stripped.css} CSS strings stripped from ${stripped.schemas}`)
   return output
 }
 
@@ -180,12 +197,24 @@ await step('npm build (development)', () => library({ outDir: join(dist, 'develo
 await step('cdn build', async () => {
   const output = await library({ outDir: join(dist, 'cdn'), mode: 'production', cdn: true })
   // The module graph of the CDN build, for the per-element size budgets (tooling/scripts/size.mjs).
+  // Sources are repository paths; dependencies and virtual modules are left out.
+  const source = (id) => (id && !id.startsWith('\0') && !id.includes('/node_modules/') && id.startsWith(root) ? rel(id.split('?')[0]) : null)
   const chunks = Object.fromEntries(
     output
       .filter((file) => file.type === 'chunk')
       .map((chunk) => [
         chunk.fileName,
-        { name: chunk.name, entry: chunk.isEntry, imports: chunk.imports, dynamicImports: chunk.dynamicImports, bytes: gzipSync(chunk.code).length },
+        {
+          name: chunk.name,
+          entry: chunk.isEntry,
+          // The workspace module a lazy chunk was split at (`import('./fallback')`), and every
+          // workspace module inside the chunk: tooling/scripts/size.mjs classifies chunks by source.
+          facade: source(chunk.facadeModuleId),
+          modules: chunk.moduleIds.map(source).filter(Boolean),
+          imports: chunk.imports,
+          dynamicImports: chunk.dynamicImports,
+          bytes: gzipSync(chunk.code).length,
+        },
       ]),
   )
   mkdirSync(generatedDir, { recursive: true })

@@ -1,0 +1,116 @@
+@layer ui.components {
+  .action-sheet-trigger > svg {
+    fill: currentColor;
+  }
+
+  /* ------------------------------------------------------------ wide screens: a compact list */
+  .action-sheet {
+    --pop-over-padding-override: var(--space-1);
+  }
+
+  .action-sheet-panel {
+    display: grid;
+    min-inline-size: 12rem;
+  }
+
+  .action-sheet-group {
+    display: grid;
+  }
+
+  .action-sheet-title {
+    margin: 0;
+    padding: var(--space-2) var(--space-3) var(--space-1);
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+    overflow-wrap: anywhere;
+  }
+
+  .action-sheet-group > button,
+  .action-sheet-cancel {
+    justify-content: flex-start;
+    inline-size: 100%;
+    min-block-size: var(--control-height-md);
+    padding-inline: var(--space-3);
+    border: 0;
+    border-radius: calc(var(--pop-over-radius) - var(--space-1));
+    background: none;
+    box-shadow: none;
+    font-weight: var(--weight-regular);
+  }
+
+  .action-sheet-group > button[data-tone="danger"] {
+    color: var(--color-danger-text);
+  }
+
+  @media (hover: hover) {
+    .action-sheet-group > button:hover,
+    .action-sheet-cancel:hover {
+      background-color: var(--color-bg-hover);
+    }
+  }
+
+  /* A pointer closes the list with Escape or a press outside; Cancel is for the sheet. */
+  .action-sheet:not(:state(sheet)) .action-sheet-cancel {
+    display: none;
+  }
+
+  /* ------------------------------------------------------------ phones: an action sheet
+     Two floating groups over the dimmed page, the actions and Cancel, clear of the screen
+     edges and the home indicator. The panel itself turns transparent. */
+  .action-sheet:state(sheet) {
+    --pop-over-padding-override: var(--space-2);
+    --pop-over-background-override: transparent;
+    --pop-over-backdrop-filter-override: none;
+    --pop-over-sheet-shadow-override: none;
+    /* Two floating groups have no single surface to carry a grabber. */
+    --pop-over-sheet-grabber-override: transparent;
+  }
+
+  .action-sheet:state(sheet) .action-sheet-panel {
+    gap: var(--space-2);
+  }
+
+  .action-sheet:state(sheet) :is(.action-sheet-group, .action-sheet-cancel) {
+    overflow: hidden;
+    border: 1px solid transparent;
+    border-radius: var(--radius-2xl);
+    background-color: var(--material-raised);
+    backdrop-filter: blur(var(--material-blur)) saturate(var(--material-saturate));
+    box-shadow: var(--material-edge), var(--shadow-3);
+  }
+
+  .action-sheet:state(sheet) .action-sheet-title {
+    padding: var(--space-3) var(--space-4);
+    text-align: center;
+  }
+
+  .action-sheet:state(sheet) :is(.action-sheet-group > button, .action-sheet-cancel) {
+    justify-content: center;
+    min-block-size: calc(var(--control-height-lg) + var(--space-1));
+    font-size: var(--text-body);
+  }
+
+  /* Rows inside a group are square: the group rounds them. Cancel is a group of its own. */
+  .action-sheet:state(sheet) .action-sheet-group > button {
+    border-block-start: 1px solid var(--color-border-separator);
+    border-radius: 0;
+  }
+
+  .action-sheet:state(sheet) .action-sheet-cancel {
+    border-radius: var(--radius-2xl);
+    font-weight: var(--weight-semibold);
+  }
+
+  /* Touch has no hover: the pressed row darkens instead. */
+  .action-sheet:state(sheet) :is(.action-sheet-group > button, .action-sheet-cancel):active {
+    background-color: var(--color-bg-active);
+    scale: none;
+  }
+
+  @media (forced-colors: active) {
+    .action-sheet:state(sheet) :is(.action-sheet-group, .action-sheet-cancel) {
+      border-color: CanvasText;
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "chat-scroller",
+  "type": "registry:pattern",
+  "title": "Chat scroller",
+  "description": "A conversation that keeps the latest message in view as messages and streamed text arrive, stops following when you scroll back and offers a button back to the latest, built on scroll-area's stick-to-bottom mode.",
+  "files": [
+    { "path": "chat-scroller.html", "target": "chat-scroller/chat-scroller.html" },
+    { "path": "chat-scroller.css", "target": "chat-scroller/chat-scroller.css" },
+    { "path": "chat-scroller.js", "target": "chat-scroller/chat-scroller.js" }
+  ],
+  "dependencies": ["scroll-area"],
+  "categories": ["collections", "scroll"],
+  "docs": "`stick-to-bottom` keeps the scroll area at the latest message as you add messages or stream text into the last one. When the person scrolls back to read, it stops following, keeps their place and reports `:state(detached)`. The button right after the area shows only then, and its `--jump` command scrolls back and follows again:\n\n```css\n.chat-messages:state(detached) + .chat-jump { visibility: visible; opacity: 1; }\n```\n\n`role=\"log\"` makes screen readers announce new messages politely; name it with the conversation's title. Add messages to `.chat-list` from your own code; `chat-scroller.js` handles the composer (with a keyboard, Enter sends and Shift+Enter adds a line; on touch screens Enter adds a line and the Send button sends), adds the sent message, and moves focus into the conversation when \"Jump to latest\" hides while it has focus. Start every bubble with a visually hidden sender (`<span class=\"visually-hidden\">Maya: </span>`), so the log announces who wrote each message. Listen for `detachedchange` to count unread messages while the person reads back.\n\nThe conversation fills the viewport (`100dvh`); inside a larger page, give `.chat` its own height.",
+  "meta": {
+    "platform": ["state", "overflow-anchor", "scrollend", "invoker-commands", "field-sizing", "masks"],
+    "wave": "W1",
+    "status": "experimental",
+    "demo": "chat-scroller.html"
+  }
+}

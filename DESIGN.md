@@ -78,7 +78,8 @@ Recipes:
 | View transitions and morphs | instant under `prefers-reduced-motion: reduce`; the update still happens | a morph is movement across the page |
 | Morph names | set through an adopted stylesheet in `@layer ui.mechanics` with `!important`; a temporary `id` only when the element has none; both removed afterwards | no inline `style` on author nodes, and the name wins over any author `view-transition-name` for the length of the morph |
 | Scrub release | a spring built from the values above that starts at the release velocity; the release spring only after a flick, and the caller chooses it | no jump at release; bounce only after momentum |
-| Sortable | keyboard moves don't animate; item shifts and drops use `--ease-out` at 250 ms | keyboard-initiated actions never animate |
+| Keyboard-initiated actions | never animate, enforced at runtime: elements ask `keyboardInitiated()` (`@ui/core`, `controllers/modality.ts`: the last input's kind, from one set of passive capture listeners on the window) when a command, a method call or a toggle arrives, and set `:state(instant)` for the skin. A lone modifier key doesn't count as keyboard input, and a `pointermove` counts only when the pointer really moved (WebKit fires one at a resting cursor when a popover appears under it). | a `command` event or a method call says nothing about how it was triggered; one shared tracker replaces per-element copies |
+| Sortable | keyboard moves don't animate; item shifts and drops use `--ease-out` at 250 ms, not a spring (the spec follows this) | keyboard-initiated actions never animate; a drop lands where the pointer let go, with no momentum to carry into a bounce |
 | Segmented control | keyboard changes don't animate the thumb | keyboard-initiated actions never animate |
 | Mouse drags on scroll surfaces | block text selection outside editable fields and suppress the click that follows | a drag is neither a selection nor a click |
 | CloseWatcher shim | Escape only; a cancelable `cancel` needs a trusted user activation since the last close request; Android back is not emulated through history | follows the spec's activation rule; history-synced overlays are left to apps (plan §3.5) |
@@ -125,6 +126,13 @@ Recipes:
 | Text-box trim | `text-box: trim-both cap alphabetic` on the `span` children of buttons and badges only; bare text is centered by `line-height` | trim doesn't apply to flex containers |
 | Image hairline | `--color-border-image` outline inside photos and video; skipped for `.svg` sources | SVG sources are usually drawings with transparent edges |
 | Keyframe names | `ui-*` in the CSS package; `<tag>-*` in skins | plain names that can't collide with each other |
+| Invalid edge | invalid fields and choices use `--color-danger-border-strong` (border and focus ring), not `--color-danger-solid`: halfway between the danger solid and text steps (`color-mix`, 50%), and in mono between steps 11 and 12 in dark mode. It sits further from every surface than the resting `--color-border-strong`, at least 4.9:1, in every theme, both schemes and under `prefers-contrast: more`; `CanvasText` in forced colors. | the solid is a fill tuned for white text: under `prefers-contrast: more` it darkens toward a dark card (3.0:1 against a 6.7:1 resting border), so the invalid state read weaker than rest. `tokens.test.ts` gates it. |
+| Choice rows in a fieldset | each checkbox or radio label in a `fieldset` is at least 24 px tall (44 px on coarse pointers), the extra height split around the first line | stacked rows become edge-to-edge targets with no dead gap between them (WCAG 2.5.8); same sizes as the `form-field` skin |
+| Heading groups | `hgroup` children drop their flow margins; the subtitle sits `--space-1` under the heading in the secondary text color; the group spaces like an `h1`/`h2` before it and like a heading after it | the heading and its subtitle are one block, not two paragraphs |
+| Customizable select options | one highlight: `--color-bg-hover` on the pointer's row (behind `(hover: hover)`) and the keyboard's, a `--duration-hover` fade and an inset ring. A skin replaces it from its rest rule (`background-color: transparent; transition: none`); the reset is documented in the skins README. | the base can't tell which selects a skin wraps, so it can't scope itself away; skins win by layer from one rule |
+| Selector lists with new pseudo-elements | never list `::picker(select)`, `::picker-icon` or `::checkmark` (or `::scroll-button()`, `::scroll-marker`) in a selector list with other selectors | an engine without them drops the whole rule, the fallback selectors included (Firefox) |
+| Segmented control thumb | light: `--color-bg-surface` on the grey track. Dark: `--color-bg-active` stacked on the translucent track, so the thumb reads lighter than the track on any background. Override: `--segmented-thumb-override`. | the dark surface (step 2) is darker than a translucent track over the page, so a surface thumb read as a hole |
+| Segmented control targets | each segment's `::after` reaches `--control-height-md` (40 px, 44 px on coarse pointers), centered, never wider than the segment | the small control's segments are 24 px; segments sit edge to edge, so the extension is vertical only |
 
 Token gaps found while building the CSS, and how they were closed:
 
@@ -138,6 +146,45 @@ Token gaps found while building the CSS, and how they were closed:
 | touch control heights | `--control-height-*` are at least `--target-touch` on coarse pointers |
 | spinner duration | `--duration-spinner` (800 ms per turn) |
 | badge heights | stay raw values inside the `--badge-height` component token |
+| invalid edge | `--color-danger-border-strong` (see Invalid edge above); `--color-danger-border` stays the decorative step 7 |
+
+## Elements
+
+Decisions each element's README states in full; recorded here so reviews don't re-argue them.
+
+### Form field
+
+| Topic | Decision | Rationale |
+|---|---|---|
+| Message motion | enter only: the message fades in over `--duration-menu` (200 ms) with `--ease-out` and a `--space-1` (4 px) drop, only when it appears while focus is outside the field (after Tab, on a failed submit). While the person types, it swaps at once; under reduced motion it only fades; nothing animates on the way out. | a message that follows focus away is news; one that changes under the caret is feedback and must not move. An exit would delay the field's return to rest. |
+| Ready gate | the skin animates messages only under `:state(ready)`, which turns on two frames after the field starts | an error already in the page (server-rendered, or shown by `:user-invalid` before the element upgraded) never animates in: nothing animates on first paint |
+| Press deferral | while a primary button is down, a reveal caused by leaving the field waits for the release (`mouseup`, `pointercancel`, `dragend` or a key); keyboard focus changes reveal at once | focus leaves on `mousedown`; a message revealed then pushes the control below the field down before `mouseup`, and the click misses it |
+| Pre-send check | one shared capture `submit` listener on the window asks every field of a form about to be sent to check again; if one now fails, the submit is cancelled and requested again in the next task, so the browser's own validation runs with the fresh messages | a `validate` rule can depend on state that changed without an event on the control |
+| Required marker | a non-breaking space and `*` after the label (or the group's legend) in `--color-danger-text`, with empty alternative text (`content: "\a0*" / ""`) | screen readers already announce `required`; the marker is for eyes only |
+| Hints above the control | the recommended markup puts hints between the label and the control; a hint right under the label sits `--space-1` from it (the rest of the field uses `--space-2`) | the hint is read before typing starts, and doesn't jump when the error appears below the control |
+| Counter threshold | the counter turns `--color-warning-text` when the remaining count reaches the smaller of 20 and 10% of `maxlength` (at least 1), and semibold at the limit; it is announced once when crossing the threshold and once at the limit, never per keystroke; deleting is quiet | a per-keystroke count is noise; weight marks the limit in every color mode |
+| Invalid edge | the base's `--color-danger-border-strong` (Classless base above). The field's skin still paints `select-picker`'s native select with `--color-danger-solid`, and so do the `combo-box` and `select-picker` skins: to align. | one invalid edge everywhere |
+
+### View stack
+
+| Topic | Decision | Rationale |
+|---|---|---|
+| Keyboard navigation | instant: pushes and pops from the keyboard switch views without a transition (focus moves to the new view's heading) | keyboard-initiated actions never animate |
+| Push and pop | on `--spring-default` over `--spring-default-duration` (750 ms, bounce 0); the covered view moves 30% toward the start (`--view-stack-parallax`) and dims to `brightness(0.92)` (`--view-stack-dim`); the view on top casts `--shadow-4` | the iOS navigation model: the new view slides over, the old one recedes |
+| Zoom | the view grows out of its invoker (and shrinks back into it on pop) on the same spring; the view behind recedes to `scale(0.94)` (`--view-stack-recede-scale`) and dims | spatial consistency between the tile and the view it opens |
+| Zoom corners | open from `--view-stack-zoom-radius` (default `--radius-2xl`) to square on push, and close back on pop, on the box's spring | the tile and the view read as one surface; the radius should match the tiles that zoom |
+| Tile fade | the morph's snapshots crossfade over `--duration-modal` with `--ease-out`; on push the tile's (old) snapshot fades in half that time | a snapshot shown larger than it was taken fades fastest, so blown-up text never lingers |
+| Restore on zoom pop | the view behind comes back with its own keyframes (`view-stack-restore`), not the recede reversed | a reversed spring starts slowly and lands with a jolt |
+| Swipe back release | commits past 50% or with a flick over 0.11 px/ms, on the default spring with no bounce | an overshoot would open a gap at the far edge |
+| Stacking inside the transition | `z-index: 1` and `2` on the view-transition pseudo-elements (the leaving view on pop; the morph group above the receding view on zoom). A documented exception to the "`--z-sticky` only" rule in `docs/contracts/tokens.md`: these are stacking orders inside one `::view-transition` tree, not page layers, and the top layer can't order pseudo-elements. | the pseudo-elements paint in tree order otherwise, which puts the wrong view on top |
+| Taps during a transition | a press skips an element-scoped transition (its pseudo-elements cover the stack); a document transition plays on and keeps the page live (`pointer-events: none` on the root's `::view-transition`) | the tap lands on the live view either way; skipping a document transition would make a view scrolled mid-transition jump |
+
+## Known gaps
+
+| Gap | Where it stands |
+|---|---|
+| Localized live-region messages | text an element writes itself is English only in places (`combo-box`'s result counts, `sheet-view`'s filled-in handle label, `sortable-list`'s default announcements, the default toast's "Dismiss"). Numbers are localized; `form-field` and `sortable-list` take translated strings. One shared way to supply strings per language is in the plan's backlog (§5.4). |
+| Firefox mixed-direction anchoring | anchored boxes whose anchor's direction differs from the page's land in the wrong place; worked around per element, to be filed upstream (contract §4.2). |
 
 ## Palette and themes
 Sources, generator and the contrast gate live in `packages/tokens` (see its README). Values below are the shipped ones; the gate (`node packages/tokens/scripts/contrast.mjs`) must pass after any change.
@@ -174,4 +221,16 @@ Sources, generator and the contrast gate live in `packages/tokens` (see its READ
 | Hashes | `npx webui.dev new` recomputes them; Vite starters hash the built inline scripts; Nuxt starters write them after `nuxt generate` | a changed inline script needs a new hash |
 | Polyfill styles | `interestfor`'s injected `<style>` (three `@property` rules for the interest delays) moves into a constructable stylesheet, so starters keep a strict `style-src` with no style hash | strict `style-src` blocks the `<style>` in the engines that load the polyfill (Firefox and WebKit); without the registrations the polyfill reads its delays as 0 |
 | Theme colors | the `theme-color` metas (one per scheme) and the manifest colors use the default theme's page background, computed when the starters are built | Chromium tints its toolbar with them; Safari samples the page |
-| Validated form | the pattern ships an optional script: `aria-invalid` and the message as a description while a field is invalid, and an error summary that takes focus on a failed submit | native constraint validation and the `:user-invalid` messages work without it; the script adds only what CSS can't do |
+| Validated form | built from `form-field` (which owns `aria-invalid`, the message, `aria-describedby`, the timing and the announcements). The pattern's optional script adds only the form-level parts: after a failed submit (an `invalid` event on a `:user-invalid` control), an error summary lists every message as a link to its control and takes focus instead of the browser's bubble; while a valid form is sending, the submit button stays enabled and shows a spinner beside its label. Server errors render as `aria-invalid="true"` plus the message in the error part. | native constraint validation and each field's message work without the script; the summary is built after the browser's `invalid` events, once each field has written its message |
+
+## Size budgets
+Budgets are gzip sizes on the CDN build, measured by `tooling/scripts/size.mjs` from the build's module graph. They describe the first element on a page, where nothing is cached.
+
+| Budget | Value | Why |
+|---|---|---|
+| Eager path | ≤ 33 kB | autoloader + element entry + Vue (≈ 21.7 kB) + runtime (≤ 8 kB) |
+| Eager path, `context-menu` | ≤ 35 kB | the native `contextmenu` event must be cancelled while it fires, so the trigger code (class, long press, modality) can't wait for a lazy chunk |
+| First interaction | ≤ 12 kB, ≤ 20 kB for complex elements | at 200 kB/s (a slow mobile link), 20 kB arrives in about 100 ms |
+| On demand | ≤ 3 kB per feature | chunks that load only when a page uses a feature (a shortcut hint, picture-in-picture) |
+| On demand, `pop-over` sheet | ≤ 12 kB | the sheet presentation is the whole gesture engine (snap engine, pointer drag, springs, motion); it loads only when `adaptive` matches |
+| Engine-conditional chunks | capped separately | fallbacks that load only where the platform lacks a feature, like the polyfills |

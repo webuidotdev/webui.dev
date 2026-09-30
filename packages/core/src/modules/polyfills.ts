@@ -162,6 +162,45 @@ function captureStyles(matches: RegExp) {
   }
 }
 
+/** An invoker the polyfill would pick for a click: the first `button[commandfor]` or `button[command]` in the path. */
+const INVOKER = 'button[commandfor], button[command]'
+let warnedIncomplete = false
+
+/**
+ * invokers-polyfill@1.0.4 throws from its click listener when a button has `command` without
+ * `commandfor` (or the reverse). Natively such a button does nothing, and in-content command
+ * buttons (`<button command="--dismiss">` inside a toast) are common, so the throw is a trap. The
+ * polyfill registers one capture click listener on the document while `apply()` runs; two listeners
+ * registered around that call hide such a button from that listener only (the path it reads skips
+ * the button), then restore the event. The polyfill then skips the click, as the platform does.
+ * Shadow-root listeners the polyfill adds later skip events the document listener has seen.
+ * Returns the function to call once `apply()` has returned.
+ */
+function guardIncompleteInvokers() {
+  const hidden = new WeakSet<Event>()
+  const before = (event: Event) => {
+    if (event.type !== 'click') return
+    const path = event.composedPath()
+    const source = path.find((node): node is Element => node instanceof Element && node.matches(INVOKER))
+    if (!source || source.hasAttribute('command') === source.hasAttribute('commandfor')) return
+    if (import.meta.env?.DEV && !warnedIncomplete) {
+      warnedIncomplete = true
+      console.warn('[polyfills] a button with `command` needs `commandfor` (and the reverse); the click runs no command.', source)
+    }
+    hidden.add(event)
+    const rest = path.filter((node) => node !== source)
+    Object.defineProperty(event, 'composedPath', { configurable: true, value: () => rest })
+  }
+  const after = (event: Event) => {
+    if (!hidden.has(event)) return
+    hidden.delete(event)
+    // The own property shadowed Event.prototype.composedPath; later listeners see the real path.
+    Reflect.deleteProperty(event, 'composedPath')
+  }
+  document.addEventListener('click', before, { capture: true })
+  return () => document.addEventListener('click', after, { capture: true })
+}
+
 async function load(name: PolyfillName) {
   switch (name) {
     case 'interestfor': {
@@ -189,7 +228,14 @@ async function load(name: PolyfillName) {
       // `isPolyfilled()` is also true where there is no CommandEvent at all (Safari 18), so it
       // only tells "already polyfilled" apart when a CommandEvent exists.
       const polyfilled = 'CommandEvent' in globalThis && polyfill.isPolyfilled()
-      if (!polyfill.isSupported() && !polyfilled) polyfill.apply()
+      if (!polyfill.isSupported() && !polyfilled) {
+        const unguard = guardIncompleteInvokers()
+        try {
+          polyfill.apply()
+        } finally {
+          unguard()
+        }
+      }
       return
     }
     case 'closewatcher':

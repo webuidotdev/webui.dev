@@ -1,0 +1,16 @@
+<button type="button" class="action-sheet-trigger" data-icon-only aria-label="Photo options" commandfor="photo-actions" command="toggle-popover">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="19" cy="12" r="1.75"/></svg>
+</button>
+
+<pop-over id="photo-actions" class="action-sheet" popover adaptive="(width < 40rem)" placement="block-end span-inline-start">
+  <div class="action-sheet-panel" role="dialog" aria-labelledby="photo-actions-title">
+    <div class="action-sheet-group">
+      <p id="photo-actions-title" class="action-sheet-title">Harbor at dawn.jpg</p>
+      <button type="button" commandfor="photo-actions" command="hide-popover">Share photo</button>
+      <button type="button" commandfor="photo-actions" command="hide-popover">Add to album</button>
+      <button type="button" commandfor="photo-actions" command="hide-popover">Duplicate</button>
+      <button type="button" commandfor="photo-actions" command="hide-popover" data-tone="danger">Delete photo</button>
+    </div>
+    <button type="button" class="action-sheet-cancel" commandfor="photo-actions" command="hide-popover">Cancel</button>
+  </div>
+</pop-over>

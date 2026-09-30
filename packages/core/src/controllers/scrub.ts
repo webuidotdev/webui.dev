@@ -1,19 +1,12 @@
 import { calcGeneratorDuration, generateLinearEasing, spring } from 'motion'
+import { physics, springCurve, SPRING_DEFAULT, SPRING_RELEASE, type SpringConfig } from './springs'
 
 // A drag scrubs a paused Web Animation instead of writing styles every frame: the element's
 // own `style` is never touched, and the release plays on the compositor for transform/opacity.
 
-/** A spring in the designer terms used by DESIGN.md: perceived duration (s) and bounce (0–1). */
-export interface SpringConfig {
-  duration?: number
-  bounce?: number
-}
-
-/** The default spring: `{ duration: 0.4, bounce: 0 }`. */
-export const SPRING_DEFAULT = Object.freeze({ duration: 0.4, bounce: 0 })
-
-/** The release spring, only after momentum (a flick): `{ duration: 0.5, bounce: 0.2 }`. */
-export const SPRING_RELEASE = Object.freeze({ duration: 0.5, bounce: 0.2 })
+// The spring values live in a module without Motion (springs.ts); these re-exports keep the
+// imports that name this module working.
+export { physics, SPRING_DEFAULT, SPRING_RELEASE, type SpringConfig }
 
 export interface ScrubOptions {
   /** Animate a pseudo-element of the target, for example `::before`. */
@@ -42,7 +35,8 @@ export interface Scrub {
   progress(value: number): void
   /**
    * Plays from the current progress to `to` with a spring that starts at the release velocity,
-   * so there is no seam between the drag and the animation. Instant under reduced motion.
+   * so there is no seam between the drag and the animation. Under reduced motion it plays the
+   * default spring from rest (no throw, no bounce): gentler, not a jump (DESIGN.md).
    * Resolves `true` when it arrives, `false` when a new scrub or `cancel()` interrupts it.
    */
   release(options: ReleaseOptions): Promise<boolean>
@@ -59,14 +53,6 @@ const clampProgress = (value: number) => Math.min(Math.max(Number.isFinite(value
 
 function reducedMotion() {
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
-}
-
-/** Motion's perceptual (visualDuration) spring as physics, so the release velocity is inherited. */
-function physics({ duration = 0.4, bounce = 0 }: SpringConfig) {
-  const root = (2 * Math.PI) / (Math.max(duration, 0.01) * 1.2)
-  const stiffness = root * root
-  const damping = 2 * Math.min(Math.max(1 - bounce, 0.05), 1) * Math.sqrt(stiffness)
-  return { stiffness, damping, mass: 1 }
 }
 
 /** Duration and a `linear()` easing whose outputs are absolute progress values from `from` to `to`. */
@@ -121,11 +107,15 @@ export function createScrub(element: Element, keyframes: Keyframe[] | PropertyIn
     animation.currentTime = clampProgress(value) * RANGE
   }
 
-  const release = ({ to, velocity = 0, spring: config = SPRING_DEFAULT }: ReleaseOptions) => {
+  const release = ({ to, velocity: speed = 0, spring: requested = SPRING_DEFAULT }: ReleaseOptions) => {
     interrupt()
     const from = read()
     const target = clampProgress(to)
-    if (reducedMotion() || (Math.abs(target - from) < 0.0005 && !velocity)) {
+    // Reduced motion: the default spring, from rest (DESIGN.md: the release spring becomes the default one).
+    const reduce = reducedMotion()
+    const velocity = reduce ? 0 : speed
+    const config = reduce ? SPRING_DEFAULT : requested
+    if (Math.abs(target - from) < 0.0005 && !velocity) {
       progress(target)
       return Promise.resolve(true)
     }
@@ -164,5 +154,139 @@ export function createScrub(element: Element, keyframes: Keyframe[] | PropertyIn
     progress,
     release,
     cancel,
+  }
+}
+
+/* ------------------------------------------------------------------ 2-D track */
+
+/** Sampling step of a translate track's release (ms): one keyframe per step, played linearly. */
+const TRACK_STEP = 10
+/** Longest release (ms), in case a spring never comes to rest. */
+const TRACK_LIMIT = 2000
+
+interface Point2 {
+  x: number
+  y: number
+}
+
+/** Positions every TRACK_STEP ms of a spring from `from` to 0 that starts at `velocity` (px/ms). */
+function trackSamples(from: number, velocity: number, config: SpringConfig) {
+  const curve = springCurve(from, 0, velocity, config)
+  const values: number[] = []
+  for (let t = 0; t <= TRACK_LIMIT; t += TRACK_STEP) {
+    const value = curve(t)
+    const still = Math.abs(value) < 0.5 && Math.abs(curve(t + 1) - value) < 0.01
+    values.push(still ? 0 : value)
+    if (still) break
+  }
+  if (values.at(-1) !== 0) values.push(0)
+  return values
+}
+
+export interface TranslateTrack {
+  /** The offset from the resting place on screen right now (px), a release in flight included. */
+  readonly offset: Point2
+  /** Whether a release is playing. */
+  readonly releasing: boolean
+  /** Holds the element at this offset (px) from where it rests. Interrupts a release. */
+  set(x: number, y: number): void
+  /**
+   * Springs back to the resting place from the current offset, one spring per axis, each starting
+   * at its share of `velocity` (px/ms). The release spring only after a flick; under reduced
+   * motion the default spring, from rest (DESIGN.md). Resolves `true` when it arrives, `false`
+   * when `set()` or `cancel()` interrupts it.
+   */
+  release(velocity: Point2, options?: { spring?: SpringConfig }): Promise<boolean>
+  /** Removes the animation: the element shows its CSS state again. */
+  cancel(): void
+}
+
+/**
+ * A 2-D drag track: one Web Animation on the element's `translate`, in replace mode (so Chromium
+ * runs the release on the compositor), holds it under the pointer without a style write, then
+ * plays the release as sampled keyframes of two independent springs.
+ */
+// explicit: the `TranslateTrack` interface carries the documented API
+export function createTranslateTrack(element: Element): TranslateTrack {
+  const at = (x: number, y: number) => ({ translate: `${x}px ${y}px` })
+  const animation = element.animate([at(0, 0), at(0, 0)], { duration: 1000, easing: 'linear', fill: 'both' })
+  // explicit: `element.animate()` always creates a KeyframeEffect
+  const effect = animation.effect as KeyframeEffect
+  animation.pause()
+  animation.currentTime = 0
+  let held: Point2 = { x: 0, y: 0 }
+  /** The release in flight: its sampled positions per axis. */
+  let flight: { xs: number[]; ys: number[] } | undefined
+  let settle: ((arrived: boolean) => void) | undefined
+
+  const interrupt = () => {
+    const done = settle
+    settle = undefined
+    flight = undefined
+    done?.(false)
+  }
+
+  /** Where the release has got to: the samples at the animation's current time. */
+  const inFlight = ({ xs, ys }: { xs: number[]; ys: number[] }): Point2 => {
+    const position = Number(animation.currentTime ?? 0) / TRACK_STEP
+    const pick = (values: number[]) => {
+      const index = Math.min(Math.floor(position), values.length - 1)
+      const here = values[index] ?? 0
+      const next = values[Math.min(index + 1, values.length - 1)] ?? here
+      return here + (next - here) * Math.min(Math.max(position - index, 0), 1)
+    }
+    return { x: pick(xs), y: pick(ys) }
+  }
+
+  return {
+    get offset() {
+      return flight ? inFlight(flight) : { ...held }
+    },
+    get releasing() {
+      return !!flight
+    },
+    set(x, y) {
+      interrupt()
+      held = { x, y }
+      animation.pause()
+      effect.setKeyframes([at(x, y), at(x, y)])
+      animation.currentTime = 0
+    },
+    release(velocity, options = {}) {
+      const from = flight ? inFlight(flight) : held
+      interrupt()
+      const reduce = reducedMotion()
+      const config = reduce ? SPRING_DEFAULT : (options.spring ?? SPRING_DEFAULT)
+      const xs = trackSamples(from.x, reduce ? 0 : velocity.x, config)
+      const ys = trackSamples(from.y, reduce ? 0 : velocity.y, config)
+      const count = Math.max(xs.length, ys.length, 2)
+      const frames = Array.from({ length: count }, (_, index) => at(xs[index] ?? 0, ys[index] ?? 0))
+      held = { x: 0, y: 0 }
+      flight = { xs, ys }
+      animation.pause()
+      effect.setKeyframes(frames)
+      effect.updateTiming({ duration: (count - 1) * TRACK_STEP, easing: 'linear' })
+      animation.currentTime = 0
+      animation.play()
+      return new Promise<boolean>((resolve) => {
+        settle = resolve
+        animation.finished.then(
+          () => {
+            if (settle !== resolve) return
+            settle = undefined
+            flight = undefined
+            resolve(true)
+          },
+          () => {
+            if (settle === resolve) interrupt()
+          },
+        )
+      })
+    },
+    cancel() {
+      interrupt()
+      held = { x: 0, y: 0 }
+      animation.cancel()
+    },
   }
 }

@@ -1,0 +1,21 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "autocomplete",
+  "type": "registry:pattern",
+  "title": "Autocomplete",
+  "description": "An airport field that suggests matches as you type, by city, name or code, with a description and the code on each row, built from combo-box.",
+  "files": [
+    { "path": "autocomplete.html", "target": "autocomplete/autocomplete.html" },
+    { "path": "autocomplete.css", "target": "autocomplete/autocomplete.css" }
+  ],
+  "dependencies": ["combo-box"],
+  "categories": ["forms"],
+  "docs": "The list is plain markup inside `<combo-box>`: one `[role=option]` per airport, its code as `data-value` (what the form submits as `from`) and `data-label` as what the field shows once chosen. `data-keywords` holds the other names people type, so \"wien\" finds Vienna and \"cracow\" finds Kraków. Typing filters and ranks the matches, and the best one is highlighted, so Enter picks it.\n\nThe field is strict: text that names no airport goes back to the last choice when you leave it, and `required` on `<combo-box>` blocks the submit until an airport is chosen. The input keeps its own `required` too, so the field turns red once someone leaves it empty (`:user-invalid`). The clear button runs the element's `--clear` command and hides while the field is empty (it reads the placeholder).\n\nFor thousands of airports, load the matches from your server instead: see the async search pattern.",
+  "meta": {
+    "platform": ["popover", "anchor-positioning", "form-associated-custom-elements", "invoker-commands", "state"],
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-autocomplete-list/",
+    "wave": "W2",
+    "status": "experimental",
+    "demo": "autocomplete.html"
+  }
+}

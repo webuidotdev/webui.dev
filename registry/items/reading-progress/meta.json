@@ -1,0 +1,20 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "reading-progress",
+  "type": "registry:pattern",
+  "title": "Reading progress",
+  "description": "A glass bar that stays at the top of an article and fills as you read, with the share read beside the title, built on scroll-scene's --scene timeline and --scene-progress.",
+  "files": [
+    { "path": "reading-progress.html", "target": "reading-progress/reading-progress.html" },
+    { "path": "reading-progress.css", "target": "reading-progress/reading-progress.css" }
+  ],
+  "dependencies": ["scroll-scene"],
+  "categories": ["scroll"],
+  "docs": "`<scroll-scene range=\"contain\">` wraps the article. For anything taller than the screen, `contain` runs from the article's top reaching the top of the screen to its end reaching the bottom: exactly the reading. The line fills on the scene's timeline and range:\n\n```css\n.reading-progress-line {\n  animation: reading-progress-fill linear both;\n  animation-timeline: --scene;\n  animation-range: var(--scene-range);\n}\n```\n\nThe percentage uses `progress-var`, which publishes the same progress as `--scene-progress` (a number from 0 to 1) and draws it with a CSS counter. The variable doesn't inherit, so only the scene restyles on each frame; the bar and the label pass it down with `--scene-progress: inherit`. Drop `progress-var` and the label if you only need the line.\n\nThe bar sticks inside the scene, so it leaves with the article rather than covering what follows. It's `aria-hidden`: screen readers read the article itself, and a value that changes on every scroll would only be noise. In browsers without scroll-driven animations (Firefox), the element scrubs the line and the variable from the scroll position.\n\nTo follow a whole scroll container instead of one article, animate the line on `<scroll-area>`'s `--scroll` timeline.",
+  "meta": {
+    "platform": ["autonomous-custom-elements", "scroll-driven-animations", "registered-custom-properties", "counters", "sticky-positioning", "backdrop-filter", "nesting"],
+    "wave": "W3",
+    "status": "experimental",
+    "demo": "reading-progress.html"
+  }
+}

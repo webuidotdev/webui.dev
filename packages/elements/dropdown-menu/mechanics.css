@@ -1,0 +1,50 @@
+/*
+  Shadow-root mechanics of <dropdown-menu>: the host is the popover and the menu surface. No
+  colors, shadows, fonts, radii or spacing; the look lives in packages/css/src/skins/dropdown-menu.css.
+  Outer rules (the design system's base, the skin, your CSS) beat these :host rules.
+*/
+
+/* UA popover chrome reset. A long menu scrolls inside itself, never the page behind it. */
+:host {
+  inset: auto;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+
+/*
+  Anchored to the element that opened it from the first frame, before the component has written
+  the placement (implicit anchors come from invokers and showPopover({ source })). The margin is
+  the default offset.
+*/
+@supports (anchor-name: --a) and (position-area: block-end) {
+  :host {
+    position-anchor: auto;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    margin-block-start: 6px;
+  }
+}
+
+/* Without anchor positioning the menu is centered in the viewport. */
+@supports not ((anchor-name: --a) and (position-area: block-end)) {
+  :host {
+    inset: 0;
+    margin: auto;
+  }
+}
+
+/*
+  Leaving: stay rendered while the exit animations run. Where `overlay` can't keep the host in the
+  top layer (Firefox, Safari), it paints above the page for that moment instead. A closed menu
+  takes no input: presses go through to the page under it.
+*/
+:host(:state(ending)) {
+  display: block;
+  z-index: 2147483647;
+  pointer-events: none;
+}

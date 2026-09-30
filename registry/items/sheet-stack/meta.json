@@ -1,0 +1,38 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "sheet-stack",
+  "type": "registry:pattern",
+  "title": "Sheet stack",
+  "description": "Sheets opened from inside sheets: each one steps the sheet below it back, and the page recedes behind the first, built from nested dialogs with sheet-view.",
+  "files": [
+    {
+      "path": "sheet-stack.html",
+      "target": "sheet-stack/sheet-stack.html"
+    },
+    {
+      "path": "sheet-stack.css",
+      "target": "sheet-stack/sheet-stack.css"
+    }
+  ],
+  "dependencies": [
+    "sheet-view"
+  ],
+  "categories": [
+    "overlays"
+  ],
+  "docs": "Each sheet is its own `<dialog>` placed inside the panel of the sheet it opens from, so every level keeps native modality, focus and Escape. The lower sheet gets `:state(covered)` and `--nested-count`, and the `sheet-view` skin scales it back and dims it in step with the sheet above. The recipe also sends `.sheet-stack-page` back while the first sheet is open, bound to the sheet's `--sheet` scroll timeline, so the page follows the finger.\n\nWrap the page in `.sheet-stack-page` and keep the dialogs outside it. Scaling the wrapper makes it the containing block for its `position: fixed` children, so fixed bars inside it move with the page.",
+  "meta": {
+    "platform": [
+      "dialog",
+      "invoker-commands",
+      "dialog-closedby",
+      "scroll-snap",
+      "scroll-driven-animations",
+      "has"
+    ],
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
+    "wave": "W1",
+    "status": "experimental",
+    "demo": "sheet-stack.html"
+  }
+}

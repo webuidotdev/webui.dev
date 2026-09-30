@@ -47,6 +47,7 @@ This file lists every token the build emits. Skins, base styles, patterns and th
 | Borders | `--color-border-subtle`, `--color-border-default` (decorative), `--color-border-strong` (form control boundaries, 3:1), `--color-border-focus` (3:1), `--color-border-separator` (translucent), `--color-border-image` (hairline inside photos and video) |
 | Accent | `--color-accent-subtle-bg`, `--color-accent-subtle-bg-hover`, `--color-accent-subtle-bg-active`, `--color-accent-border`, `--color-accent-solid`, `--color-accent-solid-hover`, `--color-accent-text` |
 | Status | the same seven names for `danger`, `warning`, `success` and `info`, for example `--color-danger-subtle-bg`, `--color-danger-subtle-bg-hover`, `--color-danger-subtle-bg-active`, `--color-danger-border`, `--color-danger-solid`, `--color-danger-solid-hover`, `--color-danger-text` |
+| Invalid edge | `--color-danger-border-strong`: the border and focus ring of an invalid control. Further from every surface than `--color-border-strong`, in both schemes and under `prefers-contrast: more`; `CanvasText` in forced colors. `--color-danger-border` stays decorative (step 7), and `--color-danger-solid` is a fill (it darkens toward a dark card under `prefers-contrast: more`). |
 
 - Each solid fill pairs with its own text token: `--color-accent-solid` with `--color-text-on-accent`, `--color-danger-solid` with `--color-text-on-danger`, and so on. Where `contrast-color()` is supported they are computed from the fill; elsewhere a static value per theme applies.
 - In forced colors the color tokens become system colors, and every `--color-*-solid` becomes `ButtonFace`. What skins do about it is in `docs/contracts/element-api.md` §8.
@@ -113,7 +114,7 @@ This file lists every token the build emits. Skins, base styles, patterns and th
 - `--breakpoint-sm: 40rem`, `--breakpoint-md: 48rem`, `--breakpoint-lg: 64rem`, `--breakpoint-xl: 80rem`, `--breakpoint-2xl: 96rem` are documented constants: custom properties don't work inside `@media`, so media queries repeat the values. Prefer container queries.
 - `--container-sm: 24rem`, `--container-md: 28rem`, `--container-lg: 32rem`, `--container-xl: 36rem`, `--container-2xl: 42rem`, `--container-prose: 65ch`, `--container-page: 80rem`
 
-Z-order: none. The top layer replaces z-index scales, and the only allowed z-index token is `--z-sticky: 1`.
+Z-order: none. The top layer replaces z-index scales, and the only allowed z-index token is `--z-sticky: 1`. One documented exception: raw `z-index: 1` and `2` on view-transition pseudo-elements, which order views inside one `::view-transition` tree (the `view-stack` skin; DESIGN.md, View stack).
 
 ## Component tier
 

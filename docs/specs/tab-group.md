@@ -21,10 +21,10 @@ Wave 2 · pattern B. Plan §6.7.
 - **Value:** the `value` prop (`data-value`, or the index) plus a `change` event (`detail: { value, previous }`). The optional `sync` attribute (`hash`) updates `location.hash` without scrolling.
 - **Indicator:** pure CSS in the skin (`[aria-selected=true] { anchor-name: --tab }` and an indicator positioned with `position-anchor`). The element exposes nothing extra.
 - **Swipe mode** (`swipe`): on touch, the panels container becomes a horizontal scroll-snap pager. The panels must be siblings inside an author element `[data-part=panels]`, and the snap index syncs with the selected tab (`useSnapEngine`).
-- **Transitions:** switching panels runs a directional view transition (`forward`/`back` types from the tab order), element-scoped where available (`useViewTransition` with `scope: this`). Instant under reduced motion or when `animate="false"`.
+- **Transitions:** switching panels runs a directional view transition (`forward`/`back` types from the tab order), element-scoped where available (`useViewTransition` with `scope: this`). Instant under reduced motion or when `instant` is set.
 
 ## API
-- **Attributes:** `value`, `activation` (`auto` | `manual`), `orientation`, `swipe`, `sync`, `animate`.
+- **Attributes:** `value`, `activation` (`auto` | `manual`), `orientation`, `swipe`, `sync`, `instant`.
 - **Events:** `change`.
 - **States:** `swipe`, `vertical`.
 

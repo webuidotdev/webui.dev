@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "story-viewer",
+  "type": "registry:pattern",
+  "title": "Story viewer",
+  "description": "Full-screen stories with tap zones, progress bars that pause while you hold, and a swipe between people, built from a native dialog, scroll-carousel and scroll-scene.",
+  "files": [
+    { "path": "story-viewer.html", "target": "story-viewer/story-viewer.html" },
+    { "path": "story-viewer.css", "target": "story-viewer/story-viewer.css" },
+    { "path": "story-viewer.js", "target": "story-viewer/story-viewer.js" }
+  ],
+  "dependencies": ["scroll-carousel", "scroll-scene"],
+  "categories": ["media", "gestures"],
+  "docs": "An avatar opens the `<dialog>` with `command=\"show-modal\"` and names its person with `data-index`. The dialog covers the screen and is pinned to the dark scheme. Each person is a slide of a centered `<scroll-carousel>`, so a swipe, a mouse drag or a trackpad moves between people natively; on wide screens the neighbors peek at the sides. Inside each slide a `<scroll-scene axis=\"inline\">` publishes the `--scene` timeline of that person's trip across the carousel, and the stage's `@keyframes` bind to it: a person recedes and dims as they leave the middle.\n\nThe progress bars are CSS: the current bar's `::after` fills over `--story-viewer-duration` (5s), and its `animationend` moves the story on, so pausing the animation pauses the story. The script shows one story at a time (`hidden`), handles the tap zones (the start third goes back, the rest goes on), ← and →, press and hold (pause and hide the chrome), the pause button and a hidden page. Load it after the markup:\n\n```html\n<script type=\"module\" src=\"/ui/story-viewer/story-viewer.js\"></script>\n```\n\nThe pause button comes first in the dialog, so keyboard and screen reader users reach it before a story moves on (WCAG 2.2.2). Under reduced motion the progress still fills (it tells you how long a story stays), but people don't recede and moves between them jump.",
+  "meta": {
+    "platform": ["dialog", "invoker-commands", "dialog-closedby", "scroll-snap", "scroll-driven-animations", "relative-color", "user-select"],
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
+    "wave": "W3",
+    "status": "experimental",
+    "demo": "story-viewer.html"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "page-transitions",
+  "type": "registry:pattern",
+  "title": "Page transitions",
+  "description": "Navigations that slide forward into a page and back out of it while the header stays, between documents with @view-transition, pageswap and pagereveal, and inside one document with the Navigation API.",
+  "files": [
+    { "path": "page-transitions.html", "target": "page-transitions/page-transitions.html" },
+    { "path": "page-transitions.css", "target": "page-transitions/page-transitions.css" },
+    { "path": "page-transitions.js", "target": "page-transitions/page-transitions.js" }
+  ],
+  "categories": ["navigation", "motion"],
+  "docs": "Between documents, `@view-transition { navigation: auto }` (already in the design system's base) turns every same-origin navigation into a view transition. The script adds the direction: as a page leaves (`pageswap`) and as the next one arrives (`pagereveal`) it gives the transition the types `page` and `forward` or `back`, read from the Navigation API. A traversal to an earlier history entry is back, and so is a link to a shallower URL (`/inbox/42` → `/inbox`). Reloads don't transition. Load the script in `<head>` so the listener is there before the first paint:\n\n```html\n<script type=\"module\" src=\"/ui/page-transitions/page-transitions.js\" blocking=\"render\"></script>\n```\n\nThe header is named `page-header` and stays put; the content is named `page-content` and slides inside its own box. Put those names on your own header and `<main>`.\n\nInside one document, each view is a section named by its `id`, and links to it are ordinary fragment links. Where the Navigation API exists the script intercepts those navigations and shows the view in a view transition with the same types (`data-depth` on the sections decides forward or back); elsewhere it follows `hashchange`. Focus moves to the new view's heading. Without the script the views read as one page with in-page links.\n\nUnder reduced motion, and in browsers without view transitions, pages change at once.",
+  "meta": {
+    "platform": ["cross-document-view-transitions", "view-transitions", "active-view-transition", "navigation", "blocking-render"],
+    "wave": "W1",
+    "status": "experimental",
+    "demo": "page-transitions.html"
+  }
+}

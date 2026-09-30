@@ -1,0 +1,94 @@
+<div class="command-palette-demo">
+  <button type="button" class="command-palette-trigger" commandfor="command-palette" command="show-modal" aria-keyshortcuts="Meta+K">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3 3"/></svg>
+    <span>Search or run a command</span>
+    <kbd data-size="sm"><kbd>⌘</kbd><kbd>K</kbd></kbd>
+  </button>
+  <output class="command-palette-result" for="command-palette"></output>
+
+  <dialog id="command-palette" class="command-palette" closedby="any" aria-label="Command palette">
+    <combo-box inline>
+      <div class="command-palette-search">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3 3"/></svg>
+        <span class="command-palette-page" hidden></span>
+        <input aria-label="Search commands" placeholder="Type a command or search…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" autofocus>
+      </div>
+
+      <div data-part="listbox">
+        <div role="group" aria-labelledby="command-palette-suggestions">
+          <div data-part="group-label" id="command-palette-suggestions">Suggestions</div>
+          <div role="option" data-value="new-issue" data-keywords="create add task ticket bug">
+            <svg data-part="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="5.75"/><path d="M8 5.5v5M5.5 8h5"/></svg>
+            <span data-part="label">New issue</span>
+            <kbd data-part="shortcut"><kbd>C</kbd></kbd>
+          </div>
+          <div role="option" data-value="search-issues" data-keywords="find filter query">
+            <svg data-part="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3 3"/></svg>
+            <span data-part="label">Search issues</span>
+            <kbd data-part="shortcut"><kbd>/</kbd></kbd>
+          </div>
+          <div role="option" data-value="theme" data-page="theme" data-keywords="appearance dark light mode color scheme">
+            <svg data-part="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="5.75"/><path d="M8 2.25v11.5A5.75 5.75 0 0 0 8 2.25Z" fill="currentColor" stroke="none"/></svg>
+            <span data-part="label">Change theme…</span>
+          </div>
+        </div>
+
+        <div role="group" aria-labelledby="command-palette-navigation">
+          <div data-part="group-label" id="command-palette-navigation">Go to</div>
+          <div role="option" data-value="inbox" data-keywords="notifications mentions">
+            <svg data-part="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M2.25 9.25 4 3.75h8l1.75 5.5v3a1 1 0 0 1-1 1H3.25a1 1 0 0 1-1-1v-3Z"/><path d="M2.5 9.25h3l1 1.5h3l1-1.5h3"/></svg>
+            <span data-part="label">Inbox</span>
+            <kbd data-part="shortcut"><kbd>G</kbd><kbd>I</kbd></kbd>
+          </div>
+          <div role="option" data-value="projects" data-keywords="roadmap boards">
+            <svg data-part="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="2.25" y="2.25" width="4.5" height="4.5" rx="1"/><rect x="9.25" y="2.25" width="4.5" height="4.5" rx="1"/><rect x="2.25" y="9.25" width="4.5" height="4.5" rx="1"/><rect x="9.25" y="9.25" width="4.5" height="4.5" rx="1"/></svg>
+            <span data-part="label">Projects</span>
+            <kbd data-part="shortcut"><kbd>G</kbd><kbd>P</kbd></kbd>
+          </div>
+          <div role="option" data-value="settings" data-keywords="preferences account profile options">
+            <svg data-part="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.75 4.75h6.5m3 0h1M2.75 11.25h1m3 0h6.5"/><circle cx="10.75" cy="4.75" r="1.5"/><circle cx="5.25" cy="11.25" r="1.5"/></svg>
+            <span data-part="label">Settings</span>
+            <kbd data-part="shortcut"><kbd>G</kbd><kbd>S</kbd></kbd>
+          </div>
+        </div>
+
+        <div role="group" aria-labelledby="command-palette-actions">
+          <div data-part="group-label" id="command-palette-actions">Actions</div>
+          <div role="option" data-value="copy-link" data-keywords="share url clipboard">
+            <svg data-part="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m6.75 9.25 2.5-2.5"/><path d="M8.5 4.75 9.75 3.5a2.47 2.47 0 0 1 3.5 3.5L12 8.25M7.5 11.25 6.25 12.5a2.47 2.47 0 0 1-3.5-3.5L4 7.75"/></svg>
+            <span data-part="label">Copy link to this page</span>
+          </div>
+          <div role="option" data-value="sign-out" data-keywords="log out logout exit">
+            <svg data-part="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.25 13.25h-2.5a1 1 0 0 1-1-1v-8.5a1 1 0 0 1 1-1h2.5M10.25 11l3-3-3-3M13 8H6.25"/></svg>
+            <span data-part="label">Sign out</span>
+          </div>
+        </div>
+      </div>
+
+      <p data-part="empty" hidden>No commands match. Try another word.</p>
+
+      <footer class="command-palette-footer" aria-hidden="true">
+        <span><kbd>↑</kbd><kbd>↓</kbd> to move</span>
+        <span><kbd>↵</kbd> to run</span>
+        <span class="command-palette-back" hidden><kbd>⌫</kbd> to go back</span>
+        <span><kbd>esc</kbd> to close</span>
+      </footer>
+    </combo-box>
+
+    <!-- A nested page: its options replace the list when "Change theme…" is chosen. -->
+    <template data-page="theme" data-title="Theme">
+      <div role="option" data-value="scheme:light" data-keywords="bright day">
+        <svg data-part="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="2.75"/><path d="M8 1.75v1.5M8 12.75v1.5M1.75 8h1.5M12.75 8h1.5M3.6 3.6l1.05 1.05M11.35 11.35l1.05 1.05M3.6 12.4l1.05-1.05M11.35 4.65l1.05-1.05"/></svg>
+        <span data-part="label">Light</span>
+      </div>
+      <div role="option" data-value="scheme:dark" data-keywords="night dim">
+        <svg data-part="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M13.25 9.5A5.5 5.5 0 0 1 6.5 2.75a5.5 5.5 0 1 0 6.75 6.75Z"/></svg>
+        <span data-part="label">Dark</span>
+      </div>
+      <div role="option" data-value="scheme:system" data-keywords="auto device default os">
+        <svg data-part="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="2.25" y="3" width="11.5" height="8" rx="1"/><path d="M6 13.5h4" stroke-linecap="round"/></svg>
+        <span data-part="label">Match the system</span>
+      </div>
+    </template>
+  </dialog>
+</div>

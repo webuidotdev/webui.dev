@@ -1,0 +1,48 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "lightbox",
+  "type": "registry:pattern",
+  "title": "Lightbox",
+  "description": "A photo grid whose photos grow out of their thumbnails into a full-screen viewer that swipes between photos and closes with a drag down, built from a native dialog, sheet-view, scroll-carousel and a view transition morph.",
+  "files": [
+    {
+      "path": "lightbox.html",
+      "target": "lightbox/lightbox.html"
+    },
+    {
+      "path": "lightbox.css",
+      "target": "lightbox/lightbox.css"
+    },
+    {
+      "path": "lightbox.js",
+      "target": "lightbox/lightbox.js"
+    }
+  ],
+  "dependencies": [
+    "sheet-view",
+    "scroll-carousel"
+  ],
+  "categories": [
+    "media",
+    "overlays"
+  ],
+  "docs": "Each thumbnail is a button that opens the `<dialog>` with `command=\"show-modal\"` and names its photo with `data-index`. Inside, `<sheet-view detents=\"large\" morph>` makes the viewer one full-height detent: dragging it down closes it, and `morph` opens it out of the button that was pressed in a view transition. The panel is transparent (the recipe only changes sheet and material tokens) and the dialog is pinned to the dark scheme with `data-color-scheme=\"dark\"`. The photos are a `<scroll-carousel>` of `<figure>` slides: swipe, drag, the arrow buttons or ← and →.\n\nThe script opens the viewer on the photo you pressed and keeps that photo and its thumbnail marked with `data-current`. The CSS names that pair `lightbox-photo`, so the photo itself grows out of its square thumbnail, uncropping as it goes, and shrinks back into the thumbnail of the photo you end on. Load it after the markup:\n\n```html\n<script type=\"module\" src=\"/ui/lightbox/lightbox.js\"></script>\n```\n\nPinch to zoom is the browser's own (`touch-action: pan-x pan-y pinch-zoom` on the slides). Give every photo a real `alt`; the thumbnail buttons take their names from shorter ones. Under reduced motion the viewer appears without the morph or the slide; without view transitions it opens as a sheet that slides up.",
+  "meta": {
+    "platform": [
+      "dialog",
+      "invoker-commands",
+      "dialog-closedby",
+      "scroll-snap",
+      "scroll-driven-animations",
+      "view-transitions",
+      "active-view-transition",
+      "view-transition-class",
+      "has",
+      "touch-action"
+    ],
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
+    "wave": "W1",
+    "status": "experimental",
+    "demo": "lightbox.html"
+  }
+}

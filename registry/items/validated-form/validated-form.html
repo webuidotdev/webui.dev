@@ -1,28 +1,38 @@
 <form class="validated-form" action="/account" method="post">
-  <section id="account-errors" class="error-summary" aria-labelledby="account-errors-title" tabindex="-1" hidden>
-    <h2 id="account-errors-title" class="error-summary-title">There is a problem</h2>
+  <section class="callout error-summary" data-tone="danger" aria-labelledby="account-errors-title" tabindex="-1" hidden>
+    <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1Zm0 9.25a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8Zm0-6a.75.75 0 0 0-.75.75v3.5a.75.75 0 0 0 1.5 0V5A.75.75 0 0 0 8 4.25Z"/></svg>
+    <h2 id="account-errors-title">There is a problem</h2>
     <ul class="error-summary-list"></ul>
   </section>
 
-  <div class="field">
+  <form-field message-value-missing="Enter your full name">
     <label for="account-name">Full name</label>
     <input id="account-name" name="name" autocomplete="name" required>
-    <p id="account-name-error" class="field-error">Enter your full name</p>
-  </div>
+    <small data-part="error"></small>
+  </form-field>
 
-  <div class="field">
+  <form-field
+    message-value-missing="Enter your email address"
+    message-type-mismatch="Enter an email address like name@example.com">
     <label for="account-email">Email</label>
-    <p id="account-email-hint" class="field-hint">We'll send a confirmation link to this address.</p>
-    <input id="account-email" name="email" type="email" autocomplete="email" spellcheck="false" required aria-describedby="account-email-hint">
-    <p id="account-email-error" class="field-error">Enter an email address like name@example.com</p>
-  </div>
+    <small data-part="hint">We'll send a confirmation link to this address.</small>
+    <input id="account-email" name="email" type="email" autocomplete="email" spellcheck="false" required>
+    <small data-part="error"></small>
+  </form-field>
 
-  <div class="field">
+  <form-field
+    message-value-missing="Choose a password"
+    message-too-short="Use 12 or more characters">
     <label for="account-password">Password</label>
-    <p id="account-password-hint" class="field-hint">Use 12 or more characters.</p>
-    <input id="account-password" name="password" type="password" autocomplete="new-password" minlength="12" required aria-describedby="account-password-hint">
-    <p id="account-password-error" class="field-error">Enter a password with 12 or more characters</p>
-  </div>
+    <small data-part="hint">12 or more characters. A short sentence is easy to remember.</small>
+    <input id="account-password" name="password" type="password" autocomplete="new-password" minlength="12" required>
+    <small data-part="error"></small>
+  </form-field>
 
-  <button type="submit">Create account</button>
+  <form-field message-value-missing="Accept the terms to create your account">
+    <label><input id="account-terms" name="terms" type="checkbox" required> I accept the terms of service</label>
+    <small data-part="error"></small>
+  </form-field>
+
+  <button type="submit" data-variant="solid">Create account</button>
 </form>

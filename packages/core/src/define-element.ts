@@ -13,11 +13,28 @@ import { ELEMENT_KEY, Session, type ElementRuntime } from './context'
 import { checkAnatomy, checkSchema, devWarn } from './dev'
 import { ROUTED_EVENTS } from './events'
 import { adopt } from './dom'
+import { applyInvokerDefaults } from './invoker-defaults'
 import { decodeState, FORM_MEMBERS } from './forms'
 import { Definition, pascal, type PropRecord } from './schema'
 import type { ElementConstructor, ElementSchema, FormStateRestoreMode } from './types'
 
 const DEFINITION = Symbol('definition')
+
+/** Every element's ElementInternals, for `internalsOf()`. */
+const internalsByElement = new WeakMap<Element, ElementInternals>()
+
+/**
+ * The ElementInternals of an element created by `defineElement()`, available from its constructor
+ * on, before the component mounts: an element class (or code it owns, such as triggers that run
+ * before the behavior loads) can set `states` early. `undefined` for any other element.
+ */
+export function internalsOf(element: Element): ElementInternals | undefined {
+  return internalsByElement.get(element)
+}
+
+/** Container events recorded per element until mount (`schema.container`). */
+const CONTAINER_EVENTS = ['beforetoggle', 'toggle'] as const
+const now = () => (typeof performance === 'undefined' ? Date.now() : performance.now())
 
 /** Work received before the component mounted, replayed right after mount. */
 type Pending =
@@ -84,7 +101,16 @@ class UIElement extends Base {
   #hostDeclarations: CSSStyleDeclaration | undefined
   #wake: Wake | undefined
   #instanceId: number | undefined
-  #runtime: ElementRuntime | undefined
+  #runtime: Omit<ElementRuntime, 'activation'> | undefined
+  /** Removed from the document since the last connect; a connect while mounted is a reinsertion. */
+  #detached = false
+  /** Whether the host `role` attribute was written by `roleAttribute`. */
+  #roleWritten = false
+  /** When activation was requested, for `activation.requested`. */
+  #requested = 0
+  /** A Pattern C container's toggle events until mount (`schema.container`). */
+  #containerEvents: Event[] = []
+  #containerListeners: AbortController | undefined
 
   constructor() {
     super()
@@ -93,6 +119,7 @@ class UIElement extends Base {
     this.#definition = definition
     this.#root = this.attachShadow({ mode: 'open' })
     this.#internals = this.attachInternals()
+    internalsByElement.set(this, this.#internals)
     if (definition.schema.role) this.#internals.role = definition.schema.role
     this.#store = shallowReactive(definition.values())
     this.#capture()
@@ -103,6 +130,7 @@ class UIElement extends Base {
   connectedCallback() {
     this.#flushReplay()
     const definition = this.#definition
+    const schema = definition.schema
     if (!this.#built) {
       this.#built = true
       this.#root.append(definition.template())
@@ -111,20 +139,42 @@ class UIElement extends Base {
       for (const type of ROUTED_EVENTS) this.addEventListener(type, routeEvent)
     }
     definition.adoptDocumentMechanics(this.getRootNode())
+    if (schema.roleAttribute && schema.role && !this.hasAttribute('role')) {
+      this.setAttribute('role', schema.role)
+      this.#roleWritten = true
+    }
+    if (schema.invokerDefaults) applyInvokerDefaults(this, schema.invokerDefaults)
+    const reinserted = this.#detached
+    this.#detached = false
+    if (this.#phase === 'mounted') {
+      // Removed and inserted again in the same task: the app survived, the platform may not have
+      // kept everything (an open popover host was hidden without toggle events).
+      if (reinserted) this.#session?.reconnect('insert')
+      return
+    }
+    if (schema.container && this.#phase === 'dormant') this.#watchContainer()
     if (this.#phase === 'dormant') this.#schedule()
   }
 
   disconnectedCallback() {
     this.#unschedule()
+    this.#detached = true
     // Moves (remove + insert in the same task) reconnect before this runs, so the app survives them.
     queueMicrotask(() => {
-      if (!this.isConnected) this.#deactivate()
+      if (this.isConnected) return
+      this.#unwatchContainer()
+      if (this.#roleWritten) {
+        this.#roleWritten = false
+        if (this.getAttribute('role') === this.#definition.schema.role) this.removeAttribute('role')
+      }
+      this.#deactivate()
     })
   }
 
   /** `moveBefore()` keeps the element and its app as they are. */
   connectedMoveCallback() {
     this.#definition.adoptDocumentMechanics(this.getRootNode())
+    if (this.#phase === 'mounted') this.#session?.reconnect('move')
   }
 
   attributeChangedCallback(name: string, previous: string | null, value: string | null) {
@@ -254,6 +304,7 @@ class UIElement extends Base {
 
   #activate() {
     if (this.#phase !== 'dormant' || !this.#built || !this.isConnected) return
+    this.#requested = now()
     this.#unschedule()
     const component = this.#definition.component()
     if (!(component instanceof Promise)) {
@@ -277,8 +328,14 @@ class UIElement extends Base {
   #mount(component: Component | undefined) {
     const tag = this.localName
     this.#phase = 'mounted'
+    const containerEvents = this.#containerEvents
+    this.#containerEvents = []
+    this.#unwatchContainer()
     if (component) {
-      const session = new Session(this.#runtimeOf())
+      const session = new Session({
+        ...this.#runtimeOf(),
+        activation: { requested: this.#requested, mounted: now(), containerEvents },
+      })
       const app = createApp(component)
       app.config.idPrefix = `${tag}-${(this.#instanceId ??= nextInstanceId(tag))}`
       app.config.errorHandler = (error, _instance, info) => console.error(`[${tag}] ${info}`, error)
@@ -309,7 +366,7 @@ class UIElement extends Base {
     this.#clearHostStyle()
   }
 
-  #runtimeOf(): ElementRuntime {
+  #runtimeOf(): Omit<ElementRuntime, 'activation'> {
     return (this.#runtime ??= {
       host: this,
       root: this.#root,
@@ -317,7 +374,36 @@ class UIElement extends Base {
       props: this.#componentProps(),
       definition: this.#definition,
       style: (property, value) => this.#style(property, value),
+      setValue: (value, dirty) => {
+        const prop = this.#definition.valueProp
+        if (!prop) return
+        if (dirty) this.#set(prop, value)
+        else {
+          this.#replay?.delete(prop.key)
+          this.#write(prop, prop.coerce(value))
+        }
+      },
     })
+  }
+
+  /* ------------------------------------------------------------ container */
+
+  /** Pattern C: records the parent container's toggle events until the component mounts. */
+  #watchContainer() {
+    this.#unwatchContainer()
+    const container = this.parentElement
+    if (!container) return
+    const listeners = (this.#containerListeners = new AbortController())
+    const record = (event: Event) => {
+      if (event.target !== container) return
+      if (this.#containerEvents.length < MAX_PENDING) this.#containerEvents.push(event)
+    }
+    for (const type of CONTAINER_EVENTS) container.addEventListener(type, record, { signal: listeners.signal })
+  }
+
+  #unwatchContainer() {
+    this.#containerListeners?.abort()
+    this.#containerListeners = undefined
   }
 
   /* -------------------------------------------------------------- pending */
@@ -478,6 +564,14 @@ class UIElement extends Base {
     }
 
     formCallbacks = {
+      formDisabledCallback: {
+        configurable: true,
+        writable: true,
+        value(this: UIElement, disabled: boolean) {
+          // Before mount the component reads `:disabled` at setup.
+          if (this.#phase === 'mounted') this.#session?.formDisabled(disabled)
+        },
+      },
       formResetCallback: {
         configurable: true,
         writable: true,
@@ -529,6 +623,7 @@ export function defineElement<const S extends ElementSchema>(schema: S): Element
     schema: { value: schema, enumerable: true },
     observedAttributes: { value: definition.observedAttributes },
     formAssociated: { value: schema.formAssociated === true },
+    preload: { value: (options?: { idle?: boolean }) => definition.preload(options), configurable: true, writable: true },
     [DEFINITION]: { value: definition },
   })
 

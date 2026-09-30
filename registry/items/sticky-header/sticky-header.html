@@ -1,0 +1,44 @@
+<scroll-area class="sticky-header-screen" role="main" data-fade="end" aria-labelledby="sticky-header-title">
+  <div class="sticky-header">
+    <a class="sticky-header-back" href="/settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5.5 8.5 12l6.5 6.5"/></svg>
+      <span>Settings</span>
+    </a>
+    <span class="sticky-header-title" aria-hidden="true">Notifications</span>
+    <button type="button" class="sticky-header-action" data-variant="ghost" data-icon-only aria-label="Notification help">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.75 9.5a2.35 2.35 0 0 1 4.55.8c0 1.6-2.3 2-2.3 3.45M12 16.75h.01"/></svg>
+    </button>
+  </div>
+
+  <h1 id="sticky-header-title" class="sticky-header-large-title">Notifications</h1>
+
+  <section class="sticky-header-group" aria-labelledby="sticky-header-apps">
+    <h2 id="sticky-header-apps" class="sticky-header-group-title">Apps</h2>
+    <ul role="list">
+      <li><a href="/settings/notifications/mail"><strong>Mail</strong><span>Banners, sounds, badges</span></a></li>
+      <li><a href="/settings/notifications/calendar"><strong>Calendar</strong><span>Banners, badges</span></a></li>
+      <li><a href="/settings/notifications/messages"><strong>Messages</strong><span>Banners, sounds, badges</span></a></li>
+      <li><a href="/settings/notifications/reminders"><strong>Reminders</strong><span>Time sensitive</span></a></li>
+      <li><a href="/settings/notifications/photos"><strong>Photos</strong><span>Off</span></a></li>
+    </ul>
+  </section>
+
+  <section class="sticky-header-group" aria-labelledby="sticky-header-delivery">
+    <h2 id="sticky-header-delivery" class="sticky-header-group-title">Delivery</h2>
+    <ul role="list">
+      <li><a href="/settings/notifications/summary"><strong>Scheduled summary</strong><span>8:00 and 18:00</span></a></li>
+      <li><a href="/settings/notifications/previews"><strong>Show previews</strong><span>When unlocked</span></a></li>
+      <li><a href="/settings/notifications/sharing"><strong>Screen sharing</strong><span>Notifications off</span></a></li>
+    </ul>
+  </section>
+
+  <section class="sticky-header-group" aria-labelledby="sticky-header-quiet">
+    <h2 id="sticky-header-quiet" class="sticky-header-group-title">Quiet hours</h2>
+    <ul role="list">
+      <li><a href="/settings/notifications/sleep"><strong>Sleep</strong><span>22:30 to 7:00</span></a></li>
+      <li><a href="/settings/notifications/focus"><strong>Focus</strong><span>Weekdays, 9:00 to 12:00</span></a></li>
+      <li><a href="/settings/notifications/driving"><strong>Driving</strong><span>Turns on while driving</span></a></li>
+      <li><a href="/settings/notifications/emergency"><strong>Emergency alerts</strong><span>Always on</span></a></li>
+    </ul>
+  </section>
+</scroll-area>

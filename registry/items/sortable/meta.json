@@ -1,0 +1,20 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "sortable",
+  "type": "registry:pattern",
+  "title": "Sortable",
+  "description": "A ranked list people reorder by dragging, with the keyboard or with arrow buttons on each row, built on sortable-list, submitted with its form.",
+  "files": [
+    { "path": "sortable.html", "target": "sortable/sortable.html" },
+    { "path": "sortable.css", "target": "sortable/sortable.css" }
+  ],
+  "dependencies": ["sortable-list"],
+  "categories": ["collections", "forms"],
+  "docs": "Each row has a grip (`data-part=\"handle\"`, drawn by the skin and named \"Move …\" by the element) and two arrow buttons that run the list's `--move` command with `data-to=\"up\"` and `data-to=\"down\"`. The arrows are the single-pointer alternative to dragging (WCAG 2.5.7); the element keeps them `aria-disabled` at the ends, where they stay focusable.\n\nThe list is a form control: `name=\"priority\"` submits one `priority` entry per row, in order, from each row's `data-value`. The reset button puts the first order back. To save without a page load, listen for `reorder` and send `event.detail.order`:\n\n```js\ndocument.getElementById('sortable-roadmap').addEventListener('reorder', (event) => {\n  fetch('/api/priorities', { method: 'PUT', body: JSON.stringify(event.detail.order) })\n})\n```\n\nThe ranks are a CSS counter. A lifted row leaves the count and the slot it will land in shows its rank, so the numbers stay right while it moves. Change the highlighted top three with the `:nth-child(-n + 3 of …)` rule.",
+  "meta": {
+    "platform": ["autonomous-custom-elements", "form-associated-custom-elements", "state", "invoker-commands", "move-before", "popover", "nth-child-of"],
+    "wave": "W3",
+    "status": "experimental",
+    "demo": "sortable.html"
+  }
+}

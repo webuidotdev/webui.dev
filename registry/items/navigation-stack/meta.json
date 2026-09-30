@@ -1,0 +1,20 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "navigation-stack",
+  "type": "registry:pattern",
+  "title": "Navigation stack",
+  "description": "A full-height app screen whose trips grow out of their tiles and whose rows slide in, with a large title that collapses into the bar and an edge swipe back, built on view-stack.",
+  "files": [
+    { "path": "navigation-stack.html", "target": "navigation-stack/navigation-stack.html" },
+    { "path": "navigation-stack.css", "target": "navigation-stack/navigation-stack.css" }
+  ],
+  "dependencies": ["view-stack"],
+  "categories": ["navigation", "gestures"],
+  "docs": "Every view is a `<section data-view>` inside one `<view-stack>`. Buttons with `command=\"--push\"` and a `data-view` open a view; `command=\"--back\"` goes back. The trip tiles add `data-transition=\"zoom\"`, so the trip grows out of its tile and shrinks back into it. The rows slide in from the inline end. No script is needed.\n\nOn a touch screen, drag from the left edge of a view (the right edge in right-to-left pages) to go back: past half the width or with a flick it pops, otherwise it springs back. The back button in each bar names the view it returns to.\n\nEach view's `data-part=\"large-title\"` scrolls with the content; once it passes under the bar, the bar turns to glass and shows the small `data-part=\"title\"` (marked `aria-hidden`, because the large title already names the view).\n\nTo give each view a history entry, so the browser's back button and back gesture go back through the stack, add `history` (or `history=\"hash\"` for linkable views). The stack has an `id`, which history needs. Pages that support browsers without invoker commands also load `webui.dev/polyfills`.",
+  "meta": {
+    "platform": ["invoker-commands", "view-transitions", "active-view-transition", "has", "navigation", "pointer-events"],
+    "wave": "lab",
+    "status": "experimental",
+    "demo": "navigation-stack.html"
+  }
+}

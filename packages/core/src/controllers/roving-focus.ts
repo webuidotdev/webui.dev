@@ -14,6 +14,12 @@ export interface RovingFocusOptions {
   homeEnd?: MaybeRefOrGetter<boolean | undefined>
   /** Items arrow keys pass over. Natively disabled and hidden items are always passed over. */
   skip?: (item: HTMLElement) => boolean
+  /**
+   * Also handle keys while the container itself has focus (a menu a pointer opened, with nothing
+   * highlighted yet, as APG asks): the arrow toward the end and Home focus the first reachable item,
+   * the arrow toward the start and End the last. Default `false`.
+   */
+  containerKeys?: MaybeRefOrGetter<boolean | undefined>
   /** Called when focus lands on another item, by keyboard, pointer or `focus()`. */
   onFocusChange?: (index: number, item: HTMLElement) => void
 }
@@ -24,6 +30,7 @@ export interface RovingFocusOptions {
  *
  * - Keys are handled only when an item itself has focus, so text fields inside items keep their arrows.
  *   With no item in the pressed direction the event is left alone, so the page can still scroll.
+ *   `containerKeys` also handles them while the container itself has focus.
  * - The first tab stop is the focused item, else the one marked `aria-current`, `aria-selected` or
  *   `aria-checked`, else the first enabled one. Removed items hand the tab stop to their neighbour.
  * - 🔮 Native `focusgroup`: when the engine supports it and the container has a `focusgroup`
@@ -94,12 +101,23 @@ export function useRovingFocus(
     const list = toValue(items)
     // `target` is retargeted to the item when focus sits inside an item's shadow root.
     const index = list.indexOf(event.target as HTMLElement)
-    if (index < 0) return
     const orientation = toValue(options.orientation) ?? 'both'
     const horizontal = orientation !== 'vertical'
     const vertical = orientation !== 'horizontal'
-    const rtl = toValue(options.rtl) ?? getComputedStyle(toValue(container) ?? list[index]!).direction === 'rtl'
     const homeEnd = toValue(options.homeEnd) ?? true
+    const node = toValue(container)
+    if (index < 0) {
+      if (!node || event.target !== node || !toValue(options.containerKeys)) return
+      const rtl = toValue(options.rtl) ?? getComputedStyle(node).direction === 'rtl'
+      const toEnd = (vertical && event.key === 'ArrowDown') || (horizontal && event.key === (rtl ? 'ArrowLeft' : 'ArrowRight'))
+      const toStart = (vertical && event.key === 'ArrowUp') || (horizontal && event.key === (rtl ? 'ArrowRight' : 'ArrowLeft'))
+      const next = toEnd || (homeEnd && event.key === 'Home') ? list.findIndex(reachable) : toStart || (homeEnd && event.key === 'End') ? list.findLastIndex(reachable) : -1
+      if (next < 0) return
+      event.preventDefault()
+      focus(next)
+      return
+    }
+    const rtl = toValue(options.rtl) ?? getComputedStyle(node ?? list[index]!).direction === 'rtl'
     const targetOf = (key: string) => {
       switch (key) {
         case 'ArrowRight':

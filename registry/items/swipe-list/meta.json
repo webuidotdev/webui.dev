@@ -1,0 +1,21 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "swipe-list",
+  "type": "registry:pattern",
+  "title": "Swipe list",
+  "description": "A mail-style list whose rows swipe to reveal actions, with a full swipe that deletes and a menu on every row as the alternative, built on swipe-actions and dropdown-menu with native scroll snap.",
+  "files": [
+    { "path": "swipe-list.html", "target": "swipe-list/swipe-list.html" },
+    { "path": "swipe-list.css", "target": "swipe-list/swipe-list.css" },
+    { "path": "swipe-list.js", "target": "swipe-list/swipe-list.js" }
+  ],
+  "dependencies": ["swipe-actions", "dropdown-menu"],
+  "categories": ["gestures", "collections"],
+  "docs": "Each row is a `<swipe-actions>` with a native scroll-snap swipe: touch, trackpads and momentum are the browser's, and a mouse can drag. Swipe toward the end for **Read**, toward the start for **Flag**, **Archive** and **Delete**. Swiping all the way runs the side's `data-primary` action: read on the leading side, delete on the trailing one. The rows share `name=\"inbox\"`, so opening one closes the others, and a tap elsewhere or a scroll of the list closes it too.\n\nThe script runs the actions. It listens for `action` on the list (a swipe or a tap on an action) and for `select` (the row's menu), so every path runs the same code. Archive and delete call `preventDefault()` to keep the row in place while it collapses, remove it, and move focus to the next message. Load it after the list:\n\n```html\n<script type=\"module\" src=\"/ui/swipe-list/swipe-list.js\"></script>\n```\n\nSwiping is never the only way (WCAG 2.5.7): every row has a menu button with the same actions, and keyboard focus on an action reveals it. Give every action a `data-action`, and put the primary one at the outer edge: last on the trailing side, first on the leading side. For destructive actions you can't take back, add an undo toast rather than a confirmation.",
+  "meta": {
+    "platform": ["scroll-snap", "scrollend", "overscroll-behavior", "scroll-driven-animations", "popover", "invoker-commands", "has", "border-image"],
+    "wave": "W3",
+    "status": "experimental",
+    "demo": "swipe-list.html"
+  }
+}

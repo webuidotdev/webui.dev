@@ -1,0 +1,145 @@
+<!--
+  Playground page for <mini-player>: an HTML fragment, not a full document.
+  apps/playground wraps it in a page shell that loads the CSS and this folder's define.ts
+  from source, and adds toolbar toggles (theme, direction, no CSS, polyfills).
+  Playwright e2e tests open this page at /elements/mini-player/.
+  Chromium desktop and Firefox 151+ open a picture-in-picture window (the playground is a
+  top-level page); elsewhere, and with "Floating only", the card floats in a corner.
+-->
+<style>
+  .pg-grid { display: grid; gap: var(--space-7, 2.5rem); padding: var(--space-5, 1.5rem); max-inline-size: 48rem; }
+  .pg-grid section { display: grid; gap: var(--space-3, 0.75rem); }
+  .pg-grid h2 { margin: 0; font-size: var(--text-heading, 1.125rem); }
+  .pg-grid > section > p { margin: 0; max-inline-size: 60ch; color: var(--color-text-secondary, GrayText); }
+  .pg-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3, 0.75rem); }
+  .pg-log { margin: 0; padding-inline-start: 1.25rem; font: var(--text-caption, 0.8125rem) / 1.4 var(--font-mono, monospace); }
+
+  /* A "stream": animated color instead of a video file, so the playground needs no media. */
+  .pg-slot { aspect-ratio: 16 / 9; border-radius: var(--radius-xl, 12px); background: var(--color-bg-sunken, Canvas); }
+  .pg-screen {
+    position: relative; aspect-ratio: 16 / 9; overflow: clip; border-radius: inherit; color: white;
+    background: radial-gradient(60% 80% at 20% 30%, oklch(0.72 0.16 250), transparent), radial-gradient(50% 70% at 80% 70%, oklch(0.7 0.18 320), transparent), oklch(0.3 0.08 270);
+    background-size: 160% 160%; animation: pg-drift 12s ease-in-out infinite alternate;
+  }
+  mini-player:state(floating) .pg-screen { border-radius: 0; }
+  .pg-screen[data-paused] { animation-play-state: paused; }
+  @keyframes pg-drift { to { background-position: 100% 100%; } }
+  .pg-screen p { position: absolute; inset-block-end: 0.75rem; inset-inline-start: 0.75rem; margin: 0; font-weight: 600; text-shadow: 0 1px 2px oklch(0 0 0 / 0.5); }
+  .pg-screen .pg-controls { position: absolute; inset-block-start: 0.5rem; inset-inline-end: 0.5rem; display: flex; gap: 0.25rem; }
+  .pg-timer { display: grid; gap: var(--space-2, 0.5rem); padding: var(--space-5, 1.5rem) var(--space-4, 1rem) var(--space-4, 1rem); justify-items: center; }
+  .pg-timer [data-clock] { font-size: var(--text-display, 2.25rem); font-variant-numeric: tabular-nums; font-weight: 600; }
+  .pg-chat { display: grid; grid-template-rows: auto 1fr; block-size: 18rem; }
+  .pg-chat header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2, 0.5rem); padding: var(--space-2, 0.5rem) var(--space-3, 0.75rem); border-block-end: 1px solid var(--color-border-separator, CanvasText); }
+  .pg-chat ol { margin: 0; padding: var(--space-3, 0.75rem); overflow: auto; list-style: none; display: grid; gap: var(--space-2, 0.5rem); align-content: start; }
+  /* Out-only controls: :state(inline) doesn't exist until the element activates, so test the other two. */
+  mini-player:is(:state(floating), :state(window)) .pg-inline-only, mini-player:not(:state(floating), :state(window)) .pg-out-only { display: none; }
+</style>
+
+<div class="pg-grid">
+  <section aria-labelledby="stream-heading">
+    <h2 id="stream-heading">Stream, no handle</h2>
+    <p>Drag the card anywhere but its buttons, or throw it at a corner. With the card focused, the arrow keys move it and Escape brings it back.</p>
+    <div class="pg-slot">
+      <mini-player id="stream" aria-label="Harbor live">
+        <div class="pg-screen">
+          <p>Harbor · live</p>
+          <div class="pg-controls">
+            <button type="button" data-size="sm" data-pause>Pause</button>
+            <button type="button" data-size="sm" class="pg-inline-only" commandfor="stream" command="--pop-out">Pop out</button>
+            <button type="button" data-size="sm" class="pg-out-only" commandfor="stream" command="--pop-in">Back to page</button>
+          </div>
+        </div>
+        <div slot="placeholder">
+          <p>Playing in a window.</p>
+          <button type="button" commandfor="stream" command="--pop-in">Bring it back</button>
+        </div>
+      </mini-player>
+    </div>
+    <div class="pg-row">
+      <button type="button" commandfor="stream" command="--toggle" aria-pressed="false">Open mini player</button>
+      <label><input type="checkbox" data-floating> Floating only</label>
+    </div>
+  </section>
+
+  <section aria-labelledby="timer-heading">
+    <h2 id="timer-heading">Timer, with a grabber</h2>
+    <p>The grabber drags the card; a click on it sends the card to the next corner, clockwise.</p>
+    <mini-player id="timer" width="260" height="190" aria-label="Focus timer">
+      <button type="button" data-part="handle" commandfor="timer" command="--corner" aria-label="Move to the next corner"></button>
+      <div class="pg-timer">
+        <span data-clock role="timer">25:00</span>
+        <div class="pg-row">
+          <button type="button" data-variant="solid" data-start>Start</button>
+          <button type="button" class="pg-inline-only" commandfor="timer" command="--pop-out">Pop out</button>
+          <button type="button" class="pg-out-only" commandfor="timer" command="--pop-in">Back to the page</button>
+        </div>
+      </div>
+    </mini-player>
+  </section>
+
+  <section aria-labelledby="chat-heading">
+    <h2 id="chat-heading">Chat, dragged by its header</h2>
+    <p>Only the header drags; the messages scroll and the field types as usual.</p>
+    <mini-player id="chat" width="320" height="360" corner="start-end" aria-label="Live chat">
+      <div class="pg-chat">
+        <header data-part="handle">
+          <strong>Live chat</strong>
+          <button type="button" data-size="sm" data-variant="ghost" commandfor="chat" command="--toggle" aria-pressed="false">Pop out</button>
+        </header>
+        <ol aria-live="polite">
+          <li><strong>Maya</strong> Is the stream starting soon?</li>
+          <li><strong>Jonas</strong> Two minutes, they said.</li>
+        </ol>
+      </div>
+    </mini-player>
+  </section>
+
+  <section aria-labelledby="events-heading">
+    <h2 id="events-heading">Events</h2>
+    <ol class="pg-log" data-log aria-live="polite"></ol>
+  </section>
+</div>
+
+<script type="module">
+  const log = document.querySelector('[data-log]')
+  for (const type of ['popchange', 'cornerchange']) {
+    document.addEventListener(type, (event) => {
+      const item = document.createElement('li')
+      item.textContent = `${event.target.id} ${type}: ${JSON.stringify(event.detail)}`
+      log.prepend(item)
+    })
+  }
+
+  const stream = document.getElementById('stream')
+  document.querySelector('[data-floating]').addEventListener('change', (event) => {
+    stream.prefer = event.target.checked ? 'floating' : 'window'
+  })
+  const pause = document.querySelector('[data-pause]')
+  pause.addEventListener('click', () => {
+    const screen = pause.closest('.pg-screen')
+    screen.toggleAttribute('data-paused')
+    pause.textContent = screen.hasAttribute('data-paused') ? 'Play' : 'Pause'
+  })
+
+  const clock = document.querySelector('[data-clock]')
+  const start = document.querySelector('[data-start]')
+  let remaining = 25 * 60 * 1000
+  let end = 0
+  let timer = 0
+  const format = (ms) => {
+    const seconds = Math.max(0, Math.round(ms / 1000))
+    return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`
+  }
+  start.addEventListener('click', () => {
+    if (timer) {
+      remaining = end - Date.now()
+      clearInterval(timer)
+      timer = 0
+      start.textContent = 'Start'
+      return
+    }
+    end = Date.now() + remaining
+    timer = setInterval(() => (clock.textContent = format(end - Date.now())), 250)
+    start.textContent = 'Pause'
+  })
+</script>

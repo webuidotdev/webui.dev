@@ -1,0 +1,21 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "context-menu-preview",
+  "type": "registry:pattern",
+  "title": "Context menu with preview",
+  "description": "A conversation where a long press lifts the message out of the thread over the dimmed page, with its actions beside it, and a right-click opens them at the pointer: context-menu with a preview part.",
+  "files": [
+    { "path": "context-menu-preview.html", "target": "context-menu-preview/context-menu-preview.html" },
+    { "path": "context-menu-preview.css", "target": "context-menu-preview/context-menu-preview.css" }
+  ],
+  "dependencies": ["context-menu"],
+  "categories": ["overlays"],
+  "docs": "The menu serves the thread through `for=\"thread\"`, and each message is a target (`data-context-item`). Once a region marks targets, nothing else in it is one: the day label isn't, and a right-click on it or between messages opens the menu with no target. A long press on a phone copies the message into `[data-part=\"preview\"]` and lifts it; slide onto an action and let go to pick it. A right-click opens the menu at the pointer, and Shift+F10 or the Menu key opens it under the focused message.\n\nRun the action from the `select` event: `event.detail.target` is the message and `event.detail.value` the action.\n\n```js\ndocument.querySelector('context-menu[for=\"thread\"]').addEventListener('select', (event) => {\n  const message = event.detail.target\n  // A right-click between messages, or on the day label, has no message.\n  if (!message) return\n  if (event.detail.value === 'copy') navigator.clipboard.writeText(message.textContent.trim())\n})\n```\n\nThe CSS turns the preview's platter off, so the bubble lifts on its own, with its own corners.",
+  "meta": {
+    "platform": ["popover", "anchor-positioning", "overlay", "backdrop-filter", "state", "has"],
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/menubar/",
+    "wave": "W2",
+    "status": "experimental",
+    "demo": "context-menu-preview.html"
+  }
+}

@@ -1,0 +1,17 @@
+<form class="async-search" role="search" action="/search">
+  <label class="async-search-label" for="async-search-query">Search the team</label>
+  <combo-box id="async-search-box" name="q" filter="none" free>
+    <div data-part="field">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3 3"/></svg>
+      <input id="async-search-query" type="search" placeholder="Name, role or team" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+      <button type="button" data-part="clear" commandfor="async-search-box" command="--clear" aria-label="Clear"></button>
+    </div>
+    <div data-part="popup">
+      <div data-part="listbox" aria-label="People"></div>
+      <p data-part="loading" hidden>Searching…</p>
+      <p data-part="empty" hidden>Nobody matches. Try a first name or a team.</p>
+    </div>
+    <p class="async-search-error" role="alert" hidden>The search didn’t go through. Check your connection and type again.</p>
+  </combo-box>
+  <output class="async-search-result" for="async-search-query"></output>
+</form>

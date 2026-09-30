@@ -1,0 +1,34 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "app-shell",
+  "type": "registry:pattern",
+  "title": "App shell",
+  "description": "The full app layout of the app starter: a header with search, a sidebar that becomes a swipeable drawer on phones and tablets, a tab bar that tucks away while you scroll, a command palette on ⌘K, settings in a sheet and toasts, built from sheet-view, combo-box, scroll-area, toast-region and hint-popover.",
+  "files": [
+    { "path": "app-shell.html", "target": "app-shell/app-shell.html" },
+    { "path": "app-shell.css", "target": "app-shell/app-shell.css" },
+    { "path": "app-shell.js", "target": "app-shell/app-shell.js" }
+  ],
+  "dependencies": ["sheet-view", "combo-box", "scroll-area", "toast-region", "hint-popover"],
+  "categories": ["layout", "navigation"],
+  "docs": "The markup is the body of a page: a skip link, `.app-shell` (header, sidebar, the content in a `<scroll-area>` with `<main id=\"main\" tabindex=\"-1\">` inside, and the phone tab bar), then the dialogs and the `<toast-region>`. It is the same shell as the app starter (`npx webui.dev new my-app --template app`); start there for a whole project.\n\n- **Sidebar ↔ drawer.** From 64rem the links sit in `.app-sidebar`. Below it the menu button opens the same links in `<dialog id=\"drawer\">` with `<sheet-view side=\"start\" detents=\"content\">`: a modal that swipes back to close, so the rest of the page is inert while it is open.\n- **Tab bar.** Phones only. `<scroll-area>` reports the scroll direction, and `.app-shell:has(> .app-content:state(direction-down):not(:state(at-end)))` tucks the bar into its icons; it returns on scroll up, at the end, under a mouse and while keyboard focus is inside.\n- **Command palette.** ⌘K or Ctrl+K opens `<dialog id=\"command-palette\">` around `<combo-box inline>`. Options carry `data-keywords`, and `data-href` (a page), `data-dialog` (a dialog to open) or `data-action` (your own action, in the script).\n- **Settings** open in `<dialog id=\"settings\">` with `<sheet-view detents=\"medium large\">` and a grabber.\n- **Toasts.** Creating a project closes its dialog with `returnValue` \"create\" and the script calls `toast()`; on phones the stack sits above the tab bar.\n- **Hints.** Icon buttons point at `<hint-popover>` with `interestfor`.\n\nLoad the script after the markup. Pages chosen in the palette open with `location.assign()`; with a client-side router, change `navigate` in `setup()`:\n\n```html\n<script type=\"module\" src=\"/ui/app-shell/app-shell.js\"></script>\n```\n\nPages that support Firefox and Safari without invoker commands, `closedby` or interest invokers also load `webui.dev/polyfills`.",
+  "meta": {
+    "platform": [
+      "dialog",
+      "invoker-commands",
+      "dialog-closedby",
+      "requestclose",
+      "interest-invokers",
+      "popover",
+      "has",
+      "state",
+      "scroll-snap",
+      "scroll-driven-animations",
+      "backdrop-filter",
+      "viewport-unit-variants"
+    ],
+    "wave": "W3",
+    "status": "experimental",
+    "demo": "app-shell.html"
+  }
+}
