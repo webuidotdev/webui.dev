@@ -38,7 +38,7 @@ export const orient = {
     {
       id: 'orient.stack',
       when: { relationship: 'stack' },
-      choose: [platform('navigation'), element('view-stack'), pattern('page-transitions')],
+      choose: [platform('navigation'), element('view-stack'), pattern('page-transitions'), pattern('sticky-header')],
       surface: 'route',
       because: 'Going deeper is navigation: every level has a URL, and Back works in the browser, the gesture and the button.',
     },
@@ -60,13 +60,13 @@ export const orient = {
     {
       id: 'orient.destinations',
       when: { relationship: 'destinations' },
-      choose: [platform('nav'), pattern('sidebar'), pattern('navigation-menu'), css('navbar')],
+      choose: [platform('nav'), pattern('sidebar'), pattern('navigation-menu'), css('navbar'), pattern('app-shell')],
       because: 'Top-level sections are links in a `nav`, with `aria-current` on the current one.',
     },
     {
       id: 'orient.in-page',
       when: { relationship: 'in-page' },
-      choose: [planned('scrollspy')],
+      choose: [planned('scrollspy'), pattern('reading-progress')],
       because: 'A long page gets a table of contents that marks the section in view.',
     },
     {

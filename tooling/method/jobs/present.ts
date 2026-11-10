@@ -5,13 +5,80 @@ export const present = {
   id: 'present',
   question: 'What is this?',
   dimensions: [
-    { id: 'content', question: 'What kind of content is it?', values: [{ id: 'text', label: 'Text' }, { id: 'media', label: 'Images or video' }, { id: 'data', label: 'Structured data' }] },
-    { id: 'quantity', question: 'How many items?', values: [{ id: 'one', label: 'One' }, { id: 'few', label: 'A few' }, { id: 'many', label: 'Many' }, { id: 'infinite', label: 'Endless (a feed)' }] },
+    { id: 'content', question: 'What kind of content is it?', values: [{ id: 'text', label: 'Text' }, { id: 'media', label: 'Images or video' }, { id: 'data', label: 'Structured data' }, { id: 'people', label: 'People' }] },
+    { id: 'quantity', question: 'How many items?', values: [{ id: 'one', label: 'One' }, { id: 'few', label: 'A few' }, { id: 'many', label: 'Many' }, { id: 'infinite', label: 'Endless (a feed)' }, { id: 'none', label: 'None yet' }] },
     { id: 'priority', question: 'Must everyone see all of it?', values: [{ id: 'essential', label: 'Yes, it is essential' }, { id: 'optional', label: 'No, it is there to browse' }] },
     { id: 'reading', question: 'How do people read it?', values: [{ id: 'scan', label: 'Scan for one item' }, { id: 'read', label: 'Read through' }, { id: 'compare', label: 'Compare values across items' }] },
     { id: 'selection', question: 'Can people select items?', values: [{ id: 'none', label: 'No' }, { id: 'single', label: 'One current item' }, { id: 'multi', label: 'Several items' }, { id: 'range', label: 'A range' }] },
+    { id: 'arrangement', question: 'How are the pieces arranged?', values: [{ id: 'stack', label: 'One above the other' }, { id: 'cluster', label: 'In a row that wraps' }, { id: 'sidebar', label: 'A main area beside a narrow one' }, { id: 'switcher', label: 'Side by side, stacked when narrow' }, { id: 'grid', label: 'Cards in columns' }, { id: 'center', label: 'One readable column' }, { id: 'cover', label: 'A full-height first screen' }, { id: 'frame', label: 'Media at a fixed ratio' }] },
   ],
   rules: [
+    {
+      id: 'present.layout-stack',
+      when: { arrangement: 'stack' },
+      choose: [css('layout-stack')],
+      because: 'Pieces one above the other keep one rhythm: the stack sets the space between them, not each piece.',
+    },
+    {
+      id: 'present.layout-cluster',
+      when: { arrangement: 'cluster' },
+      choose: [css('layout-cluster')],
+      because: 'Tags, buttons and badges in a row wrap as the space runs out, with even gaps both ways.',
+    },
+    {
+      id: 'present.layout-sidebar',
+      when: { arrangement: 'sidebar' },
+      choose: [css('layout-sidebar')],
+      because: 'A narrow side next to a main area wraps below it when the main area would get too narrow, with no breakpoint.',
+    },
+    {
+      id: 'present.layout-switcher',
+      when: { arrangement: 'switcher' },
+      choose: [css('layout-switcher')],
+      because: 'Equal pieces sit side by side and stack together once the container is narrower than the threshold.',
+    },
+    {
+      id: 'present.layout-grid',
+      when: { arrangement: 'grid' },
+      choose: [css('layout-grid')],
+      because: 'Cards fill as many columns as fit at a minimum width, without media queries.',
+    },
+    {
+      id: 'present.layout-center',
+      when: { arrangement: 'center' },
+      choose: [css('layout-center')],
+      because: 'Reading text stays in one column at a readable measure, centered with gutters.',
+    },
+    {
+      id: 'present.layout-cover',
+      when: { arrangement: 'cover' },
+      choose: [css('layout-cover')],
+      because: 'A first screen fills the viewport height and centers its main content.',
+    },
+    {
+      id: 'present.layout-frame',
+      when: { arrangement: 'frame' },
+      choose: [css('layout-frame')],
+      because: 'Images and video keep their aspect ratio and crop to it.',
+    },
+    {
+      id: 'present.empty',
+      when: { quantity: 'none' },
+      choose: [css('empty-state')],
+      because: 'An empty collection says why it is empty and offers the first action, instead of a blank area.',
+    },
+    {
+      id: 'present.people',
+      when: { content: 'people' },
+      choose: [css('avatar'), css('presence'), css('list')],
+      because: 'People are recognised by face or initials, with their availability shown by shape as well as color.',
+    },
+    {
+      id: 'present.live',
+      when: { quantity: 'infinite', content: 'text' },
+      choose: [element('scroll-area'), pattern('chat-scroller'), pattern('list-transitions')],
+      because: 'A live conversation stays pinned to the latest message until people scroll away, and new items arrive with a short transition.',
+    },
     {
       id: 'present.compare',
       when: { content: 'data', reading: 'compare' },
@@ -23,7 +90,7 @@ export const present = {
     {
       id: 'present.selection',
       when: { selection: ['multi', 'range'] },
-      choose: [controller('listbox'), css('selection-bar')],
+      choose: [controller('listbox'), css('selection-bar'), controller('roving-focus'), controller('typeahead')],
       because: 'Several selected items need a selection model and a bar that offers what can be done with them.',
     },
     {
@@ -36,7 +103,7 @@ export const present = {
     {
       id: 'present.browse-media',
       when: { content: 'media', priority: 'optional' },
-      choose: [platform('scroll-snap'), element('scroll-carousel'), pattern('shelf'), pattern('carousel')],
+      choose: [platform('scroll-snap'), element('scroll-carousel'), pattern('shelf'), pattern('carousel'), pattern('story-viewer'), controller('snap-engine'), controller('scroll-state')],
       surface: 'flow',
       because: 'Optional media can sit in a scroller that people browse at will; scroll snap gives the native momentum and resting points.',
       avoid: [{ entity: element('scroll-carousel'), because: 'Content everyone needs must not hide behind a swipe: most people never move past the first slide.' }],
@@ -65,7 +132,7 @@ export const present = {
     {
       id: 'present.read',
       when: {},
-      choose: [platform('headings'), platform('p')],
+      choose: [platform('headings'), platform('p'), css('divider'), pattern('scroll-reveal'), pattern('parallax-hero')],
       surface: 'flow',
       because: 'Text people read through is prose: headings to navigate it, paragraphs to read it. No component is needed.',
     },

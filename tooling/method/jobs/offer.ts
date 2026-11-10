@@ -1,4 +1,4 @@
-import { css, element, module, pattern, planned, platform } from '../refs.ts'
+import { controller, css, element, module, pattern, planned, platform } from '../refs.ts'
 import type { Job } from '../types.ts'
 
 export const offer = {
@@ -28,7 +28,7 @@ export const offer = {
     {
       id: 'offer.toggle',
       when: { toggle: 'toggle' },
-      choose: [css('button')],
+      choose: [css('button'), pattern('theme-reveal')],
       because: 'An action that stays on (follow, mute, bold) is a button with `aria-pressed`, not a checkbox: people start a process, they don’t answer a question.',
     },
     {
@@ -54,7 +54,7 @@ export const offer = {
     {
       id: 'offer.item',
       when: { context: 'item', count: ['few', 'many'] },
-      choose: [element('dropdown-menu'), element('context-menu'), pattern('context-menu-preview')],
+      choose: [element('dropdown-menu'), element('context-menu'), pattern('context-menu-preview'), pattern('dropdown-menu'), controller('long-press')],
       surface: 'anchored',
       because: 'Several actions on one item go in a menu from a visible button; a context menu is the shortcut, never the only path.',
       avoid: [{ entity: element('context-menu'), because: 'A context menu is hidden by design, so its actions must also be reachable another way.' }],
@@ -62,7 +62,7 @@ export const offer = {
     {
       id: 'offer.keyboard',
       when: { frequency: 'frequent', input: 'keyboard' },
-      choose: [module('hotkeys'), css('kbd')],
+      choose: [module('hotkeys'), css('kbd'), controller('hotkeys'), controller('modality')],
       because: 'Actions people repeat from the keyboard get shortcuts, shown next to the action with `kbd`.',
     },
     {
@@ -70,6 +70,12 @@ export const offer = {
       when: { context: 'global', count: 'many' },
       choose: [pattern('command-palette'), element('dropdown-menu')],
       because: 'Many app-wide actions are searched, not scanned: a command palette, with a menu for the most common.',
+    },
+    {
+      id: 'offer.floating',
+      when: { context: 'global', count: 'few', input: 'coarse' },
+      choose: [pattern('fab-menu')],
+      because: 'On a phone the main actions of a screen float within thumb reach, and a few related ones fan out from one button.',
     },
     {
       id: 'offer.toolbar',
@@ -86,7 +92,7 @@ export const offer = {
     {
       id: 'offer.button',
       when: {},
-      choose: [platform('invoker-commands'), css('button')],
+      choose: [platform('invoker-commands'), css('button'), controller('press')],
       because: 'An action is a button; `commandfor` and `command` connect it to what it controls without script.',
     },
   ],

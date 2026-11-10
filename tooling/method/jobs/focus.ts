@@ -1,4 +1,4 @@
-import { css, element, pattern, platform } from '../refs.ts'
+import { controller, css, element, module, pattern, platform } from '../refs.ts'
 import type { Job } from '../types.ts'
 
 export const focus = {
@@ -53,7 +53,7 @@ export const focus = {
     {
       id: 'focus.decision',
       when: { decision: 'required' },
-      choose: [platform('dialog'), pattern('alert-dialog')],
+      choose: [platform('dialog'), pattern('alert-dialog'), controller('layers'), controller('scroll-lock')],
       surface: 'modal',
       because: 'Only when the page must wait for an answer does it become modal.',
       unless: [{ when: { input: 'coarse', viewport: 'compact' }, choose: [element('sheet-view'), pattern('action-sheet')], because: 'On a phone the same decision rises from the bottom, within thumb reach.' }],
@@ -61,7 +61,7 @@ export const focus = {
     {
       id: 'focus.anchored',
       when: { anchoring: 'anchored' },
-      choose: [platform('popover'), platform('anchor-positioning'), element('pop-over'), pattern('morph-popover')],
+      choose: [platform('popover'), platform('anchor-positioning'), element('pop-over'), pattern('morph-popover'), controller('anchor'), controller('dismiss'), controller('presence'), controller('adaptive'), module('transitions'), controller('view-transition')],
       surface: 'anchored',
       because: 'Controls that belong to a trigger open next to it and close with Escape or a click outside.',
       unless: [{ when: { input: 'coarse' }, choose: [element('pop-over'), pattern('action-sheet')], because: 'On touch, the anchored layer becomes a sheet: `pop-over` `adaptive` does it with the same markup.' }],
@@ -69,7 +69,7 @@ export const focus = {
     {
       id: 'focus.long-compact',
       when: { size: 'long', viewport: 'compact' },
-      choose: [element('sheet-view'), pattern('sheet'), pattern('page-sheet')],
+      choose: [element('sheet-view'), pattern('sheet'), pattern('page-sheet'), pattern('sheet-stack'), controller('keyboard-inset')],
       surface: 'sheet',
       because: 'A task on a phone slides up as a sheet with detents, dismissed by dragging it down.',
     },

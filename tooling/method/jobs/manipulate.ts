@@ -1,4 +1,4 @@
-import { element, pattern, planned } from '../refs.ts'
+import { controller, element, pattern, planned } from '../refs.ts'
 import type { Job } from '../types.ts'
 
 export const manipulate = {
@@ -24,25 +24,25 @@ export const manipulate = {
     {
       id: 'manipulate.reorder',
       when: { operation: 'reorder' },
-      choose: [element('sortable-list'), pattern('sortable'), pattern('kanban')],
+      choose: [element('sortable-list'), pattern('sortable'), pattern('kanban'), controller('sortable')],
       because: 'Reordering is a drag with a handle, plus a keyboard path (Space to lift, arrows to move) and announcements.',
     },
     {
       id: 'manipulate.reveal-actions',
       when: { operation: 'reveal-actions' },
-      choose: [element('swipe-actions')],
+      choose: [element('swipe-actions'), controller('gesture'), controller('pointer-drag'), controller('springs')],
       because: 'Swiping a row reveals its actions; focus reveals them too, so the keyboard reaches the same buttons.',
     },
     {
       id: 'manipulate.adjust',
       when: { operation: 'adjust' },
-      choose: [element('range-slider')],
+      choose: [element('range-slider'), controller('scrub')],
       because: 'Dragging a thumb along a track adjusts a value; arrow keys step it and Page keys jump.',
     },
     {
       id: 'manipulate.scrub',
       when: { operation: 'scrub' },
-      choose: [element('scroll-scene')],
+      choose: [element('scroll-scene'), controller('view-progress'), controller('reduced-motion')],
       because: 'Scroll position can drive progress directly, on the compositor, through a named scroll timeline.',
     },
     {

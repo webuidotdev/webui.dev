@@ -1,4 +1,4 @@
-import { css, element, module, pattern, platform } from '../refs.ts'
+import { controller, css, element, module, pattern, platform } from '../refs.ts'
 import type { Job } from '../types.ts'
 
 export const inform = {
@@ -44,7 +44,7 @@ export const inform = {
     {
       id: 'inform.event',
       when: { temporal: 'event' },
-      choose: [platform('arianotify')],
+      choose: [platform('arianotify'), controller('live-region')],
       because: 'An event with nothing to do is announced to assistive tech and reflected where it happened.',
     },
     {

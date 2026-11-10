@@ -91,7 +91,7 @@ export const ask = {
     {
       id: 'ask.one-of-many-searchable',
       when: { data: 'choice', cardinality: 'one-of-many', set: ['searchable', 'free'] },
-      choose: [element('combo-box'), pattern('autocomplete'), pattern('searchable-select'), controller('highlight')],
+      choose: [element('combo-box'), pattern('autocomplete'), pattern('searchable-select'), controller('highlight'), pattern('async-search')],
       because: 'A long list people search is typed into, then picked from: a combobox.',
     },
     {
@@ -121,7 +121,7 @@ export const ask = {
     {
       id: 'ask.form',
       when: { shape: 'form' },
-      choose: [platform('form'), platform('constraint-validation'), element('form-field'), pattern('validated-form')],
+      choose: [platform('form'), platform('constraint-validation'), element('form-field'), pattern('validated-form'), css('field')],
       because: 'A form is the native unit of asking: one submit, one place for errors, and validation the browser already knows.',
     },
     {
