@@ -2454,6 +2454,163 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/elements/otp-field.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "OtpField",
+          "tagName": "otp-field",
+          "customElement": true,
+          "description": "A one-time code in one native input: autofill, paste and SMS (WebOTP) fill it, it keeps only the characters a code has, and it reports when the code is complete.",
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "attributes": [
+            {
+              "name": "length",
+              "fieldName": "length",
+              "type": {
+                "text": "number"
+              },
+              "default": "6"
+            },
+            {
+              "name": "characters",
+              "fieldName": "characters",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"numeric\""
+            },
+            {
+              "name": "autosubmit",
+              "fieldName": "autosubmit",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "length",
+              "type": {
+                "text": "number"
+              },
+              "default": "6",
+              "attribute": "length"
+            },
+            {
+              "kind": "field",
+              "name": "characters",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"numeric\"",
+              "attribute": "characters"
+            },
+            {
+              "kind": "field",
+              "name": "autosubmit",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "autosubmit",
+              "reflects": true
+            }
+          ],
+          "events": [
+            {
+              "name": "complete",
+              "type": {
+                "text": "CustomEvent<{ code: string }>"
+              },
+              "description": "Bubbles and is composed."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Author content. It stays in light DOM."
+            }
+          ],
+          "cssParts": [],
+          "cssStates": [
+            {
+              "name": "complete",
+              "description": "The code has all its characters."
+            },
+            {
+              "name": "filling",
+              "description": "An SMS code is awaited through WebOTP."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--otp-length"
+            },
+            {
+              "name": "--otp-filled"
+            }
+          ],
+          "commands": [],
+          "timelines": [],
+          "platform": [
+            "autonomous-custom-elements",
+            "inputmode",
+            "web-otp",
+            "state"
+          ],
+          "anatomy": [
+            {
+              "part": "input",
+              "selector": ":scope > input",
+              "required": true,
+              "description": "The one field; label it, and give it the name the form submits."
+            }
+          ],
+          "status": "experimental",
+          "activate": "connect"
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "OtpField",
+          "declaration": {
+            "name": "OtpField",
+            "module": "dist/elements/otp-field.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "OtpField",
+            "module": "dist/elements/otp-field.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/otp-field.define.js",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "otp-field",
+          "declaration": {
+            "name": "OtpField",
+            "module": "dist/elements/otp-field.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/elements/pop-over.js",
       "declarations": [
         {

@@ -30,7 +30,7 @@ export const ask = {
     {
       id: 'ask.code',
       when: { data: 'code' },
-      choose: [planned('otp-field')],
+      choose: [element('otp-field')],
       because: 'One-time codes need `autocomplete="one-time-code"`, paste that spreads across boxes, and WebOTP where available.',
     },
     {

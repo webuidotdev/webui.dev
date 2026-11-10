@@ -11,7 +11,6 @@ import type { RoadmapItem } from './method/types.ts'
 export const roadmap = [
   // ── v1: planned for the first release ────────────────────────────────────────────────────────
   { id: 'range-slider', title: 'range-slider', summary: 'Multi-thumb, vertical and RTL-aware slider, form-associated.', status: 'v1', area: 'library', level: 'L3', job: 'ask', kind: 'element', platform: ['input-range'], fallback: [platform('input-range')] },
-  { id: 'otp-field', title: 'otp-field', summary: 'One-time code input with paste spreading and WebOTP where available.', status: 'v1', area: 'library', level: 'L3', job: 'ask', kind: 'element', platform: ['web-otp'], fallback: [platform('input'), platform('web-otp')] },
   { id: 'confirm-dialog', title: 'Confirm dialog pattern', summary: 'A promise-based confirm built on `<dialog>` and `requestClose()`.', status: 'v1', area: 'patterns', job: 'permit', kind: 'pattern', platform: ['dialog'], fallback: [pattern('alert-dialog')] },
   { id: 'switch-pattern', title: 'Switch pattern', summary: 'Settings rows with switches, labels and descriptions.', status: 'v1', area: 'patterns', job: 'ask', kind: 'pattern', platform: ['switch-control'] },
   { id: 'stepper', title: 'Stepper pattern', summary: 'Minus and plus buttons around a number, CSS only.', status: 'v1', area: 'patterns', job: 'ask', kind: 'pattern' },
