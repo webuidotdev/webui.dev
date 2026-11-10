@@ -73,7 +73,7 @@ The reset rules were chosen after surveying nine current reset and default style
 | `--ease-in-out` | `cubic-bezier(0.77, 0, 0.175, 1)` | on-screen movement |
 | `--ease-drawer` | `cubic-bezier(0.32, 0.72, 0, 1)` | sheets |
 | durations | hover color 150, press 160, tooltip 125, menu/popover 200, modal 250, toast 400, sheet 500 ms; a spinner turn 800 ms | UI stays under 300 ms except sheets and toasts |
-| springs | default: perceptual `{ duration: 0.4, bounce: 0 }` → `linear()` over 750 ms; release: `{ duration: 0.5, bounce: 0.2 }` → 900 ms, only after momentum | Motion's spring semantics: the design duration is perceptual (when the motion looks done), and the paired CSS duration includes the settle. JS springs (`createScrub`) take the same perceptual values. |
+| springs | snappy: perceptual `{ duration: 0.25, bounce: 0 }` → `linear()` over 500 ms, for small controls that change in place; default: `{ duration: 0.4, bounce: 0 }` → 750 ms; bounce: `{ duration: 0.45, bounce: 0.3 }` → 750 ms, only for confirmations people trigger (a like, a finished step), never routine UI; release: `{ duration: 0.5, bounce: 0.2 }` → 900 ms, only after momentum. Bounce and release fall back to the default spring under reduced motion | Motion's spring semantics: the design duration is perceptual (when the motion looks done), and the paired CSS duration includes the settle. JS springs (`createScrub`) take the same perceptual values. |
 
 Recipes:
 - popover, menu and select: `scale(0.95)` + opacity from `--transform-origin`;
@@ -243,7 +243,7 @@ Sources, generator and the contrast gate live in `packages/tokens` (see its READ
 ## Feedback, sounds and haptics
 | Topic | Decision | Rationale |
 |---|---|---|
-| Sounds | synthesized with Web Audio (tick, pop, swish, success, error; ~1–2 kB, no audio files). Off by default behind one global toggle; played only after a user action; never the only signal; volume and pitch are tokens | many people keep sound off, and autoplaying audio is blocked anyway; synthesis keeps it tiny and themeable |
+| Sounds | synthesized with Web Audio (tick, pop, swish, success, error; ~1–2 kB, no audio files). Off by default behind one global toggle; played only after a user action; never the only signal; `--sound-volume` (0.35) and `--sound-pitch` (1) are tokens, and so are the vibration lengths `--haptic-tap` (8 ms), `--haptic-confirm` (16 ms) and `--haptic-warning` (24 ms, twice) | many people keep sound off, and autoplaying audio is blocked anyway; synthesis keeps it tiny and themeable |
 | Haptics | `navigator.vibrate()` where supported (Chromium on Android). On iOS, the hidden `<input type="checkbox" switch>` trick runs only inside a user gesture, feature-detected, and is documented as working up to iOS 26.4 | Safari has no vibration API; the trick was patched in iOS 26.5, so it can't be relied on |
 
 ## Website identity

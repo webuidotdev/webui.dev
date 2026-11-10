@@ -88,11 +88,12 @@ describe('contract', () => {
     '--shadow-border', '--shadow-border-hover', ...range('--shadow-', 5), '--shadow-color', '--shadow-strength',
     '--material-surface', '--material-raised', '--material-overlay', '--material-glass', '--glass-blur', '--glass-saturate',
     '--depth-raised', '--depth-raised-sheen', '--depth-sunken', '--depth-sunken-sheen',
+    '--sound-volume', '--sound-pitch', '--haptic-tap', '--haptic-confirm', '--haptic-warning',
     ...['sm', 'md', 'lg', 'xl', '2xl'].map((n) => `--blur-${n}`),
     '--focus-ring-width', '--focus-ring-offset', '--focus-ring-color',
     '--ease-out', '--ease-in-out', '--ease-drawer',
     ...['instant', 'press', 'tooltip', 'menu', 'modal', 'sheet', 'toast', 'tab', 'exit-factor'].map((n) => `--duration-${n}`),
-    '--spring-default', '--spring-release', '--spring-default-duration', '--spring-release-duration', '--stagger-step',
+    '--spring-snappy', '--spring-default', '--spring-bounce', '--spring-release', '--spring-snappy-duration', '--spring-default-duration', '--spring-bounce-duration', '--spring-release-duration', '--stagger-step',
     '--press-scale', '--enter-scale', '--tooltip-scale', '--modal-scale',
     ...['sm', 'md', 'lg', 'xl', '2xl', 'prose', 'page'].map((n) => `--container-${n}`), '--z-sticky',
   ]
@@ -442,6 +443,7 @@ describe('variants', () => {
     expect(custom(element, '--press-scale')).toBe('0.97')
     expect(custom(element, '--stagger-step')).toBe('0ms')
     expect(custom(element, '--spring-release')).toBe(custom(element, '--spring-default'))
+    expect(custom(element, '--spring-bounce')).toBe(custom(element, '--spring-default'))
     expect(custom(element, '--duration-spinner')).toBe('2400ms')
     expect(custom(element, '--duration-hover')).toBe('150ms')
   })

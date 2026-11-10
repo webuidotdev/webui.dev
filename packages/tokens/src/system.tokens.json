@@ -613,6 +613,18 @@
     "offset": { "$type": "dimension", "$value": { "value": 2, "unit": "px" } },
     "color": { "$type": "color", "$value": "{color.border.focus}" }
   },
+  "sound": {
+    "$description": "UI sounds: synthesized cues that reinforce feedback people caused (never the only signal). Off until people turn them on; the feedback module reads these values when it plays.",
+    "volume": { "$type": "number", "$description": "Gain of every cue, 0–1.", "$value": 0.35 },
+    "pitch": { "$type": "number", "$description": "Multiplies every cue's frequencies; a theme can lower or raise the whole set.", "$value": 1 }
+  },
+  "haptic": {
+    "$type": "duration",
+    "$description": "Vibration lengths for devices that support navigator.vibrate(). Reinforcement only, inside a gesture people make.",
+    "tap": { "$description": "A selection or a toggle.", "$value": { "value": 8, "unit": "ms" } },
+    "confirm": { "$description": "A finished action, such as a full swipe or a drop.", "$value": { "value": 16, "unit": "ms" } },
+    "warning": { "$description": "A refused action or an error; played twice with a gap of the same length.", "$value": { "value": 24, "unit": "ms" } }
+  },
   "opacity": {
     "disabled": {
       "$type": "number",

@@ -88,6 +88,8 @@ This file lists every token the build emits. Skins, base styles, patterns and th
 - `--shadow-1` … `--shadow-5` (overlay elevation, derived from `--shadow-color` and `--shadow-strength`)
 - `--material-surface`, `--material-raised`, `--material-overlay`: what surfaces are made of, opaque by default; a theme can make them translucent with the glass material values. They come with `--material-blur`, `--material-saturate` and `--material-edge` (the backdrop filter and top highlight; `0px`, `100%` and transparent unless the theme is translucent).
 - `--material-glass`, `--glass-blur: 20px`, `--glass-saturate: 180%`, `--glass-edge`: glass bars, in every theme
+- `--depth-raised`, `--depth-raised-sheen`, `--depth-sunken`, `--depth-sunken-sheen`: convex and concave edges, transparent unless a theme sets them (the depth recipe does). Add them to a surface's own shadows and background: `box-shadow: var(--depth-raised), var(--shadow-border); background-image: var(--depth-raised-sheen)`
+- Feedback: `--sound-volume: 0.35`, `--sound-pitch: 1`, `--haptic-tap: 8ms`, `--haptic-confirm: 16ms`, `--haptic-warning: 24ms`, read by the feedback module when it plays a cue
 - `--blur-sm`, `--blur-md`, `--blur-lg`, `--blur-xl`, `--blur-2xl` (8, 12, 16, 24, 40 px)
 - sticky bars: `--scroll-edge-size`, `--scroll-edge-color`, `--bar-border-width` (a structural border by default; a scroll-edge fade when a theme sets `--scroll-edge-size`)
 
@@ -105,7 +107,7 @@ This file lists every token the build emits. Skins, base styles, patterns and th
   - `--duration-press: 160ms`, `--duration-tooltip: 125ms`, `--duration-menu: 200ms`, `--duration-modal: 250ms`, `--duration-sheet: 500ms`, `--duration-toast: 400ms`, `--duration-tab: 250ms`;
   - `--duration-spinner: 800ms`, one turn of a spinner or an indeterminate progress ring;
   - `--duration-exit-factor: 0.75`: exits run at duration × factor.
-- Springs: `--spring-default` (perceptual 0.4 s, bounce 0) with `--spring-default-duration: 750ms`, and `--spring-release` (perceptual 0.5 s, bounce 0.2, after momentum only) with `--spring-release-duration: 900ms`. Each `linear()` curve goes with its duration, which includes the settle: `transition: transform var(--spring-default-duration) var(--spring-default)`.
+- Springs: `--spring-snappy` (perceptual 0.25 s, bounce 0, for small controls that change in place) with `--spring-snappy-duration: 500ms`; `--spring-default` (perceptual 0.4 s, bounce 0) with `--spring-default-duration: 750ms`; `--spring-bounce` (perceptual 0.45 s, bounce 0.3, only for confirmations people trigger) with `--spring-bounce-duration: 750ms`; and `--spring-release` (perceptual 0.5 s, bounce 0.2, after momentum only) with `--spring-release-duration: 900ms`. Each `linear()` curve goes with its duration, which includes the settle: `transition: transform var(--spring-default-duration) var(--spring-default)`.
 - `--stagger-step: 40ms`
 - `--press-scale: 0.97`, `--enter-scale: 0.95`, `--tooltip-scale: 0.97`, `--modal-scale: 0.96`
 
@@ -141,7 +143,7 @@ Variants, in cascade order after the base values:
 |---|---|
 | `@media (pointer: coarse)` | `--text-control` → 16px; `--control-height-*` → at least `--target-touch` |
 | `@supports (color: contrast-color(red))` | `--color-text-on-*`, computed from their fills |
-| `prefers-reduced-motion: reduce` | `--enter-scale`, `--tooltip-scale`, `--modal-scale` → 1; `--stagger-step` → 0ms; `--spring-release` and its duration → the default spring; `--duration-spinner` → 2400ms |
+| `prefers-reduced-motion: reduce` | `--enter-scale`, `--tooltip-scale`, `--modal-scale` → 1; `--stagger-step` → 0ms; `--spring-release`, `--spring-bounce` and their durations → the default spring; `--duration-spinner` → 2400ms |
 | `prefers-contrast: more` | the color ramps (and the color tokens built on them), `--color-bg-selected`, the materials, `--shadow-border` and `--shadow-border-hover` |
 | `prefers-reduced-transparency: reduce` (Chromium only) | the materials, `--material-blur`, `--material-saturate`, `--glass-blur`, `--glass-saturate` and `--color-bg-overlay` |
 | `forced-colors: active` | the color tokens and materials → system colors; `--opacity-disabled` → 1; `--color-border-image` → `Canvas` |
