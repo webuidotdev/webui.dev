@@ -18,5 +18,6 @@ export const internal = {
     'scroll-support',
     'stop-scroll',
   ] satisfies ControllerId[],
-  module: ['polyfills'] satisfies ModuleId[],
+  // morph-fallback: the FLIP behind transitions in engines without view transitions
+  module: ['polyfills', 'morph-fallback'] satisfies ModuleId[],
 }

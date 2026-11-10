@@ -22,7 +22,7 @@ export const offer = {
     {
       id: 'offer.share',
       when: { action: 'share' },
-      choose: [planned('share-button')],
+      choose: [element('share-button'), platform('share')],
       because: 'Sharing opens the system share sheet where there is one, and copies the link where there is none.',
     },
     {

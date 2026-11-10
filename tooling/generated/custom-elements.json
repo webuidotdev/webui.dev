@@ -3323,6 +3323,187 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/elements/share-button.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ShareButton",
+          "tagName": "share-button",
+          "customElement": true,
+          "description": "Opens the system share sheet from its button, falls back to copying the link, and announces the result.",
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "attributes": [
+            {
+              "name": "url",
+              "fieldName": "url",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\""
+            },
+            {
+              "name": "text",
+              "fieldName": "text",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\""
+            },
+            {
+              "name": "share-title",
+              "fieldName": "shareTitle",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\""
+            },
+            {
+              "name": "feedback",
+              "fieldName": "feedback",
+              "type": {
+                "text": "number"
+              },
+              "default": "2000"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "url",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "attribute": "url"
+            },
+            {
+              "kind": "field",
+              "name": "text",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "attribute": "text"
+            },
+            {
+              "kind": "field",
+              "name": "shareTitle",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "attribute": "share-title"
+            },
+            {
+              "kind": "field",
+              "name": "feedback",
+              "type": {
+                "text": "number"
+              },
+              "default": "2000",
+              "attribute": "feedback"
+            }
+          ],
+          "events": [
+            {
+              "name": "shareresult",
+              "type": {
+                "text": "CustomEvent<{ outcome: 'shared' | 'copied' | 'canceled' | 'failed', url: string }>"
+              },
+              "description": "Bubbles and is composed."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Author content. It stays in light DOM."
+            }
+          ],
+          "cssParts": [],
+          "cssStates": [
+            {
+              "name": "copied",
+              "description": "The share sheet was missing, so the link was copied (for `feedback` ms)."
+            },
+            {
+              "name": "failed",
+              "description": "Neither sharing nor copying worked (for `feedback` ms)."
+            },
+            {
+              "name": "unsupported",
+              "description": "The platform has no share sheet: a press copies the link."
+            }
+          ],
+          "cssProperties": [],
+          "commands": [
+            {
+              "name": "--share",
+              "description": "Shares, as a press on the button does."
+            }
+          ],
+          "timelines": [],
+          "platform": [
+            "share",
+            "async-clipboard",
+            "autonomous-custom-elements",
+            "state"
+          ],
+          "anatomy": [
+            {
+              "part": "trigger",
+              "selector": ":scope > button",
+              "required": true,
+              "description": "Shares. An icon-only button gets \"Share\" in the page's language."
+            },
+            {
+              "part": "status",
+              "selector": ":scope > [data-part=\"status\"]",
+              "required": false,
+              "description": "Shows \"Link copied\" when the link was copied instead. Hidden from screen readers, which hear the announcement."
+            }
+          ],
+          "status": "experimental",
+          "activate": "connect"
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "ShareButton",
+          "declaration": {
+            "name": "ShareButton",
+            "module": "dist/elements/share-button.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "ShareButton",
+            "module": "dist/elements/share-button.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/share-button.define.js",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "share-button",
+          "declaration": {
+            "name": "ShareButton",
+            "module": "dist/elements/share-button.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/elements/sheet-view.js",
       "declarations": [
         {
