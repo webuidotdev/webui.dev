@@ -83,7 +83,7 @@ The reset rules were chosen after surveying nine current reset and default style
 | `--ease-in-out` | `cubic-bezier(0.77, 0, 0.175, 1)` | on-screen movement |
 | `--ease-drawer` | `cubic-bezier(0.32, 0.72, 0, 1)` | sheets |
 | durations | hover color 150, press 160, tooltip 125, menu/popover 200, modal 250, toast 400, sheet 500 ms; a spinner turn 800 ms | UI stays under 300 ms except sheets and toasts |
-| springs | snappy: perceptual `{ duration: 0.25, bounce: 0 }` → `linear()` over 500 ms, for small controls that change in place; default: `{ duration: 0.4, bounce: 0 }` → 750 ms; bounce: `{ duration: 0.45, bounce: 0.3 }` → 750 ms, only for confirmations people trigger (a like, a finished step), never routine UI; release: `{ duration: 0.5, bounce: 0.2 }` → 900 ms, only after momentum. Bounce and release fall back to the default spring under reduced motion | Motion's spring semantics: the design duration is perceptual (when the motion looks done), and the paired CSS duration includes the settle. JS springs (`createScrub`) take the same perceptual values. |
+| springs | snappy: perceptual `{ duration: 0.25, bounce: 0 }` → `linear()` over 500 ms, for small controls that change in place; default: `{ duration: 0.4, bounce: 0 }` → 750 ms; bounce: `{ duration: 0.45, bounce: 0.2 }`, only for confirmations people trigger (a like, a finished step), never routine UI; release: `{ duration: 0.5, bounce: 0.2 }` → 900 ms, only after momentum. Bounce and release fall back to the default spring under reduced motion | Motion's spring semantics: the design duration is perceptual (when the motion looks done), and the paired CSS duration includes the settle. JS springs (`createScrub`) take the same perceptual values. |
 
 Recipes:
 - popover, menu and select: `scale(0.95)` + opacity from `--transform-origin`;
@@ -115,7 +115,7 @@ Recipes:
 | Curves | Emil Kowalski's custom curves; no `--ease-in` token exists |
 | Stagger | 30–80 ms per list item; ~100 ms chunks for page sections |
 | Exits | spatial overlays leave along their entry path; everything else exits softer and shorter |
-| Bounce | 0 by default; ≤ 0.2 only after momentum; never on icons |
+| Bounce | 0 by default; ≤ 0.2 and only on motion people cause: after momentum (`--spring-release`) or on a confirmation they trigger, such as a like (`--spring-bounce`); never on chrome icons |
 | Selection | `user-select: none` + `-webkit-touch-callout: none` on buttons, drag handles and gesture surfaces, never on text or links |
 | Hover | motion behind `(hover: hover) and (pointer: fine)`; color-only hover behind `(hover: hover)` |
 | Reduced motion | motion authored under `no-preference`; gentler alternatives (crossfades) under `reduce` |
@@ -176,6 +176,11 @@ Token gaps found while building the CSS, and how they were closed:
 | Selection bar | a sticky pill at the bottom of its scroller, entering with opacity and a 0.5rem rise (opacity only under reduced motion); the count is an `<output>` | the actions stay in reach of the thumb; the count is announced |
 | Steps | markers numbered by a CSS counter; a check for complete, a ring for current; connectors run between markers | position in a flow at a glance; the text still says "done" |
 | Presence | four shapes: dot (online), crescent (away), dot with a bar (busy), ring (offline); system colors in forced colors | never hue alone |
+| Animatable properties | `opacity`, `scale`, `translate`, `rotate`, `filter` and `clip-path` for movement; colors for hover and press; never layout properties. The one exception is the accordion's `block-size` through `interpolate-size` and `::details-content`, because pushing the content down is the point | layout animations jank and shift what people are reading |
+| Never hue alone | every state also has a shape, an icon, text, an underline or a weight change; the kitchen sink and the elements' tests check it under `forced-colors` and grayscale | color-blind people, monochrome displays and forced colors |
+| `@media (monochrome)` | no token changes: the rule above already gives every state a non-color cue | e-ink and grayscale modes need nothing extra when hue was never alone |
+| `@scope` | not used in library CSS; authors may use it in theirs | `@layer` plus zero-specificity `:where()` already let any author rule win, and scoping proximity would make nested themes and components resolve in ways an author can't predict |
+| `@container style()` | not used for variants | `data-*` attributes and registered `--tone-*` properties carry variants in every engine; style queries add nothing there until custom-property queries ship everywhere |
 
 ## Elements
 

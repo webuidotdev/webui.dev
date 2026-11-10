@@ -136,7 +136,7 @@
     object-fit: cover;
   }
 
-  /* Lanes: masonry. Native grid lanes where they exist (🔮), CSS columns elsewhere; the
+  /* Lanes: masonry. Native grid lanes where they exist (Safari 26.4 so far), CSS columns elsewhere; the
      fallback reads down each column instead of across. */
   :where([data-layout="lanes"]) {
     --gap: var(--space-4);
