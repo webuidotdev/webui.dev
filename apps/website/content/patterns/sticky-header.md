@@ -12,7 +12,7 @@ A screen with a large title and a bar that stays at the top. At the top of the c
 
 - [`<scroll-area>`](/elements/scroll-area): `:state(scrolled)` the moment content leaves the top, and the `--scroll` timeline for the title.
 - `position: sticky` for the bar, which is the scroll area's first child.
-- The glass material and the sticky-bar tokens: `--bar-border-width` (a hairline in the default and mono themes) and `--scroll-edge-size` (a fade in the glass theme).
+- The glass material and the sticky-bar tokens: `--bar-border-width` (a hairline by default) and `--scroll-edge-size` (a fade under the bar when a theme sets it).
 
 ## The code
 

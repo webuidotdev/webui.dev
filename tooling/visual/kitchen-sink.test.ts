@@ -6,7 +6,8 @@ import { beforeAll, describe, expect, test } from 'vitest'
 import { page } from 'vitest/browser'
 import indexCss from '../../packages/css/dist/index.css?raw'
 import defaultTheme from '../../packages/css/dist/themes/default.css?raw'
-import glassTheme from '../../packages/css/dist/themes/glass.css?raw'
+import flatTheme from '../../packages/css/dist/themes/flat.css?raw'
+import depthTheme from '../../packages/css/dist/themes/depth.css?raw'
 import monoTheme from '../../packages/css/dist/themes/mono.css?raw'
 import kitchenSink from '../../packages/css/test/kitchen-sink.html?raw'
 
@@ -27,9 +28,9 @@ const scheme = document.createElement('meta')
 scheme.name = 'color-scheme'
 
 beforeAll(async () => {
-  // The page's order: the bundle, then glass and mono before default. <style> elements, not
+  // The page's order: the bundle, then flat, depth and mono before default. <style> elements, not
   // adopted sheets, so @property rules register document-wide.
-  for (const css of [indexCss, glassTheme, monoTheme, defaultTheme]) addStyle(css)
+  for (const css of [indexCss, flatTheme, depthTheme, monoTheme, defaultTheme]) addStyle(css)
   for (const style of source.head.querySelectorAll('style')) addStyle(style.textContent ?? '')
   // A settled page: nothing mid-transition, no looping animation, no caret.
   addStyle('*, *::before, *::after { transition: none !important; animation: none !important; caret-color: transparent !important; }')

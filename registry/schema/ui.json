@@ -20,7 +20,7 @@
     },
     "theme": {
       "description": "Theme loaded after the design system CSS.",
-      "enum": ["default", "glass", "mono"],
+      "enum": ["default", "flat", "depth", "mono"],
       "default": "default"
     },
     "paths": {

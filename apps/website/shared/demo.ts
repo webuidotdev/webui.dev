@@ -5,7 +5,7 @@
 
 export type DemoDevice = 'desktop' | 'tablet' | 'phone'
 export type DemoScheme = 'light' | 'dark'
-export type DemoTheme = 'default' | 'glass' | 'mono'
+export type DemoTheme = 'default' | 'flat' | 'depth' | 'mono'
 export type DemoDirection = 'ltr' | 'rtl'
 export type DemoFit = 'content' | 'viewport'
 
@@ -46,7 +46,8 @@ export const devices: Record<DemoDevice, { label: string; width?: number; height
 
 export const demoThemes: { value: DemoTheme; label: string }[] = [
   { value: 'default', label: 'Default' },
-  { value: 'glass', label: 'Glass' },
+  { value: 'flat', label: 'Flat' },
+  { value: 'depth', label: 'Depth' },
   { value: 'mono', label: 'Mono' },
 ]
 
@@ -54,7 +55,7 @@ export const demoThemes: { value: DemoTheme; label: string }[] = [
 export const assetBase = '/ui'
 
 /** Theme files in load order: default last, so a document without data-theme gets it. */
-const themeFiles: DemoTheme[] = ['glass', 'mono', 'default']
+const themeFiles: DemoTheme[] = ['flat', 'depth', 'mono', 'default']
 
 /**
  * Runs first in every demo. `data-reduced-motion` on <html> emulates the preference: media

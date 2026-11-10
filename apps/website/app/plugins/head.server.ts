@@ -8,7 +8,7 @@ const script = `(() => {
     scheme = localStorage.getItem('color-scheme')
     theme = localStorage.getItem('theme')
   } catch {}
-  if (theme === 'glass' || theme === 'mono') root.dataset.theme = theme
+  if (theme === 'flat' || theme === 'depth' || theme === 'mono') root.dataset.theme = theme
   const colorScheme = document.querySelector('meta[name="color-scheme"]')
   if (!colorScheme || (scheme !== 'light' && scheme !== 'dark')) return
   colorScheme.content = scheme

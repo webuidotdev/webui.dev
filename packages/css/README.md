@@ -5,8 +5,8 @@ The CSS design system: a reset, a classless base that makes every native element
 ```html
 <meta name="color-scheme" content="light dark">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/webui.dev/dist/css/index.css">
-<!-- optional theme: glass or mono -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/webui.dev/dist/css/themes/glass.css">
+<!-- optional theme recipe: flat, depth or mono -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/webui.dev/dist/css/themes/depth.css">
 ```
 
 ## Files
@@ -15,7 +15,7 @@ The CSS design system: a reset, a classless base that makes every native element
 |---|---|
 | `webui.dev/css` (`index.css`, `index.min.css`) | everything below except themes |
 | `css/tokens.css` | the tokens (default theme values) |
-| `css/themes/{default,glass,mono}.css` | a theme; standalone, or switch with `data-theme` on any element |
+| `css/themes/{default,flat,depth,mono}.css` | a theme; standalone, or switch with `data-theme` on any element |
 | `css/reset.css` | platform fixes, zero specificity |
 | `css/base.css` | the classless look, plus tones, scheme islands and density |
 | `css/layouts.css` | `data-layout` primitives |
@@ -34,7 +34,7 @@ Your own unlayered CSS always wins over every layer. Every selector is wrapped i
 ## Page setup
 
 - **Color scheme.** The page follows the system (`color-scheme: light dark`). Pin it with the meta tag (`<meta name="color-scheme" content="dark">`); the CSS honors it. Pin a subtree with `data-color-scheme="light|dark"` (it resets text color and background so nothing mixes schemes).
-- **Themes.** `data-theme="glass|mono"` on `<html>` or any element, with the theme files loaded.
+- **Themes.** `data-theme="flat|depth|mono"` on `<html>` or any element, with the theme files loaded.
 - **Density.** `data-density="compact|comfortable"` multiplies control paddings.
 - **Prose rhythm.** `--flow-space` (a token, `--space-4` by default) is the space between adjacent blocks of text; set it on any container to tighten or loosen its prose.
 - **Scrollbar gutter.** Set `--scrollbar-gutter: stable` on `:root` to reserve it.
@@ -71,7 +71,7 @@ Invalid fields (`:user-invalid` or `aria-invalid="true"`) get a danger border. F
 | Progress ring | `<progress class="progress-ring" value max aria-label>` | `data-size`, `data-tone`, `--value` (0–100) as a fallback |
 | Divider | `<div class="divider" role="separator">label</div>` | `aria-orientation="vertical"` |
 | Empty state | `<section class="empty-state">` | `data-variant="outline"` |
-| Navbar | `<header class="navbar">` | `data-sticky` (a glass bar; scroll-edge fade in the glass theme) |
+| Navbar | `<header class="navbar">` | `data-sticky` (a glass bar; a scroll-edge fade when a theme sets `--scroll-edge-size`) |
 | Breadcrumbs | `<nav class="breadcrumbs" aria-label="Breadcrumb"><ol>` | current page: `aria-current="page"` |
 | Pagination | `<nav class="pagination" aria-label="Pagination"><ul>` | `aria-current="page"`, `aria-disabled="true"` |
 | Segmented control | `<fieldset class="segmented-control"><legend>` + labelled radios | `data-size`; the thumb slides with anchor positioning |

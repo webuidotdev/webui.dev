@@ -7,7 +7,8 @@ import { afterEach, beforeAll, describe, expect, test } from 'vitest'
 import { commands } from 'vitest/browser'
 import tokensCss from '../dist/tokens.css?raw'
 import defaultCss from '../dist/themes/default.css?raw'
-import glassCss from '../dist/themes/glass.css?raw'
+import flatThemeCss from '../dist/themes/flat.css?raw'
+import depthCss from '../dist/themes/depth.css?raw'
 import monoCss from '../dist/themes/mono.css?raw'
 import flat from '../dist/tokens.json'
 import meta from '../dist/tokens.meta.json'
@@ -19,7 +20,7 @@ declare module 'vitest/browser' {
   }
 }
 
-const THEMES = ['default', 'glass', 'mono'] as const
+const THEMES = ['default', 'flat', 'depth', 'mono'] as const
 const SCHEMES = ['light', 'dark'] as const
 const tokens: Record<string, string> = flat // explicit: JSON import types keys as literals
 const toOklch = converter('oklch')
@@ -30,7 +31,7 @@ const sheet = (css: string) => {
   result.replaceSync(css)
   return result
 }
-const allSheets = [tokensCss, defaultCss, glassCss, monoCss].map(sheet)
+const allSheets = [tokensCss, defaultCss, flatThemeCss, depthCss, monoCss].map(sheet)
 
 beforeAll(() => {
   document.adoptedStyleSheets = allSheets
@@ -86,6 +87,7 @@ describe('contract', () => {
     ...['xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', 'full', 'conditional'].map((n) => `--radius-${n}`),
     '--shadow-border', '--shadow-border-hover', ...range('--shadow-', 5), '--shadow-color', '--shadow-strength',
     '--material-surface', '--material-raised', '--material-overlay', '--material-glass', '--glass-blur', '--glass-saturate',
+    '--depth-raised', '--depth-raised-sheen', '--depth-sunken', '--depth-sunken-sheen',
     ...['sm', 'md', 'lg', 'xl', '2xl'].map((n) => `--blur-${n}`),
     '--focus-ring-width', '--focus-ring-offset', '--focus-ring-color',
     '--ease-out', '--ease-in-out', '--ease-drawer',
@@ -310,24 +312,35 @@ describe('themes', () => {
   const radius = (element: HTMLElement) => computed(element, 'width', 'var(--radius-lg)')
   const accent = (element: HTMLElement) => toOklch(colorOf(element, '--color-accent-solid'))
 
-  test('each theme applies to its subtree', () => {
-    expect(THEMES.map((theme) => radius(probe({ theme })))).toEqual(['8px', '14px', '6px'])
-    expect(Math.round(accent(probe({ theme: 'default', scheme: 'light' })).h!)).toBe(266)
-    expect(Math.round(accent(probe({ theme: 'glass', scheme: 'light' })).h!)).toBe(257)
-    expect(accent(probe({ theme: 'mono', scheme: 'light' })).l).toBeLessThan(0.3)
+  const edge = (element: HTMLElement) => computed(element, 'box-shadow', 'var(--depth-raised)')
+  const grayChroma = (element: HTMLElement) => toOklch(colorOf(element, '--gray-9')).c
+
+  test('each recipe applies to its subtree and keeps the accent', () => {
+    expect(THEMES.map((theme) => radius(probe({ theme })))).toEqual(['8px', '8px', '8px', '6px'])
+    expect(THEMES.map((theme) => custom(probe({ theme }), '--shadow-strength'))).toEqual(['1', '0.35', '1', '0.8'])
+    for (const theme of THEMES) expect(Math.round(accent(probe({ theme, scheme: 'light' })).h!)).toBe(266)
+    // Depth draws convex edges; the others leave them transparent.
+    expect(edge(probe({ theme: 'depth' }))).not.toBe(edge(probe({ theme: 'default' })))
+    expect(edge(probe({ theme: 'flat' }))).toBe(edge(probe({ theme: 'default' })))
+    // Mono drops the hue from the neutrals only.
+    expect(grayChroma(probe({ theme: 'mono', scheme: 'light' }))).toBeLessThan(0.001)
+    expect(grayChroma(probe({ theme: 'default', scheme: 'light' }))).toBeGreaterThan(0.005)
   })
 
   test('themes nest without leaking into each other', () => {
-    const outer = probe({ theme: 'glass', scheme: 'light' }).parentElement!
+    const none = edge(probe({ theme: 'default' }))
+    const outer = probe({ theme: 'depth', scheme: 'light' }).parentElement!
     const inner = document.createElement('div')
     inner.dataset.theme = 'mono'
     const leaf = document.createElement('div')
     inner.append(leaf)
     outer.append(inner)
     expect(radius(leaf)).toBe('6px')
-    expect(accent(leaf).c).toBeLessThan(0.01)
+    expect(edge(leaf)).toBe(none)
+    expect(grayChroma(leaf)).toBeLessThan(0.001)
     inner.dataset.theme = 'default'
     expect(radius(leaf)).toBe('8px')
+    expect(grayChroma(leaf)).toBeGreaterThan(0.005)
     expect(Math.round(accent(leaf).h!)).toBe(266)
   })
 
@@ -353,13 +366,13 @@ describe('themes', () => {
     wrapper.append(themed)
     document.body.append(wrapper)
     expect(custom(leaf, '--flow-space')).toBe('40px')
-    expect(custom(probe({ theme: 'glass' }), '--flow-space')).toBe('1rem')
+    expect(custom(probe({ theme: 'depth' }), '--flow-space')).toBe('1rem')
   })
 
   test('a theme file used alone applies to the page', () => {
-    document.adoptedStyleSheets = [sheet(tokensCss), sheet(glassCss)]
-    expect(custom(document.documentElement, '--radius-lg')).toBe('0.875rem')
-    expect(custom(document.documentElement, '--scroll-edge-size')).toBe('2.5rem')
+    document.adoptedStyleSheets = [sheet(tokensCss), sheet(monoCss)]
+    expect(custom(document.documentElement, '--radius-lg')).toBe('0.375rem')
+    expect(custom(document.documentElement, '--shadow-strength')).toBe('0.8')
   })
 
   test('color-scheme switches a subtree between light and dark values', () => {
@@ -375,7 +388,7 @@ describe('variants', () => {
   // live document; stylesheets adopted afterwards evaluate their media queries fresh.
   async function emulate(options: MediaOptions) {
     const skipped = await commands.emulateMedia(options)
-    document.adoptedStyleSheets = [tokensCss, defaultCss, glassCss, monoCss].map(sheet)
+    document.adoptedStyleSheets = [tokensCss, defaultCss, flatThemeCss, depthCss, monoCss].map(sheet)
     return skipped
   }
 
@@ -393,7 +406,7 @@ describe('variants', () => {
   test('forced colors map system tokens to system colors', async () => {
     await emulate({ forcedColors: 'active' })
     expect(matchMedia('(forced-colors: active)').matches).toBe(true)
-    const element = probe({ theme: 'glass' })
+    const element = probe({ theme: 'depth' })
     expect({
       page: custom(element, '--color-bg-page'),
       text: custom(element, '--color-text-primary'),

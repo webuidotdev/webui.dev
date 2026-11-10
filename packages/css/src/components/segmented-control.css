@@ -32,6 +32,7 @@
     border: 1px solid transparent;
     border-radius: var(--segmented-radius);
     background-color: var(--color-bg-active);
+    box-shadow: var(--depth-sunken);
     anchor-scope: --segment;
 
     & > :where(legend) {
@@ -95,7 +96,8 @@
       color: var(--color-text-primary);
       anchor-name: --segment;
       background-color: var(--segmented-thumb);
-      box-shadow: var(--shadow-border);
+      background-image: var(--depth-raised-sheen);
+      box-shadow: var(--depth-raised), var(--shadow-border);
     }
 
     & > :where(label:has(:focus-visible)) {
@@ -141,7 +143,8 @@
       left: anchor(left);
       border-radius: calc(var(--segmented-radius) - var(--segmented-padding));
       background-color: var(--segmented-thumb);
-      box-shadow: var(--shadow-border), var(--shadow-1);
+      background-image: var(--depth-raised-sheen);
+      box-shadow: var(--depth-raised), var(--shadow-border), var(--shadow-1);
     }
 
     :where(.segmented-control) > :where(label:has(:checked)) {

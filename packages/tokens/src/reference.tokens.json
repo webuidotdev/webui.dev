@@ -76,14 +76,14 @@
     "$type": "color",
     "$description": "Neutral ramp, derived at runtime from --gray-hue and --gray-chroma. Carries most of the interface: backgrounds, borders and text.",
     "1": {
-      "$value": { "colorSpace": "oklch", "components": [0.993, 0.0024, 262], "hex": "#fcfdfe" },
+      "$value": { "colorSpace": "oklch", "components": [0.993, 0.003, 262], "hex": "#fcfdff" },
       "$extensions": {
         "ui": {
           "dark": { "colorSpace": "oklch", "components": [0.165, 0.0072, 262], "hex": "#0d0e12" },
-          "css": "light-dark(oklch(0.993 calc(var(--gray-chroma) * 0.202) var(--gray-hue)), oklch(0.165 calc(var(--gray-chroma) * 0.6) var(--gray-hue)))",
+          "css": "light-dark(oklch(0.993 calc(var(--gray-chroma) * 0.25) var(--gray-hue)), oklch(0.165 calc(var(--gray-chroma) * 0.6) var(--gray-hue)))",
           "when": {
             "contrast-more": {
-              "css": "light-dark(oklch(0.993 calc(var(--gray-chroma) * 0.202) var(--gray-hue)), oklch(0.13 calc(var(--gray-chroma) * 0.6) var(--gray-hue)))"
+              "css": "light-dark(oklch(0.993 calc(var(--gray-chroma) * 0.25) var(--gray-hue)), oklch(0.13 calc(var(--gray-chroma) * 0.6) var(--gray-hue)))"
             }
           }
         }
@@ -237,7 +237,7 @@
           "css": "light-dark(oklch(0.245 calc(var(--gray-chroma) * 0.7) var(--gray-hue)), oklch(0.95 calc(var(--gray-chroma) * 0.35) var(--gray-hue)))",
           "when": {
             "contrast-more": {
-              "css": "light-dark(oklch(0.1 calc(var(--gray-chroma) * 0.7) var(--gray-hue)), oklch(0.99 calc(var(--gray-chroma) * 0.29) var(--gray-hue)))"
+              "css": "light-dark(oklch(0.1 calc(var(--gray-chroma) * 0.7) var(--gray-hue)), oklch(0.99 calc(var(--gray-chroma) * 0.35) var(--gray-hue)))"
             }
           }
         }
@@ -589,18 +589,18 @@
               "css": "light-dark(oklch(0.545 calc(var(--accent-chroma) * 1.294) var(--accent-hue)), oklch(0.535 calc(var(--accent-chroma) * 1.215) var(--accent-hue)))"
             },
             "contrast-more": {
-              "css": "light-dark(oklch(0.445 calc(var(--accent-chroma) * 0.834) var(--accent-hue)), oklch(0.51 calc(var(--accent-chroma) * 0.9) var(--accent-hue)))"
+              "css": "light-dark(oklch(0.445 var(--accent-chroma) var(--accent-hue)), oklch(0.51 calc(var(--accent-chroma) * 0.9) var(--accent-hue)))"
             }
           }
         }
       }
     },
     "10": {
-      "$value": { "colorSpace": "oklch", "components": [0.505, 0.1892, 266], "hex": "#3158cf" },
+      "$value": { "colorSpace": "oklch", "components": [0.505, 0.196, 266], "hex": "#2f57d2" },
       "$extensions": {
         "ui": {
           "dark": { "colorSpace": "oklch", "components": [0.565, 0.176, 266], "hex": "#456ddc" },
-          "css": "light-dark(oklch(0.505 calc(var(--accent-chroma) * 0.946) var(--accent-hue)), oklch(0.565 calc(var(--accent-chroma) * 0.88) var(--accent-hue)))",
+          "css": "light-dark(oklch(0.505 calc(var(--accent-chroma) * 0.98) var(--accent-hue)), oklch(0.565 calc(var(--accent-chroma) * 0.88) var(--accent-hue)))",
           "when": {
             "gamut-p3": {
               "css": "light-dark(oklch(0.505 calc(var(--accent-chroma) * 1.176) var(--accent-hue)), oklch(0.565 calc(var(--accent-chroma) * 1.056) var(--accent-hue)))"
@@ -609,18 +609,18 @@
               "css": "light-dark(oklch(0.505 calc(var(--accent-chroma) * 1.323) var(--accent-hue)), oklch(0.565 calc(var(--accent-chroma) * 1.188) var(--accent-hue)))"
             },
             "contrast-more": {
-              "css": "light-dark(oklch(0.405 calc(var(--accent-chroma) * 0.759) var(--accent-hue)), oklch(0.545 calc(var(--accent-chroma) * 0.88) var(--accent-hue)))"
+              "css": "light-dark(oklch(0.405 calc(var(--accent-chroma) * 0.98) var(--accent-hue)), oklch(0.545 calc(var(--accent-chroma) * 0.88) var(--accent-hue)))"
             }
           }
         }
       }
     },
     "11": {
-      "$value": { "colorSpace": "oklch", "components": [0.48, 0.1798, 266], "hex": "#2d52c1" },
+      "$value": { "colorSpace": "oklch", "components": [0.48, 0.18, 266], "hex": "#2d51c1" },
       "$extensions": {
         "ui": {
           "dark": { "colorSpace": "oklch", "components": [0.77, 0.1, 266], "hex": "#96b3f5" },
-          "css": "light-dark(oklch(0.48 calc(var(--accent-chroma) * 0.899) var(--accent-hue)), oklch(0.77 calc(var(--accent-chroma) * 0.5) var(--accent-hue)))",
+          "css": "light-dark(oklch(0.48 calc(var(--accent-chroma) * 0.9) var(--accent-hue)), oklch(0.77 calc(var(--accent-chroma) * 0.5) var(--accent-hue)))",
           "when": {
             "gamut-p3": {
               "css": "light-dark(oklch(0.48 calc(var(--accent-chroma) * 1.08) var(--accent-hue)), oklch(0.77 calc(var(--accent-chroma) * 0.6) var(--accent-hue)))"
@@ -629,27 +629,27 @@
               "css": "light-dark(oklch(0.48 calc(var(--accent-chroma) * 1.215) var(--accent-hue)), oklch(0.77 calc(var(--accent-chroma) * 0.611) var(--accent-hue)))"
             },
             "contrast-more": {
-              "css": "light-dark(oklch(0.33 calc(var(--accent-chroma) * 0.618) var(--accent-hue)), oklch(0.92 calc(var(--accent-chroma) * 0.181) var(--accent-hue)))"
+              "css": "light-dark(oklch(0.33 calc(var(--accent-chroma) * 0.9) var(--accent-hue)), oklch(0.92 calc(var(--accent-chroma) * 0.181) var(--accent-hue)))"
             }
           }
         }
       }
     },
     "12": {
-      "$value": { "colorSpace": "oklch", "components": [0.245, 0.0918, 266], "hex": "#0c1b4b" },
+      "$value": { "colorSpace": "oklch", "components": [0.245, 0.1, 266], "hex": "#0a1a4f" },
       "$extensions": {
         "ui": {
           "dark": { "colorSpace": "oklch", "components": [0.95, 0.0224, 266], "hex": "#e7effe" },
-          "css": "light-dark(oklch(0.245 calc(var(--accent-chroma) * 0.459) var(--accent-hue)), oklch(0.95 calc(var(--accent-chroma) * 0.112) var(--accent-hue)))",
+          "css": "light-dark(oklch(0.245 calc(var(--accent-chroma) * 0.5) var(--accent-hue)), oklch(0.95 calc(var(--accent-chroma) * 0.112) var(--accent-hue)))",
           "when": {
             "gamut-p3": {
-              "css": "light-dark(oklch(0.245 calc(var(--accent-chroma) * 0.584) var(--accent-hue)), oklch(0.95 calc(var(--accent-chroma) * 0.123) var(--accent-hue)))"
+              "css": "light-dark(oklch(0.245 calc(var(--accent-chroma) * 0.6) var(--accent-hue)), oklch(0.95 calc(var(--accent-chroma) * 0.123) var(--accent-hue)))"
             },
             "gamut-rec2020": {
               "css": "light-dark(oklch(0.245 calc(var(--accent-chroma) * 0.675) var(--accent-hue)), oklch(0.95 calc(var(--accent-chroma) * 0.125) var(--accent-hue)))"
             },
             "contrast-more": {
-              "css": "light-dark(oklch(0.1 calc(var(--accent-chroma) * 0.187) var(--accent-hue)), oklch(0.99 calc(var(--accent-chroma) * 0.022) var(--accent-hue)))"
+              "css": "light-dark(oklch(0.1 calc(var(--accent-chroma) * 0.323) var(--accent-hue)), oklch(0.99 calc(var(--accent-chroma) * 0.022) var(--accent-hue)))"
             }
           }
         }

@@ -5,7 +5,7 @@ The Nuxt module, published inside the package as `webui.dev/nuxt`. User docs: [w
 ```ts
 export default defineNuxtConfig({
   modules: ['webui.dev/nuxt'],
-  elements: { themes: ['glass'], hotkeys: true },
+  elements: { themes: ['depth'], hotkeys: true },
 })
 ```
 

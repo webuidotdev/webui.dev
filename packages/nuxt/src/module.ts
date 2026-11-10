@@ -2,7 +2,7 @@
 //
 //   export default defineNuxtConfig({
 //     modules: ['webui.dev/nuxt'],
-//     elements: { themes: ['glass'] },
+//     elements: { themes: ['depth'] },
 //   })
 //
 // - Vue compiles exactly the package's tags as custom elements (never "every tag with a dash",
@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url'
 import { addPluginTemplate, addTypeTemplate, defineNuxtModule, useLogger } from '@nuxt/kit'
 import { elementDeclarations, renderGlobalComponents, type Manifest } from './manifest'
 
-export type ThemeName = 'default' | 'glass' | 'mono'
+export type ThemeName = 'default' | 'flat' | 'depth' | 'mono'
 
 export interface ModuleOptions {
   /**
@@ -74,7 +74,7 @@ export interface ModuleOptions {
 /** Native elements Vue's compiler doesn't know yet; without this it resolves them as components. */
 const newNativeTags = ['search', 'selectedcontent']
 
-const themeNames: readonly ThemeName[] = ['default', 'glass', 'mono']
+const themeNames: readonly ThemeName[] = ['default', 'flat', 'depth', 'mono']
 
 interface Sources {
   /** Where the files come from: the installed package, or this monorepo's builds. */

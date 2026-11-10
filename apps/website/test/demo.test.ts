@@ -14,7 +14,7 @@ const options = (overrides: Partial<DemoDocumentOptions> = {}): DemoDocumentOpti
 describe('demoDocument', () => {
   it('loads the design system, then every theme with default last, then the elements', () => {
     const html = demoDocument(options())
-    const order = ['/ui/css/index.css', '/ui/css/themes/glass.css', '/ui/css/themes/mono.css', '/ui/css/themes/default.css', '/ui/cdn/polyfills.js', '/ui/cdn/autoloader.js']
+    const order = ['/ui/css/index.css', '/ui/css/themes/flat.css', '/ui/css/themes/depth.css', '/ui/css/themes/mono.css', '/ui/css/themes/default.css', '/ui/cdn/polyfills.js', '/ui/cdn/autoloader.js']
     const positions = order.map((url) => html.indexOf(url))
     expect(positions.every((position) => position > 0)).toBe(true)
     expect(positions).toEqual(positions.toSorted((a, b) => a - b))
@@ -39,8 +39,8 @@ describe('demoDocument', () => {
   })
 
   it('writes the preview state on the root and in the color-scheme meta', () => {
-    const html = demoDocument(options({ theme: 'glass', dir: 'rtl', scheme: 'dark', reducedMotion: true, center: true }))
-    expect(html).toMatch(/<html lang="en" dir="rtl" data-theme="glass" data-reduced-motion data-fit="content">/)
+    const html = demoDocument(options({ theme: 'depth', dir: 'rtl', scheme: 'dark', reducedMotion: true, center: true }))
+    expect(html).toMatch(/<html lang="en" dir="rtl" data-theme="depth" data-reduced-motion data-fit="content">/)
     expect(html).toContain('<meta name="color-scheme" content="dark">')
     expect(html).toContain('<body data-center>')
     expect(demoDocument(options())).toContain('<meta name="color-scheme" content="light dark">')
@@ -118,8 +118,8 @@ describe('applyDemoState', () => {
 
   it('follows the system scheme when none is picked', () => {
     const { doc, meta, attributes } = fakeDocument()
-    applyDemoState(doc, { theme: 'glass', dir: 'ltr', reducedMotion: false })
+    applyDemoState(doc, { theme: 'depth', dir: 'ltr', reducedMotion: false })
     expect(meta.get('content')).toBe('light dark')
-    expect(attributes.get('data-theme')).toBe('glass')
+    expect(attributes.get('data-theme')).toBe('depth')
   })
 })

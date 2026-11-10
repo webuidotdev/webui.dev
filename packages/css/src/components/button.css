@@ -26,7 +26,8 @@
     border: 1px solid transparent;
     border-radius: var(--button-radius);
     background-color: var(--color-bg-surface);
-    box-shadow: var(--shadow-border);
+    background-image: var(--depth-raised-sheen);
+    box-shadow: var(--depth-raised), var(--shadow-border);
     color: var(--color-text-primary);
     font-size: var(--text-control);
     font-weight: var(--weight-medium);
@@ -72,7 +73,7 @@
   @media (hover: hover) {
     :where(a[data-variant]:hover) {
       background-color: color-mix(in oklab, var(--color-bg-surface), var(--color-text-primary) 4%);
-      box-shadow: var(--shadow-border-hover);
+      box-shadow: var(--depth-raised), var(--shadow-border-hover);
     }
   }
 
@@ -81,28 +82,30 @@
   :where(button:not(select > *), input:is([type="button"], [type="submit"], [type="reset"]), a[data-variant]) {
     &:where([data-variant="solid"]) {
       background-color: var(--tone-solid, var(--color-accent-solid));
-      box-shadow: none;
+      box-shadow: var(--depth-raised);
       color: var(--tone-on-solid, var(--color-text-on-accent));
     }
 
     &:where([data-variant="soft"]) {
       background-color: var(--tone-subtle, var(--color-accent-subtle-bg));
+      background-image: none;
       box-shadow: none;
       color: var(--tone-text, var(--color-accent-text));
     }
 
     &:where([data-variant="outline"]) {
       background-color: var(--color-bg-surface);
-      box-shadow: var(--shadow-border);
+      box-shadow: var(--depth-raised), var(--shadow-border);
       color: var(--tone-text, var(--color-text-primary));
     }
 
     &:where([data-variant="outline"][data-tone]:not([data-tone="neutral"])) {
-      box-shadow: 0 0 0 1px var(--tone-border);
+      box-shadow: var(--depth-raised), 0 0 0 1px var(--tone-border);
     }
 
     &:where([data-variant="ghost"]) {
       background-color: transparent;
+      background-image: none;
       box-shadow: none;
       color: var(--tone-text, var(--color-text-primary));
     }
@@ -110,10 +113,14 @@
     /* Press: the fill deepens with the scale. */
     &:where([data-variant="solid"]:active) {
       background-color: var(--tone-solid-hover, var(--color-accent-solid-hover));
+      background-image: var(--depth-sunken-sheen);
+      box-shadow: var(--depth-sunken);
     }
 
     &:where([data-variant="soft"]:active) {
       background-color: var(--tone-subtle-active, var(--color-accent-subtle-bg-active));
+      background-image: none;
+      box-shadow: none;
     }
 
     &:where([data-variant="outline"]:active) {
@@ -122,12 +129,15 @@
 
     &:where([data-variant="ghost"]:active) {
       background-color: var(--color-bg-active);
+      background-image: none;
+      box-shadow: none;
     }
 
     /* Toggle: pressed reads as selected (a static cue, not only motion). */
     &:where([aria-pressed="true"]:not([data-variant="solid"])) {
       background-color: var(--color-bg-selected);
-      box-shadow: 0 0 0 1px var(--color-accent-border);
+      background-image: var(--depth-sunken-sheen);
+      box-shadow: var(--depth-sunken), 0 0 0 1px var(--color-accent-border);
       color: var(--color-accent-text);
     }
 
@@ -178,10 +188,10 @@
   }
 
   @media (hover: hover) {
-    :where(button:not(select > *), input:is([type="button"], [type="submit"], [type="reset"]), a[data-variant]):where(:hover:not(:disabled, [aria-disabled="true"])) {
+    :where(button:not(select > *), input:is([type="button"], [type="submit"], [type="reset"]), a[data-variant]):where(:hover:not(:disabled, [aria-disabled="true"], :active)) {
       &:where([data-variant="solid"]) {
         background-color: var(--tone-solid-hover, var(--color-accent-solid-hover));
-        box-shadow: none;
+        box-shadow: var(--depth-raised);
       }
 
       &:where([data-variant="soft"]) {
@@ -253,11 +263,11 @@
 
     /* Solid neighbours need a seam of their own. */
     & > :where([data-variant="solid"] + [data-variant="solid"]) {
-      box-shadow: inset 1px 0 0 color-mix(in oklab, var(--tone-on-solid, var(--color-text-on-accent)) 24%, transparent);
+      box-shadow: var(--depth-raised), inset 1px 0 0 color-mix(in oklab, var(--tone-on-solid, var(--color-text-on-accent)) 24%, transparent);
     }
 
     &:where(:dir(rtl)) > :where([data-variant="solid"] + [data-variant="solid"]) {
-      box-shadow: inset -1px 0 0 color-mix(in oklab, var(--tone-on-solid, var(--color-text-on-accent)) 24%, transparent);
+      box-shadow: var(--depth-raised), inset -1px 0 0 color-mix(in oklab, var(--tone-on-solid, var(--color-text-on-accent)) 24%, transparent);
     }
   }
 }

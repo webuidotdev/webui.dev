@@ -15,7 +15,7 @@ Accessibility is part of the definition of done for every element, skin and patt
 ## What the design system guarantees
 
 - **Contrast is measured, not guessed.** Every text and interface color pair in every theme and both color schemes is computed from the built CSS, including translucent materials over busy content: 4.5:1 for text, 3:1 for control boundaries, focus rings and solid fills. The check runs before every release and fails the build on any miss.
-- **More contrast on request.** Under `prefers-contrast: more`, text, borders and fills move at least 15 lightness points further from their backgrounds, and glass turns opaque.
+- **More contrast on request.** Under `prefers-contrast: more`, text, borders and fills move at least 15 lightness points further from their backgrounds, and glass materials turn opaque.
 - **Forced colors.** In Windows high contrast mode, controls draw themselves in system colors and shadows turn into real borders, so no state disappears.
 - **Visible focus.** Every interactive element shows a 2px focus ring with an offset, from `:focus-visible`, and it passes 3:1 against the surfaces it crosses.
 - **Targets.** 24px at least, 40px on desktop, 44px on touch screens, extended with an invisible hit area when the visual control must stay small.

@@ -27,7 +27,7 @@ Options go under the `elements` key:
 export default defineNuxtConfig({
   modules: ['webui.dev/nuxt'],
   elements: {
-    themes: ['default', 'glass', 'mono'],
+    themes: ['default', 'flat', 'depth', 'mono'],
     hotkeys: true,
   },
 })
@@ -41,7 +41,7 @@ rows:
     default: "true"
     description: The design system stylesheet. false leaves styling to you (headless elements); a specifier or a list adds exactly those files, such as webui.dev/css/reset.css.
   - name: themes
-    type: ("default" | "glass" | "mono")[]
+    type: ("default" | "flat" | "depth" | "mono")[]
     default: "[]"
     description: Theme stylesheets added after the CSS. One theme styles the whole page; with several, data-theme picks one, and default loads last so a page without data-theme gets it.
   - name: autoloader

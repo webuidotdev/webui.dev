@@ -86,10 +86,10 @@ This file lists every token the build emits. Skins, base styles, patterns and th
 
 - `--shadow-border` and `--shadow-border-hover` (shadow used as a border)
 - `--shadow-1` … `--shadow-5` (overlay elevation, derived from `--shadow-color` and `--shadow-strength`)
-- `--material-surface`, `--material-raised`, `--material-overlay`: what surfaces are made of, opaque by default and translucent in the glass theme. They come with `--material-blur`, `--material-saturate` and `--material-edge` (the backdrop filter and top highlight; `0px`, `100%` and transparent unless the theme is translucent).
+- `--material-surface`, `--material-raised`, `--material-overlay`: what surfaces are made of, opaque by default; a theme can make them translucent with the glass material values. They come with `--material-blur`, `--material-saturate` and `--material-edge` (the backdrop filter and top highlight; `0px`, `100%` and transparent unless the theme is translucent).
 - `--material-glass`, `--glass-blur: 20px`, `--glass-saturate: 180%`, `--glass-edge`: glass bars, in every theme
 - `--blur-sm`, `--blur-md`, `--blur-lg`, `--blur-xl`, `--blur-2xl` (8, 12, 16, 24, 40 px)
-- sticky bars: `--scroll-edge-size`, `--scroll-edge-color`, `--bar-border-width` (a scroll-edge fade in the glass theme, a structural border elsewhere)
+- sticky bars: `--scroll-edge-size`, `--scroll-edge-color`, `--bar-border-width` (a structural border by default; a scroll-edge fade when a theme sets `--scroll-edge-size`)
 
 ### Focus and state
 
@@ -132,8 +132,8 @@ Z-order: none. The top layer replaces z-index scales, and the only allowed z-ind
 
 ## Themes
 
-- `packages/tokens/src/themes/{default,glass,mono}` override only the theme inputs, the system tier and the materials.
-- A theme is selected with `data-theme="glass"` on `<html>` or on any element (themes nest), or by importing `webui.dev/css/themes/glass.css` on its own. With several theme files imported and no `data-theme`, the last imported one applies.
+- `packages/tokens/src/themes/{default,flat,depth,mono}` override only the theme inputs, the system tier and the materials.
+- A theme is selected with `data-theme="depth"` on `<html>` or on any element (themes nest), or by importing `webui.dev/css/themes/depth.css` on its own. With several theme files imported and no `data-theme`, the last imported one applies.
 
 Variants, in cascade order after the base values:
 

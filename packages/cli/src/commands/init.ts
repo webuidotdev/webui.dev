@@ -24,10 +24,10 @@ import { DEFAULT_REGISTRY } from '../lib/registry'
 export const init = defineCommand({
   name: 'init',
   summary: 'Add the CSS, a theme and the element autoloader (or the Nuxt module) to a project and write ui.json.',
-  usage: 'init [--framework nuxt|vite|html] [--theme default|glass|mono]',
+  usage: 'init [--framework nuxt|vite|html] [--theme default|flat|depth|mono]',
   help: [
     '    --framework <name>   nuxt, vite or html (detected when omitted)',
-    '    --theme <name>       default, glass or mono (default: default)',
+    '    --theme <name>       default, flat, depth or mono (default: default)',
     '    --path <dir>         Where `add` writes recipes, a folder or a tsconfig alias (default: ui/)',
     '    --registry <source>  Registry URL or directory to record in ui.json',
     '    --no-install         Do not install the package (print the command instead)',

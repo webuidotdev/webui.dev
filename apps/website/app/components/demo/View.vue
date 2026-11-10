@@ -159,7 +159,7 @@ const frameHeight = computed(() => (fit.value === 'content' && contentHeight.val
 
 function onThemeChange(event: Event) {
   const value = (event.target as HTMLSelectElement).value
-  if (value === 'default' || value === 'glass' || value === 'mono') localTheme.value = value
+  if (demoThemes.some((theme) => theme.value === value)) localTheme.value = value as DemoTheme
 }
 </script>
 

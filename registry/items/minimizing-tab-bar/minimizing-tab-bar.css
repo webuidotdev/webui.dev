@@ -84,7 +84,7 @@
     min-block-size: calc(var(--target-touch) + var(--space-2));
     padding: var(--space-1) var(--space-2);
     border-radius: var(--radius-full);
-    /* Primary text: bars on glass carry primary text and icons only (DESIGN.md, glass theme). */
+    /* Primary text: bars on glass carry primary text and icons only (DESIGN.md, glass material). */
     color: var(--color-text-primary);
     font-size: var(--text-xs);
     font-weight: var(--weight-medium);

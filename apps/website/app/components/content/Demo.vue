@@ -54,7 +54,7 @@ export default defineComponent({
         fit: oneOf<DemoFit>(props.fit, ['content', 'viewport']) ?? 'content',
         padding: length(props.padding),
         center: props.align !== 'start',
-        theme: oneOf<DemoTheme>(props.theme, ['default', 'glass', 'mono']),
+        theme: oneOf<DemoTheme>(props.theme, ['default', 'flat', 'depth', 'mono']),
         scheme: oneOf<DemoScheme>(props.scheme, ['light', 'dark']),
         dir: props.dir === 'rtl' ? 'rtl' : 'ltr',
         hideCode: flag(props.hideCode),

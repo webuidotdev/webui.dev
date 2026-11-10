@@ -46,7 +46,7 @@ rows:
 `init` detects Nuxt, Vite or plain HTML pages and wires the package in: the module in `nuxt.config`, imports in your Vite entry, or the two tags in each page's head. It records your choices in `ui.json`.
 
 ```sh
-npx webui.dev init --theme glass
+npx webui.dev init --theme depth
 ```
 
 ::props-table{name="Option"}
@@ -56,7 +56,7 @@ rows:
     type: nuxt | vite | html
     description: Detected when omitted.
   - name: --theme
-    type: default | glass | mono
+    type: default | flat | depth | mono
     default: default
     description: The theme loaded after the design system CSS.
   - name: --path

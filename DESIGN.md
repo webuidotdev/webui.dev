@@ -54,7 +54,8 @@ The reset rules were chosen after surveying nine current reset and default style
 - Glass: `backdrop-filter: blur(20px) saturate(180%)` + a bright top edge. Never translucent on translucent. Opaque under `prefers-reduced-transparency`. From v1, glass is a **material** any theme can use, not a theme of its own.
 - Concentric radii: outer = inner + padding.
 - **Depth recipe** (the website's `depth` look, also a registry theme recipe):
-  - **Convex** (raised) surfaces: a lighter top inset `inset 0 1px 0`, a darker bottom inset `inset 0 -1px 0`, and a one-hue gradient lighter at the top. Insets and gradient derive from the surface color with relative color syntax.
+  - **Convex** (raised) surfaces: a lighter top inset `inset 0 1px 0`, a darker bottom inset `inset 0 -1px 0`, and a one-hue gradient lighter at the top. Insets and gradient are white and black at low alpha over the surface, so they keep its hue (values in the Depth recipe row).
+  - Tokens: `--depth-raised`, `--depth-raised-sheen`, `--depth-sunken`, `--depth-sunken-sheen`. Buttons, segmented thumbs, switch thumbs, cards and keys are convex; fields, checkboxes, radios, tracks, sunken cards and pressed controls are concave.
   - **Concave** (wells, pressed states): the inverse, with the dark inset on top, the light inset at the bottom and the gradient darker at the top.
   - Rules:
     - blur stays ≤ 2 px;
@@ -110,7 +111,7 @@ Recipes:
 | Reduced motion | motion authored under `no-preference`; gentler alternatives (crossfades) under `reduce` |
 | Theme switch | transitions suppressed during the switch; the `theme-reveal` pattern is opt-in |
 | Tab indicator | animated 250 ms by default; the app starter sets `--duration-tab: 0ms` for work tools |
-| Sticky chrome | scroll-edge fade in the glass theme; structural borders in default and mono |
+| Sticky chrome | structural borders by default; a scroll-edge fade wherever a theme sets `--scroll-edge-size` |
 | `will-change` | only while a gesture is active or after measured stutter |
 | Input zoom | 16 px on coarse pointers; no scaling tricks |
 | Overscroll | inner scrollers `contain`, except inside sheets where chaining is the dismiss gesture; the app starter sets `none` on `html` |
@@ -216,14 +217,16 @@ Sources, generator and the contrast gate live in `packages/tokens` (see its READ
 | Brand accents | a light accent (yellow, green, cyan) sets `--color-text-on-accent` explicitly and rechecks its solid-hover pair; `contrast.mjs --accent-hue --accent-chroma` flags failing pairs and suggests the maximum chroma per hue | browsers without `contrast-color()` fall back to the static white text |
 | Disabled text | step 8 (about 3.6:1) | exempt from minimums, still legible |
 | Default theme | accent 266° / 0.2, gray 262° / 0.012 | calm, slightly cool neutrals; one expressive blue-violet |
-| Glass theme | accent 257° / 0.18, gray 250° / 0.016; surfaces 80/84%, raised and overlay 86/90%, bars 66/74% opaque (light/dark); blur 20px + saturate 180%; top edge highlight; radius-lg 14px; shadow strength 1.2; 2.5rem scroll-edge fade and no bar border | bar opacity keeps primary text at 4.5:1 over any content (bars carry primary text and icons only); overlays keep secondary text at 4.5:1 |
-| Mono theme | chroma 0; near-black fills (light) and near-white fills with dark text (dark); status fills turn pastel with dark text in dark mode; secondary text = 70% step 11 + 30% step 12; subtle, default and strong borders at steps 7, 8 and 11; shadow strength 0.8; radius-lg 6px | high contrast without a hue; every solid fill in a scheme takes the same text color |
+| Glass material | `--material-glass` 72% opaque (light) over `backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate))` (20px, 180%) with the `--glass-edge` top highlight; bars carry primary text and icons only. Every theme can use it; it is no longer a theme of its own. | the bar opacity keeps primary text at 4.5:1 over any content |
+| Mono recipe | gray chroma 0, the accent and status ramps unchanged; secondary text = 70% step 11 + 30% step 12; subtle, default and strong borders at steps 7, 8 and 11; the invalid edge past step 11; shadow strength 0.8; radius-lg 6px | color appears only where it means something: the accent and the status fills (decided 2026-11-10) |
+| Flat recipe | shadow border = a plain 1px ring (black 10% / white 10%), no lift; shadow strength 0.35 | no elevation in the page, while menus and dialogs still read above it |
+| Depth recipe | `--depth-raised` = `inset 0 1px 0` white 60% / 10% + `inset 0 -1px 0` black 8% / 30%; `--depth-sunken` = `inset 0 1px 2px` black 10% / 40% + `inset 0 -1px 0` white 50% / 6%; sheens are vertical gradients of white and black at 4–16%; raised layers take a convex `--material-edge` | alpha over the fill keeps one hue on any surface, accent fills included, with no relative color syntax; the default leaves all four tokens transparent, so components consume them unconditionally |
 | Theme mechanics | each theme file declares every token any theme sets, under `:is(:root:not([data-theme]), [data-theme="…"])`; derived tokens are re-declared on `:where([data-theme])` | themes win over the base whatever the import order, work standalone and nest without leaking |
 | `prefers-contrast: more` | text, border and solid steps move 15+ lightness points further from backgrounds; materials opaque; stronger shadow border | the contrast preference is honored across themes and brand inputs |
 | `forced-colors: active` | fills → `ButtonFace` with `ButtonText` labels; `Highlight` only for selection and focus; text → `CanvasText`/`LinkText`/`GrayText`; backgrounds and materials → `Canvas` | with the UA backplate (`forced-color-adjust: auto`), `HighlightText` labels turn invisible |
 | `prefers-reduced-transparency` | materials opaque, backdrop blur 0, scrim more opaque | 🌱 Chromium only; translucency is the fallback |
 | `prefers-reduced-motion` | entrance scales → 1, `--stagger-step` → 0ms, release spring → default spring, spinners turn three times slower; press scale and durations stay | gentler, not zero; a spinner keeps turning because it reports status |
-| Themes from v1 | one neutral default ships with the library. `glass` becomes a material any theme uses. `flat`, `depth` and `mono` are token-only theme recipes in the registry, shown on the website with an accent picker. The Glass and Mono rows above carry over to the material and the mono recipe. | the library stays style-agnostic; the looks show its range without becoming defaults (decided 2026-11-10) |
+| Themes from v1 | one neutral default ships with the library. `glass` becomes a material any theme uses. `flat`, `depth` and `mono` are token-only theme recipes: built and contrast-checked with the tokens, served from the package for CDN and Nuxt users, and copyable as `<name>-theme` registry items. The website shows them with an accent picker. | the library stays style-agnostic; the looks show its range without becoming defaults (decided 2026-11-10) |
 | Color gamut tiers (v1) | OKLCH stays the source; chroma is capped per gamut. Values are sRGB-safe by default and raised under `@media (color-gamut: p3)` (×1.2, capped at 95% of P3) and `(color-gamut: rec2020)` (×1.35, capped at 95% of Rec2020); neutrals and text stay put, so only the accent and status ramps widen. Caps for the runtime accent inputs are computed when they change. HDR (`dynamic-range`) is kept separate. The contrast gate runs per tier, and wide-tier solid text needs 4.65:1 so a display that clips still clears 4.5:1. | browsers clip out-of-gamut colors instead of mapping them (blues shift hue), so every tier must already be in gamut; wide gamut is not HDR |
 
 ## Starters, patterns and CSP

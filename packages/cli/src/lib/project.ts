@@ -9,7 +9,7 @@ export type Framework = (typeof frameworks)[number]
 
 export const CONFIG_FILE = 'ui.json'
 export const CONFIG_SCHEMA = 'https://webui.dev/r/schema/ui.json'
-export const themes = ['default', 'glass', 'mono'] as const
+export const themes = ['default', 'flat', 'depth', 'mono'] as const
 
 export interface UiConfig {
   $schema?: string

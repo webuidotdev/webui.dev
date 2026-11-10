@@ -9,7 +9,7 @@ The design system is a stylesheet, `webui.dev/css`, built from design tokens. It
 
 ::card-grid
 :link-card{title="Tokens" to="/design-system/tokens" icon="palette" description="Colors, type, space, radii, depth and motion, drawn live."}
-:link-card{title="Themes" to="/design-system/themes" icon="layers" description="Default, glass and mono, in light and dark, on the page or any element."}
+:link-card{title="Themes" to="/design-system/themes" icon="layers" description="The default look and the flat, depth and mono recipes, in light and dark, on the page or any element."}
 :link-card{title="Reset and base" to="/design-system/reset-and-base" icon="book" description="Every rule of the reset and what the classless base does."}
 :link-card{title="Layouts" to="/design-system/layouts" icon="grid" description="Stack, cluster, grid, sidebar, switcher and more, as attributes."}
 :link-card{title="Components" to="/design-system/components" icon="sparkle" description="Buttons, badges, cards, callouts, fields and the rest, in CSS only."}
@@ -60,7 +60,7 @@ Everything that changes the whole page is an attribute or a meta tag:
 | Follow the system's light or dark | `<meta name="color-scheme" content="light dark">`, the default |
 | Pin a scheme for the page | `<meta name="color-scheme" content="dark">`; the CSS honors it |
 | Pin a scheme for a region | `data-color-scheme="light"` or `"dark"` on any element |
-| Theme | `data-theme="glass"` or `"mono"` on `<html>` or any element, with the theme files loaded |
+| Theme | `data-theme="flat"`, `"depth"` or `"mono"` on `<html>` or any element, with the theme files loaded |
 | Density | `data-density="compact"` or `"comfortable"`: control padding scales |
 | Switch without smearing | `data-transitions="none"` on `<html>` during the switch, removed two frames later |
 | Reserve the scrollbar | `--scrollbar-gutter: stable` on `:root` |
@@ -73,7 +73,7 @@ The single file is split by layer, and each part stands alone:
 | --- | --- | --- |
 | `reset.css` | `ui.reset` | Platform fixes, zero specificity |
 | `tokens.css` | `ui.tokens` | Every token, default theme values |
-| `themes/<name>.css` | `ui.tokens` | Default, glass or mono |
+| `themes/<name>.css` | `ui.tokens` | Default, flat, depth or mono |
 | `base.css` | `ui.base` | The classless look, tones, scheme islands, density |
 | `layouts.css` | `ui.layouts` | `data-layout` primitives |
 | `components/<name>.css` | `ui.components` | One CSS-only component |

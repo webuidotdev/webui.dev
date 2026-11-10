@@ -20,7 +20,8 @@
     border-radius: var(--card-radius);
     background-color: var(--material-surface);
     backdrop-filter: blur(var(--material-blur)) saturate(var(--material-saturate));
-    box-shadow: var(--material-edge), var(--shadow-border);
+    background-image: var(--depth-raised-sheen);
+    box-shadow: var(--depth-raised), var(--material-edge), var(--shadow-border);
     color: var(--color-text-primary);
 
     & > :where(*) {
@@ -41,13 +42,14 @@
 
     &:where([data-variant="raised"]) {
       background-color: var(--material-raised);
-      box-shadow: var(--material-edge), var(--shadow-2), var(--shadow-border);
+      box-shadow: var(--depth-raised), var(--material-edge), var(--shadow-2), var(--shadow-border);
     }
 
     &:where([data-variant="sunken"]) {
       background-color: var(--color-bg-sunken);
+      background-image: var(--depth-sunken-sheen);
       backdrop-filter: none;
-      box-shadow: none;
+      box-shadow: var(--depth-sunken);
     }
 
     &:where([data-size="sm"]) {
@@ -86,7 +88,7 @@
 
   @media (hover: hover) {
     :where(a.card[href]:hover) {
-      box-shadow: var(--material-edge), var(--shadow-1), var(--shadow-border-hover);
+      box-shadow: var(--depth-raised), var(--material-edge), var(--shadow-1), var(--shadow-border-hover);
     }
   }
 

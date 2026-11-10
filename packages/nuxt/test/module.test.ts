@@ -76,7 +76,7 @@ describe('GlobalComponents declarations', () => {
 
 describe('themes', () => {
   it('loads default last and drops unknown names', () => {
-    expect(orderThemes(['default', 'glass', 'mono', 'glass', 'neon'])).toEqual(['glass', 'mono', 'default'])
+    expect(orderThemes(['default', 'depth', 'mono', 'depth', 'neon'])).toEqual(['depth', 'mono', 'default'])
     expect(orderThemes([])).toEqual([])
   })
 })

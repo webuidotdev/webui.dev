@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 // Builds the design tokens from the DTCG sources in src/:
 //   dist/tokens.css            every token in @layer ui.tokens, with media variants
-//   dist/themes/<theme>.css    default, glass, mono (standalone or via [data-theme])
+//   dist/themes/<theme>.css    default, flat, depth, mono (standalone or via [data-theme])
 //   dist/tokens.json           flat { "--name": "css value" } of tokens.css
 //   dist/tokens.meta.json      tiers, types, descriptions, variants, theme values and
 //                              resolved colors per theme and scheme (for the docs site)
 // Generated sections of the sources (ramp steps, spring curves) are regenerated
 // first. Pass --check to fail instead of rewriting them when they are stale.
 
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
@@ -201,6 +201,8 @@ const meta = {
 
 // --- 5. write --------------------------------------------------------------------
 
+// A theme that was removed must not linger in dist/ (the CSS build and the registry copy every file).
+await rm(join(dist, 'themes'), { recursive: true, force: true })
 await mkdir(join(dist, 'themes'), { recursive: true })
 const outputs = [
   ['tokens.css', tokensCss],

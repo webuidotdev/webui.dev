@@ -1,5 +1,5 @@
 // webui.dev: the documentation site. Nuxt 4 + Nuxt Content 3; the chrome dogfoods the design
-// system (the CSS from source, all three themes) through the webui.dev Nuxt module.
+// system (the CSS from source, every theme recipe) through the webui.dev Nuxt module.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -51,7 +51,7 @@ export default defineNuxtConfig({
   // types. The site reads the CSS from source so edits show up live.
   elements: {
     css: '@ui/css/src/index.css',
-    themes: ['default', 'glass', 'mono'],
+    themes: ['default', 'flat', 'depth', 'mono'],
     hotkeys: true,
   },
 

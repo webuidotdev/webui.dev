@@ -115,7 +115,7 @@ Elements work without any of the CSS. Import only `webui.dev/autoloader` (or sin
 
 ## Themes
 
-The design system comes with three themes: default, glass and mono. The CSS already includes default.
+The design system ships one neutral look, the default, already included in the CSS. Three theme recipes restyle it: flat, depth and mono.
 
 ::tabs{label="Themes"}
 :::tab{label="One theme"}
@@ -123,7 +123,7 @@ Load it after the CSS, and it styles the whole page:
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/webui.dev@0/dist/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/webui.dev@0/dist/css/themes/glass.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/webui.dev@0/dist/css/themes/depth.css">
 ```
 :::
 
@@ -131,11 +131,11 @@ Load it after the CSS, and it styles the whole page:
 Load every theme you offer, default last, and pick one with `data-theme` on `<html>` or on any element. A page without `data-theme` gets the theme loaded last.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/webui.dev@0/dist/css/themes/glass.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/webui.dev@0/dist/css/themes/depth.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/webui.dev@0/dist/css/themes/mono.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/webui.dev@0/dist/css/themes/default.css">
 
-<html lang="en" data-theme="glass">
+<html lang="en" data-theme="depth">
 ```
 :::
 ::

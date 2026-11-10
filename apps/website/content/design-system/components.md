@@ -245,7 +245,7 @@ What a view shows before it has content, with the one action that fills it.
 
 ## Navbar
 
-The bar across the top of a page or app. With `data-sticky` it sticks and blurs what scrolls under it; in the glass theme, content fades out under it instead of meeting a border.
+The bar across the top of a page or app. With `data-sticky` it sticks and blurs what scrolls under it; when a theme sets `--scroll-edge-size`, content fades out under it instead of meeting a border.
 
 ::demo{title="Navbar" align="start"}
 ```html

@@ -193,8 +193,9 @@ async function themeItems() {
   }
   const descriptions = {
     default: 'Calm neutral surfaces with one expressive accent: the look every skin is designed against.',
-    glass: 'Translucent layered materials with blur and a bright top edge; opaque when reduced transparency is preferred.',
-    mono: 'A high-contrast monochrome palette with structural borders.',
+    flat: 'No elevation in the page: surfaces separate by a 1px border and their tone, and only floating layers keep a faint shadow.',
+    depth: 'Convex controls and cards and concave fields and tracks, from paired 1px insets and a sheen of one hue.',
+    mono: 'Pure neutrals, so color appears only in the accent and the status fills; crisper borders and tighter radii.',
   }
   const built = []
   for (const [file, path] of seen) {

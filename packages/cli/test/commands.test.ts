@@ -186,7 +186,7 @@ describe('ui init', () => {
     const dir = temp()
     write(dir, 'index.html', page)
     write(dir, 'blog/post.html', page)
-    const { code } = await cli(['init', '--theme', 'glass', '--yes'], dir)
+    const { code } = await cli(['init', '--theme', 'depth', '--yes'], dir)
     expect(code).toBe(0)
     for (const file of ['index.html', 'blog/post.html']) {
       const nodes = parseHead(read(dir, file))!.nodes
@@ -195,7 +195,7 @@ describe('ui init', () => {
         'title',
         '/site.css',
         'https://cdn.jsdelivr.net/npm/webui.dev@0/dist/css/index.css',
-        'https://cdn.jsdelivr.net/npm/webui.dev@0/dist/css/themes/glass.css',
+        'https://cdn.jsdelivr.net/npm/webui.dev@0/dist/css/themes/depth.css',
         'https://cdn.jsdelivr.net/npm/webui.dev@0/dist/cdn/autoloader.js',
         'https://cdn.jsdelivr.net/npm/webui.dev@0/dist/cdn/autoloader.js',
         'meta',
@@ -203,7 +203,7 @@ describe('ui init', () => {
       expect(nodes[5]!.attrs.rel).toBe('modulepreload')
       expect(nodes[6]!.attrs.type).toBe('module')
     }
-    expect(JSON.parse(read(dir, 'ui.json'))).toMatchObject({ framework: 'html', theme: 'glass', paths: { ui: 'ui/' }, registry: 'https://webui.dev/r' })
+    expect(JSON.parse(read(dir, 'ui.json'))).toMatchObject({ framework: 'html', theme: 'depth', paths: { ui: 'ui/' }, registry: 'https://webui.dev/r' })
 
     const before = read(dir, 'index.html')
     const again = await cli(['init', '--yes'], dir)

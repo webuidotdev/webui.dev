@@ -453,9 +453,38 @@
       "$extensions": { "ui": { "mix": { "by": "{shadow.strength}", "percent": [16, 40] } } }
     }
   },
+  "depth": {
+    "$description": "Convex and concave surfaces: paired 1px insets and a vertical sheen of one hue. Invisible by default; the depth recipe sets them. Controls and cards add them to their own shadows and backgrounds, so any theme can turn depth on without touching components.",
+    "raised": {
+      "$root": {
+        "$type": "shadow",
+        "$description": "Convex edge for buttons, thumbs, cards and keys: a light inset along the top and a dark one along the bottom. Combine it with the surface's own shadows: box-shadow: var(--depth-raised), var(--shadow-border).",
+        "$value": { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 0, "unit": "px" }, "blur": { "value": 0, "unit": "px" }, "spread": { "value": 0, "unit": "px" }, "inset": true }
+      },
+      "sheen": {
+        "$type": "gradient",
+        "$description": "Vertical sheen for convex surfaces, lighter at the top: background-image: var(--depth-raised-sheen) over the fill.",
+        "$value": [{ "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0, "hex": "#000000" }, "position": 0 }, { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0, "hex": "#000000" }, "position": 1 }],
+        "$extensions": { "ui": { "css": "none", "when": { "forced-colors": { "css": "none" } } } }
+      }
+    },
+    "sunken": {
+      "$root": {
+        "$type": "shadow",
+        "$description": "Concave edge for fields, tracks, wells and pressed controls: the dark inset on top and the light one at the bottom.",
+        "$value": { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 0, "unit": "px" }, "blur": { "value": 0, "unit": "px" }, "spread": { "value": 0, "unit": "px" }, "inset": true }
+      },
+      "sheen": {
+        "$type": "gradient",
+        "$description": "Vertical sheen for concave surfaces, darker at the top.",
+        "$value": [{ "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0, "hex": "#000000" }, "position": 0 }, { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0, "hex": "#000000" }, "position": 1 }],
+        "$extensions": { "ui": { "css": "none", "when": { "forced-colors": { "css": "none" } } } }
+      }
+    }
+  },
   "material": {
     "$type": "color",
-    "$description": "What surfaces are made of. Opaque in the default and mono themes; translucent over a blurred backdrop in the glass theme. Always opaque when transparency is reduced.",
+    "$description": "What surfaces are made of. Opaque by default; a theme can make them translucent over a blurred backdrop with the glass values below. Always opaque when transparency is reduced.",
     "surface": {
       "$description": "Cards and panels.",
       "$value": "{color.bg.surface}",

@@ -3,11 +3,12 @@
 // from the DOM after hydration (plugins/appearance.client.ts), so server and client render alike.
 
 export type Scheme = 'light' | 'dark'
-export type SiteTheme = 'default' | 'glass' | 'mono'
+export type SiteTheme = 'default' | 'flat' | 'depth' | 'mono'
 
 export const siteThemes: { value: SiteTheme; label: string }[] = [
   { value: 'default', label: 'Default' },
-  { value: 'glass', label: 'Glass' },
+  { value: 'flat', label: 'Flat' },
+  { value: 'depth', label: 'Depth' },
   { value: 'mono', label: 'Mono' },
 ]
 
@@ -19,7 +20,7 @@ export function isScheme(value: unknown): value is Scheme {
 }
 
 export function isSiteTheme(value: unknown): value is SiteTheme {
-  return value === 'default' || value === 'glass' || value === 'mono'
+  return siteThemes.some((theme) => theme.value === value)
 }
 
 function store(key: string, value: string | null) {

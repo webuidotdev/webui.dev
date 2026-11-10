@@ -7,9 +7,10 @@
   <title>Kitchen sink · CSS</title>
   <!-- Visual QA for @ui/css: every native element and CSS-only component in every state.
        Build first (node packages/css/scripts/build.mjs), then open this file in a browser.
-       Themes: glass and mono load before default, so default applies without data-theme. -->
+       Theme recipes: flat, depth and mono load before default, so default applies without data-theme. -->
   <link rel="stylesheet" href="../dist/index.css">
-  <link rel="stylesheet" href="../dist/themes/glass.css">
+  <link rel="stylesheet" href="../dist/themes/flat.css">
+  <link rel="stylesheet" href="../dist/themes/depth.css">
   <link rel="stylesheet" href="../dist/themes/mono.css">
   <link rel="stylesheet" href="../dist/themes/default.css">
   <style>
@@ -50,7 +51,8 @@
       </select>
       <select name="theme" aria-label="Theme">
         <option value="">Default theme</option>
-        <option value="glass">Glass</option>
+        <option value="flat">Flat</option>
+        <option value="depth">Depth</option>
         <option value="mono">Mono</option>
       </select>
       <select name="dir" aria-label="Direction">
@@ -612,7 +614,7 @@
   </main>
 
   <script type="module">
-    // QA page only: toolbar state lives in the URL (?scheme=dark&theme=glass&dir=rtl&density=compact).
+    // QA page only: toolbar state lives in the URL (?scheme=dark&theme=depth&dir=rtl&density=compact).
     const form = document.querySelector('[data-sink-controls]')
     const params = new URLSearchParams(location.search)
     const root = document.documentElement
