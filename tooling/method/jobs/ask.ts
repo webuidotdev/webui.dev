@@ -36,7 +36,7 @@ export const ask = {
     {
       id: 'ask.setting',
       when: { data: 'boolean', commitment: 'instant' },
-      choose: [platform('switch-control'), css('switch')],
+      choose: [platform('switch-control'), css('switch'), pattern('settings-list')],
       because: 'A setting that applies immediately is a switch: its state is the value, with nothing to submit.',
     },
     {
@@ -54,7 +54,7 @@ export const ask = {
     {
       id: 'ask.number',
       when: { data: 'number' },
-      choose: [element('number-field')],
+      choose: [element('number-field'), pattern('quantity-stepper')],
       because: 'An exact number needs typing, stepping and locale-aware parsing (`1.234,5` in German).',
     },
     {

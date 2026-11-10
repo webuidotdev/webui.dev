@@ -65,7 +65,7 @@ export const permit = {
     {
       id: 'permit.irreversible',
       when: { stakes: 'irreversible' },
-      choose: [pattern('alert-dialog'), planned('confirm-dialog')],
+      choose: [pattern('confirm-dialog'), pattern('alert-dialog')],
       surface: 'modal',
       because: 'Something that can’t be undone asks once, names the consequence, and makes the safe choice the default.',
     },

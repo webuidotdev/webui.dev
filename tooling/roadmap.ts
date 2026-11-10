@@ -10,9 +10,6 @@ import type { RoadmapItem } from './method/types.ts'
 
 export const roadmap = [
   // ── v1: planned for the first release ────────────────────────────────────────────────────────
-  { id: 'confirm-dialog', title: 'Confirm dialog pattern', summary: 'A promise-based confirm built on `<dialog>` and `requestClose()`.', status: 'v1', area: 'patterns', job: 'permit', kind: 'pattern', platform: ['dialog'], fallback: [pattern('alert-dialog')] },
-  { id: 'switch-pattern', title: 'Switch pattern', summary: 'Settings rows with switches, labels and descriptions.', status: 'v1', area: 'patterns', job: 'ask', kind: 'pattern', platform: ['switch-control'] },
-  { id: 'stepper', title: 'Stepper pattern', summary: 'Minus and plus buttons around a number, CSS only.', status: 'v1', area: 'patterns', job: 'ask', kind: 'pattern' },
   { id: 'recipe-flat', title: 'Flat theme recipe', summary: 'Token-only look with flat surfaces and crisp borders.', status: 'v1', area: 'css', kind: 'recipe' },
   { id: 'recipe-depth', title: 'Depth theme recipe', summary: 'Token-only look with convex and concave surfaces: paired 1 px insets, one-hue gradients, overlaps.', status: 'v1', area: 'css', kind: 'recipe' },
   { id: 'recipe-mono', title: 'Mono theme recipe', summary: 'Token-only look with monochrome neutrals and color only in the accent.', status: 'v1', area: 'css', kind: 'recipe' },
