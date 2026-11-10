@@ -155,7 +155,7 @@ async function ensurePackage({ root, framework, install, dryRun, log }: {
   const pkg = readPackageJson(root)
   if (!pkg) throw new UserError(`A ${framework} project needs a package.json in ${root}.`)
   if (hasDependency(pkg, 'webui.dev')) return
-  const command = addCommand(detectPackageManager(root), ['webui.dev'])
+  const command = addCommand(await detectPackageManager(root), ['webui.dev'])
   if (!install || dryRun) {
     log.step(`Install the package: ${log.code(formatCommand(command))}`)
     return

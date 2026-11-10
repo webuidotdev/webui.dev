@@ -106,7 +106,7 @@ export const add = defineCommand({
       if (config?.framework === 'html' || !pkg) {
         log.info('The autoloader defines them when they appear on a page.')
       } else if (!hasDependency(pkg, 'webui.dev')) {
-        log.info(`Install the package: ${log.code(formatCommand(addCommand(detectPackageManager(root), ['webui.dev'])))}`)
+        log.info(`Install the package: ${log.code(formatCommand(addCommand(await detectPackageManager(root), ['webui.dev'])))}`)
       }
     }
 

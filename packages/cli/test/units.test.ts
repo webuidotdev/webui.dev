@@ -21,40 +21,40 @@ describe('package manager detection', () => {
     ['yarn.lock', 'yarn'],
     ['bun.lock', 'bun'],
     ['bun.lockb', 'bun'],
-  ])('%s means %s', (lockfile, manager) => {
+  ])('%s means %s', async (lockfile, manager) => {
     const dir = temp()
     writeFileSync(join(dir, lockfile), '')
-    expect(detectPackageManager(dir, {})).toBe(manager)
+    expect(await detectPackageManager(dir, {})).toBe(manager)
   })
 
-  it('prefers the packageManager field', () => {
+  it('prefers the packageManager field', async () => {
     const dir = temp()
     writeFileSync(join(dir, 'package.json'), JSON.stringify({ packageManager: 'pnpm@12.4.1' }))
     writeFileSync(join(dir, 'package-lock.json'), '')
-    expect(detectPackageManager(dir, {})).toBe('pnpm')
+    expect(await detectPackageManager(dir, {})).toBe('pnpm')
   })
 
-  it('finds the lockfile of a workspace root', () => {
+  it('finds the lockfile of a workspace root', async () => {
     const root = temp()
     writeFileSync(join(root, 'yarn.lock'), '')
     const app = join(root, 'apps', 'site')
     mkdirSync(app, { recursive: true })
-    expect(detectPackageManager(app, {})).toBe('yarn')
+    expect(await detectPackageManager(app, {})).toBe('yarn')
   })
 
-  it('falls back to the manager that started the CLI, then npm', () => {
+  it('falls back to the manager that started the CLI, then npm', async () => {
     const dir = temp()
-    expect(detectPackageManager(dir, { npm_config_user_agent: 'bun/1.3.0 npm/? node/v24.0.0' })).toBe('bun')
-    expect(detectPackageManager(dir, {})).toBe('npm')
+    expect(await detectPackageManager(dir, { npm_config_user_agent: 'bun/1.3.0 npm/? node/v24.0.0' })).toBe('bun')
+    expect(await detectPackageManager(dir, {})).toBe('npm')
     expect(fromUserAgent('pnpm/12.4.1 npm/? node/v24.19.0 darwin arm64')).toBe('pnpm')
   })
 
   it('builds the add commands, including `bun add`', () => {
     expect(addCommand('npm', ['webui.dev'])).toEqual(['npm', ['install', 'webui.dev']])
-    expect(addCommand('pnpm', ['webui.dev'], { dev: true })).toEqual(['pnpm', ['add', '-D', 'webui.dev']])
+    expect(addCommand('pnpm', ['webui.dev'], { dev: true })).toEqual(['pnpm', ['add', '--save-dev', 'webui.dev']])
     expect(addCommand('yarn', ['webui.dev'])).toEqual(['yarn', ['add', 'webui.dev']])
     expect(addCommand('bun', ['webui.dev'])).toEqual(['bun', ['add', 'webui.dev']])
-    expect(runScriptCommand('pnpm', 'dev')).toBe('pnpm dev')
+    expect(runScriptCommand('pnpm', 'dev')).toBe('pnpm run dev')
     expect(runScriptCommand('bun', 'dev')).toBe('bun run dev')
   })
 })

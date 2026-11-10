@@ -1,68 +1,42 @@
+// The project's package manager and its commands, through nypm (detection from the
+// `packageManager` field, `devEngines` and lockfiles up the tree; the command tables).
 import { spawn } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { addDependencyCommand, detectPackageManager as detect, installDependenciesCommand, runScriptCommand as runScript } from 'nypm'
 
-export const packageManagers = ['npm', 'pnpm', 'yarn', 'bun'] as const
+export const packageManagers = ['npm', 'pnpm', 'yarn', 'bun', 'deno'] as const
 export type PackageManager = (typeof packageManagers)[number]
 
-const lockfiles: [file: string, manager: PackageManager][] = [
-  ['pnpm-lock.yaml', 'pnpm'],
-  ['yarn.lock', 'yarn'],
-  ['bun.lock', 'bun'],
-  ['bun.lockb', 'bun'],
-  ['package-lock.json', 'npm'],
-  ['npm-shrinkwrap.json', 'npm'],
-]
-
 /**
- * Detects the package manager of a project: the `packageManager` field of the
- * nearest package.json, then the nearest lockfile (walking up, so workspaces
- * resolve to their root), then the manager that launched the CLI.
+ * Detects the package manager of a project (walking up, so workspaces resolve to their root),
+ * then the one that launched the CLI, then npm.
  */
-export function detectPackageManager(cwd: string, env: NodeJS.ProcessEnv = process.env): PackageManager {
-  let dir = cwd
-  while (true) {
-    const field = readPackageManagerField(join(dir, 'package.json'))
-    if (field) return field
-    for (const [file, manager] of lockfiles) {
-      if (existsSync(join(dir, file))) return manager
-    }
-    const parent = dirname(dir)
-    if (parent === dir) break
-    dir = parent
-  }
-  return fromUserAgent(env.npm_config_user_agent) ?? 'npm'
+export async function detectPackageManager(cwd: string, env: NodeJS.ProcessEnv = process.env): Promise<PackageManager> {
+  const found = await detect(cwd, { ignoreArgv: true, includeParentDirs: true }).catch(() => undefined)
+  const name = packageManagers.find(manager => manager === found?.name)
+  return name ?? fromUserAgent(env.npm_config_user_agent) ?? 'npm'
 }
 
-/** The package manager that started this process (`npx`, `pnpm dlx`, `yarn dlx`, `bunx`). */
+/** The package manager that started this process (`npx`, `pnpm dlx`, `yarn dlx`, `bunx`, `deno run`). */
 export function fromUserAgent(agent: string | undefined): PackageManager | undefined {
   const name = agent?.split('/')[0]
   return packageManagers.find(manager => manager === name)
 }
 
-function readPackageManagerField(file: string): PackageManager | undefined {
-  if (!existsSync(file)) return undefined
-  try {
-    const { packageManager } = JSON.parse(readFileSync(file, 'utf8')) as { packageManager?: string }
-    const name = packageManager?.split('@')[0]
-    return packageManagers.find(manager => manager === name)
-  } catch {
-    return undefined
-  }
+const split = (command: string): [string, string[]] => {
+  const [name = '', ...args] = command.split(' ').filter(Boolean)
+  return [name, args]
 }
 
-/** The command that adds dependencies. Bun uses `bun add` (the old CLI called `bun pm add`, which does not exist). */
 export function addCommand(manager: PackageManager, packages: string[], { dev = false } = {}): [string, string[]] {
-  if (manager === 'npm') return ['npm', ['install', ...(dev ? ['--save-dev'] : []), ...packages]]
-  return [manager, ['add', ...(dev ? ['-D'] : []), ...packages]]
+  return split(addDependencyCommand(manager, packages, { dev }))
 }
 
 export function installCommand(manager: PackageManager): [string, string[]] {
-  return manager === 'yarn' ? ['yarn', []] : [manager, ['install']]
+  return split(installDependenciesCommand(manager))
 }
 
 export function runScriptCommand(manager: PackageManager, script: string): string {
-  return manager === 'npm' || manager === 'bun' ? `${manager} run ${script}` : `${manager} ${script}`
+  return runScript(manager, script)
 }
 
 export function formatCommand([command, args]: [string, string[]]) {
