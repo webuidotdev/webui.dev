@@ -36,13 +36,21 @@
   :where(number-field) > :where(input) {
     flex: 1;
     min-inline-size: 4ch;
-    inline-size: 8ch;
+    inline-size: 10ch;
     min-block-size: 0;
     border: 0;
     background: none;
     box-shadow: none;
     font-variant-numeric: tabular-nums;
     outline: none;
+  }
+
+  /* The box grows with what it shows (a currency, a long number) where fields can size to content. */
+  @supports (field-sizing: content) {
+    :where(number-field) > :where(input) {
+      field-sizing: content;
+      inline-size: auto;
+    }
   }
 
   :where(number-field:has(> [data-part="increment"], > [data-part="decrement"])) > :where(input) {

@@ -36,7 +36,7 @@ export const manipulate = {
     {
       id: 'manipulate.adjust',
       when: { operation: 'adjust' },
-      choose: [planned('range-slider')],
+      choose: [element('range-slider')],
       because: 'Dragging a thumb along a track adjusts a value; arrow keys step it and Page keys jump.',
     },
     {

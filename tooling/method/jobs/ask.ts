@@ -48,7 +48,7 @@ export const ask = {
     {
       id: 'ask.number-coarse',
       when: { data: 'number', precision: 'coarse' },
-      choose: [planned('range-slider')],
+      choose: [element('range-slider')],
       because: 'An approximate value inside known bounds is quicker to drag than to type; two thumbs pick a range.',
     },
     {

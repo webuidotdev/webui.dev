@@ -7,8 +7,6 @@
   :where(otp-field) {
     --otp-field-cell: var(--otp-field-cell-override, 2.75ch);
     --otp-field-gap: var(--otp-field-gap-override, 0.5ch);
-    --otp-length: 6;
-    --otp-filled: 0;
     display: inline-block;
     vertical-align: middle;
   }
@@ -16,7 +14,7 @@
   :where(otp-field) > :where(input) {
     --otp-field-spacing: calc(var(--otp-field-cell) - 1ch);
     box-sizing: content-box;
-    inline-size: calc(var(--otp-length) * var(--otp-field-cell));
+    inline-size: calc(var(--otp-length, 6) * var(--otp-field-cell));
     min-block-size: var(--control-height-lg);
     padding-block: 0;
     padding-inline: calc(var(--otp-field-spacing) / 2) 0;
@@ -27,12 +25,12 @@
       linear-gradient(to right, var(--color-accent-solid) calc(var(--otp-field-cell) - var(--otp-field-gap)), transparent 0),
       repeating-linear-gradient(to right, var(--color-border-strong) 0 calc(var(--otp-field-cell) - var(--otp-field-gap)), transparent 0 var(--otp-field-cell));
     background-position:
-      calc(min(var(--otp-filled), var(--otp-length) - 1) * var(--otp-field-cell)) 100%,
+      calc(min(var(--otp-filled, 0), var(--otp-length, 6) - 1) * var(--otp-field-cell)) 100%,
       0 100%;
     background-repeat: no-repeat;
     background-size:
       0 2px,
-      calc(var(--otp-length) * var(--otp-field-cell)) 2px;
+      calc(var(--otp-length, 6) * var(--otp-field-cell)) 2px;
     box-shadow: none;
     direction: ltr;
     font-family: var(--font-mono);
@@ -47,7 +45,7 @@
       outline: none;
       background-size:
         calc(var(--otp-field-cell) - var(--otp-field-gap)) 2px,
-        calc(var(--otp-length) * var(--otp-field-cell)) 2px;
+        calc(var(--otp-length, 6) * var(--otp-field-cell)) 2px;
     }
 
     &:where(:user-invalid) {
