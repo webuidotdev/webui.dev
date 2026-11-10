@@ -1,4 +1,4 @@
-import { css, element, pattern, planned, platform } from '../refs.ts'
+import { controller, css, element, pattern, planned, platform } from '../refs.ts'
 import type { Job } from '../types.ts'
 
 export const ask = {
@@ -91,7 +91,7 @@ export const ask = {
     {
       id: 'ask.one-of-many-searchable',
       when: { data: 'choice', cardinality: 'one-of-many', set: ['searchable', 'free'] },
-      choose: [element('combo-box'), pattern('autocomplete'), pattern('searchable-select')],
+      choose: [element('combo-box'), pattern('autocomplete'), pattern('searchable-select'), controller('highlight')],
       because: 'A long list people search is typed into, then picked from: a combobox.',
     },
     {

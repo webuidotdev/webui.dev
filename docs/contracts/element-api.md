@@ -281,6 +281,8 @@ The public contract for behavior is Lit's `ReactiveController` protocol (`contro
 | `stopScroll(el)` (`controllers/stop-scroll.ts`) | — | stops a smooth scroll in flight where it is, on both axes, right-to-left included (§4.2, Firefox) |
 | gesture maths (`controllers/gesture.ts`) | `VelocityTracker`, `velocity()`, `project(v, d = 0.998)`, `rubberband(o, dim, c = 0.55)`, `unrubberband()`, `resist()`, `directionLock()`, `isFlick()`, `shouldCommit()`, `nearest()`, `restingIndex()` | shared maths: a flick over 0.11 px/ms decides by its direction, a slow release by distance |
 
+- `useHighlight(name = 'match')` and `findMatches(root, query, { exclude })`: matches compared like `normalizeQuery` (case, accents, whitespace), painted through the CSS Custom Highlight API, never wrapped in `<mark>`. Owners share a name without clearing each other's ranges; the base CSS styles `::highlight(match)` like `<mark>`. combo-box paints its matches this way, leaving descriptions, shortcuts and icons plain.
+
 ### 4.1 Gesture and scroll rules
 
 - **Mouse drag on a snap scroller** (`usePointerDrag` with `scroll`): turn scroll snapping off while dragging, through a `dragging` state and mechanics CSS. Browsers re-snap on every `scrollTop` write otherwise.

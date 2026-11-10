@@ -307,6 +307,17 @@ describe('combo-box', () => {
       expect(listbox.querySelector<HTMLElement>('[data-part="separator"]')!.hidden).toBe(false)
     })
 
+    test('paints the matched characters with ::highlight(match), and clears them when closed', async () => {
+      const { input, focus, isOpen } = setup()
+      await ready(input)
+      await focus()
+      await type('kiv')
+      await expect.poll(isOpen).toBe(true)
+      await expect.poll(() => [...(CSS.highlights.get('match') ?? [])].map((range) => range.toString())).toEqual(['kiv'])
+      await userEvent.keyboard('{Escape}')
+      await expect.poll(() => CSS.highlights.has('match')).toBe(false)
+    })
+
     test('ranking: an exact or prefix match is highlighted before earlier partial matches', async () => {
       const { input, focus, highlighted, visible } = setup()
       await ready(input)

@@ -24,6 +24,7 @@ export { useRovingFocus, type RovingFocusOptions, type RovingOrientation } from 
 export { useTypeahead, type TypeaheadOptions } from './typeahead'
 export { matchScore, normalizeQuery, useListbox, type ListboxFilter, type ListboxOptions } from './listbox'
 export { useLiveRegion, type LiveRegionOptions, type Politeness } from './live-region'
+export { findMatches, useHighlight } from './highlight'
 export {
   formatShortcut,
   isApplePlatform,

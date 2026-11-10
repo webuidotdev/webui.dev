@@ -11,6 +11,7 @@ import {
   useAnchor,
   useDismiss,
   useElement,
+  useHighlight,
   useId,
   useListbox,
   useLiveRegion,
@@ -620,6 +621,18 @@ export default function behavior() {
       if (active.value < 0 && (props.inline || (autoHighlight.value && normalizeQuery(query.value)))) highlightBest()
     },
     { immediate: true },
+  )
+
+  // The characters that match the query are painted (::highlight(match)), never wrapped in
+  // markup; descriptions, shortcuts and icons don't count toward a match, so they stay plain.
+  const matches = useHighlight()
+  watch(
+    [filtered, query, expanded],
+    ([shown, text, isExpanded]) => {
+      if ((!isExpanded && !props.inline) || props.filter === 'none' || !normalizeQuery(text)) return matches.clear()
+      matches.mark(shown, text, { exclude: NOT_LABEL })
+    },
+    { flush: 'post' },
   )
 
   /** Arrows moved the highlight since the last typing: Home, End and Tab then act on the list. */

@@ -11,7 +11,6 @@ import type { RoadmapItem } from './method/types.ts'
 export const roadmap = [
   // ── v1: planned for the first release ────────────────────────────────────────────────────────
   { id: 'press', title: 'Press controller', summary: 'One press interaction for pointer, keyboard and touch, with cancel on leave.', status: 'v1', area: 'library', level: 'L1', kind: 'controller' },
-  { id: 'highlight-controller', title: 'Highlight controller', summary: 'Marks matches with the Custom Highlight API instead of wrapping them in `<mark>`; used by combo-box and site search.', status: 'v1', area: 'library', level: 'L1', kind: 'controller', platform: ['highlight'] },
   { id: 'range-slider', title: 'range-slider', summary: 'Multi-thumb, vertical and RTL-aware slider, form-associated.', status: 'v1', area: 'library', level: 'L3', job: 'ask', kind: 'element', platform: ['input-range'], fallback: [platform('input-range')] },
   { id: 'number-field', title: 'number-field', summary: 'Stepper and scrub area with locale-aware parsing and formatting.', status: 'v1', area: 'library', level: 'L3', job: 'ask', kind: 'element', platform: ['input-number'], fallback: [platform('input-number')] },
   { id: 'otp-field', title: 'otp-field', summary: 'One-time code input with paste spreading and WebOTP where available.', status: 'v1', area: 'library', level: 'L3', job: 'ask', kind: 'element', platform: ['web-otp'], fallback: [platform('input'), platform('web-otp')] },
