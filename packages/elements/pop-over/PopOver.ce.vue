@@ -13,7 +13,7 @@
 // - reflecting `open`.
 // It renders nothing and never writes class or style on author nodes; the inline anchor-name on
 // an invoker (only while no implicit anchor exists) is the documented exception (§1.1).
-import { computed, effectScope, onScopeDispose, shallowRef, watch } from 'vue'
+import { computed, effectScope, onScopeDispose, shallowRef, watch } from '@ui/core'
 import {
   kindOf,
   modality,

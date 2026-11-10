@@ -1,4 +1,4 @@
-import { effectScope, onScopeDispose, toValue, watch, watchEffect, type MaybeRefOrGetter } from 'vue'
+import { effectScope, onScopeDispose, toValue, watch, watchEffect, type MaybeRefOrGetter } from '../reactivity'
 import {
   addLayer,
   composedAncestors,

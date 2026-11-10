@@ -42,7 +42,7 @@ Documented exceptions (one row per element or library; each element's README lis
 Some behavior needs the document, not only the host and its parts. It is allowed on these terms:
 - one shared instance per document (or per root node), however many elements need it, created on first use; anything that costs work per event or per frame (a poll, an observer) runs only while an element needs it;
 - styles only through adopted stylesheets (§3.9), inside `@layer ui.mechanics`, rebuilt with `replaceSync()` and removed when nothing needs them;
-- listeners observe; they cancel only an event the element is answerable for (a submit one of its fields now refuses, the native menu over a context-menu region, a close the element animates first), never anything else.
+- listeners observe; they cancel only an event the element is answerable for (a submit one of its fields now refuses, the native menu over a context-menu region, a close the element animates first), never anything else. The platform's own behavior stays one step away: a context-menu region leaves the native menu to Shift with a right-click and to text fields inside it.
 
 | Who | What, and why |
 |---|---|
@@ -52,7 +52,7 @@ Some behavior needs the document, not only the host and its parts. It is allowed
 | `tab-group`, `view-stack` | a document sheet on `::view-transition` that forwards the element's transition tokens (`--duration-tab`, `--tab-shift`, the view-stack motion tokens): document transitions inherit from the root, not the element. Replaced per transition. |
 | `form-field` | one capture `submit` listener on the window for every field (checked again right before sending); it cancels only a submit that one of its fields now refuses, then requests it again. |
 | `select-picker` (fallback) | one set of document listeners and a shared 200 ms poll (visible pages only) while any fallback picker exists, to notice programmatic selection. |
-| `context-menu` | one set of document `contextmenu`, pointer and key listeners for every menu (triggers must cancel the native menu while the event dispatches, before the lazy behavior loads). |
+| `context-menu` | one set of document `contextmenu`, pointer and key listeners for every menu (triggers must cancel the native menu while the event dispatches, before the lazy behavior loads). They leave it alone for Shift with a right-click (the escape Firefox already reserves) and for text fields inside the region (paste, spelling, autofill); a region that is itself editable keeps the menu. |
 | `toast-region` | a MutationObserver on `open` attributes, to follow modal dialogs (the region moves into the topmost one, §1.1). |
 
 ## 2. Files per element
@@ -60,7 +60,8 @@ Some behavior needs the document, not only the host and its parts. It is allowed
 ```
 packages/elements/<tag>/
   schema.ts          defineElement(...) call; the schema is the single source of truth
-  <Name>.ce.vue      behavior (renderless Vue SFC: <script setup lang="ts">, no visual template)
+  behavior.ts        behavior: a default-exported setup function built from controllers and @ui/core
+                     reactivity (a renderless <Name>.ce.vue until Phase 1 migrates the element)
   mechanics.css      shadow-root mechanics only (imported with ?inline); may be empty
   index.ts           export { <Name> } from './schema'; export default <Name>; the HTMLElementTagNameMap entry
   define.ts          side-effect entry: <Name>.define()
@@ -108,7 +109,7 @@ export const SheetView = defineElement({
   role: undefined,                                      // default ARIA role through ElementInternals
   formAssociated: false,
   activate: 'connect',                                  // 'connect' | 'idle' | 'visible' | 'interest' | 'open'
-  component: () => import('./SheetView.ce.vue'),        // any function is treated as a lazy loader
+  component: () => import('./behavior'),                // any function is treated as a lazy loader
   platform: ['scroll-snap', 'scroll-driven-animations', 'dialog'],   // web-features ids for docs tier badges
   anatomy: [ { part: 'panel', selector: ':scope > :first-element-child', required: true } ],   // also multiple?, description?
 })
@@ -132,9 +133,9 @@ export const SheetView = defineElement({
 |---|---|
 | constructor | `attachShadow({ mode: 'open' })`, `attachInternals()`, apply `role`, capture pre-upgrade properties. Nothing expensive. |
 | `connectedCallback` | build the static shadow template once (DOM APIs only, no `innerHTML`), adopt the shared mechanics sheet (one `CSSStyleSheet` per definition), adopt document mechanics once per root node, then activate according to `activate` |
-| activation | `createApp(component)`, `app.config.idPrefix = '<tag>-<n>'`, `app.config.errorHandler` (logs with the tag), `app.provide(ELEMENT_KEY, context)`, `app.mount(shadowRoot)`. Vue inserts the dash after the prefix, so `useId()` returns `<tag>-<n>-<i>`, with `n` unique per instance and stable across remounts. The component is renderless or renders only mechanics nodes. Mount happens once per connection. |
+| activation | runs the behavior's setup (a `behavior.ts` default export, or the `setup()` of a renderless SFC) in a detached effect scope the element owns, with the element context current for `useElement()` and `useId()`. There is no Vue app and no renderer (`docs/decisions/engine.md`). `useId()` returns `<tag>-<n>-<i>`, with `n` unique per instance and stable across remounts. Errors thrown by the setup are logged with the tag. Mount happens once per connection; unmount stops the scope, which runs every `onScopeDispose`. |
 | `disconnectedCallback` | schedule `app.unmount()` on the next microtask **if still disconnected**, so moves survive; host states and host styles are cleared on unmount |
-| `connectedMoveCallback` | no-op, so `moveBefore()` keeps state |
+| `connectedMoveCallback` | keeps the mounted behavior (nothing unmounts), adopts the document mechanics in the new root and runs the element's `onReconnect` hooks with `'move'`, so `moveBefore()` keeps state and the behavior can re-derive what depends on its place |
 | `attributeChangedCallback` | parse the attribute into the props store (never re-render the host) |
 
 The activation triggers are:
@@ -250,7 +251,9 @@ The anchoring rule is one of the document-level writes §1.2 allows. The others 
 
 ## 4. Shared controllers (`@ui/core`)
 
-Controllers are plain functions used inside `<script setup>`. They take explicit elements, refs or getters, use Vue reactivity, and clean up with `onScopeDispose`. They never reach into another element's internals.
+Controllers are plain functions used inside a behavior's setup. They take explicit elements, refs or getters, use the reactivity `@ui/core` re-exports (`@vue/reactivity` with Vue's `flush` timing, `packages/core/src/reactivity.ts`), and clean up with `onScopeDispose`. They never reach into another element's internals.
+
+The public contract for behavior is Lit's `ReactiveController` protocol (`controllers/host.ts`). Every element is a `ReactiveControllerHost`; `ControllerHost(HTMLElement)` makes an author's own element one; Lit elements are hosts already. `ScopeController` runs a composable while its host is connected, in an effect scope that stops on disconnect. Phase 1 wraps the public controllers below this way.
 
 | Controller | Signature (abridged) | Purpose |
 |---|---|---|
@@ -388,20 +391,6 @@ The writing rules come from `better-writing`: sentence case, buttons start with 
 
 ## 11. Budgets (gzip, CDN build)
 
-`pnpm size` enforces them: `.size-limit.json` for shared chunks and modules, `tooling/scripts/size.mjs` per element. The module budgets were set during the foundation; M0 confirms all of them.
-
-| Item | Budget |
-|---|---|
-| Vue runtime chunk | ≤ 27 kB |
-| element runtime chunk (`@ui/core`) | ≤ 8 kB |
-| autoloader | ≤ 1 kB |
-| polyfill loader, before any polyfill loads | ≤ 2 kB |
-| `webui.dev/transitions` | ≤ 2 kB |
-| `webui.dev/hotkeys` | ≤ 3 kB |
-| motion chunk | ≤ 20 kB |
-| drag and drop chunk (`sortable-list` extra) | ≤ 40 kB |
-| element code | ≤ 5 kB, or ≤ 12 kB for complex elements (listed in `tooling/scripts/size.mjs`, since the schema has no field for it) |
-| first element on a page, all-in | ≤ 35 kB (`sortable-list`: 75 kB with its drag and drop chunk) |
-| 1,000 dormant `interest` elements | ≤ 50 ms to connect at 4× CPU throttle |
+`pnpm size` enforces them: `.size-limit.json` for shared chunks and modules, `tooling/scripts/size.mjs` per element. The values live in one table, `DESIGN.md` (Size budgets), with the v1 engine targets.
 
 The template element already costs 33.6 kB of the 35 kB first-element budget, so an element that needs `motion` or `@dnd-kit/dom` must load them lazily.

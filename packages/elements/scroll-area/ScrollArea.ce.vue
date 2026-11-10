@@ -4,7 +4,7 @@
 // take focus, keeps stick-to-bottom areas pinned, runs `--jump`, and scrubs `--scroll`
 // animations where scroll-driven animations are missing. It writes nothing on author nodes;
 // on the host it writes only `tabindex` (when needed) and custom states.
-import { computed, onScopeDispose, shallowRef, watch, watchEffect } from 'vue'
+import { computed, onScopeDispose, shallowRef, watch, watchEffect } from '@ui/core'
 import { useElement, useReducedMotion, useScrollState } from '@ui/core'
 import type { ScrollArea } from './schema'
 

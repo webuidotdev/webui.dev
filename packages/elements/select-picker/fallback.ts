@@ -10,7 +10,7 @@
 //   part names, so skins style rich content: ::part(icon), and ::part(value-icon) in the trigger.
 //
 // Loaded only where it runs; delete it once every engine ships the customizable select.
-import { onScopeDispose, watch, watchEffect, type Ref } from 'vue'
+import { onScopeDispose, watch, watchEffect, type Ref } from '@ui/core'
 import { useTypeahead, type ElementContext, type PropsOf } from '@ui/core'
 import type { SelectPicker } from './schema'
 

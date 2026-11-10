@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { defineComponent, shallowRef } from 'vue'
+import { defineComponent } from 'vue'
+import { shallowRef } from '../../../src/reactivity'
 import { defineElement, useElement } from '../../../src/index'
 import { inPolygon, menus, openers, openMenu, rootOf, safeArea, useMenu, type MenuOptions } from '../../../src/controllers/menu'
 import { lastPointer } from '../../../src/controllers/modality'

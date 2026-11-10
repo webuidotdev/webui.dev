@@ -10,7 +10,7 @@
 // Nothing here writes `class` or `style` on author nodes: the host gets `popover` and `tabindex`,
 // grabber handles get `hidden` (and a default `aria-label` when they have no name), `--toggle`
 // invokers get `aria-pressed`.
-import { onScopeDispose, watch } from 'vue'
+import { onScopeDispose, watch } from '@ui/core'
 import { openLayers, useElement, usePointerDrag, useViewTransition, type DragEndInfo, type DragInfo } from '@ui/core'
 import type { MiniPlayer, MiniPlayerCorner, MiniPlayerMode, PopInOptions, PopOutOptions } from './schema'
 import type { Track } from './drag'

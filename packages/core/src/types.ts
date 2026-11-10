@@ -106,7 +106,7 @@ export interface TemplateHelpers {
 /** When the Vue component mounts. */
 export type ActivationPolicy = 'connect' | 'idle' | 'visible' | 'interest' | 'open'
 
-/** A lazy import (`() => import('./Name.ce.vue')`) or a component loaded eagerly. */
+/** A lazy import (`() => import('./behavior')`, or a renderless `./Name.ce.vue` not yet migrated) or a behavior loaded eagerly. */
 export type ComponentLoader = () => Promise<Component | { default: Component }>
 export type ComponentSource = Component | ComponentLoader
 

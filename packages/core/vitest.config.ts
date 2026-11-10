@@ -16,6 +16,8 @@ export default defineConfig({
   optimizeDeps: {
     include: [
       'vue',
+      '@vue/reactivity',
+      'lit',
       'motion',
       '@dnd-kit/abstract',
       '@dnd-kit/dom',

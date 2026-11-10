@@ -19,6 +19,7 @@ export default defineConfig({
   optimizeDeps: {
     include: [
       'vue',
+      '@vue/reactivity',
       'axe-core',
       'motion',
       '@dnd-kit/abstract',

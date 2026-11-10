@@ -8,7 +8,7 @@
 // Writes on author nodes: `hidden` on views, `inert` on the view a swipe reveals (an exception
 // to §1.1, see README), `aria-labelledby` on views, `id` and `tabindex="-1"` on headings,
 // `aria-disabled` on back invokers (§1.1).
-import { computed, onScopeDispose, shallowRef, useId, watch } from 'vue'
+import { computed, onScopeDispose, shallowRef, useId, watch } from '@ui/core'
 import {
   fill,
   keyboardInitiated,

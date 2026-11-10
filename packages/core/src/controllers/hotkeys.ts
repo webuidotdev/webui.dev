@@ -1,7 +1,10 @@
-import { toValue, watch, type MaybeRefOrGetter } from 'vue'
+import { toValue, watch, type MaybeRefOrGetter } from '../reactivity'
+import { isEditableTarget } from '../dom'
 
 // Formatting lives in its own module, so code that only matches key presses doesn't load the label tables.
 export { formatShortcut } from './hotkeys-format'
+// In the DOM helpers, so the context menu's eager triggers use it without this module.
+export { isEditableTarget } from '../dom'
 
 /**
  * One key combination, as written in `aria-keyshortcuts` (`Meta+K`, `Control+Shift+P`, `Alt+ArrowDown`,
@@ -130,14 +133,6 @@ export function eventShortcutIds(event: KeyboardEvent) {
   })
 }
 
-/** Whether typing into `target` inserts text, so single-key shortcuts must not fire. */
-export function isEditableTarget(target: EventTarget | null | undefined) {
-  if (!(target instanceof Element)) return false
-  if (target instanceof HTMLElement && target.isContentEditable) return true
-  return target.matches(
-    'textarea, select, input:not([type=button], [type=submit], [type=reset], [type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=image])',
-  )
-}
 
 /** Whether a combination carries a command modifier (Control, Meta, Alt), so it may fire while typing. */
 export function hasCommandModifier(shortcut: KeyShortcut) {

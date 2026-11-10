@@ -29,7 +29,8 @@
 //                       define, behavior, its lazy chunks, and any @ui/core code only it uses (the
 //                       bundler puts that inside the element's chunks). ≤ 5 kB, or ≤ 12 kB for the
 //                       elements in `complex`.
-//   eager path          ≤ 33 kB: Vue (21.7 kB), the runtime (≤ 8 kB in .size-limit.json), the
+//   eager path          ≤ 18 kB: @vue/reactivity (≈ 6.3 kB; the renderer left the elements,
+//                       docs/decisions/engine.md), the runtime (≤ 8 kB in .size-limit.json), the
 //                       autoloader and the entry stubs (≈ 0.9 kB), and ≈ 2.4 kB for the class chunk.
 //   first interaction   ≤ 12 kB, or ≤ 20 kB for complex elements, framework and shared chunks
 //                       included. sortable-list adds its drag and drop chunk (≤ 40 kB).
@@ -60,8 +61,8 @@ const complex = new Set([
 const budgets = {
   code: (tag) => (complex.has(tag) ? 12 : 5) * kB,
   // context-menu must cancel the native `contextmenu` event while it fires, so its trigger code
-  // (class, long press, modality) can't wait for a lazy chunk: +2 kB eager (DESIGN.md, size budgets).
-  eager: (tag) => (tag === 'context-menu' ? 35 : 33) * kB,
+  // (class, long press, modality) can't wait for a lazy chunk: +3 kB eager (DESIGN.md, size budgets).
+  eager: (tag) => (tag === 'context-menu' ? 21 : 18) * kB,
   interaction: (tag) => ((complex.has(tag) ? 20 : 12) + (tag === 'sortable-list' ? 40 : 0)) * kB,
   // pop-over's sheet presentation is the whole sheet gesture engine (snap engine, pointer drag,
   // springs, motion); it loads only when `adaptive` matches, so it is on demand, with its own cap.

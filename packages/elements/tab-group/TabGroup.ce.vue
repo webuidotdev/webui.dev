@@ -9,7 +9,7 @@
 //
 // Order in this file: every piece of reactive state, then the functions, then the watchers and
 // listeners, so no callback can run before the state it reads exists.
-import { computed, onScopeDispose, shallowRef, useId, watch, watchEffect } from 'vue'
+import { computed, onScopeDispose, shallowRef, useId, watch, watchEffect } from '@ui/core'
 import {
   authored,
   fill,

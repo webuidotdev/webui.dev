@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, expectTypeOf, it } from 'vitest'
-import { nextTick, watchEffect } from 'vue'
+import { nextTick, watchEffect } from '../../src/reactivity'
 import { defineElement, type PropType, type PropsOf } from '../../src/index'
 import Probe from './fixtures/Probe.vue'
 import { contextOf, declarations, uniqueTag } from './fixtures/probe'

@@ -3,7 +3,7 @@
 // component is mounted into the shadow root when the element activates. It never renders
 // visual markup, never writes `class` or `style` on author nodes and never uses Vue `emit`:
 // events go through `dispatch`, host states through `state`.
-import { computed, useId, watch } from 'vue'
+import { computed, useId, watch } from '@ui/core'
 import { useElement } from '@ui/core'
 import type { ExampleElement } from './schema'
 

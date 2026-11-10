@@ -40,3 +40,12 @@ export function adopt(root: Document | ShadowRoot, sheet: CSSStyleSheet) {
   if (owner !== document || root.adoptedStyleSheets.includes(sheet)) return
   root.adoptedStyleSheets.push(sheet)
 }
+
+/** Whether typing into `target` inserts text, so single-key shortcuts must not fire and the native menu stays. */
+export function isEditableTarget(target: EventTarget | null | undefined) {
+  if (!(target instanceof Element)) return false
+  if (target instanceof HTMLElement && target.isContentEditable) return true
+  return target.matches(
+    'textarea, select, input:not([type=button], [type=submit], [type=reset], [type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=image])',
+  )
+}

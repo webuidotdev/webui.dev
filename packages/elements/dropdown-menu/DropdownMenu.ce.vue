@@ -12,7 +12,7 @@
 //   and `morph`.
 // It renders nothing and never writes class or style on author nodes; the inline anchor-name on an
 // invoker (only while a closing menu can't use its implicit anchor) is the documented exception.
-import { shallowRef, watch } from 'vue'
+import { shallowRef, watch } from '@ui/core'
 import {
   applyIntent,
   firstInvoker,

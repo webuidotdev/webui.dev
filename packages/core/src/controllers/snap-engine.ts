@@ -1,4 +1,4 @@
-import { getCurrentScope, onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter } from 'vue'
+import { getCurrentScope, onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter } from '../reactivity'
 import { nearest, VelocityTracker } from './gesture'
 import { prefersReducedMotion } from './reduced-motion'
 import { settleSpring, SPRING_DEFAULT, type Settle, type SpringConfig } from './springs'

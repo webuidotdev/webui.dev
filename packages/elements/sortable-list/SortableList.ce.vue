@@ -10,7 +10,7 @@
 // is its documented exception).
 //
 // Order in this file: state, then functions, then watchers and listeners.
-import { computed, onScopeDispose, shallowRef, watch } from 'vue'
+import { computed, onScopeDispose, shallowRef, watch } from '@ui/core'
 import {
   keyboardInitiated,
   trackModality,

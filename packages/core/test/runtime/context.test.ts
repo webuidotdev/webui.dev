@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { watch } from 'vue'
+import { watch } from '../../src/reactivity'
 import { defineElement } from '../../src/index'
 import Probe from './fixtures/Probe.vue'
 import { contextOf, declarations, probe, tick, uniqueTag } from './fixtures/probe'

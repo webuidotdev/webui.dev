@@ -8,7 +8,7 @@
 //
 // Order in this file: every piece of reactive state, then the functions, then the watchers and
 // listeners, so no callback can run before the state it reads exists.
-import { computed, getCurrentScope, onScopeDispose, shallowRef, watch, watchEffect } from 'vue'
+import { computed, getCurrentScope, onScopeDispose, shallowRef, watch, watchEffect } from '@ui/core'
 import {
   isFlick,
   keyboardInitiated,

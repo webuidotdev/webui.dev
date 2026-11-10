@@ -2,7 +2,7 @@
 // and the release spring load only when a popover is first shown as a sheet (`adaptive`, or no
 // anchor positioning on a narrow screen). The component runs `useSheet` inside its own effect
 // scope once the chunk arrives, so everything here stops with the component.
-import { onScopeDispose, type Ref } from 'vue'
+import { onScopeDispose, type Ref } from '@ui/core'
 import { spring } from 'motion'
 import { isFlick, modality, SPRING_DEFAULT, usePointerDrag, useSnapEngine } from '@ui/core'
 

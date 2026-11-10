@@ -12,7 +12,7 @@
 // have none, `for` on a label that labels nothing, `aria-describedby`, `aria-invalid` and
 // `aria-errormessage` on the control, `hidden` on an error part the author hid, and the text of
 // the error and counter parts, which the element owns.
-import { onScopeDispose, useId, watch } from 'vue'
+import { onScopeDispose, useId, watch } from '@ui/core'
 import { useElement, useLiveRegion } from '@ui/core'
 import { formatMessage } from './format'
 import { guardSubmit } from './submit'

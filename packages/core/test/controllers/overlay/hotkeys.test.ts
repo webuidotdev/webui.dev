@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { nextTick } from 'vue'
+import { nextTick } from '../../../src/reactivity'
 import {
   formatShortcut,
   isEditableTarget,

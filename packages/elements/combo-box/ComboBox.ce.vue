@@ -8,7 +8,7 @@
 // Writes on author nodes stay within §1.1: ARIA, `id`, `tabindex`, `hidden`, `data-highlighted`
 // and the inline `anchor-name` on the field. Two more, documented in the README: the `popover`
 // attribute on the popup (the spec's "the listbox becomes popover=manual") and the input's text.
-import { computed, onScopeDispose, shallowRef, useId, watch, watchEffect } from 'vue'
+import { computed, onScopeDispose, shallowRef, useId, watch, watchEffect } from '@ui/core'
 import {
   matchScore,
   modality,

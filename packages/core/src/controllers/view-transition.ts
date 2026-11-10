@@ -1,4 +1,4 @@
-import { getCurrentScope, onScopeDispose, shallowRef } from 'vue'
+import { getCurrentScope, onScopeDispose, shallowRef } from '../reactivity'
 import { transition, type TransitionOptions, type TransitionResult } from '../modules/transitions'
 
 export type { MorphTarget, TransitionOptions, TransitionResult } from '../modules/transitions'

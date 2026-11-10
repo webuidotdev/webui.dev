@@ -6,7 +6,7 @@
 // scrubs those same animations from the scroll position (scrub.ts, on the view-progress maths of
 // `@ui/core`). It writes nothing on your
 // nodes: states on the host, `--scene-range` in its own `:host` rule, Web Animations state.
-import { computed, onScopeDispose, shallowRef, watch, watchEffect } from 'vue'
+import { computed, onScopeDispose, shallowRef, watch, watchEffect } from '@ui/core'
 import {
   COVER_RANGE as COVER,
   bodyScrolls,

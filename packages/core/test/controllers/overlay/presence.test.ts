@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { nextTick, ref } from 'vue'
+import { nextTick, ref } from '../../../src/reactivity'
 import { usePresence } from '../../../src/controllers/presence'
 import { cleanup, css, frame, h, inScope, sleep } from './harness'
 

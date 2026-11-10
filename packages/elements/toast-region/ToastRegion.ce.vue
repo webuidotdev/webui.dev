@@ -12,7 +12,7 @@
 // on fields: text and `hidden`; on the region's command buttons inside a toast (--dismiss, --expand,
 // --toast) that have no target: `commandfor`. On the host: `popover`, `tabindex` and an `id` when a
 // command needs one. Never `class` or `style`.
-import { computed, onScopeDispose, shallowRef, useId, watch } from 'vue'
+import { computed, onScopeDispose, shallowRef, useId, watch } from '@ui/core'
 import {
   COMMIT_VELOCITY,
   matchesShortcut,

@@ -1,8 +1,8 @@
 [
   {
-    "name": "Vue runtime chunk (CDN)",
+    "name": "Reactivity chunk (CDN: @vue/reactivity, no renderer)",
     "path": "packages/ui/dist/cdn/chunks/vue-*.js",
-    "limit": "27 kB",
+    "limit": "7 kB",
     "gzip": true,
     "disablePlugins": ["@size-limit/esbuild"]
   },

@@ -122,6 +122,7 @@
   },
   "dependencies": {
     "vue": "3.5.43",
+    "@vue/reactivity": "3.5.43",
     "motion": "13.4.6",
     "@dnd-kit/dom": "0.5.0",
     "@dnd-kit/abstract": "0.5.0",

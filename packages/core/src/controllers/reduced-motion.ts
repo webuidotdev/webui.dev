@@ -1,5 +1,4 @@
-import { getCurrentScope, onScopeDispose, shallowRef } from 'vue'
-
+import { getCurrentScope, onScopeDispose, shallowRef } from '../reactivity'
 const QUERY = '(prefers-reduced-motion: reduce)'
 
 /** True when the user asks for reduced motion. Read at call time, so it follows live changes. */

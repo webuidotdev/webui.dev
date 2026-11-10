@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { watchSyncEffect } from 'vue'
-import { useElement } from '../../../src/index'
+import { useElement, watchSyncEffect } from '../../../src/index'
 import { probe } from './probe'
 
 // A value-bearing, form-associated fixture: the value submits with the form and drives validity.

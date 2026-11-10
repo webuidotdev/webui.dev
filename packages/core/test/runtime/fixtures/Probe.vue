@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, useId } from 'vue'
-import { useElement } from '../../../src/index'
+import { onScopeDispose, useElement, useId } from '../../../src/index'
 import { probe } from './probe'
 
 // Renderless: it only records what the element hands to it.
@@ -19,6 +18,7 @@ context.onFormReset(() => record.resets++)
 context.onFormStateRestore((state, mode) => record.restores.push([state, mode]))
 context.expose({ echo: (value: unknown) => value })
 
-onMounted(() => record.mounts++)
-onUnmounted(() => record.unmounts++)
+// The setup runs synchronously once the element mounts; its scope stops when it unmounts.
+record.mounts++
+onScopeDispose(() => record.unmounts++)
 </script>

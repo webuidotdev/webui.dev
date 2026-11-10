@@ -9,7 +9,7 @@
 // Order in this file: every piece of reactive state, then the functions, then the watchers and
 // listeners, so no callback can run before the state it reads exists. Module-level helpers (shared
 // by every instance) live in shared.ts.
-import { computed, getCurrentScope, onScopeDispose, shallowRef, useId, watch, watchEffect } from 'vue'
+import { computed, getCurrentScope, onScopeDispose, shallowRef, useId, watch, watchEffect } from '@ui/core'
 import {
   authored,
   claimScrub,

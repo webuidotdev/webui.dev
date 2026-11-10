@@ -1,4 +1,4 @@
-import { onScopeDispose, readonly, ref, toValue, watch, watchEffect, type MaybeRefOrGetter } from 'vue'
+import { onScopeDispose, readonly, ref, toValue, watch, watchEffect, type MaybeRefOrGetter } from '../reactivity'
 import { invokes } from './layers'
 
 /** The side of the anchor the floating element ended up on, after fallbacks. Physical, like the `side-*` states. */

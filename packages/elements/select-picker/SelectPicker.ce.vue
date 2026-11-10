@@ -10,7 +10,7 @@
 //   select-only combobox from the same options inside the shadow root.
 // - Touch: coarse pointers keep the operating system's picker unless native-on-touch="false".
 // - Forced colors: the classic select, as in the base styles.
-import { computed, effectScope, shallowRef, watch, watchEffect } from 'vue'
+import { computed, effectScope, shallowRef, watch, watchEffect } from '@ui/core'
 import { modality, useAdaptive, useElement } from '@ui/core'
 import type { FallbackPicker } from './fallback'
 import type { SelectPicker } from './schema'

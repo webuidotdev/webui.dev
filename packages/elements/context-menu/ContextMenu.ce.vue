@@ -13,7 +13,7 @@
 // It renders nothing and never writes class or style on author nodes; the inline anchor-name on
 // an anchor (only while a closing menu can't use its implicit anchor) is the documented exception,
 // and so is the copy of the target it puts in the preview.
-import { computed, onScopeDispose, shallowRef, useId, watch } from 'vue'
+import { computed, onScopeDispose, shallowRef, useId, watch } from '@ui/core'
 import {
   applyIntent,
   modality,
