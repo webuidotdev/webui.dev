@@ -74,8 +74,8 @@ export const offer = {
     {
       id: 'offer.toolbar',
       when: { context: 'global', count: 'few', frequency: 'frequent' },
-      choose: [planned('focusgroup-polyfill')],
-      because: 'A group of related controls is one tab stop with arrow keys inside it: a toolbar.',
+      choose: [platform('focusgroup'), module('polyfills')],
+      because: 'A group of related controls is one tab stop with arrow keys inside it: a toolbar, declared with `focusgroup="toolbar"` (polyfilled where engines lack it).',
     },
     {
       id: 'offer.split',

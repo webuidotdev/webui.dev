@@ -318,7 +318,8 @@ Measured in Chromium 153, Firefox 155 and WebKit 26.6 unless noted. Each note sa
   - `interestfor`;
   - `dialog-closedby-polyfill`;
   - `invokers-polyfill` (only when `commandForElement` is missing);
-  - `CloseWatcherShim`: Escape only (DESIGN.md).
+  - `CloseWatcherShim`: Escape only (DESIGN.md);
+  - `focusgroup`: our own, after the Open UI scoped focusgroup explainer (2026-07). Behaviors `toolbar | tablist | radiogroup | listbox | menu | menubar` with their default axes, `inline | block | wrap | nowrap | nomemory`, `focusgroup="none"` and `focusgroupstart`; one Tab stop with memory through a managed `tabindex`, Home and End, inline arrows mirrored in right-to-left, controls that use arrows themselves keep them, and role inference for generic containers and items. Light DOM only.
 
   `ready` starts loading on import and resolves with a `native | polyfill | error` report per polyfill; it never rejects. `loadPolyfills()` and `missing()` are exported too.
 - `webui.dev/feedback`: `feedback(cue)` with `tick | pop | swish | success | error`, `soundsOn()`, `setSounds(on)`, `hapticsOn()`. Sounds are synthesized with Web Audio, off until `<html data-sounds>`, and play only after a user activation; vibrations use `navigator.vibrate()` unless `<html data-haptics="off">`. The `--sound-*` and `--haptic-*` tokens tune both. Never the only signal.

@@ -5,7 +5,7 @@
 //
 // Each polyfill is a dynamic import, so engines that have the feature never download it.
 
-export type PolyfillName = 'interestfor' | 'closedby' | 'invokers' | 'closewatcher'
+export type PolyfillName = 'interestfor' | 'closedby' | 'invokers' | 'closewatcher' | 'focusgroup'
 
 /** `native`: the platform has it. `polyfill`: loaded. `error`: the polyfill failed to load. */
 export type PolyfillStatus = 'native' | 'polyfill' | 'error'
@@ -21,6 +21,8 @@ export function missing() {
     closedby: !!dialog && !('closedBy' in dialog),
     invokers: !!button && !('commandForElement' in button),
     closewatcher: typeof window !== 'undefined' && !('CloseWatcher' in window),
+    // The explainer reflects the attribute as `focusGroup`; early builds used the lowercase name.
+    focusgroup: typeof HTMLElement !== 'undefined' && !('focusGroup' in HTMLElement.prototype) && !('focusgroup' in HTMLElement.prototype),
   }
 }
 
@@ -238,6 +240,11 @@ async function load(name: PolyfillName) {
       }
       return
     }
+    case 'focusgroup': {
+      const { applyFocusgroup } = await import('../polyfills/focusgroup')
+      applyFocusgroup()
+      return
+    }
     case 'closewatcher':
       Object.defineProperty(window, 'CloseWatcher', { value: CloseWatcherShim, configurable: true, writable: true })
   }
@@ -267,7 +274,7 @@ export function loadPolyfills() {
   return loading
 }
 
-const SERVER: PolyfillReport = { interestfor: 'native', closedby: 'native', invokers: 'native', closewatcher: 'native' }
+const SERVER: PolyfillReport = { interestfor: 'native', closedby: 'native', invokers: 'native', closewatcher: 'native', focusgroup: 'native' }
 
 /** Settles when every missing polyfill has loaded. Loading starts as soon as this module is imported (not on the server). */
 export const ready = typeof window === 'undefined' ? Promise.resolve(SERVER) : loadPolyfills()

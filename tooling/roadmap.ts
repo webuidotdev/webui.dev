@@ -5,13 +5,12 @@
 //
 // status: v1 = planned for the first release (docs/plan.md) · next = builds directly on v1 ·
 // later = large widgets and business · watching = waiting for the platform.
-import { controller, css, element, pattern, platform } from './method/refs.ts'
+import { css, element, pattern, platform } from './method/refs.ts'
 import type { RoadmapItem } from './method/types.ts'
 
 export const roadmap = [
   // ── v1: planned for the first release ────────────────────────────────────────────────────────
   { id: 'press', title: 'Press controller', summary: 'One press interaction for pointer, keyboard and touch, with cancel on leave.', status: 'v1', area: 'library', level: 'L1', kind: 'controller' },
-  { id: 'focusgroup-polyfill', title: 'focusgroup polyfill', summary: 'The `focusgroup` attribute for toolbars, menubars, grids and radio groups, built on roving focus and removed when engines ship it.', status: 'v1', area: 'library', level: 'L1', job: 'offer', kind: 'controller', platform: ['focusgroup'], fallback: [controller('roving-focus')] },
   { id: 'highlight-controller', title: 'Highlight controller', summary: 'Marks matches with the Custom Highlight API instead of wrapping them in `<mark>`; used by combo-box and site search.', status: 'v1', area: 'library', level: 'L1', kind: 'controller', platform: ['highlight'] },
   { id: 'range-slider', title: 'range-slider', summary: 'Multi-thumb, vertical and RTL-aware slider, form-associated.', status: 'v1', area: 'library', level: 'L3', job: 'ask', kind: 'element', platform: ['input-range'], fallback: [platform('input-range')] },
   { id: 'number-field', title: 'number-field', summary: 'Stepper and scrub area with locale-aware parsing and formatting.', status: 'v1', area: 'library', level: 'L3', job: 'ask', kind: 'element', platform: ['input-number'], fallback: [platform('input-number')] },
@@ -116,7 +115,7 @@ export const roadmap = [
   { id: 'business', title: 'Launch and business', summary: 'Waitlist, pricing for individuals and teams, donations, a paid pack, the launch, an insiders channel.', status: 'later', area: 'business' },
 
   // ── Watching the platform ───────────────────────────────────────────────────────────────────
-  { id: 'native-focusgroup', title: 'Native focusgroup', summary: 'Replaces our polyfill when engines ship it.', status: 'watching', area: 'platform', platform: ['focusgroup'] },
+  { id: 'native-focusgroup', title: 'Native focusgroup', summary: 'Shipped in Chromium; the polyfill in webui.dev/polyfills goes once Firefox and Safari ship it too.', status: 'watching', area: 'platform', platform: ['focusgroup'] },
   { id: 'popover-hint-everywhere', title: 'popover=hint in every engine', summary: 'Lets hint-popover delegate entirely to the platform.', status: 'watching', area: 'platform', platform: ['popover-hint'] },
   { id: 'interest-invokers-everywhere', title: 'Interest invokers in every engine', summary: 'Removes the interestfor polyfill.', status: 'watching', area: 'platform', platform: ['interest-invokers'] },
   { id: 'install-element', title: '<install> and navigator.install()', summary: 'The native install trigger for install-button.', status: 'watching', area: 'platform', platform: ['install', 'navigator-install'] },

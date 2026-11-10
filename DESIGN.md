@@ -107,6 +107,7 @@ Recipes:
 | Segmented control | keyboard changes don't animate the thumb | keyboard-initiated actions never animate |
 | Mouse drags on scroll surfaces | block text selection outside editable fields and suppress the click that follows | a drag is neither a selection nor a click |
 | CloseWatcher shim | Escape only; a cancelable `cancel` needs a trusted user activation since the last close request; Android back is not emulated through history | follows the spec's activation rule; history-synced overlays are left to apps (plan §3.5) |
+| focusgroup polyfill | follows the Open UI explainer's table where it and the earlier Chrome blog disagree (`listbox` defaults to `block`, `radiogroup` to `wrap` on both axes); detection checks `focusGroup` and `focusgroup`; dispatched keys move focus, so a handler that calls `preventDefault()` keeps it | the explainer is the newer source (2026-07) and the one the HTML pull request follows |
 
 ## Resolved conflicts between the skill families
 | Topic | Decision |
