@@ -59,6 +59,21 @@
       "development": "./dist/development/transitions.js",
       "default": "./dist/transitions.js"
     },
+    "./feedback": {
+      "types": "./dist/feedback.d.ts",
+      "development": "./dist/development/feedback.js",
+      "default": "./dist/feedback.js"
+    },
+    "./clipboard": {
+      "types": "./dist/clipboard.d.ts",
+      "development": "./dist/development/clipboard.js",
+      "default": "./dist/clipboard.js"
+    },
+    "./scheduling": {
+      "types": "./dist/scheduling.d.ts",
+      "development": "./dist/development/scheduling.js",
+      "default": "./dist/scheduling.js"
+    },
     "./hotkeys": {
       "types": "./dist/hotkeys.d.ts",
       "development": "./dist/development/hotkeys.js",

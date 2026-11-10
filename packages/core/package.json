@@ -9,6 +9,9 @@
     "./transitions": "./src/modules/transitions.ts",
     "./hotkeys": "./src/modules/hotkeys.ts",
     "./polyfills": "./src/modules/polyfills.ts",
+    "./feedback": "./src/modules/feedback.ts",
+    "./clipboard": "./src/modules/clipboard.ts",
+    "./scheduling": "./src/modules/scheduling.ts",
     "./strings": "./src/strings/index.ts",
     "./strings/en": "./src/strings/en/index.ts",
     "./strings/en/*": "./src/strings/en/*.ts"

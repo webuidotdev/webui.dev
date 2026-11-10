@@ -1,4 +1,4 @@
-import { css, element, pattern, platform } from '../refs.ts'
+import { css, element, module, pattern, platform } from '../refs.ts'
 import type { Job } from '../types.ts'
 
 export const inform = {
@@ -34,6 +34,12 @@ export const inform = {
       choose: [element('toast-region')],
       surface: 'floating',
       because: 'An event with an action shows briefly with that action; the action must also be reachable elsewhere.',
+    },
+    {
+      id: 'inform.gesture-done',
+      when: { temporal: 'event', cause: 'person', locality: 'item' },
+      choose: [platform('arianotify'), module('feedback')],
+      because: 'A gesture that finished on an item (a drop, a full swipe, a toggle) shows its result in place; a short sound or vibration may reinforce it, never replace it, and only once people have turned sounds on.',
     },
     {
       id: 'inform.event',

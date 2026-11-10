@@ -321,6 +321,9 @@ Measured in Chromium 153, Firefox 155 and WebKit 26.6 unless noted. Each note sa
   - `CloseWatcherShim`: Escape only (DESIGN.md).
 
   `ready` starts loading on import and resolves with a `native | polyfill | error` report per polyfill; it never rejects. `loadPolyfills()` and `missing()` are exported too.
+- `webui.dev/feedback`: `feedback(cue)` with `tick | pop | swish | success | error`, `soundsOn()`, `setSounds(on)`, `hapticsOn()`. Sounds are synthesized with Web Audio, off until `<html data-sounds>`, and play only after a user activation; vibrations use `navigator.vibrate()` unless `<html data-haptics="off">`. The `--sound-*` and `--haptic-*` tokens tune both. Never the only signal.
+- `webui.dev/clipboard`: `copy(text | element)` and `copyData({ 'text/plain', 'text/html', … })` resolve to `copied | selected | failed`, `textOf(element)`. The Async Clipboard API first; for an element, the fallback copies a selection of its text in place and leaves it selected when even that fails. Call them inside the gesture.
+- `webui.dev/scheduling`: `yieldToMain()` (`scheduler.yield()`, a zero-delay timer elsewhere) and `eachInChunks(items, work, { budget = 50, signal })`, which yields whenever a piece has run past its budget.
 
 ## 6. Motion rules for skins and components
 
