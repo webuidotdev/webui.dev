@@ -25,6 +25,7 @@ export interface NavGroup {
 /** Sidebar groups for docs folders, in order. Top-level pages go to "Project". */
 const docGroups = [
   { base: 'getting-started', title: 'Getting started' },
+  { base: 'method', title: 'Method' },
   { base: 'guides', title: 'Guides' },
   { base: 'design-system', title: 'Design system' },
   { base: 'boilerplate', title: 'Boilerplate' },

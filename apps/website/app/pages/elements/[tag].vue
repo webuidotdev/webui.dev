@@ -29,6 +29,7 @@ useHead({ link: [{ rel: 'canonical', href: `${config.public.site.url}${route.pat
       </SitePageHeader>
       <SiteToc v-if="toc.length > 2" :links="toc" inline />
       <ContentRenderer :value="page" class="prose" />
+      <WhenToUse kind="element" :id="page.tag" class="prose" />
       <SitePrevNext />
     </article>
     <aside v-if="toc.length" class="doc-aside">

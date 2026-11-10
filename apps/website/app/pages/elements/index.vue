@@ -15,10 +15,15 @@ const categories = computed(() => {
   }))
 })
 
-const documented = computed(() => new Set(elements.value.map((element) => element.tag)))
+const statusTitles = { next: 'Next', later: 'Later', watching: 'Waiting for the platform' } as const
+// Planned elements from the one roadmap (tooling/roadmap.ts), by status.
 const upcoming = computed(() =>
-  releases
-    .map((release) => ({ ...release, elements: plannedElements.filter((element) => element.release === release.id && !documented.value.has(element.tag)) }))
+  (['next', 'later'] as const)
+    .map((status) => ({
+      id: status,
+      title: statusTitles[status],
+      elements: roadmap.filter((item) => item.status === status && (item.kind === 'element' || item.kind === 'capability')),
+    }))
     .filter((release) => release.elements.length),
 )
 
@@ -78,10 +83,10 @@ useSeoMeta({
         <div v-for="release in upcoming" :key="release.id" class="roadmap-release">
           <h3>{{ release.title }}</h3>
           <ul role="list" class="roadmap-list">
-            <li v-for="element in release.elements" :key="element.tag">
-              <code>&lt;{{ element.tag }}&gt;</code>
-              <span class="roadmap-category">{{ element.category }}</span>
-              <p>{{ element.description }}</p>
+            <li v-for="element in release.elements" :key="element.id" :id="element.id">
+              <NuxtLink :to="`/roadmap#${element.id}`"><strong>{{ element.title }}</strong></NuxtLink>
+              <span v-if="element.kind === 'capability'" class="roadmap-category">Capability</span>
+              <p>{{ element.summary }}</p>
             </li>
           </ul>
         </div>

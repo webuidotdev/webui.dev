@@ -27,6 +27,7 @@ useHead({ link: [{ rel: 'canonical', href: `${config.public.site.url}${route.pat
         <code class="page-command">npx webui.dev add {{ page.pattern }}</code>
       </SitePageHeader>
       <ContentRenderer :value="page" class="prose" />
+      <WhenToUse kind="pattern" :id="String(route.params.name)" class="prose" />
       <SitePrevNext />
     </article>
     <aside v-if="toc.length" class="doc-aside">

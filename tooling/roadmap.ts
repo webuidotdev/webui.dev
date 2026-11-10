@@ -9,10 +9,6 @@ import { css, element, pattern, platform } from './method/refs.ts'
 import type { RoadmapItem } from './method/types.ts'
 
 export const roadmap = [
-  // ── v1: planned for the first release ────────────────────────────────────────────────────────
-  { id: 'recipe-flat', title: 'Flat theme recipe', summary: 'Token-only look with flat surfaces and crisp borders.', status: 'v1', area: 'css', kind: 'recipe' },
-  { id: 'recipe-depth', title: 'Depth theme recipe', summary: 'Token-only look with convex and concave surfaces: paired 1 px insets, one-hue gradients, overlaps.', status: 'v1', area: 'css', kind: 'recipe' },
-  { id: 'recipe-mono', title: 'Mono theme recipe', summary: 'Token-only look with monochrome neutrals and color only in the accent.', status: 'v1', area: 'css', kind: 'recipe' },
 
   // ── Next: builds directly on v1 ─────────────────────────────────────────────────────────────
   { id: 'chooser-wizards', title: 'Interactive choosers', summary: 'Answer a job’s questions and get the primitive, a live demo, code and the reasoning.', status: 'next', area: 'thinking' },

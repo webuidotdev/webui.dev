@@ -216,11 +216,44 @@ const elementsSource = defineCollectionSource({
 })
 Object.assign(elementsSource, { prefix: '/elements' })
 
+/**
+ * The method (docs/method/*.md) as pages under /method, from the same files the repository
+ * reads: README.md is the section's index, the first heading the title, and links between the
+ * files point at their pages.
+ */
+const methodDir = fileURLToPath(new URL('../../docs/method', import.meta.url))
+const methodOrder = ['README.md', 'jobs.md', 'surfaces.md', 'flow.md', 'anti-patterns.md']
+const methodSource = defineCollectionSource({
+  getKeys: async () =>
+    existsSync(methodDir)
+      ? readdirSync(methodDir)
+          .filter((file) => file.endsWith('.md'))
+          .map((file) => (file === 'README.md' ? 'index.md' : file))
+      : [],
+  getItem: async (key) => {
+    const file = key === 'index.md' ? 'README.md' : key
+    const text = readFileSync(join(methodDir, file), 'utf8')
+    const heading = /^#\s+(.+)$/m.exec(text)?.[1] ?? file
+    const title = file === 'README.md' ? 'The method' : heading
+    const body = text
+      .replace(/^#\s+.+\n+/, '')
+      .replace(/\]\((?:\.\/)?([\w-]+)\.md(#[\w-]+)?\)/g, (_, name: string, hash = '') => `](/method${name === 'README' ? '' : `/${name}`}${hash})`)
+      .replace(/\]\(\.\.\/([^)]+)\)/g, '](https://github.com/qruto/webui/blob/main/docs/$1)')
+    // The first paragraph is the page's description, shown under the title, so it leaves the body.
+    const [lead = '', ...rest] = body.split('\n\n')
+    const isProse = lead.trim() && !/^[|#\-\d]/.test(lead.trim())
+    const description = isProse ? lead.replace(/\s+/g, ' ').trim() : ''
+    const frontmatter = [`title: ${JSON.stringify(title)}`, `description: ${JSON.stringify(description)}`, `navTitle: ${JSON.stringify(file === 'README.md' ? 'Overview' : heading)}`, `order: ${methodOrder.indexOf(file) + 1 || 50}`]
+    return `---\n${frontmatter.join('\n')}\n---\n\n${isProse ? rest.join('\n\n') : body}`
+  },
+})
+Object.assign(methodSource, { prefix: '/method' })
+
 export default defineContentConfig({
   collections: {
     docs: defineCollection({
       type: 'page',
-      source: { include: '**/*.md', exclude: ['elements/**', 'patterns/**', 'snippets/**', '**/_*.md'] },
+      source: [{ include: '**/*.md', exclude: ['elements/**', 'patterns/**', 'snippets/**', '**/_*.md'] }, methodSource],
       schema: z.object({
         /** Position in its sidebar group. */
         order: z.number().default(100),
