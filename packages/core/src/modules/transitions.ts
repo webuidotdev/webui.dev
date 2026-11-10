@@ -1,8 +1,13 @@
 // `webui.dev/transitions`: view transitions with the fallbacks the platform needs.
-// Element-scoped (`el.startViewTransition`, Chromium 147) → document (Baseline 2025) → instant update.
-// Reduced motion always updates instantly. Focus lost during the update is restored. A scope whose
-// element-scoped transition the engine aborts (`InvalidStateError`) falls back to a document
-// transition, for that change when the update hasn't run yet, and for every later one.
+// Element-scoped (`el.startViewTransition`, Chromium 147) → document (Baseline 2025) → for a morph,
+// a Web Animations FLIP of the target → instant update. Reduced motion always updates instantly.
+// Focus lost during the update is restored. A scope whose element-scoped transition the engine
+// aborts (`InvalidStateError`) falls back to a document transition, for that change when the
+// update hasn't run yet, and for every later one.
+//
+// A morph pins both snapshots to the corner where the smaller box sits in the larger one (the
+// button's corner of its panel), measured from the boxes themselves: opening and closing use the
+// same corner, so the reverse mirrors the forward wherever anchoring placed the panel.
 
 /** The element a morph ends on, or a function that finds it once the update has run. */
 export type MorphTarget = Element | (() => Element | null | undefined)
@@ -136,6 +141,78 @@ function adopt(root: Document | ShadowRoot, text: string) {
   }
 }
 
+/**
+ * The `object-position` that keeps a morph's snapshots still: the corner (or edge centre) of the
+ * larger box where the smaller one sits. The same for both directions of a morph.
+ */
+export function anchorCorner(a: DOMRectReadOnly, b: DOMRectReadOnly) {
+  const [big, small] = a.width * a.height >= b.width * b.height ? [a, b] : [b, a]
+  const near = 1
+  const x = small.left <= big.left + near ? 'left' : small.right >= big.right - near ? 'right' : 'center'
+  const y = small.top + small.height / 2 <= big.top + big.height / 2 ? 'top' : 'bottom'
+  return `${x} ${y}`
+}
+
+/** Pins the morph's snapshots to `corner` for this transition. */
+function pinSnapshots(root: Document | ShadowRoot, name: string, corner: string) {
+  return adopt(root, `@layer ui.mechanics { ::view-transition-old(${name}), ::view-transition-new(${name}) { object-position: ${corner}; } }`)
+}
+
+/** A duration token in milliseconds (`750ms`, `0.75s`), or `fallback`. */
+function milliseconds(value: string, fallback: number) {
+  const number = Number.parseFloat(value)
+  if (!Number.isFinite(number)) return fallback
+  return value.trim().endsWith('ms') ? number : number * 1000
+}
+
+/**
+ * Engines without view transitions: the target grows out of `from`'s box (a FLIP with Web
+ * Animations) and fades in, on the default spring. Closing mirrors it (the invoker grows back out
+ * of the panel's box); a target that is missing or hidden after the update just updates.
+ */
+function flip(update: Update, from: Element, to: MorphTarget): TransitionResult {
+  const previous = deepActiveElement()
+  const first = from.getBoundingClientRect()
+  let animation: Animation | undefined
+  let skipped = false
+  const updateCallbackDone = (async () => {
+    await update()
+    restoreFocus(previous)
+    const target = resolveTarget(to)
+    if (skipped || !target || target === from || !target.isConnected || typeof target.animate !== 'function') return
+    const last = target.getBoundingClientRect()
+    if (!first.width || !first.height || !last.width || !last.height) return
+    const style = getComputedStyle(target)
+    const duration = milliseconds(style.getPropertyValue('--spring-default-duration'), 400)
+    const easing = style.getPropertyValue('--spring-default').trim() || 'cubic-bezier(0.23, 1, 0.32, 1)'
+    const start = `translate(${first.left - last.left}px, ${first.top - last.top}px) scale(${first.width / last.width}, ${first.height / last.height})`
+    animation = target.animate(
+      [
+        { transformOrigin: 'top left', transform: start, opacity: 0 },
+        { transformOrigin: 'top left', transform: 'none', opacity: 1 },
+      ],
+      { duration, easing },
+    )
+  })()
+  const ready = updateCallbackDone.then(() => {
+    if (!animation) throw new DOMException('Transition was skipped', 'AbortError')
+  })
+  ready.catch(noop)
+  const finished = updateCallbackDone.then(async () => {
+    await animation?.finished.catch(noop)
+  })
+  finished.catch(noop)
+  return {
+    updateCallbackDone,
+    ready,
+    finished,
+    skipTransition: () => {
+      skipped = true
+      animation?.finish()
+    },
+  }
+}
+
 /** The custom properties of `from`, set on the document's `::view-transition` for the transition. */
 function forwardTokens(from: Element, names: readonly string[]) {
   const style = getComputedStyle(from)
@@ -188,7 +265,8 @@ function instant(update: Update): TransitionResult {
 export function transition(update: Update, options: TransitionOptions = {}): TransitionResult {
   const { scope, scoped = true } = options
   const host = scoped && scope && isScopedHost(scope) && !brokenScopes.has(scope) ? scope : null
-  if (reducedMotion() || (!host && typeof document.startViewTransition !== 'function')) return instant(update)
+  if (reducedMotion()) return instant(update)
+  if (!host && typeof document.startViewTransition !== 'function') return options.morph ? flip(update, ...options.morph) : instant(update)
   return begin(update, options, host)
 }
 
@@ -210,6 +288,7 @@ function begin(update: Update, options: TransitionOptions, host: ScopedTransitio
     const [from, to] = pair
     const name = `${MORPH_PREFIX}${++sequence}`
     const unnameFrom = assignName(from, name, className)
+    const first = from.getBoundingClientRect()
     // Runs at the end too, in case the update throws before the swap.
     cleanups.push(unnameFrom)
     callback = async () => {
@@ -218,6 +297,11 @@ function begin(update: Update, options: TransitionOptions, host: ScopedTransitio
       if (!target || target === from) return
       unnameFrom()
       cleanups.push(assignName(target, name, className))
+      const last = target.getBoundingClientRect()
+      const root = target.getRootNode()
+      if (first.width && last.width && (root instanceof Document || root instanceof ShadowRoot)) {
+        cleanups.push(pinSnapshots(root, name, anchorCorner(first, last)))
+      }
     }
   }
 
@@ -259,10 +343,12 @@ function begin(update: Update, options: TransitionOptions, host: ScopedTransitio
     aborted = true
   })
 
-  if (interruptible && host) {
-    // The scoped snapshots cover the scope: a press there finishes the transition at once.
+  if (interruptible) {
     const controller = new AbortController()
-    host.addEventListener('pointerdown', () => started.skipTransition(), { capture: true, signal: controller.signal })
+    // A key finishes the transition: what it does should land on the page, not on snapshots.
+    window.addEventListener('keydown', () => started.skipTransition(), { capture: true, signal: controller.signal })
+    // The scoped snapshots cover the scope: a press there finishes the transition at once.
+    if (host) host.addEventListener('pointerdown', () => started.skipTransition(), { capture: true, signal: controller.signal })
     cleanups.push(() => controller.abort())
   }
 

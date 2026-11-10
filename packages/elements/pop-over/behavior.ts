@@ -224,7 +224,8 @@ export default function behavior() {
   const { run } = useViewTransition()
 
   function canMorph() {
-    return props.morph && !morphing && !reduced.value && modality() !== 'keyboard' && typeof document.startViewTransition === 'function'
+    // Engines without view transitions get the module's FLIP fallback.
+    return props.morph && !morphing && !reduced.value && modality() !== 'keyboard'
   }
 
   /**

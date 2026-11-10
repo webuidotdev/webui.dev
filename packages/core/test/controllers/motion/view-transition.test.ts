@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useViewTransition } from '../../../src/controllers/view-transition'
-import { morph, transition } from '../../../src/modules/transitions'
+import { anchorCorner, morph, transition } from '../../../src/modules/transitions'
 import { cleanup, h, hide, inScope, stubMatchMedia } from './harness'
 
 const restores: (() => void)[] = []
@@ -177,5 +177,66 @@ describe('morph', () => {
     expect(name(from)).toBe('none')
     await run.finished
     expect(update).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('morph geometry and fallbacks', () => {
+  const box = (left: number, top: number, width: number, height: number) => new DOMRect(left, top, width, height)
+
+  it('pins to the corner the smaller box holds in the larger one, the same both ways', () => {
+    const button = box(100, 100, 80, 32)
+    expect(anchorCorner(button, box(100, 136, 240, 200))).toBe('left top')
+    expect(anchorCorner(box(100, 136, 240, 200), button)).toBe('left top')
+    // Flipped above and aligned to the end.
+    expect(anchorCorner(button, box(-60, -110, 240, 200))).toBe('right bottom')
+    // A sheet along the bottom edge: the button sits above its middle.
+    expect(anchorCorner(box(150, 40, 80, 32), box(0, 400, 400, 300))).toBe('center top')
+  })
+
+  it('pins both snapshots while the transition runs, and removes the rule afterwards', async () => {
+    if (typeof document.startViewTransition !== 'function') return
+    const from = h('button', {}, 'Open')
+    const to = h('div', { hidden: true }, 'Panel')
+    document.body.append(from, to)
+    let rules = ''
+    const run = morph(from, to, () => {
+      to.hidden = false
+    })
+    await run.updateCallbackDone
+    rules = document.adoptedStyleSheets.flatMap((sheet) => [...sheet.cssRules].map((rule) => rule.cssText)).join(' ')
+    await run.finished
+    expect(rules).toMatch(/object-position: left top/)
+    expect(document.adoptedStyleSheets).toHaveLength(0)
+  })
+
+  it('grows the target out of the source with Web Animations where view transitions are missing', async () => {
+    withoutViewTransitions()
+    const from = h('button', {}, 'Open')
+    const to = h('div', { hidden: true }, 'Panel')
+    document.body.append(from, to)
+    const run = morph(from, to, () => {
+      to.hidden = false
+    })
+    await run.updateCallbackDone
+    expect(to.getAnimations()).toHaveLength(1)
+    await run.ready
+    run.skipTransition()
+    await run.finished
+    expect(to.getAnimations()).toHaveLength(0)
+    expect(to.hasAttribute('style')).toBe(false)
+
+    // Closing mirrors it: the button grows back out of the panel's box.
+    const close = morph(to, from, () => {
+      to.hidden = true
+    })
+    await close.updateCallbackDone
+    await close.ready
+    expect(from.getAnimations()).toHaveLength(1)
+    close.skipTransition()
+    await close.finished
+
+    // A target that is gone after the update just updates.
+    const gone = morph(from, () => null, () => {})
+    await expect(gone.ready).rejects.toThrow()
   })
 })
