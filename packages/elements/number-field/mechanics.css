@@ -1,0 +1,5 @@
+/* The input and the step buttons sit in one row; the skin draws the box around them. */
+:host {
+  display: inline-flex;
+  align-items: stretch;
+}

@@ -54,7 +54,7 @@ export const ask = {
     {
       id: 'ask.number',
       when: { data: 'number' },
-      choose: [planned('number-field')],
+      choose: [element('number-field')],
       because: 'An exact number needs typing, stepping and locale-aware parsing (`1.234,5` in German).',
     },
     {

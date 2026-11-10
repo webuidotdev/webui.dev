@@ -2123,6 +2123,337 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/elements/number-field.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "NumberField",
+          "tagName": "number-field",
+          "customElement": true,
+          "description": "A spinbutton over a text input: parses and formats numbers for the page language, steps with keys, buttons and a scrub handle, and submits the canonical value.",
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "attributes": [
+            {
+              "name": "value",
+              "fieldName": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\""
+            },
+            {
+              "name": "name",
+              "fieldName": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\""
+            },
+            {
+              "name": "min",
+              "fieldName": "min",
+              "type": {
+                "text": "number"
+              },
+              "default": "null"
+            },
+            {
+              "name": "max",
+              "fieldName": "max",
+              "type": {
+                "text": "number"
+              },
+              "default": "null"
+            },
+            {
+              "name": "step",
+              "fieldName": "step",
+              "type": {
+                "text": "number"
+              },
+              "default": "1"
+            },
+            {
+              "name": "large-step",
+              "fieldName": "largeStep",
+              "type": {
+                "text": "number"
+              },
+              "default": "10"
+            },
+            {
+              "name": "format",
+              "fieldName": "format",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\""
+            },
+            {
+              "name": "required",
+              "fieldName": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "attribute": "name"
+            },
+            {
+              "kind": "field",
+              "name": "min",
+              "type": {
+                "text": "number"
+              },
+              "default": "null",
+              "attribute": "min"
+            },
+            {
+              "kind": "field",
+              "name": "max",
+              "type": {
+                "text": "number"
+              },
+              "default": "null",
+              "attribute": "max"
+            },
+            {
+              "kind": "field",
+              "name": "step",
+              "type": {
+                "text": "number"
+              },
+              "default": "1",
+              "attribute": "step"
+            },
+            {
+              "kind": "field",
+              "name": "largeStep",
+              "type": {
+                "text": "number"
+              },
+              "default": "10",
+              "attribute": "large-step"
+            },
+            {
+              "kind": "field",
+              "name": "format",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "attribute": "format"
+            },
+            {
+              "kind": "field",
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "required",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "defaultValue",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "value",
+              "description": "The default value: the `value` attribute. The `value` property is the current value."
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "type": {
+                "text": "HTMLFormElement | null"
+              },
+              "readonly": true,
+              "description": "The associated form."
+            },
+            {
+              "kind": "field",
+              "name": "labels",
+              "type": {
+                "text": "NodeList"
+              },
+              "readonly": true,
+              "description": "The associated labels."
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "readonly": true,
+              "description": "Validity state, as for native controls."
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "readonly": true,
+              "description": "The validation message."
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "readonly": true,
+              "description": "Whether the element takes part in constraint validation."
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              }
+            }
+          ],
+          "events": [],
+          "slots": [
+            {
+              "name": "",
+              "description": "Author content. It stays in light DOM."
+            }
+          ],
+          "cssParts": [],
+          "cssStates": [
+            {
+              "name": "at-min",
+              "description": "The value is at `min`: decrementing does nothing."
+            },
+            {
+              "name": "at-max",
+              "description": "The value is at `max`: incrementing does nothing."
+            },
+            {
+              "name": "scrubbing",
+              "description": "A scrub drag is in progress."
+            }
+          ],
+          "cssProperties": [],
+          "commands": [
+            {
+              "name": "--increment",
+              "description": "Adds a step (`data-steps` on the invoker for several)."
+            },
+            {
+              "name": "--decrement",
+              "description": "Subtracts a step (`data-steps` on the invoker for several)."
+            }
+          ],
+          "timelines": [],
+          "platform": [
+            "autonomous-custom-elements",
+            "form-associated-custom-elements",
+            "intl-number-format",
+            "state"
+          ],
+          "anatomy": [
+            {
+              "part": "input",
+              "selector": ":scope input",
+              "required": true,
+              "description": "Where the number is typed; labelled by your <label for>. The element makes it a text spinbutton."
+            },
+            {
+              "part": "decrement",
+              "selector": ":scope [data-part=\"decrement\"]",
+              "required": false,
+              "description": "A button that subtracts a step; hold it to repeat."
+            },
+            {
+              "part": "increment",
+              "selector": ":scope [data-part=\"increment\"]",
+              "required": false,
+              "description": "A button that adds a step; hold it to repeat."
+            },
+            {
+              "part": "scrub",
+              "selector": ":scope [data-part=\"scrub\"]",
+              "required": false,
+              "description": "Drag it sideways to change the value, a step per few pixels."
+            }
+          ],
+          "status": "experimental",
+          "activate": "connect",
+          "formAssociated": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "NumberField",
+          "declaration": {
+            "name": "NumberField",
+            "module": "dist/elements/number-field.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "NumberField",
+            "module": "dist/elements/number-field.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/number-field.define.js",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "number-field",
+          "declaration": {
+            "name": "NumberField",
+            "module": "dist/elements/number-field.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/elements/pop-over.js",
       "declarations": [
         {
