@@ -260,8 +260,8 @@ importers:
         specifier: 3.3.11
         version: 3.3.11(typescript@6.0.3)
       web-features:
-        specifier: 3.40.0
-        version: 3.40.0
+        specifier: 3.44.0
+        version: 3.44.0
 
   apps/playground:
     dependencies:
@@ -5404,6 +5404,9 @@ packages:
 
   web-features@3.40.0:
     resolution: {integrity: sha512-3AzfKxVv7hWTRZSubYBVu1LHk62mdGg+vIpVAf6+nNC3pC7g455nKSry5OlwsaSYMzuzL2DxSTwlyb5z0+XZdQ==}
+
+  web-features@3.44.0:
+    resolution: {integrity: sha512-K/+YJI7uVE/b4G8SU67/F/4j81/ajJ6MfBCZyuQaqyuPlVXF8cd6dLqBznXIWJI9nwnvuY2dapKK08OHzTjYww==}
 
   web-namespaces@2.0.1:
     resolution: {integrity: sha512-bKr1DkiNa2krS7qxNtdrtHAmzuYGFQLiQ13TsorsdT6ULTkPLKuu5+GsFpDlg6JFjUTwX2DyhMPG2be8uPrqsQ==}
@@ -11280,6 +11283,8 @@ snapshots:
       typescript: 6.0.3
 
   web-features@3.40.0: {}
+
+  web-features@3.44.0: {}
 
   web-namespaces@2.0.1: {}
 

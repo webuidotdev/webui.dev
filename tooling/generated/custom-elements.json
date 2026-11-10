@@ -2384,7 +2384,7 @@
           "platform": [
             "autonomous-custom-elements",
             "form-associated-custom-elements",
-            "intl-number-format",
+            "intl",
             "state"
           ],
           "anatomy": [

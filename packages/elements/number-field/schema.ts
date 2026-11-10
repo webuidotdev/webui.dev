@@ -41,7 +41,7 @@ export const NumberField = defineElement({
   template: ({ slot }) => [slot()],
   activate: 'connect',
   component: () => import('./behavior'),
-  platform: ['autonomous-custom-elements', 'form-associated-custom-elements', 'intl-number-format', 'state'],
+  platform: ['autonomous-custom-elements', 'form-associated-custom-elements', 'intl', 'state'],
   anatomy: [
     { part: 'input', selector: ':scope input', required: true, description: 'Where the number is typed; labelled by your <label for>. The element makes it a text spinbutton.' },
     { part: 'decrement', selector: ':scope [data-part="decrement"]', required: false, description: 'A button that subtracts a step; hold it to repeat.' },
