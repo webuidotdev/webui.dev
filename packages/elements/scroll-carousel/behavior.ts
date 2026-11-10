@@ -3,6 +3,7 @@ import {
   claimScrub,
   computed,
   fill,
+  formatString,
   getCurrentScope,
   isFlick,
   keyboardInitiated,
@@ -20,9 +21,11 @@ import {
   usePointerDrag,
   useReducedMotion,
   useSnapEngine,
+  useStrings,
   watch,
   watchEffect,
 } from '@ui/core'
+import * as en from '@ui/core/strings/en/scroll-carousel'
 import type { ScrollCarousel } from './schema'
 import {
   COMMANDS,
@@ -34,11 +37,9 @@ import {
   WRAP_IN,
   WRAP_OUT,
   commandOf,
-  formatLabel,
   isCSSAnimation,
   markerIndex,
   slideSemantics,
-  stringsFor,
   watchRoot,
   type Command,
 } from './shared'
@@ -192,9 +193,8 @@ export default function behavior() {
     return host.id
   }
 
-  function language() {
-    return host.closest('[lang]')?.getAttribute('lang') || document.documentElement.lang || navigator.language || 'en'
-  }
+  // Role descriptions and slide names in the language of the nearest lang (packs load on demand).
+  const t = useStrings({ carousel: en.carousel, slide: en.slide, slideLabel: en.slideLabel })
 
   /** The accessible name of a slide, as announced after a command moved to it. */
   function nameOf(slide: Element) {
@@ -611,10 +611,9 @@ export default function behavior() {
   // link, image or article slide keeps its own role and name (slideSemantics).
   watchEffect(() => {
     const list = slides.value
-    const lang = language()
-    const [carousel, slide, label] = stringsFor(lang)
-    const template = props.slideLabel.trim() || label
-    internals.ariaRoleDescription = carousel
+    const own = props.slideLabel.trim()
+    const slide = t('slide')
+    internals.ariaRoleDescription = t('carousel')
     list.forEach((node, i) => {
       const semantics = slideSemantics(node)
       if (semantics === 'none') {
@@ -629,7 +628,8 @@ export default function behavior() {
       if (semantics === 'all') fill(node, 'role', 'group')
       else unfill(node, 'role')
       fill(node, 'aria-roledescription', slide)
-      if (!node.hasAttribute('aria-labelledby')) fill(node, 'aria-label', formatLabel(template, i + 1, list.length, lang))
+      const position = { index: i + 1, count: list.length }
+      if (!node.hasAttribute('aria-labelledby')) fill(node, 'aria-label', own ? formatString(t.lang, own, position) : t('slideLabel', position))
     })
   })
 

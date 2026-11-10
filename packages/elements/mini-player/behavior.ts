@@ -1,13 +1,15 @@
 import {
+  type DragEndInfo,
+  type DragInfo,
   onScopeDispose,
   openLayers,
   useElement,
   usePointerDrag,
+  useStrings,
   useViewTransition,
   watch,
-  type DragEndInfo,
-  type DragInfo,
 } from '@ui/core'
+import * as en from '@ui/core/strings/en/mini-player'
 import type { MiniPlayer, MiniPlayerCorner, MiniPlayerMode, PopInOptions, PopOutOptions } from './schema'
 import type { Track } from './drag'
 
@@ -35,7 +37,7 @@ export default function behavior() {
     'a[href], button, input, select, textarea, label, summary, audio[controls], video[controls], [contenteditable]:not([contenteditable="false"]), [data-no-drag]'
   const FOCUSABLE =
     'button:not([disabled]), a[href], input:not([disabled], [type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, audio[controls], video[controls], [contenteditable]:not([contenteditable="false"]), [tabindex]:not([tabindex="-1"])'
-  const GRABBER_NAME = 'Move to the next corner'
+  const t = useStrings({ nextCorner: en.nextCorner })
 
   let mode: MiniPlayerMode = 'inline'
   /** Where the content is headed once the queued changes have run: out of the page, or in it. */
@@ -137,8 +139,9 @@ export default function behavior() {
         !!button.textContent?.trim() ||
         !!button.querySelector('img[alt]:not([alt=""]), [aria-label]')
       if (named) continue
-      button.setAttribute('aria-label', GRABBER_NAME)
-      warn(`button[data-part="handle"] has no accessible name; it was named "${GRABBER_NAME}".`)
+      const name = t('nextCorner')
+      button.setAttribute('aria-label', name)
+      warn(`button[data-part="handle"] has no accessible name; it was named "${name}".`)
     }
   }
   nameGrabbers()

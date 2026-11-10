@@ -1,6 +1,8 @@
 import {
   COMMIT_VELOCITY,
   computed,
+  type DragEndInfo,
+  type DragInfo,
   matchesShortcut,
   onScopeDispose,
   parseShortcuts,
@@ -10,10 +12,10 @@ import {
   useId,
   useLiveRegion,
   usePointerDrag,
+  useStrings,
   watch,
-  type DragEndInfo,
-  type DragInfo,
 } from '@ui/core'
+import * as en from '@ui/core/strings/en/toast-region'
 import {
   MIN_DURATION,
   nextToastId,
@@ -113,10 +115,12 @@ export default function behavior() {
   // focused toast away.
   if (!host.hasAttribute('tabindex')) host.tabIndex = -1
 
+  const t = useStrings({ notifications: en.notifications, dismiss: en.dismiss })
+
   watch(
-    () => [props.label, props.hotkey] as const,
+    () => [props.label || t('notifications'), props.hotkey] as const,
     ([label, hotkey]) => {
-      internals.ariaLabel = label || 'Notifications'
+      internals.ariaLabel = label
       internals.ariaKeyShortcuts = hotkey || null
     },
     { immediate: true },
@@ -406,7 +410,7 @@ export default function behavior() {
       make('span', { 'data-part': 'icon', 'aria-hidden': 'true' }),
       make('div', { 'data-part': 'content' }, make('strong', { 'data-field': 'title' }), make('p', { 'data-field': 'description' })),
       make('button', { type: 'button', 'data-field': 'action' }),
-      make('button', { type: 'button', 'data-part': 'dismiss', command: '--dismiss', 'aria-label': 'Dismiss' }),
+      make('button', { type: 'button', 'data-part': 'dismiss', command: '--dismiss', 'aria-label': t('dismiss') }),
     )
   }
 

@@ -34,3 +34,18 @@ export type {
 
 export * from './controllers/overlay'
 export * from './controllers/motion'
+export {
+  formatString,
+  fullPacks,
+  langOf,
+  loadStrings,
+  registerStrings,
+  translate,
+  useStrings,
+  type Pack,
+  type Plural,
+  type StringKey,
+  type StringParams,
+  type Strings,
+  type Translator,
+} from './strings'

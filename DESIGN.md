@@ -283,6 +283,8 @@ The v1 engine (`docs/plan.md` §3.4, `docs/decisions/engine.md`) dropped Vue's r
 | Budget | Value | Why |
 |---|---|---|
 | Eager path | ≤ 18 kB | autoloader + element entry + `@vue/reactivity` (≈ 6.3 kB) + runtime (≤ 8 kB) |
+| First interaction, `sheet-view` | ≤ 21 kB until the v1 bundle pass | detents, physics, the keyboard inset and the shared strings chunk all arrive with the first open |
+| Language packs | ≤ 2 kB each, left out of every element number | a page loads at most the pack for its language, and the pack map is its own 0.3 kB chunk that English pages never fetch |
 | Eager path, `context-menu` | ≤ 21 kB | the native `contextmenu` event must be cancelled while it fires, so the trigger code (class, long press, modality) can't wait for a lazy chunk |
 | First interaction | ≤ 12 kB, ≤ 20 kB for complex elements | at 200 kB/s (a slow mobile link), 20 kB arrives in about 100 ms |
 | On demand | ≤ 3 kB per feature | chunks that load only when a page uses a feature (a shortcut hint, picture-in-picture) |

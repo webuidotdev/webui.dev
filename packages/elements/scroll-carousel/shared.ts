@@ -24,43 +24,6 @@ export const WRAP_IN = 200
 export const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)'
 
 /**
- * Default strings per language: the carousel's role description, the slides' role description
- * and the label of unnamed slides. `label-slide` overrides the label, and an
- * `aria-roledescription` the author writes wins over either role description.
- */
-const STRINGS: Record<string, readonly [carousel: string, slide: string, label: string]> = {
-  en: ['carousel', 'slide', '{index} of {count}'],
-  de: ['Karussell', 'Folie', '{index} von {count}'],
-  es: ['carrusel', 'diapositiva', '{index} de {count}'],
-  fr: ['carrousel', 'diapositive', '{index} sur {count}'],
-  it: ['carosello', 'diapositiva', '{index} di {count}'],
-  pt: ['carrossel', 'slide', '{index} de {count}'],
-  nl: ['carrousel', 'dia', '{index} van {count}'],
-  pl: ['karuzela', 'slajd', '{index} z {count}'],
-  sv: ['karusell', 'bild', '{index} av {count}'],
-  uk: ['карусель', 'слайд', '{index} з {count}'],
-  ru: ['карусель', 'слайд', '{index} из {count}'],
-  he: ['קרוסלה', 'שקופית', '{index} מתוך {count}'],
-  ja: ['カルーセル', 'スライド', '{count}枚中{index}枚目'],
-  ko: ['캐러셀', '슬라이드', '{count}개 중 {index}번째'],
-  zh: ['轮播', '幻灯片', '第{index}张，共{count}张'],
-}
-
-export function stringsFor(lang: string) {
-  return STRINGS[lang.toLowerCase().split('-')[0] ?? ''] ?? STRINGS.en!
-}
-
-export function formatLabel(template: string, index: number, count: number, lang: string) {
-  let format: Intl.NumberFormat
-  try {
-    format = new Intl.NumberFormat(lang)
-  } catch {
-    format = new Intl.NumberFormat('en')
-  }
-  return template.replaceAll('{index}', format.format(index)).replaceAll('{count}', format.format(count))
-}
-
-/**
  * Whether a slide gets the APG slide semantics (role group, the "slide" role description, an
  * "n of N" name). Only plain containers do, whose own role is generic (or a captionless figure),
  * so role="group" hides nothing and ARIA in HTML allows it. A link, button, image or article

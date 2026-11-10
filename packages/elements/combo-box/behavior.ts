@@ -1,5 +1,7 @@
 import {
+  type AnchorSide,
   computed,
+  type ListboxFilter,
   matchScore,
   modality,
   normalizeQuery,
@@ -12,11 +14,11 @@ import {
   useId,
   useListbox,
   useLiveRegion,
+  useStrings,
   watch,
   watchEffect,
-  type AnchorSide,
-  type ListboxFilter,
 } from '@ui/core'
+import * as en from '@ui/core/strings/en/combo-box'
 import { filtered as written } from './hidden'
 import type { ComboBox } from './schema'
 
@@ -828,10 +830,13 @@ export default function behavior() {
 
   /* ------------------------------------------------------------------ form */
 
+  const t = useStrings({ noResults: en.noResults, results: en.results, fillField: en.fillField })
+
+  // The browser's own message is in the person's UI language; the pack covers browsers without one.
   const requiredMessage = (() => {
     const probe = document.createElement('input')
     probe.required = true
-    return probe.validationMessage || 'Please fill out this field.'
+    return probe.validationMessage || t('fillField')
   })()
 
   // Synchronous: Enter commits the text and submits the form in the same task.
@@ -1016,7 +1021,7 @@ export default function behavior() {
         return
       }
       if (!isExpanded && !isEmpty) return
-      const message = isEmpty ? emptyPart.value?.textContent?.trim() || 'No results' : `${count} ${count === 1 ? 'result' : 'results'}`
+      const message = isEmpty ? emptyPart.value?.textContent?.trim() || t('noResults') : t('results', { count })
       if (message === announced) return
       announced = message
       live.announce(message)

@@ -8,10 +8,12 @@ import {
   useLiveRegion,
   useReducedMotion,
   useSortable,
+  useStrings,
   watch,
   type SortableAnnouncements,
   type SortableReorder,
 } from '@ui/core'
+import * as en from '@ui/core/strings/en/sortable-list'
 import type { SortableList } from './schema'
 import { watchFieldsetDisabled } from './fieldset'
 import {
@@ -39,6 +41,7 @@ import {
   type ListHandle,
   type Move,
   type ReorderDetail,
+  type Strings,
 } from './shared'
 
 /** The behavior: runs once per mount, in an effect scope the element owns (docs/plan.md §3.4). */
@@ -87,9 +90,35 @@ export default function behavior() {
   const mode = computed(() => (props.mode === 'event' ? 'event' : 'dom'))
   const handleSelector = computed(() => props.handle.trim() || '[data-part="handle"]')
 
-  /** The language of the list, for the strings and the digits in them. */
-  const lang = () => host.closest('[lang]')?.getAttribute('lang') ?? document.documentElement.lang ?? ''
-  const parsed = computed(() => parseStrings(props.announcements, lang(), grouped.value))
+  /** The strings in the list's language (packs load on demand); `announcements` overrides them. */
+  const t = useStrings({
+    sortStart: en.sortStart,
+    sortOver: en.sortOver,
+    sortDrop: en.sortDrop,
+    sortCancel: en.sortCancel,
+    sortMove: en.sortMove,
+    sortStartIn: en.sortStartIn,
+    sortOverIn: en.sortOverIn,
+    sortDropIn: en.sortDropIn,
+    sortCancelIn: en.sortCancelIn,
+    sortMoveIn: en.sortMoveIn,
+    sortInstructions: en.sortInstructions,
+    sortHandle: en.sortHandle,
+  })
+  const lang = () => t.lang
+  const base = computed<Strings>(() => {
+    const local = grouped.value
+    return {
+      start: t.raw(local ? 'sortStartIn' : 'sortStart'),
+      over: t.raw(local ? 'sortOverIn' : 'sortOver'),
+      drop: t.raw(local ? 'sortDropIn' : 'sortDrop'),
+      cancel: t.raw(local ? 'sortCancelIn' : 'sortCancel'),
+      move: t.raw(local ? 'sortMoveIn' : 'sortMove'),
+      instructions: t.raw('sortInstructions'),
+      handle: t.raw('sortHandle'),
+    }
+  })
+  const parsed = computed(() => parseStrings(props.announcements, lang(), base.value))
   const strings = computed(() => parsed.value.strings)
 
   /** The order before any change: form reset brings it back. Kept on the host across mounts. */

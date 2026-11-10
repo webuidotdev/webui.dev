@@ -1,6 +1,8 @@
 import {
   COMMIT_VELOCITY,
   computed,
+  type DragEndInfo,
+  type DragInfo,
   effectScope,
   nextTick,
   onScopeDispose,
@@ -13,11 +15,11 @@ import {
   usePointerDrag,
   useReducedMotion,
   useSnapEngine,
+  useStrings,
   useViewTransition,
   watch,
-  type DragEndInfo,
-  type DragInfo,
 } from '@ui/core'
+import * as en from '@ui/core/strings/en/sheet-view'
 import { parseDetents } from './detents'
 import {
   animateValue,
@@ -87,6 +89,7 @@ export default function behavior() {
     const reduced = useReducedMotion()
     const keyboard = useKeyboardInset()
     const live = useLiveRegion()
+    const t = useStrings({ resizeSheet: en.resizeSheet })
     const transitions = useViewTransition()
     const listeners = new AbortController()
     const { signal } = listeners
@@ -1079,8 +1082,9 @@ export default function behavior() {
       const resizable = new Set(sizes).size > 1
       for (const handle of handles()) {
         if (!handle.hasAttribute('aria-label') && !handle.hasAttribute('aria-labelledby') && !handle.textContent?.trim()) {
-          handle.setAttribute('aria-label', 'Resize sheet')
-          warn('filled in aria-label="Resize sheet" on the handle: label it in the language of the page')
+          const name = t('resizeSheet')
+          handle.setAttribute('aria-label', name)
+          warn(`filled in aria-label="${name}" on the handle: name it yourself to say what the sheet holds`)
         }
         if (resizable) handle.setAttribute('aria-expanded', String(here >= largest))
         else handle.removeAttribute('aria-expanded')

@@ -257,6 +257,10 @@ describe('scroll-carousel', () => {
       await expect.element(slideAt(german, 1)).toHaveAccessibleName('2 von 3')
       expect(internalsOf.get(german)?.ariaRoleDescription).toBe('Karussell')
       await expect.element(slideAt(german, 1)).toHaveAttribute('aria-roledescription', 'Folie')
+      // A lang change anywhere above relabels the slides, once that language's pack has loaded.
+      german.parentElement!.lang = 'uk'
+      await expect.element(slideAt(german, 1)).toHaveAccessibleName('2 з 3')
+      expect(internalsOf.get(german)?.ariaRoleDescription).toBe('карусель')
 
       const { carousel } = setup({ count: 3, attributes: 'label-slide="Photo {index} of {count}"' })
       await mounted(carousel)

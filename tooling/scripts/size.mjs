@@ -20,7 +20,9 @@
 // Left out of every number, like the polyfills (webui.dev/polyfills): engine-conditional chunks,
 // which an element loads only where the engine lacks a platform feature. They are element modules
 // named `fallback.ts` or `<name>-fallback.ts`, or listed in `engineConditional` with the feature.
-// They are listed under the table, with a cap of their own.
+// They are listed under the table, with a cap of their own. Language packs
+// (packages/core/src/strings/packs) are left out too: a page loads at most the one for its
+// language, so each pack is capped on its own (≤ 2 kB).
 //
 // Budgets (a first interaction waits for its chunks: at 200 kB/s, a slow mobile link, 20 kB is
 // about 100 ms):
@@ -63,7 +65,9 @@ const budgets = {
   // context-menu must cancel the native `contextmenu` event while it fires, so its trigger code
   // (class, long press, modality) can't wait for a lazy chunk: +3 kB eager (DESIGN.md, size budgets).
   eager: (tag) => (tag === 'context-menu' ? 21 : 18) * kB,
-  interaction: (tag) => ((complex.has(tag) ? 20 : 12) + (tag === 'sortable-list' ? 40 : 0)) * kB,
+  // sheet-view: detents, physics, the keyboard inset and the shared strings chunk (0.8 kB) come with
+  // the first open: +1 kB until the v1 bundle pass moves reactivity off the eager path.
+  interaction: (tag) => ((complex.has(tag) ? 20 : 12) + (tag === 'sortable-list' ? 40 : 0) + (tag === 'sheet-view' ? 1 : 0)) * kB,
   // pop-over's sheet presentation is the whole sheet gesture engine (snap engine, pointer drag,
   // springs, motion); it loads only when `adaptive` matches, so it is on demand, with its own cap.
   onDemand: (tag) => (tag === 'pop-over' ? 12 : 3) * kB,
@@ -106,12 +110,14 @@ for (const module of [...engineConditional.keys(), ...onDemand.keys()]) {
 const isConditional = (name) =>
   polyfill.test(name) || fallbackModule.test(chunks[name]?.facade ?? '') || engineConditional.has(chunks[name]?.facade)
 const isOnDemand = (name) => onDemand.has(chunks[name]?.facade)
+const languagePack = /^packages\/core\/src\/strings\/packs\/[\w-]+\.ts$/
+const isLanguagePack = (name) => languagePack.test(chunks[name]?.facade ?? '')
 
 /** Static imports of `starts`, not crossing `stop`. */
 function statics(starts, stop = new Set()) {
   const seen = new Set()
   const visit = (name) => {
-    if (seen.has(name) || stop.has(name) || !chunks[name] || isConditional(name)) return
+    if (seen.has(name) || stop.has(name) || !chunks[name] || isConditional(name) || isLanguagePack(name)) return
     seen.add(name)
     for (const next of chunks[name].imports) visit(next)
   }
@@ -129,7 +135,7 @@ function lazy(starts, stop, deferred = new Set()) {
   const visitDynamic = (name) => {
     if (framework.test(name)) return
     for (const next of chunks[name]?.dynamicImports ?? []) {
-      if (isConditional(next)) continue
+      if (isConditional(next) || isLanguagePack(next)) continue
       if (isOnDemand(next)) deferred.add(next)
       else visit(next)
     }
@@ -203,6 +209,12 @@ else {
   const widths = header.map((title, column) => Math.max(title.length, ...rows.map((row) => row[column].length)))
   for (const row of [header, ...rows]) console.log(row.map((cell, column) => cell.padEnd(widths[column])).join('   ').trimEnd())
   if (notes.length) console.log(`\nEngine-conditional chunks, left out above (≤ ${format(budgets.conditional())} each element):\n  ${notes.join('\n  ')}`)
+}
+const packs = Object.keys(chunks).filter(isLanguagePack)
+if (packs.length) {
+  const largest = Math.max(...packs.map((name) => chunks[name].bytes))
+  console.log(`\nLanguage packs, left out above (≤ ${format(2 * kB)} each): ${packs.length}, the largest ${format(largest)}`)
+  for (const name of packs) if (chunks[name].bytes > 2 * kB) failures.push(`${chunks[name].facade}: ${format(chunks[name].bytes)} > ${format(2 * kB)}`)
 }
 if (failures.length) {
   console.error(`\nsize: ${failures.length} budget${failures.length === 1 ? '' : 's'} exceeded:\n  ${failures.join('\n  ')}`)
