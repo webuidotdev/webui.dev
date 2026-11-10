@@ -68,7 +68,7 @@ export function buildNavigation(docs: DocEntry[], elements: ElementEntry[], patt
   const groups: NavGroup[] = []
   const section = (base: string) => docs.filter((doc) => doc.path === `/${base}` || doc.path.startsWith(`/${base}/`)).toSorted(byOrder)
 
-  for (const { base, title } of docGroups.slice(0, 2)) {
+  for (const { base, title } of docGroups.slice(0, 3)) {
     groups.push({ title, path: `/${base}`, sections: [{ items: section(base).map(docItem) }] })
   }
 
@@ -103,7 +103,7 @@ export function buildNavigation(docs: DocEntry[], elements: ElementEntry[], patt
     ],
   })
 
-  for (const { base, title } of docGroups.slice(2)) {
+  for (const { base, title } of docGroups.slice(3)) {
     groups.push({ title, path: `/${base}`, sections: [{ items: section(base).map(docItem) }] })
   }
 

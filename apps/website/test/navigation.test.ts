@@ -4,6 +4,7 @@ import { buildNavigation, flattenNavigation } from '../app/composables/useSiteNa
 const docs = [
   { path: '/getting-started', title: 'Introduction', order: 1 },
   { path: '/getting-started/installation', title: 'Installation', order: 2 },
+  { path: '/method', title: 'The method', navTitle: 'Overview', order: 1 },
   { path: '/guides', title: 'Guides', navTitle: 'Overview', order: 0 },
   { path: '/guides/forms', title: 'Forms', order: 3 },
   { path: '/design-system', title: 'Design system', navTitle: 'Overview', order: 1 },
@@ -26,7 +27,7 @@ describe('buildNavigation', () => {
   const groups = buildNavigation(docs, elements, patterns)
 
   it('orders the groups like the sidebar', () => {
-    expect(groups.map((group) => group.title)).toEqual(['Getting started', 'Guides', 'Elements', 'Patterns', 'Design system', 'Boilerplate', 'Project'])
+    expect(groups.map((group) => group.title)).toEqual(['Getting started', 'Method', 'Guides', 'Elements', 'Patterns', 'Design system', 'Boilerplate', 'Project'])
   })
 
   it('groups elements by category, known categories first, tags sorted', () => {
@@ -52,7 +53,7 @@ describe('buildNavigation', () => {
   it('walks every page once, in sidebar order', () => {
     const paths = flattenNavigation(groups).map((item) => item.path)
     expect(new Set(paths).size).toBe(paths.length)
-    expect(paths.slice(0, 4)).toEqual(['/getting-started', '/getting-started/installation', '/guides', '/guides/forms'])
+    expect(paths.slice(0, 5)).toEqual(['/getting-started', '/getting-started/installation', '/method', '/guides', '/guides/forms'])
     expect(paths.indexOf('/patterns/alert-dialog')).toBeLessThan(paths.indexOf('/patterns/validated-form'))
   })
 })
