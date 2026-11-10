@@ -13,6 +13,15 @@ const script = `(() => {
   if (theme === 'flat' || theme === 'depth' || theme === 'mono') root.dataset.theme = theme
   if (pm === 'pnpm' || pm === 'yarn' || pm === 'bun' || pm === 'deno') root.dataset.pm = pm
   if (lines === 'on') root.setAttribute('data-code-lines', '')
+  try {
+    const [hue, chroma] = (localStorage.getItem('accent') || '').split(' ').map(Number)
+    if (Number.isFinite(hue) && Number.isFinite(chroma) && 'adoptedStyleSheets' in document) {
+      const sheet = new CSSStyleSheet()
+      sheet.accent = true
+      sheet.replaceSync(':root { --accent-hue: ' + hue + '; --accent-chroma: ' + Math.min(chroma, 0.4) + '; }')
+      document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]
+    }
+  } catch {}
   const colorScheme = document.querySelector('meta[name="color-scheme"]')
   if (!colorScheme || (scheme !== 'light' && scheme !== 'dark')) return
   colorScheme.content = scheme

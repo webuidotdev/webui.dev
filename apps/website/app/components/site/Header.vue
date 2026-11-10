@@ -60,6 +60,7 @@ const { keys, label } = useSearchShortcut()
           <span class="search-trigger-label">Search</span>
           <kbd v-if="label" class="search-trigger-keys" aria-hidden="true">{{ label }}</kbd>
         </button>
+        <SiteAccentPicker />
         <SiteThemeSelect />
         <SiteSchemeToggle />
         <a
