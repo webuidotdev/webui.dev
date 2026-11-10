@@ -1,4 +1,3 @@
-import type { Component } from 'vue'
 import {
   cancelIdle,
   cancelInterest,
@@ -18,7 +17,7 @@ import { applyInvokerDefaults } from './invoker-defaults'
 import { decodeState, FORM_MEMBERS } from './forms'
 import { Definition, pascal, type PropRecord } from './schema'
 import { effectScope, shallowReactive, type EffectScope } from './reactivity'
-import type { ElementConstructor, ElementSchema, FormStateRestoreMode } from './types'
+import type { ElementConstructor, ElementSchema, FormStateRestoreMode, Setup } from './types'
 
 const DEFINITION = Symbol('definition')
 
@@ -61,17 +60,6 @@ function nextInstanceId(tag: string) {
   const id = (instanceCounters.get(tag) ?? 0) + 1
   instanceCounters.set(tag, id)
   return id
-}
-
-/**
- * The setup of a behavior: a `behavior.ts` default export (a function), or the `setup()` of a
- * renderless Vue SFC (`<script setup>` compiles to one), called without a component instance.
- */
-function setupOf(component: Component): () => void {
-  if (typeof component === 'function') return component as () => void
-  const setup = (component as { setup?: (props: object, context: object) => unknown }).setup
-  const context = { attrs: {}, slots: {}, emit() {}, expose() {} }
-  return () => void setup?.({}, context)
 }
 
 type FormMember = (typeof FORM_MEMBERS)[number]
@@ -361,13 +349,13 @@ class UIElement extends Base implements ReactiveControllerHost {
     )
   }
 
-  #mount(component: Component | undefined) {
+  #mount(setup: Setup | undefined) {
     const tag = this.localName
     this.#phase = 'mounted'
     const containerEvents = this.#containerEvents
     this.#containerEvents = []
     this.#unwatchContainer()
-    if (component) {
+    if (setup) {
       const session = new Session({
         ...this.#runtimeOf(),
         activation: { requested: this.#requested, mounted: now(), containerEvents },
@@ -382,7 +370,7 @@ class UIElement extends Base implements ReactiveControllerHost {
       scope.run(() =>
         runSetup({ context: session.context, nextId: () => `${prefix}-${ids++}` }, () => {
           try {
-            setupOf(component)()
+            setup()
           } catch (error) {
             console.error(`[${tag}] setup function`, error)
           }

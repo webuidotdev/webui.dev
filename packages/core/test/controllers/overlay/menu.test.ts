@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { defineComponent } from 'vue'
 import { shallowRef } from '../../../src/reactivity'
 import { defineElement, useElement } from '../../../src/index'
 import { inPolygon, menus, openers, openMenu, rootOf, safeArea, useMenu, type MenuOptions } from '../../../src/controllers/menu'
@@ -19,16 +18,15 @@ function define(options: Partial<MenuOptions> = {}) {
     roleAttribute: true,
     states: ['ending'],
     events: { select: { cancelable: true } },
-    component: defineComponent({
+    component: {
       setup() {
         const context = useElement()
         const isOpen = shallowRef(context.host.matches(':popover-open'))
         context.on('toggle', () => (isOpen.value = context.host.matches(':popover-open')))
         context.on('beforetoggle', (event) => (isOpen.value = (event as ToggleEvent).newState === 'open'))
         useMenu(context, { isOpen, ...options })
-        return () => null
       },
-    }),
+    },
   })
   El.define()
   return El

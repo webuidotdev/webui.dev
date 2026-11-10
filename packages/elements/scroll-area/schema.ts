@@ -70,7 +70,7 @@ export const ScrollArea = defineElement({
   // A named, focusable scroll area is announced as a region (the author's `role` attribute wins).
   role: 'region',
   activate: 'connect',
-  component: () => import('./ScrollArea.ce.vue'),
+  component: () => import('./behavior'),
   platform: [
     'autonomous-custom-elements',
     'state',

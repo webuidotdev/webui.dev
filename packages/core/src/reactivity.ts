@@ -6,8 +6,16 @@
 // `sync` runs at once. A watch's first run (`immediate`, or a `watchEffect`) is synchronous.
 // docs/decisions/engine.md has the measurements behind this.
 /* oxlint-disable vue/prefer-import-from-vue -- the one place behaviors meet @vue/reactivity; importing it through 'vue' would bring the renderer back */
-import { watch as baseWatch, type WatchOptions as BaseWatchOptions } from '@vue/reactivity'
-import type { watch as vueWatch, watchEffect as vueWatchEffect, watchPostEffect as vueWatchPostEffect, watchSyncEffect as vueWatchSyncEffect } from 'vue'
+import {
+  watch as baseWatch,
+  type DebuggerOptions,
+  type ReactiveMarker,
+  type WatchCallback,
+  type WatchEffect,
+  type WatchHandle,
+  type WatchOptions as BaseWatchOptions,
+  type WatchSource,
+} from '@vue/reactivity'
 
 export {
   computed,
@@ -46,6 +54,14 @@ export type {
   WatchStopHandle,
   WritableComputedRef,
 } from '@vue/reactivity'
+
+// What @vue/runtime-dom declares for apps: refs never unwrap DOM nodes or windows, so `ref(element)`
+// stays a Ref<HTMLElement> instead of a deep structural copy of its type.
+declare module '@vue/reactivity' {
+  export interface RefUnwrapBailTypes {
+    runtimeDOMBailTypes: Node | Window
+  }
+}
 
 type Job = () => void
 
@@ -120,11 +136,24 @@ function callOne(fn: Fn, args?: unknown[]): unknown {
   }
 }
 
-interface WatchOptions extends BaseWatchOptions {
+// The options and overloads below are @vue/runtime-core's, so callers keep their inferred types.
+export interface WatchEffectOptions extends DebuggerOptions {
   flush?: 'pre' | 'post' | 'sync'
 }
 
-function doWatch(source: Parameters<typeof baseWatch>[0], cb: Parameters<typeof baseWatch>[1], options: WatchOptions = {}) {
+export interface WatchOptions<Immediate = boolean> extends WatchEffectOptions {
+  immediate?: Immediate
+  deep?: boolean | number
+  once?: boolean
+}
+
+type MaybeUndefined<T, I> = I extends true ? T | undefined : T
+type MapSources<T, Immediate> = {
+  [K in keyof T]: T[K] extends WatchSource<infer V> ? MaybeUndefined<V, Immediate> : T[K] extends object ? MaybeUndefined<T[K], Immediate> : never
+}
+type MultiWatchSources = (WatchSource<unknown> | object)[]
+
+function doWatch(source: Parameters<typeof baseWatch>[0], cb: WatchCallback | null, options: WatchOptions = {}): WatchHandle {
   const { flush, ...rest } = options
   // explicit: `call` is an option @vue/reactivity reads but doesn't declare (runtime-core sets it the same way)
   const scheduled = { ...rest, call } as BaseWatchOptions
@@ -133,15 +162,42 @@ function doWatch(source: Parameters<typeof baseWatch>[0], cb: Parameters<typeof 
   return baseWatch(source, cb, scheduled)
 }
 
-// explicit: the overloads (sources, arrays, `immediate` typing) are Vue's; the runtime is ours
-export const watch = ((source: never, cb: never, options?: WatchOptions) => doWatch(source, cb, options)) as typeof vueWatch
-// explicit: Vue's types, our runtime
-export const watchEffect = ((effect: never, options?: Omit<WatchOptions, 'immediate' | 'deep' | 'once'>) =>
-  doWatch(effect, null, options)) as typeof vueWatchEffect
-// explicit: Vue's types, our runtime
-export const watchPostEffect = ((effect: never) => doWatch(effect, null, { flush: 'post' })) as typeof vueWatchPostEffect
-// explicit: Vue's types, our runtime
-export const watchSyncEffect = ((effect: never) => doWatch(effect, null, { flush: 'sync' })) as typeof vueWatchSyncEffect
+export function watch<T, Immediate extends Readonly<boolean> = false>(
+  source: WatchSource<T>,
+  cb: WatchCallback<T, MaybeUndefined<T, Immediate>>,
+  options?: WatchOptions<Immediate>,
+): WatchHandle
+export function watch<T extends Readonly<MultiWatchSources>, Immediate extends Readonly<boolean> = false>(
+  sources: readonly [...T] | T,
+  cb: [T] extends [ReactiveMarker] ? WatchCallback<T, MaybeUndefined<T, Immediate>> : WatchCallback<MapSources<T, false>, MapSources<T, Immediate>>,
+  options?: WatchOptions<Immediate>,
+): WatchHandle
+export function watch<T extends MultiWatchSources, Immediate extends Readonly<boolean> = false>(
+  sources: [...T],
+  cb: WatchCallback<MapSources<T, false>, MapSources<T, Immediate>>,
+  options?: WatchOptions<Immediate>,
+): WatchHandle
+export function watch<T extends object, Immediate extends Readonly<boolean> = false>(
+  source: T,
+  cb: WatchCallback<T, MaybeUndefined<T, Immediate>>,
+  options?: WatchOptions<Immediate>,
+): WatchHandle
+// explicit: the implementation signature behind the overloads
+export function watch(source: any, cb: any, options?: WatchOptions): WatchHandle {
+  return doWatch(source, cb, options)
+}
+
+export function watchEffect(effect: WatchEffect, options?: WatchEffectOptions): WatchHandle {
+  return doWatch(effect, null, options)
+}
+
+export function watchPostEffect(effect: WatchEffect, options?: DebuggerOptions): WatchHandle {
+  return doWatch(effect, null, { ...options, flush: 'post' })
+}
+
+export function watchSyncEffect(effect: WatchEffect, options?: DebuggerOptions): WatchHandle {
+  return doWatch(effect, null, { ...options, flush: 'sync' })
+}
 
 /** Resolves once pending watcher callbacks have run, like Vue's `nextTick`. */
 export function nextTick(): Promise<void>

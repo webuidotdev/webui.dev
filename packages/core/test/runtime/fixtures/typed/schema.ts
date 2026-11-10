@@ -10,7 +10,7 @@ export const TypedElement = defineElement({
     items: { type: Array as PropType<string[]>, default: () => [] },
   },
   commands: ['--expand'],
-  component: () => import('./TypedElement.ce.vue'),
+  component: () => import('./behavior'),
 })
 
 declare global {

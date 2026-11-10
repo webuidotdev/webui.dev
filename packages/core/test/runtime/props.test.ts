@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, expectTypeOf, it } from 'vitest'
 import { nextTick, watchEffect } from '../../src/reactivity'
 import { defineElement, type PropType, type PropsOf } from '../../src/index'
-import Probe from './fixtures/Probe.vue'
+import Probe from './fixtures/probe-behavior'
 import { contextOf, declarations, uniqueTag } from './fixtures/probe'
 
 afterEach(() => document.body.replaceChildren())
@@ -23,7 +23,7 @@ function defineProps(tag = uniqueTag('x-props')) {
       items: { type: Array, default: () => [] },
       config: { type: Object as PropType<{ size: number }> },
     },
-    component: Probe,
+    component: { setup: Probe },
   })
 }
 
@@ -262,7 +262,7 @@ describe('value props', () => {
       tag: uniqueTag('x-value'),
       ...declarations,
       props: { value: { type: String, default: '' } },
-      component: Probe,
+      component: { setup: Probe },
     })
     El.define()
     return El

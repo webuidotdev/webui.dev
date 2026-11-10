@@ -39,8 +39,7 @@ export function discoverElements() {
         schema: join(dir, 'schema.ts'),
         index: join(dir, 'index.ts'),
         define: join(dir, 'define.ts'),
-        // The behavior: `behavior.ts` (the v1 engine), or a renderless `<Name>.ce.vue` not yet migrated.
-        component: optional('behavior.ts') ?? optional(`${name}.ce.vue`),
+        component: optional('behavior.ts'),
         playground: optional('playground.html'),
         readme: optional('README.md'),
       }

@@ -21,7 +21,7 @@ describe('many instances', () => {
       props: { open: { type: Boolean }, placement: { type: String, default: 'block-end' } },
       mechanics: ':host { display: contents; }',
       activate: 'interest',
-      component: () => import('./fixtures/Probe.vue'),
+      component: () => import('./fixtures/probe-behavior'),
     })
     El.define()
     // Warm up: the shared sheet, the template fragment and the JIT.
@@ -69,7 +69,7 @@ describe('many instances', () => {
       ...declarations,
       props: { placement: { type: String, default: 'block-end' } },
       activate: 'interest',
-      component: () => import('./fixtures/Probe.vue'),
+      component: () => import('./fixtures/probe-behavior'),
     })
     const start = performance.now()
     El.define()

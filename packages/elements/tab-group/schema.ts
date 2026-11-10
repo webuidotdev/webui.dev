@@ -120,7 +120,7 @@ export const TabGroup = defineElement({
   documentMechanics,
   template: ({ slot }) => [slot()],
   activate: 'connect',
-  component: () => import('./TabGroup.ce.vue'),
+  component: () => import('./behavior'),
   platform: [
     'autonomous-custom-elements',
     'hidden-until-found',

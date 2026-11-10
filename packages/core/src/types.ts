@@ -1,4 +1,4 @@
-import type { Component, Ref } from 'vue'
+import type { Ref } from './reactivity'
 
 /* ------------------------------------------------------------------ props */
 
@@ -103,12 +103,23 @@ export interface TemplateHelpers {
   slot(name?: string, attributes?: TemplateAttributes | null): HTMLSlotElement
 }
 
-/** When the Vue component mounts. */
+/** When the behavior mounts. */
 export type ActivationPolicy = 'connect' | 'idle' | 'visible' | 'interest' | 'open'
 
-/** A lazy import (`() => import('./behavior')`, or a renderless `./Name.ce.vue` not yet migrated) or a behavior loaded eagerly. */
-export type ComponentLoader = () => Promise<Component | { default: Component }>
-export type ComponentSource = Component | ComponentLoader
+/** A behavior's setup: runs once per mount, with the element context current (`useElement()`). */
+export type Setup = () => void
+
+/** A behavior given directly, so it mounts in the same task as its activation. */
+export interface Behavior {
+  readonly setup: Setup
+}
+
+/** What a behavior module may export: the setup itself (`export default function behavior()`) or a `{ setup }`. */
+export type BehaviorModule = Setup | Behavior | { readonly default: Setup | Behavior }
+
+/** A lazy import (`() => import('./behavior')`): any function is treated as a loader. */
+export type ComponentLoader = () => Promise<BehaviorModule>
+export type ComponentSource = Behavior | ComponentLoader
 
 /**
  * Names for `commands`, `states` and `timelines`: plain names, or `{ name: description }` records so

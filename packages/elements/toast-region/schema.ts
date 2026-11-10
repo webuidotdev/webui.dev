@@ -143,7 +143,7 @@ const Definition = defineElement({
   role: 'region',
   // The stack does nothing until a toast is shown, a command arrives or the page is idle.
   activate: 'idle',
-  component: () => import('./ToastRegion.ce.vue'),
+  component: () => import('./behavior'),
   platform: ['popover', 'invoker-commands', 'starting-style', 'move-before', 'state', 'web-animations', 'aria-attribute-reflection'],
   anatomy: [
     {

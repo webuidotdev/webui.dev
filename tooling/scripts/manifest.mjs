@@ -79,13 +79,13 @@ function coreStub() {
 
 async function loadSchemas() {
   if (elements.length === 0) return []
-  const [{ createServer }, { default: vue }] = await Promise.all([import('vite'), import('@vitejs/plugin-vue')])
+  const { createServer } = await import('vite')
   const server = await createServer({
     root: elementsDir,
     configFile: false,
     logLevel: 'warn',
     appType: 'custom',
-    plugins: [coreStub(), vue()],
+    plugins: [coreStub()],
     server: { middlewareMode: true, hmr: false, ws: false, watch: null },
     optimizeDeps: { noDiscovery: true, include: [] },
   })

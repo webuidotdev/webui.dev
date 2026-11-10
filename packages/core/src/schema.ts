@@ -1,6 +1,5 @@
-import type { Component } from 'vue'
 import { adopt, buildFragment, createSheet } from './dom'
-import type { ActivationPolicy, ElementSchema, PropDefinition, PropTypeConstructor } from './types'
+import type { ActivationPolicy, Behavior, ElementSchema, PropDefinition, PropTypeConstructor, Setup } from './types'
 
 /** A prop with its attribute mapping and value conversions resolved once per definition. */
 export interface PropRecord {
@@ -83,13 +82,13 @@ export function createProp(key: string, definition: PropDefinition): PropRecord 
   }
 }
 
-/** A Vue component that renders nothing, used when a renderless SFC ships without a render function. */
-const renderNothing = () => null
-
-// Vue's `app.mount()` would otherwise copy the container's innerHTML into `component.template`.
-function renderable(component: Component): Component {
-  if (typeof component === 'function' || component.render || component.template) return component
-  return { ...component, render: renderNothing }
+/** The setup of whatever a behavior module or schema gives: a function, `{ setup }`, or a module default. */
+function setupOf(loaded: unknown): Setup {
+  const value = loaded !== null && typeof loaded === 'object' && 'default' in loaded ? (loaded as { default: unknown }).default : loaded
+  if (typeof value === 'function') return value as Setup
+  const setup = (value as Partial<Behavior> | null)?.setup
+  if (typeof setup !== 'function') throw new TypeError('a behavior must export a setup function or { setup }')
+  return setup
 }
 
 /** Everything derived from a schema once, shared by all instances of the definition. */
@@ -110,8 +109,8 @@ export class Definition {
   #sheet: CSSStyleSheet | null | undefined
   #documentSheet: CSSStyleSheet | null | undefined
   readonly #documentRoots = new WeakSet<Node>()
-  #component: Component | undefined
-  #loading: Promise<Component> | undefined
+  #component: Setup | undefined
+  #loading: Promise<Setup> | undefined
 
   constructor(readonly schema: ElementSchema) {
     this.props = Object.entries(schema.props ?? {}).map(([key, definition]) => createProp(key, definition))
@@ -188,19 +187,14 @@ export class Definition {
     return this.#preloading
   }
 
-  /** The component, or a promise while a lazy import is loading. `undefined` without a component. */
-  component(): Component | Promise<Component> | undefined {
+  /** The behavior's setup, or a promise while a lazy import is loading. `undefined` without a behavior. */
+  component(): Setup | Promise<Setup> | undefined {
     if (this.#component) return this.#component
     const source = this.schema.component
     if (!source) return undefined
-    if (typeof source !== 'function') return (this.#component = renderable(source))
+    if (typeof source !== 'function') return (this.#component = setupOf(source))
     this.#loading ??= Promise.resolve((source as () => unknown)()).then(
-      (loaded) => {
-        const component = (
-          loaded !== null && typeof loaded === 'object' && 'default' in loaded ? loaded.default : loaded
-        ) as Component
-        return (this.#component = renderable(component))
-      },
+      (loaded) => (this.#component = setupOf(loaded)),
       (error: unknown) => {
         this.#loading = undefined
         throw error

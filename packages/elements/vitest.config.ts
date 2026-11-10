@@ -6,19 +6,17 @@
 //   and fallback paths run.
 // From the repository root they are named `elements (native)` and `elements (polyfill)`.
 // UI_TEST_BROWSERS=chromium narrows the engines; UI_TEST_TEMPLATE=1 also runs _template.
-import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vitest/config'
 import { browser, testImports } from '../../tooling/test/config.ts'
 
 export default defineConfig({
   root: import.meta.dirname,
-  plugins: [vue(), testImports(import.meta.dirname)],
+  plugins: [testImports(import.meta.dirname)],
   // Pre-bundled up front: a dependency discovered mid-run makes Vite reload the page ("Vite
   // unexpectedly reloaded a test"). The polyfills are dynamic imports inside @ui/core, which
   // Vite's scan doesn't follow.
   optimizeDeps: {
     include: [
-      'vue',
       '@vue/reactivity',
       'axe-core',
       'motion',

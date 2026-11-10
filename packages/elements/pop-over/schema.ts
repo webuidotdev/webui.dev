@@ -65,7 +65,7 @@ const PopOverElement = defineElement({
   template: ({ el, slot }) => [el('div', { part: 'sheet-backdrop' }), el('div', { part: 'sheet-track' }), slot()],
   // Mounts on the first hover or focus of an invoker, so the first click is already anchored.
   activate: 'interest',
-  component: () => import('./PopOver.ce.vue'),
+  component: () => import('./behavior'),
   platform: [
     'popover',
     'invoker-commands',

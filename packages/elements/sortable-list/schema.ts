@@ -112,7 +112,7 @@ class SortableListElement extends defineElement({
   template: ({ slot }) => [slot()],
   formAssociated: true,
   activate: 'connect',
-  component: () => import('./SortableList.ce.vue'),
+  component: () => import('./behavior'),
   platform: [
     'autonomous-custom-elements',
     'form-associated-custom-elements',

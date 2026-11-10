@@ -123,7 +123,7 @@ describe('useScrollScrub with a range', () => {
   it('reads a parsed range and follows a range that changes', async () => {
     withoutScrollTimelines()
     const { scroller, item } = scene()
-    const { ref } = await import('vue')
+    const { ref } = await import('../../../src/reactivity')
     const range = ref<string>('contain')
     inScope(() => useScrollScrub(item, { source: scroller, range }))
     // contain: from 300 (fully in) to 400 (starts to leave).

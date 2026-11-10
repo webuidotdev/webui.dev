@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { watch } from '../../src/reactivity'
 import { defineElement } from '../../src/index'
-import Probe from './fixtures/Probe.vue'
+import Probe from './fixtures/probe-behavior'
 import { contextOf, declarations, probe, tick, uniqueTag } from './fixtures/probe'
 
 afterEach(() => {
@@ -11,7 +11,7 @@ afterEach(() => {
 })
 
 function mountProbe(extra: Partial<Parameters<typeof defineElement>[0]> = {}) {
-  const El = defineElement({ tag: uniqueTag('x-ctx'), ...declarations, component: Probe, ...extra })
+  const El = defineElement({ tag: uniqueTag('x-ctx'), ...declarations, component: { setup: Probe }, ...extra })
   El.define()
   const el = new El()
   el.id = uniqueTag('target')

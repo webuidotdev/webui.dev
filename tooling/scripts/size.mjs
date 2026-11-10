@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Per-element size budgets on the CDN build (gzip), from the module graph that
 // packages/ui/scripts/build.mjs writes to tooling/generated/cdn-graph.json. The shared framework
-// chunks (vue, runtime, motion, dnd) and the modules have fixed budgets in .size-limit.json; this
+// chunks (reactivity, runtime, motion, dnd) and the modules have fixed budgets in .size-limit.json; this
 // script covers what depends on the element (docs/plan.md §8, docs/contracts/element-api.md §11).
 //
 // What an element loads, in the order a page loads it:
@@ -71,7 +71,7 @@ const budgets = {
 }
 
 // Framework chunks: shared by every element, budgeted on their own in .size-limit.json.
-const framework = /^chunks\/(vue|motion|dnd|runtime)-/
+const framework = /^chunks\/(reactivity|motion|dnd|runtime)-/
 // Polyfills load only in engines that lack the feature (webui.dev/polyfills), never on current engines.
 const polyfill = /^chunks\/(interestfor|dialog-closedby|invokers|polyfill)/
 // Engine-conditional element modules besides the `*fallback.ts` convention: module → the missing feature.

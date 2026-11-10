@@ -311,7 +311,8 @@ describe('sheet-view', () => {
       expect(dialog.open).toBe(true)
       expect(openBy(sheet)).toBeGreaterThan(0)
       await expect.poll(() => dialog.open, { timeout: 3000 }).toBe(false)
-      expect(closes).toHaveLength(1)
+      // The dialog fires `close` in a task after it closes, so wait for it rather than assume it.
+      await expect.poll(() => closes.length).toBe(1)
     })
 
     test('a method=dialog submit animates out and keeps returnValue', async () => {

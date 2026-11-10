@@ -86,7 +86,7 @@ export const SelectPicker = defineElement({
     slot(),
   ],
   activate: 'connect',
-  component: () => import('./SelectPicker.ce.vue'),
+  component: () => import('./behavior'),
   platform: ['customizable-select', 'popover', 'anchor-positioning', 'invoker-commands', 'state', 'open-pseudo', 'user-pseudos'],
   anatomy: [
     {

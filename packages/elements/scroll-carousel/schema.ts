@@ -69,7 +69,7 @@ export const ScrollCarousel = defineElement({
   // Carousels are often below the fold: behavior mounts 200px before one scrolls into view.
   // Commands sent earlier are queued and replayed.
   activate: 'visible',
-  component: () => import('./ScrollCarousel.ce.vue'),
+  component: () => import('./behavior'),
   platform: [
     'scroll-snap',
     'scrollend',

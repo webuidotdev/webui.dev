@@ -1,8 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent } from 'vue'
 import { buildFragment } from '../../src/dom'
 import { defineElement, useElement } from '../../src/index'
-import Probe from './fixtures/Probe.vue'
+import Probe from './fixtures/probe-behavior'
 import { contextOf, declarations, probe, tick, uniqueTag } from './fixtures/probe'
 
 afterEach(() => {
@@ -11,7 +10,7 @@ afterEach(() => {
 })
 
 function defineProbe(extra: Partial<Parameters<typeof defineElement>[0]> = {}) {
-  const El = defineElement({ tag: uniqueTag('x-life'), ...declarations, component: Probe, ...extra })
+  const El = defineElement({ tag: uniqueTag('x-life'), ...declarations, component: { setup: Probe }, ...extra })
   El.define()
   return El
 }
@@ -202,12 +201,11 @@ describe('connection lifecycle', () => {
   it('logs component errors with the tag', () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {})
     const El = defineProbe({
-      component: defineComponent({
+      component: {
         setup() {
           throw new Error('boom')
         },
-        render: () => null,
-      }),
+      },
     })
     document.body.append(new El())
     expect(error).toHaveBeenCalled()
@@ -226,7 +224,7 @@ describe('connection lifecycle', () => {
 
 describe('definition', () => {
   it('defines once, and defines renamed copies on request', () => {
-    const El = defineElement({ tag: uniqueTag('x-def'), ...declarations, component: Probe })
+    const El = defineElement({ tag: uniqueTag('x-def'), ...declarations, component: { setup: Probe } })
     El.define()
     expect(() => El.define()).not.toThrow()
     expect(customElements.get(El.tag)).toBe(El)
