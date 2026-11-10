@@ -28,7 +28,7 @@ export const offer = {
     {
       id: 'offer.toggle',
       when: { toggle: 'toggle' },
-      choose: [planned('toggle-button')],
+      choose: [css('button')],
       because: 'An action that stays on (follow, mute, bold) is a button with `aria-pressed`, not a checkbox: people start a process, they don’t answer a question.',
     },
     {
@@ -41,7 +41,7 @@ export const offer = {
     {
       id: 'offer.selection',
       when: { context: 'selection' },
-      choose: [planned('selection-bar')],
+      choose: [css('selection-bar')],
       because: 'Actions on selected items gather in one bar that appears with the selection and says how many are selected.',
     },
     {

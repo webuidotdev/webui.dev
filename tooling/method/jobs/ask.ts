@@ -103,7 +103,7 @@ export const ask = {
     {
       id: 'ask.many-of-few',
       when: { data: 'choice', cardinality: 'many-of-few' },
-      choose: [platform('input-checkbox'), planned('chips')],
+      choose: [platform('input-checkbox'), css('chips')],
       because: 'Several of a few options are checkboxes, or filter chips when they narrow a view.',
     },
     {
@@ -115,7 +115,7 @@ export const ask = {
     {
       id: 'ask.flow',
       when: { shape: 'flow' },
-      choose: [planned('multi-step-form')],
+      choose: [css('steps'), planned('multi-step-form')],
       because: 'A long task split into steps needs per-step validation, a visible position, and a Back that keeps what was entered.',
     },
     {

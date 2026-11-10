@@ -78,9 +78,14 @@ Invalid fields (`:user-invalid` or `aria-invalid="true"`) get a danger border. F
 | Switch row | `<label class="switch-row">Text <input type="checkbox" role="switch"></label>` | `data-size` on the switch |
 | Field | `<div class="field">` label, control, `[data-part="hint"]`, `[data-part="error"]`, `[data-part="counter"]` | the error shows when the control is invalid |
 | Keys | `<kbd><kbd>⌘</kbd><kbd>K</kbd></kbd>` | `data-size="sm"` |
+| Chips | `<fieldset class="chips">` + `<label class="chip">` around a checkbox or radio; `<span class="chip">` with a remove `<button>` | a check marks the selected chips |
+| List | `<ul class="list" role="list">`; `li` rows or one `[data-part="row"]` link, button or label per `li` | `data-variant="inset"`; parts `icon`, `label` (+ `small`), `value`, `chevron` |
+| Selection bar | `<div class="selection-bar" role="toolbar" aria-label hidden>` | `[data-part="count"]` on an `<output>`, `[data-part="clear"]`; toggle `hidden` |
+| Steps | `<ol class="steps">` | `data-state="complete"`, `aria-current="step"`, `data-orientation="vertical"` |
+| Presence | `<span class="presence" role="img" aria-label>` | `data-status="online\|away\|busy\|offline"`; on an `.avatar` it sits at the corner |
 | Table | `<table>` | `data-variant="striped\|grid"`, `data-size="sm\|lg"`, `data-numeric` on cells; `.table-scroll` wrapper keeps the header in view |
 
-Component tokens follow the contract: `--card-radius: var(--card-radius-override, var(--radius-xl))`. Set the `-override` hook on any ancestor, e.g. `:root { --button-radius-override: 999px }`. Hooks: `--button-{height,padding,radius}`, `--field-{height,padding,radius}`, `--dialog-{radius,padding}`, `--popover-{radius,padding}`, `--card-{radius,padding,gap}`, `--callout-{radius,padding}`, `--badge-{height,radius}`, `--avatar-{size,ring}`, `--spinner-{size,duration}`, `--progress-ring-{size,thickness}`, `--segmented-{height,padding,radius}`, `--switch-{width,height}`, `--navbar-height`, `--pagination-size`, `--table-header-bg`, `--bar-height`, `--scroll-fade-size`.
+Component tokens follow the contract: `--card-radius: var(--card-radius-override, var(--radius-xl))`. Set the `-override` hook on any ancestor, e.g. `:root { --button-radius-override: 999px }`. Hooks: `--button-{height,padding,radius}`, `--field-{height,padding,radius}`, `--dialog-{radius,padding}`, `--popover-{radius,padding}`, `--card-{radius,padding,gap}`, `--callout-{radius,padding}`, `--badge-{height,radius}`, `--avatar-{size,ring}`, `--spinner-{size,duration}`, `--progress-ring-{size,thickness}`, `--segmented-{height,padding,radius}`, `--switch-{width,height}`, `--navbar-height`, `--pagination-size`, `--table-header-bg`, `--bar-height`, `--scroll-fade-size`, `--chip-height`, `--list-{row-height,inset,radius,icon-size}`, `--selection-bar-radius`, `--steps-marker`, `--presence-size`.
 
 ## Layouts
 

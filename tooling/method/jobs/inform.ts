@@ -1,4 +1,4 @@
-import { css, element, pattern, planned, platform } from '../refs.ts'
+import { css, element, pattern, platform } from '../refs.ts'
 import type { Job } from '../types.ts'
 
 export const inform = {
@@ -44,7 +44,7 @@ export const inform = {
     {
       id: 'inform.item-state',
       when: { temporal: 'state', locality: 'item' },
-      choose: [css('badge'), planned('presence-dot')],
+      choose: [css('badge'), css('presence')],
       because: 'The state of one item (unread, online, live) sits on the item as a badge or dot, never in color alone.',
     },
     {

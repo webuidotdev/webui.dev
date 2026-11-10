@@ -23,7 +23,7 @@ export const present = {
     {
       id: 'present.selection',
       when: { selection: ['multi', 'range'] },
-      choose: [controller('listbox'), planned('selection-bar')],
+      choose: [controller('listbox'), css('selection-bar')],
       because: 'Several selected items need a selection model and a bar that offers what can be done with them.',
     },
     {
@@ -51,7 +51,7 @@ export const present = {
     {
       id: 'present.scan',
       when: { reading: 'scan', quantity: ['few', 'many'] },
-      choose: [planned('list-rows')],
+      choose: [css('list')],
       surface: 'flow',
       because: 'Rows with a fixed slot for each part (icon, title, detail, accessory) make a long list quick to scan.',
     },

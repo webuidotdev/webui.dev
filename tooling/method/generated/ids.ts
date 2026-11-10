@@ -2,10 +2,10 @@
 // the CSS components and layouts, @ui/core and tooling/roadmap.ts. Do not edit.
 export type ElementId = 'combo-box' | 'context-menu' | 'dropdown-menu' | 'form-field' | 'hint-popover' | 'mini-player' | 'pop-over' | 'scroll-area' | 'scroll-carousel' | 'scroll-scene' | 'select-picker' | 'sheet-view' | 'sortable-list' | 'swipe-actions' | 'tab-group' | 'toast-region' | 'view-stack'
 export type PatternId = 'action-sheet' | 'alert-dialog' | 'app-shell' | 'async-search' | 'autocomplete' | 'carousel' | 'chat-scroller' | 'command-palette' | 'context-menu-preview' | 'drawer' | 'dropdown-menu' | 'fab-menu' | 'floating-sheet' | 'hover-card' | 'kanban' | 'lightbox' | 'list-transitions' | 'mini-player' | 'minimizing-tab-bar' | 'morph-popover' | 'navigation-menu' | 'navigation-stack' | 'page-sheet' | 'page-transitions' | 'paged-tabs' | 'parallax-hero' | 'reading-progress' | 'rich-select' | 'scroll-reveal' | 'searchable-select' | 'segmented-control' | 'sheet' | 'sheet-stack' | 'shelf' | 'sidebar' | 'sortable' | 'split-button' | 'sticky-header' | 'story-viewer' | 'swipe-list' | 'tabs' | 'theme-reveal' | 'toast-stack' | 'tooltip' | 'validated-form'
-export type CssId = 'avatar' | 'badge' | 'breadcrumbs' | 'button' | 'callout' | 'card' | 'divider' | 'empty-state' | 'field' | 'kbd' | 'layout-center' | 'layout-cluster' | 'layout-cover' | 'layout-frame' | 'layout-grid' | 'layout-lanes' | 'layout-sidebar' | 'layout-stack' | 'layout-switcher' | 'navbar' | 'pagination' | 'progress-ring' | 'segmented-control' | 'skeleton' | 'spinner' | 'switch' | 'table'
+export type CssId = 'avatar' | 'badge' | 'breadcrumbs' | 'button' | 'callout' | 'card' | 'chips' | 'divider' | 'empty-state' | 'field' | 'kbd' | 'layout-center' | 'layout-cluster' | 'layout-cover' | 'layout-frame' | 'layout-grid' | 'layout-lanes' | 'layout-sidebar' | 'layout-stack' | 'layout-switcher' | 'list' | 'navbar' | 'pagination' | 'presence' | 'progress-ring' | 'segmented-control' | 'selection-bar' | 'skeleton' | 'spinner' | 'steps' | 'switch' | 'table'
 export type ControllerId = 'adaptive' | 'anchor' | 'authored' | 'dismiss' | 'document-rules' | 'gesture' | 'host' | 'hotkeys' | 'hotkeys-format' | 'invokers' | 'keyboard-inset' | 'layers' | 'listbox' | 'live-region' | 'long-press' | 'menu' | 'menu-registry' | 'modality' | 'pointer-drag' | 'popover-host' | 'presence' | 'reduced-motion' | 'roving-focus' | 'scroll-claims' | 'scroll-scrub' | 'scroll-state' | 'scroll-support' | 'scrub' | 'snap-engine' | 'sortable' | 'springs' | 'stop-scroll' | 'typeahead' | 'view-progress' | 'view-transition'
 export type ModuleId = 'hotkeys' | 'polyfills' | 'transitions'
-export type RoadmapId = 'press' | 'focusgroup-polyfill' | 'highlight-controller' | 'clipboard-module' | 'scheduler-yield' | 'string-packs' | 'feedback-module' | 'range-slider' | 'number-field' | 'otp-field' | 'copy-button' | 'share-button' | 'toggle-button' | 'chips' | 'list-rows' | 'selection-bar' | 'steps-indicator' | 'presence-dot' | 'confirm-dialog' | 'switch-pattern' | 'stepper' | 'recipe-flat' | 'recipe-depth' | 'recipe-mono' | 'chooser-wizards' | 'exercises' | 'lessons-composites-apps' | 'decision-trails' | 'translations' | 'locale-search' | 'lab-editable-code' | 'lab-panels' | 'framework-tabs' | 'site-offline' | 'tags-input' | 'virtual-list' | 'zoom-pan' | 'pull-refresh' | 'file-drop' | 'time-ago' | 'image-compare' | 'floating-panel' | 'wheel-picker' | 'animated-number' | 'marquee' | 'app-tour' | 'signature-pad' | 'image' | 'tree-view' | 'split-view' | 'menubar' | 'spatial-navigation' | 'drag-to-select' | 'camera-capture' | 'location-button' | 'install-button' | 'capability-modules' | 'intl-format' | 'view-stack-history' | 'mini-player-media-session' | 'scroll-markers' | 'composer' | 'multi-step-form' | 'inline-edit' | 'floating-labels' | 'media-controls' | 'master-detail' | 'new-items-pill' | 'read-more' | 'scrollspy' | 'back-to-top' | 'hold-to-confirm' | 'slide-to-act' | 'passkey-sign-in' | 'consent' | 'notification-opt-in' | 'payment-checkout' | 'unsaved-changes-guard' | 'confirm-promise' | 'copy-text-fragment' | 'external-link-indicator' | 'app-grid' | 'lazy-drawer' | 'hover-highlight' | 'avatar-badge' | 'streaming-text' | 'pwa-patterns' | 'offline-indicator' | 'pwa-desktop' | 'email' | 'showcase-streaming' | 'showcase-microblog' | 'showcase-photos' | 'showcase-chat' | 'showcase-mail' | 'showcase-music' | 'showcase-shop' | 'showcase-tasks' | 'color-field' | 'date-picker' | 'rich-text' | 'data-grid' | 'lighter-reactivity' | 'charts' | 'advanced-combobox' | 'blocks' | 'figma-kit' | 'effects-gallery' | 'editor-tooling-docs' | 'business' | 'native-focusgroup' | 'popover-hint-everywhere' | 'interest-invokers-everywhere' | 'install-element' | 'usermedia-element' | 'geolocation-element-everywhere' | 'reading-flow' | 'scroll-initial-target' | 'temporal' | 'edit-context' | 'grid-lanes-everywhere' | 'gamut-mapping' | 'css-functions' | 'typed-attr' | 'scoped-view-transitions' | 'scoped-registries' | 'reference-target' | 'overscroll-actions' | 'webmcp' | 'tc39-signals'
+export type RoadmapId = 'press' | 'focusgroup-polyfill' | 'highlight-controller' | 'clipboard-module' | 'scheduler-yield' | 'string-packs' | 'feedback-module' | 'range-slider' | 'number-field' | 'otp-field' | 'copy-button' | 'share-button' | 'confirm-dialog' | 'switch-pattern' | 'stepper' | 'recipe-flat' | 'recipe-depth' | 'recipe-mono' | 'chooser-wizards' | 'exercises' | 'lessons-composites-apps' | 'decision-trails' | 'translations' | 'locale-search' | 'lab-editable-code' | 'lab-panels' | 'framework-tabs' | 'site-offline' | 'tags-input' | 'virtual-list' | 'zoom-pan' | 'pull-refresh' | 'file-drop' | 'time-ago' | 'image-compare' | 'floating-panel' | 'wheel-picker' | 'animated-number' | 'marquee' | 'app-tour' | 'signature-pad' | 'image' | 'tree-view' | 'split-view' | 'menubar' | 'spatial-navigation' | 'drag-to-select' | 'camera-capture' | 'location-button' | 'install-button' | 'capability-modules' | 'intl-format' | 'view-stack-history' | 'mini-player-media-session' | 'scroll-markers' | 'composer' | 'multi-step-form' | 'inline-edit' | 'floating-labels' | 'media-controls' | 'master-detail' | 'new-items-pill' | 'read-more' | 'scrollspy' | 'back-to-top' | 'hold-to-confirm' | 'slide-to-act' | 'passkey-sign-in' | 'consent' | 'notification-opt-in' | 'payment-checkout' | 'unsaved-changes-guard' | 'confirm-promise' | 'copy-text-fragment' | 'external-link-indicator' | 'app-grid' | 'lazy-drawer' | 'hover-highlight' | 'avatar-badge' | 'streaming-text' | 'pwa-patterns' | 'offline-indicator' | 'pwa-desktop' | 'email' | 'showcase-streaming' | 'showcase-microblog' | 'showcase-photos' | 'showcase-chat' | 'showcase-mail' | 'showcase-music' | 'showcase-shop' | 'showcase-tasks' | 'color-field' | 'date-picker' | 'rich-text' | 'data-grid' | 'lighter-reactivity' | 'charts' | 'advanced-combobox' | 'blocks' | 'figma-kit' | 'effects-gallery' | 'editor-tooling-docs' | 'business' | 'native-focusgroup' | 'popover-hint-everywhere' | 'interest-invokers-everywhere' | 'install-element' | 'usermedia-element' | 'geolocation-element-everywhere' | 'reading-flow' | 'scroll-initial-target' | 'temporal' | 'edit-context' | 'grid-lanes-everywhere' | 'gamut-mapping' | 'css-functions' | 'typed-attr' | 'scoped-view-transitions' | 'scoped-registries' | 'reference-target' | 'overscroll-actions' | 'webmcp' | 'tc39-signals'
 
 export const ids = {
   'element': [
@@ -81,6 +81,7 @@ export const ids = {
     'button',
     'callout',
     'card',
+    'chips',
     'divider',
     'empty-state',
     'field',
@@ -94,12 +95,16 @@ export const ids = {
     'layout-sidebar',
     'layout-stack',
     'layout-switcher',
+    'list',
     'navbar',
     'pagination',
+    'presence',
     'progress-ring',
     'segmented-control',
+    'selection-bar',
     'skeleton',
     'spinner',
+    'steps',
     'switch',
     'table'
   ],
@@ -158,12 +163,6 @@ export const ids = {
     'otp-field',
     'copy-button',
     'share-button',
-    'toggle-button',
-    'chips',
-    'list-rows',
-    'selection-bar',
-    'steps-indicator',
-    'presence-dot',
     'confirm-dialog',
     'switch-pattern',
     'stepper',

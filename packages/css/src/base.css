@@ -146,6 +146,10 @@
     scrollbar-gutter: var(--scrollbar-gutter, auto);
     font-family: var(--font-sans);
     font-optical-sizing: auto;
+    /* A fallback font is scaled to the x-height of the first available one, so text keeps its
+       size while a web font loads or when it fails. Newly available; elsewhere fonts keep their
+       own scale. */
+    font-size-adjust: from-font;
     line-height: var(--leading-body);
     tab-size: 4;
     -webkit-tap-highlight-color: transparent;
@@ -187,6 +191,20 @@
     --density: 1.25;
   }
 
+  /* ---------------------------------------------------------------- selection and highlights */
+
+  /* Selected text keeps its color over a tint of the accent; forced colors use the system pair. */
+  :where(*)::selection {
+    background-color: color-mix(in oklab, var(--color-accent-solid) 28%, transparent);
+  }
+
+  /* Custom highlights the elements paint (CSS Custom Highlight API, no extra DOM): `match` marks
+     the characters a search matched, like <mark>. */
+  ::highlight(match) {
+    background-color: color-mix(in oklab, var(--color-warning-solid) 28%, transparent);
+    color: inherit;
+  }
+
   /* ---------------------------------------------------------------- type */
 
   :where(body) {
@@ -196,6 +214,8 @@
   :where(h1, h2, h3, h4, h5, h6) {
     color: var(--color-text-primary);
     font-weight: var(--weight-semibold);
+    /* Old-style figures dip below the baseline in some fonts; headings keep cap-height numbers. */
+    font-variant-numeric: lining-nums;
     text-wrap: balance;
   }
 
@@ -235,9 +255,14 @@
 
   :where(p, li, dd, figcaption, blockquote, caption) {
     text-wrap: pretty;
+    /* Long words break at syllables in narrow columns, in the language of the nearest lang.
+       Only words of 10 letters or more, where the limit is supported. */
+    hyphens: auto;
+    hyphenate-limit-chars: 10 4 4;
   }
 
-  :where(p, blockquote, li, dd) {
+  /* Quotes inside these blocks hang with them (Safari; elsewhere punctuation stays inside). */
+  :where(p, blockquote, li, dd, figcaption) {
     hanging-punctuation: first allow-end last;
   }
 
@@ -288,6 +313,9 @@
 
   :where(code, kbd, samp, pre) {
     font-family: var(--font-mono);
+    /* A slashed zero tells 0 from O; code never breaks at syllables. */
+    font-variant-numeric: slashed-zero;
+    hyphens: manual;
   }
 
   :where(code, samp) {
@@ -590,6 +618,7 @@
     background-color: var(--color-bg-surface);
     box-shadow: var(--depth-sunken);
     color: var(--color-text-primary);
+    caret-color: var(--color-accent-text);
     font-size: var(--text-control);
     font-weight: var(--weight-regular);
     line-height: var(--leading-body);

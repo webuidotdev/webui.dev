@@ -69,6 +69,24 @@ A short status or count next to other content.
 ```
 ::
 
+## Chips
+
+Compact choices that filter a view, and tags people can remove. Checkboxes choose any number, radios exactly one. The inputs stay native, so Space toggles, arrow keys move between radios and the form submits the values. A selected chip shows a check as well as a tint.
+
+::demo{title="Filter chips and a tag"}
+```html
+<fieldset class="chips">
+  <legend>Show</legend>
+  <label class="chip"><input type="checkbox" name="show" value="unread" checked> Unread</label>
+  <label class="chip"><input type="checkbox" name="show" value="starred"> Starred</label>
+  <label class="chip"><input type="checkbox" name="show" value="files"> With files</label>
+</fieldset>
+<div class="chips">
+  <span class="chip">Design <button type="button" aria-label="Remove Design"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></button></span>
+</div>
+```
+::
+
 ## Card
 
 A surface that groups content. `data-variant` makes it raised or sunken; media marked `data-bleed` runs to its edges and follows its corners.
@@ -181,6 +199,22 @@ A person's picture or initials, in four sizes, and stacked with `.avatar-stack`.
 ```
 ::
 
+## Presence
+
+Whether a person is available. Each status has its own shape as well as its color: a dot, a crescent, a dot with a bar and a ring. Name the status in text too. On an avatar the mark sits at the end corner with a ring cut from the page color.
+
+::demo{title="Presence"}
+```html
+<p data-layout="cluster">
+  <span class="presence" data-status="online" role="img" aria-label="Online"></span>
+  <span class="presence" data-status="away" role="img" aria-label="Away"></span>
+  <span class="presence" data-status="busy" role="img" aria-label="Busy"></span>
+  <span class="presence" data-status="offline" role="img" aria-label="Offline"></span>
+  <span class="avatar" role="img" aria-label="Ada Lovelace, online">AL<span class="presence" data-status="online"></span></span>
+</p>
+```
+::
+
 ## Loading
 
 A spinner for unknown waits, a progress ring for known progress, and skeletons that hold the shape of content while it loads. Spinners keep turning under reduced motion; skeletons stop pulsing.
@@ -263,6 +297,20 @@ The bar across the top of a page or app. With `data-sticky` it sticks and blurs 
 ```
 ::
 
+## Steps
+
+Where someone is in a sequence such as a checkout. The list numbers the markers; `data-state="complete"` swaps the number for a check and `aria-current="step"` marks the current one. The check is drawn, not announced, so say "done" in text. `data-orientation="vertical"` stacks the steps.
+
+::demo{title="Checkout steps"}
+```html
+<ol class="steps" style="max-inline-size: 24rem">
+  <li data-state="complete"><a href="#steps">Cart <span class="visually-hidden">(done)</span></a></li>
+  <li aria-current="step">Shipping</li>
+  <li>Payment</li>
+</ol>
+```
+::
+
 ## Breadcrumbs and pagination
 
 ::demo{title="Breadcrumbs and pagination" align="start"}
@@ -286,6 +334,41 @@ The bar across the top of a page or app. With `data-sticky` it sticks and blurs 
       <li><a href="#2" aria-label="Next page">›</a></li>
     </ul>
   </nav>
+</div>
+```
+::
+
+## List
+
+Rows of related items: settings, destinations, people. A row is the `li` itself, or one link, button or label that fills it, so the whole row is the target. Parts mark the leading icon, the label with an optional supporting line, the trailing value and a chevron that mirrors in right-to-left. `data-variant="inset"` groups rows on a rounded surface. Separators start where the text starts.
+
+::demo{title="An inset list"}
+```html
+<ul class="list" data-variant="inset" role="list" style="max-inline-size: 22rem">
+  <li>
+    <a href="#list" data-part="row">
+      <span data-part="label">Network <small>Home</small></span>
+      <span data-part="value">On</span>
+    </a>
+  </li>
+  <li><span data-part="label">Version</span><span data-part="value">2.4</span></li>
+  <li><label data-part="row"><span data-part="label">Sounds</span> <input type="checkbox" role="switch" checked></label></li>
+</ul>
+```
+::
+
+`role="list"` keeps the list semantics that Safari drops from lists without markers.
+
+## Selection bar
+
+The actions for what someone selected, floating at the bottom of the view while anything is selected. Toggle `hidden` as the selection changes and the bar fades and rises in. The count is an `<output>`, so screen readers hear it change. Keep each action reachable elsewhere too, such as a menu on the item, because the bar exists only during a selection.
+
+::demo{title="A selection bar"}
+```html
+<div class="selection-bar" role="toolbar" aria-label="Selected messages">
+  <output data-part="count">3 selected</output>
+  <button type="button">Archive</button>
+  <button type="button" data-part="clear" aria-label="Clear selection"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></button>
 </div>
 ```
 ::

@@ -29,6 +29,16 @@ The reset rules were chosen after surveying nine current reset and default style
 | font smoothing (`-webkit-font-smoothing`) | — | **no** | macOS only; the platform's text rendering stays |
 | tap highlight removal | base | only together with `:active` styles | feedback must not disappear |
 | root `font-size` in px | — | **never** | `text-scale` and OS text size must work |
+| `box-sizing` on `::details-content` and `::picker(select)` | reset | separate rules | an unknown pseudo-element in a selector list drops the whole rule |
+| `font-size-adjust: from-font` on `:root` | base | yes | fallback fonts keep the first font's x-height while a web font loads or fails (newly available; elsewhere fonts keep their own scale) |
+| `font-variant-numeric: lining-nums` on headings, `slashed-zero` on code, kbd and samp | base | yes | old-style figures dip in headings; 0 and O differ in code |
+| `hyphens: auto` on paragraphs, list items, definitions, captions and quotes, `hyphenate-limit-chars: 10 4 4` | base | yes | narrow columns break long words in the language of the nearest `lang`; code stays `manual` |
+| `hanging-punctuation` | base | `p, blockquote, li, dd, figcaption` | quotes hang in Safari; elsewhere they stay inside |
+| `::selection` | base | the accent at 28% under the text | text keeps its color; forced colors keep the system pair |
+| `::highlight(match)` | base | the `<mark>` tint | elements mark search matches without extra DOM |
+| `caret-color` | base | `--color-accent-text` in text fields | the insertion point is easy to find |
+| `isolation: isolate` on the app root | — | **no** | the root's id belongs to the app (`#app`, `#__nuxt`), so the starters set it where they own the root |
+| `translate="no"` on code | — | markup, not CSS | the site's code blocks and the starters' samples carry the attribute |
 
 ## Type roles
 | Role | Size / line-height / weight | Notes |
@@ -161,6 +171,11 @@ Token gaps found while building the CSS, and how they were closed:
 | spinner duration | `--duration-spinner` (800 ms per turn) |
 | badge heights | stay raw values inside the `--badge-height` component token |
 | invalid edge | `--color-danger-border-strong` (see Invalid edge above); `--color-danger-border` stays the decorative step 7 |
+| Chips | native checkboxes and radios inside the chip, covering it; a selected chip shows a drawn check and turns concave in the depth recipe; remove buttons are 24px targets | the form submits values and the keyboard works without JS; selection never rests on color |
+| List rows | one `[data-part="row"]` link, button or label fills the `li`; separators belong to the lower row and start at the text; a pressed row darkens instead of scaling | the whole row is the target, as on mobile settings screens |
+| Selection bar | a sticky pill at the bottom of its scroller, entering with opacity and a 0.5rem rise (opacity only under reduced motion); the count is an `<output>` | the actions stay in reach of the thumb; the count is announced |
+| Steps | markers numbered by a CSS counter; a check for complete, a ring for current; connectors run between markers | position in a flow at a glance; the text still says "done" |
+| Presence | four shapes: dot (online), crescent (away), dot with a bar (busy), ring (offline); system colors in forced colors | never hue alone |
 
 ## Elements
 

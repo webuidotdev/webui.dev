@@ -18,16 +18,21 @@
 @import "./components/button.css";
 @import "./components/callout.css";
 @import "./components/card.css";
+@import "./components/chips.css";
 @import "./components/divider.css";
 @import "./components/empty-state.css";
 @import "./components/field.css";
 @import "./components/kbd.css";
+@import "./components/list.css";
 @import "./components/navbar.css";
 @import "./components/pagination.css";
+@import "./components/presence.css";
 @import "./components/progress-ring.css";
 @import "./components/segmented-control.css";
+@import "./components/selection-bar.css";
 @import "./components/skeleton.css";
 @import "./components/spinner.css";
+@import "./components/steps.css";
 @import "./components/switch.css";
 @import "./components/table.css";
 /* end components */
