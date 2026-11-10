@@ -27,6 +27,8 @@
     "typecheck": "pnpm -r --if-present typecheck",
     "manifest": "node tooling/scripts/manifest.mjs",
     "features": "node tooling/scripts/features.mjs",
+    "method": "node tooling/method/build.ts",
+    "method:check": "node tooling/method/build.ts --check && node tooling/method/check.ts",
     "metadata": "node tooling/scripts/manifest.mjs && node tooling/scripts/features.mjs",
     "validate": "node tooling/scripts/validate.mjs",
     "semver": "node tooling/scripts/semver-guard.mjs",

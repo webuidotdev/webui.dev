@@ -1,0 +1,15 @@
+{
+  // The decision data, the roadmap and their generator and checks. Node runs these files
+  // directly (type stripping), so only erasable syntax is allowed. `pnpm typecheck` runs it.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "declaration": false,
+    "sourceMap": false,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "allowJs": true,
+    "types": ["node"]
+  },
+  "include": ["*.ts", "jobs/*.ts", "generated/*.ts", "../roadmap.ts"]
+}

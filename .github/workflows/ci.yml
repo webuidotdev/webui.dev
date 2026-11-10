@@ -74,6 +74,10 @@ jobs:
           --commits ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}
       - name: Platform feature data
         run: pnpm features --strict
+      # The method's decision data and the roadmap: ids current, every reference resolving,
+      # every shipped entity chosen by a rule or still listed in tooling/method/coverage.ts.
+      - name: Method data and roadmap
+        run: pnpm method:check
       - name: Manifest validation
         run: pnpm validate
       - name: Size budgets

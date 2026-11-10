@@ -51,8 +51,19 @@ The reset rules were chosen after surveying nine current reset and default style
 ## Surfaces and depth
 - A shadow used as a border: light `0 0 0 1px oklch(0 0 0/.06), 0 1px 2px -1px oklch(0 0 0/.06), 0 2px 4px oklch(0 0 0/.04)`, dark `0 0 0 1px oklch(1 0 0/.08)`.
 - Real borders only for inputs, dividers, table cells and focus.
-- Glass: `backdrop-filter: blur(20px) saturate(180%)` + a bright top edge. Never translucent on translucent. Opaque under `prefers-reduced-transparency`.
+- Glass: `backdrop-filter: blur(20px) saturate(180%)` + a bright top edge. Never translucent on translucent. Opaque under `prefers-reduced-transparency`. From v1, glass is a **material** any theme can use, not a theme of its own.
 - Concentric radii: outer = inner + padding.
+- **Depth recipe** (the website's `depth` look, also a registry theme recipe):
+  - **Convex** (raised) surfaces: a lighter top inset `inset 0 1px 0`, a darker bottom inset `inset 0 -1px 0`, and a one-hue gradient lighter at the top. Insets and gradient derive from the surface color with relative color syntax.
+  - **Concave** (wells, pressed states): the inverse, with the dark inset on top, the light inset at the bottom and the gradient darker at the top.
+  - Rules:
+    - blur stays ≤ 2 px;
+    - overlaps and perspective add depth only where they also show hierarchy;
+    - a real 1 px border always draws the edge, because forced colors drop `box-shadow` and gradients;
+    - per-scheme strengths are smaller in dark mode;
+    - animate `opacity` and `transform`, never the shadows.
+
+  Correction recorded: the first brief paired the highlight with `y: -2px`. A negative inset offset paints along the bottom edge, so that pairing draws a well, not a raised surface.
 
 ## Motion values
 | Token | Value | Source |
@@ -75,7 +86,9 @@ Recipes:
 ### Motion behavior
 | Topic | Decision | Rationale |
 |---|---|---|
+| State changes | every state change gets light motion: 100–200 ms of `opacity` and `transform` on toggles, swaps, counters, theme and tabs. Actions people repeat from the keyboard stay instant (the row on keyboard-initiated actions below), and reduced motion turns movement into crossfades. | an instant jump reads as a glitch; motion on high-frequency keyboard actions reads as slowness (decided 2026-11-10) |
 | View transitions and morphs | instant under `prefers-reduced-motion: reduce`; the update still happens | a morph is movement across the page |
+| Morph fallback | an element-scoped view transition where it captures the top layer, a document one otherwise, and a Web Animations FLIP + crossfade where view transitions are missing or abort. The same names and classes are used on open and close. | the reverse must mirror the forward, and engines without view transitions still need continuity |
 | Morph names | set through an adopted stylesheet in `@layer ui.mechanics` with `!important`; a temporary `id` only when the element has none; both removed afterwards | no inline `style` on author nodes, and the name wins over any author `view-transition-name` for the length of the morph |
 | Scrub release | a spring built from the values above that starts at the release velocity; the release spring only after a flick, and the caller chooses it | no jump at release; bounce only after momentum |
 | Keyboard-initiated actions | never animate, enforced at runtime: elements ask `keyboardInitiated()` (`@ui/core`, `controllers/modality.ts`: the last input's kind, from one set of passive capture listeners on the window) when a command, a method call or a toggle arrives, and set `:state(instant)` for the skin. A lone modifier key doesn't count as keyboard input, and a `pointermove` counts only when the pointer really moved (WebKit fires one at a resting cursor when a popover appears under it). | a `command` event or a method call says nothing about how it was triggered; one shared tracker replaces per-element copies |
@@ -183,7 +196,7 @@ Decisions each element's README states in full; recorded here so reviews don't r
 
 | Gap | Where it stands |
 |---|---|
-| Localized live-region messages | text an element writes itself is English only in places (`combo-box`'s result counts, `sheet-view`'s filled-in handle label, `sortable-list`'s default announcements, the default toast's "Dismiss"). Numbers are localized; `form-field` and `sortable-list` take translated strings. One shared way to supply strings per language is in the plan's backlog (§5.4). |
+| Localized live-region messages | text an element writes itself is English only in places (`combo-box`'s result counts, `sheet-view`'s filled-in handle label, `sortable-list`'s default announcements, the default toast's "Dismiss"). Numbers are localized; `form-field` and `sortable-list` take translated strings. v1 closes it with the string packs module (`tooling/roadmap.ts`, `string-packs`): en, fr, es, zh, ja, ru, uk and ar, picked from the nearest `lang`. |
 | Firefox mixed-direction anchoring | anchored boxes whose anchor's direction differs from the page's land in the wrong place; worked around per element, to be filed upstream (contract §4.2). |
 
 ## Palette and themes
@@ -210,7 +223,8 @@ Sources, generator and the contrast gate live in `packages/tokens` (see its READ
 | `forced-colors: active` | fills → `ButtonFace` with `ButtonText` labels; `Highlight` only for selection and focus; text → `CanvasText`/`LinkText`/`GrayText`; backgrounds and materials → `Canvas` | with the UA backplate (`forced-color-adjust: auto`), `HighlightText` labels turn invisible |
 | `prefers-reduced-transparency` | materials opaque, backdrop blur 0, scrim more opaque | 🌱 Chromium only; translucency is the fallback |
 | `prefers-reduced-motion` | entrance scales → 1, `--stagger-step` → 0ms, release spring → default spring, spinners turn three times slower; press scale and durations stay | gentler, not zero; a spinner keeps turning because it reports status |
-| Not yet | P3 enhancement of accents | the ramps are sRGB-safe; add a `color-gamut: p3` layer once measured |
+| Themes from v1 | one neutral default ships with the library. `glass` becomes a material any theme uses. `flat`, `depth` and `mono` are token-only theme recipes in the registry, shown on the website with an accent picker. The Glass and Mono rows above carry over to the material and the mono recipe. | the library stays style-agnostic; the looks show its range without becoming defaults (decided 2026-11-10) |
+| Color gamut tiers (v1) | OKLCH stays the source; chroma is capped per gamut. Values are sRGB-safe by default and raised under `@media (color-gamut: p3)` and `(color-gamut: rec2020)`. Caps for the runtime accent inputs are computed when they change. HDR (`dynamic-range`) is kept separate. The contrast gate runs per tier. | browsers clip out-of-gamut colors instead of mapping them (blues shift hue), so every tier must already be in gamut; wide gamut is not HDR |
 
 ## Starters, patterns and CSP
 
@@ -223,14 +237,36 @@ Sources, generator and the contrast gate live in `packages/tokens` (see its READ
 | Theme colors | the `theme-color` metas (one per scheme) and the manifest colors use the default theme's page background, computed when the starters are built | Chromium tints its toolbar with them; Safari samples the page |
 | Validated form | built from `form-field` (which owns `aria-invalid`, the message, `aria-describedby`, the timing and the announcements). The pattern's optional script adds only the form-level parts: after a failed submit (an `invalid` event on a `:user-invalid` control), an error summary lists every message as a link to its control and takes focus instead of the browser's bubble; while a valid form is sending, the submit button stays enabled and shows a spinner beside its label. Server errors render as `aria-invalid="true"` plus the message in the error part. | native constraint validation and each field's message work without the script; the summary is built after the browser's `invalid` events, once each field has written its message |
 
+## Feedback, sounds and haptics
+| Topic | Decision | Rationale |
+|---|---|---|
+| Sounds | synthesized with Web Audio (tick, pop, swish, success, error; ~1–2 kB, no audio files). Off by default behind one global toggle; played only after a user action; never the only signal; volume and pitch are tokens | many people keep sound off, and autoplaying audio is blocked anyway; synthesis keeps it tiny and themeable |
+| Haptics | `navigator.vibrate()` where supported (Chromium on Android). On iOS, the hidden `<input type="checkbox" switch>` trick runs only inside a user gesture, feature-detected, and is documented as working up to iOS 26.4 | Safari has no vibration API; the trick was patched in iOS 26.5, so it can't be relied on |
+
+## Website identity
+| Topic | Decision | Rationale |
+|---|---|---|
+| Direction | a "tactile instrument": precise and physical, with springs, optional sound and live readouts of what the platform is doing; every interaction teaches something | the site is the proof of the library and should feel unlike a template |
+| Looks | `flat`, `depth` and `mono`, plus an accent picker (OKLCH sliders); restored before paint by the head script | shows the range of one token system |
+| Type | a self-hosted variable sans + variable mono pair with `font-size-adjust` fallbacks | identity through type, without layout shift on swap |
+| Wordmark and icons | "webui.dev" set in the display face beside today's square mark. Favicons come from `@realfavicongenerator/generate-favicon`: ICO 16/32/48, SVG with dark mode, 96 px PNG, 180 px touch icon, 192/512 `any` + maskable | the 2026 favicon checklist; Google Search ignores SVG favicons |
+| Code | HTML5 logo (CC BY 3.0, credited), CSS logo (CC0), JS logo (MIT) on code blocks; official Baseline icons, unmodified (CC BY-ND) | show how close the library sits to the platform, within each mark's terms |
+
 ## Size budgets
-Budgets are gzip sizes on the CDN build, measured by `tooling/scripts/size.mjs` from the build's module graph. They describe the first element on a page, where nothing is cached.
+Budgets are gzip sizes on the CDN build, measured by `tooling/scripts/size.mjs` from the build's module graph and by `.size-limit.json` for shared chunks. They describe the first element on a page, where nothing is cached. This is the only budget table; `docs/plan.md` §8 and `docs/contracts/element-api.md` §11 link here.
+
+The v1 engine (`docs/plan.md` §3.4, `docs/decisions/engine.md`) dropped Vue's renderer from the elements: the eager path went from 30.4–31.9 kB to 15.8–17.2 kB. The next target, an eager path of about 9 kB, needs the props store and the session moved into the mount chunk (Phase 1).
 
 | Budget | Value | Why |
 |---|---|---|
-| Eager path | ≤ 33 kB | autoloader + element entry + Vue (≈ 21.7 kB) + runtime (≤ 8 kB) |
-| Eager path, `context-menu` | ≤ 35 kB | the native `contextmenu` event must be cancelled while it fires, so the trigger code (class, long press, modality) can't wait for a lazy chunk |
+| Eager path | ≤ 18 kB | autoloader + element entry + `@vue/reactivity` (≈ 6.3 kB) + runtime (≤ 8 kB) |
+| Eager path, `context-menu` | ≤ 21 kB | the native `contextmenu` event must be cancelled while it fires, so the trigger code (class, long press, modality) can't wait for a lazy chunk |
 | First interaction | ≤ 12 kB, ≤ 20 kB for complex elements | at 200 kB/s (a slow mobile link), 20 kB arrives in about 100 ms |
 | On demand | ≤ 3 kB per feature | chunks that load only when a page uses a feature (a shortcut hint, picture-in-picture) |
 | On demand, `pop-over` sheet | ≤ 12 kB | the sheet presentation is the whole gesture engine (snap engine, pointer drag, springs, motion); it loads only when `adaptive` matches |
 | Engine-conditional chunks | capped separately | fallbacks that load only where the platform lacks a feature, like the polyfills |
+| Shared chunks (`.size-limit.json`) | reactivity (`@vue/reactivity`, no renderer) ≤ 7 kB; element runtime ≤ 8 kB; autoloader ≤ 1 kB; polyfill loader ≤ 2 kB before any polyfill loads; `webui.dev/transitions` ≤ 2 kB; `webui.dev/hotkeys` ≤ 3 kB; motion ≤ 20 kB; drag and drop ≤ 40 kB | each module pays only for itself; an element that needs `motion` or `@dnd-kit/dom` loads them lazily |
+| Element code | ≤ 5 kB, or ≤ 12 kB for complex elements (listed in `tooling/scripts/size.mjs`) | most behavior is the platform's; complex elements are the gesture engines |
+| First element, all-in | ≤ 35 kB (`sortable-list`: 75 kB with its drag and drop chunk) | the eager path plus the first interaction |
+| Dormant elements | 1,000 dormant `interest` elements connect in ≤ 50 ms at 4× CPU throttle | lazy activation must keep pages with many hints cheap |
+| Field Core Web Vitals (the website) | p75 LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1, from Vercel Speed Insights; Lighthouse (Unlighthouse) ≥ 95 in every category on previews | the site is the library's proof |
