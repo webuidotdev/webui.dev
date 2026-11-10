@@ -139,6 +139,9 @@
     background-color: var(--color-bg-page);
     color: var(--color-text-primary);
     accent-color: var(--color-accent-solid);
+    /* The track is transparent, as overlay scrollbars on macOS draw it, so the thumb carries the
+       contrast: --color-border-strong is gated at 3:1 against --color-bg-page (WCAG 1.4.11).
+       scrollbar-width stays auto (the platform width); scrollers that want thin set it. */
     scrollbar-color: var(--color-border-strong) transparent;
     scrollbar-gutter: var(--scrollbar-gutter, auto);
     font-family: var(--font-sans);
@@ -1323,7 +1326,15 @@
     }
   }
 
+  /* Scroll lock behind a modal, in CSS only: the backdrop becomes a (non-scrollable) scroll
+     container that contains its overscroll, so wheel and touch over it don't scroll the page.
+     Locking the root with overflow: hidden is avoided on purpose: it removes the page scrollbar
+     (layout shift), can jump the scroll position and breaks position: sticky underneath. Engines
+     that don't yet honor overscroll-behavior on non-scrollable containers (Safari) still get
+     focus trapping and inert from showModal(). */
   :where(dialog)::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
     background-color: var(--color-bg-overlay);
     opacity: 0;
     transition: opacity calc(var(--duration-modal) * var(--duration-exit-factor)) var(--ease-out);

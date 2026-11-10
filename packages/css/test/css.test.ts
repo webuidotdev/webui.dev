@@ -127,6 +127,18 @@ describe('reset', () => {
     popover.hidePopover()
   })
 
+  test('a modal dialog contains scrolling over its backdrop without locking the root', async () => {
+    const { query } = render('<dialog><p>Dialog</p></dialog>')
+    const dialog = query<HTMLDialogElement>('dialog')
+    dialog.showModal()
+    await nextFrame()
+    expect(css(dialog, 'overscroll-behavior-y')).toBe('contain')
+    expect(css(dialog, 'overflow-y', '::backdrop')).toBe('hidden')
+    expect(css(dialog, 'overscroll-behavior-y', '::backdrop')).toBe('contain')
+    expect(css(document.documentElement, 'overflow-y')).toBe('visible')
+    dialog.close()
+  })
+
   test('boxes size by their border box, pseudo-elements included', () => {
     const { element } = render('<div style="inline-size: 100px; padding: 10px; border: 2px solid"></div>')
     expect(element.getBoundingClientRect().width).toBe(100)
