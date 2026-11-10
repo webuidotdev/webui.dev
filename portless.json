@@ -1,0 +1,6 @@
+{
+  "apps": {
+    "apps/website": { "name": "webui" },
+    "apps/playground": { "name": "playground.webui" }
+  }
+}

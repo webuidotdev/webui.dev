@@ -10,6 +10,7 @@
     "build": "pnpm -r --filter \"./packages/**\" build",
     "build:ui": "pnpm --filter webui.dev build",
     "build:playground": "pnpm --filter playground build",
+    "dev": "portless",
     "dev:website": "pnpm --filter ./apps/website dev",
     "dev:playground": "pnpm --filter ./apps/playground dev",
     "test": "vitest run --max-workers=3",

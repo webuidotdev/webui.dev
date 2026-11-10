@@ -9,7 +9,8 @@ import { pages } from './pages.ts'
 
 export default defineConfig({
   plugins: [vue(), pages({ template: Boolean(process.env.UI_PLAYGROUND_TEMPLATE) }), testImports(import.meta.dirname)],
-  server: { port: 5173 },
+  // portless passes the port and host to bind in PORT and HOST.
+  server: { port: Number(process.env.PORT) || 5173, ...(process.env.HOST && { host: process.env.HOST }) },
   preview: { port: 4173 },
   build: { target: 'es2024' },
 })
