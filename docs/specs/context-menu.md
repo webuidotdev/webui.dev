@@ -17,6 +17,7 @@ Wave 2 · pattern A. Plan §6.4. It shares the menu controller with `dropdown-me
   - `contextmenu` in the region (right-click; `preventDefault`);
   - Shift+F10 or the Menu key when focus is inside the region;
   - long-press on touch (`useLongPress`; suppress the iOS callout and text selection on the region during the press).
+- **The native menu stays reachable.** Shift with a right-click opens the browser's menu (Firefox already reserves that), and so does any trigger on a text field inside the region (input, textarea, select, a contenteditable child), whose native menu holds paste, spelling and autofill. A region that is itself editable keeps the context menu.
 - **Anchoring.**
   - Pointer opening: move a zero-size virtual anchor (a shadow node with `anchor-name`) to the pointer coordinates, then `showPopover()`, so flip fallbacks still work.
   - Keyboard opening: anchor to the focused element.
