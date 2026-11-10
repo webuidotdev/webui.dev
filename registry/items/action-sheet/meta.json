@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "action-sheet",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Action sheet",
   "description": "A set of actions for one item: a compact list anchored to its button on wide screens, two floating groups rising from the bottom edge on phones, built from pop-over with adaptive.",
   "files": [

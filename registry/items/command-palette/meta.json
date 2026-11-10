@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "command-palette",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Command palette",
   "description": "A ⌘K dialog to search and run commands, with groups, keywords, shortcuts and nested pages, built from a native dialog and combo-box with an always-visible list.",
   "files": [

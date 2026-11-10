@@ -126,6 +126,66 @@ describe('ui add', () => {
   })
 })
 
+describe('ui update', () => {
+  /** A registry with a `note` item at 1.0.0 (base) and 1.1.0 (latest), both files changed. */
+  function versions() {
+    const dir = temp('ui-registry-')
+    const item = (version: string, css: string, html: string) => JSON.stringify({
+      name: 'note',
+      type: 'registry:block',
+      title: 'Note',
+      description: 'A note.',
+      files: [
+        { path: 'items/note/note.css', type: 'registry:file', target: 'note/note.css', content: css },
+        { path: 'items/note/note.html', type: 'registry:file', target: 'note/note.html', content: html },
+      ],
+      meta: { type: 'registry:pattern', elements: [], version },
+    })
+    write(dir, 'note@1.0.0.json', item('1.0.0', '.note { color: red; }\n', '<p class="note">One</p>\n'))
+    const latest = item('1.1.0', '.note { color: blue; }\n', '<p class="note">Two</p>\n')
+    write(dir, 'note@1.1.0.json', latest)
+    return { dir, publish: (version = '1.0.0') => write(dir, 'note.json', version === '1.0.0' ? read(dir, 'note@1.0.0.json') : latest) }
+  }
+
+  it('records what add installed, then updates untouched files and keeps edited ones beside the new version', async () => {
+    const { dir: source, publish } = versions()
+    publish('1.0.0')
+    const project = temp()
+    expect((await cli(['add', 'note', '--registry', source], project)).code).toBe(0)
+    const config = JSON.parse(read(project, 'ui.json'))
+    expect(config.items.note.version).toBe('1.0.0')
+    expect(Object.keys(config.items.note.files)).toEqual(['ui/note/note.css', 'ui/note/note.html'])
+
+    write(project, 'ui/note/note.html', '<p class="note">Mine</p>\n')
+    publish('1.1.0')
+    const { code, stdout } = await cli(['update', '--registry', source, '--yes'], project)
+    expect(code).toBe(0)
+    expect(read(project, 'ui/note/note.css')).toBe('.note { color: blue; }\n')
+    expect(read(project, 'ui/note/note.html')).toBe('<p class="note">Mine</p>\n')
+    expect(read(project, 'ui/note/note.html.new')).toBe('<p class="note">Two</p>\n')
+    expect(stdout).toContain('1.0.0 → 1.1.0')
+    expect(JSON.parse(read(project, 'ui.json')).items.note.version).toBe('1.1.0')
+
+    const again = await cli(['update', '--registry', source], project)
+    expect(again.stdout).toContain('note 1.1.0 is the latest')
+  })
+
+  it('--force takes the new version of edited files; unknown names and empty records fail', async () => {
+    const { dir: source, publish } = versions()
+    publish('1.0.0')
+    const project = temp()
+    await cli(['add', 'note', '--registry', source], project)
+    write(project, 'ui/note/note.css', '.note { color: green; }\n')
+    publish('1.1.0')
+    expect((await cli(['update', 'note', '--registry', source, '--force'], project)).code).toBe(0)
+    expect(read(project, 'ui/note/note.css')).toBe('.note { color: blue; }\n')
+    expect(exists(project, 'ui/note/note.css.new')).toBe(false)
+
+    expect((await cli(['update', 'other', '--registry', source], project)).stderr).toContain('other was not added')
+    expect((await cli(['update', '--registry', source], temp())).stderr).toContain('records no added recipes')
+  })
+})
+
 describe('ui eject', () => {
   it('copies a skin and renames its selectors for another tag', async () => {
     const dir = temp()

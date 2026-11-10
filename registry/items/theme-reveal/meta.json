@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "theme-reveal",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Theme reveal",
   "description": "A light and dark switch whose new colors spread out in a circle from the button, built from a view transition, a clip-path animation and the color-scheme meta tag.",
   "files": [

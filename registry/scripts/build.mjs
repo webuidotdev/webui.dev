@@ -36,6 +36,10 @@ const checkOnly = Boolean(args.check)
 const ITEM_SCHEMA = 'https://ui.shadcn.com/schema/registry-item.json'
 const REGISTRY_SCHEMA = 'https://ui.shadcn.com/schema/registry.json'
 const PACKAGE = 'webui.dev'
+/** The library version: skins, themes and starters version with it; patterns version on their own. */
+const LIBRARY_VERSION = JSON.parse(await readFile(join(repoRoot, 'packages', 'ui', 'package.json'), 'utf8')).version
+/** The range an item works with unless it says otherwise: the current release line. */
+const DEFAULT_REQUIRES = `^${LIBRARY_VERSION}`
 const publishedType = {
   'registry:pattern': 'registry:block',
   'registry:skin': 'registry:style',
@@ -81,7 +85,11 @@ if (problems.length > 0) {
 if (!checkOnly) {
   await rm(outDir, { recursive: true, force: true })
   await mkdir(join(outDir, 'schema'), { recursive: true })
-  for (const item of items) await writeJson(join(outDir, `${item.name}.json`), item)
+  for (const item of items) {
+    await writeJson(join(outDir, `${item.name}.json`), item)
+    // Each version also under its own name, so `update` can compare with what a project installed.
+    await writeJson(join(outDir, `${item.name}@${item.meta.version}.json`), item)
+  }
   await writeJson(join(outDir, 'index.json'), {
     $schema: REGISTRY_SCHEMA,
     name: 'ui',
@@ -141,6 +149,8 @@ async function patternItems() {
     built.push(publish({
       name: meta.name,
       type: meta.type,
+      version: meta.version,
+      requires: meta.requires,
       title: meta.title,
       description: meta.description,
       elements,
@@ -261,7 +271,7 @@ async function starterItems() {
 
 // ── helpers ─────────────────────────────────────────────────────────────────
 
-function publish({ name, type, title, description, elements, registryDependencies = [], files, categories, docs, meta = {} }) {
+function publish({ name, type, version = LIBRARY_VERSION, requires = DEFAULT_REQUIRES, title, description, elements, registryDependencies = [], files, categories, docs, meta = {} }) {
   const needsPackage = elements.length > 0 || type === 'registry:skin'
   return {
     $schema: ITEM_SCHEMA,
@@ -274,7 +284,7 @@ function publish({ name, type, title, description, elements, registryDependencie
     files,
     ...(categories?.length ? { categories } : {}),
     ...(docs ? { docs } : {}),
-    meta: { ...meta, type, elements },
+    meta: { ...meta, type, version, requires, elements },
   }
 }
 

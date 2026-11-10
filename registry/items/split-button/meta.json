@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "split-button",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Split button",
   "description": "A primary action attached to a menu of its alternatives, where choosing one makes it the primary action: a button group and dropdown-menu radio items.",
   "files": [

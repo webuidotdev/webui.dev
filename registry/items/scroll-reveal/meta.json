@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "scroll-reveal",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Scroll reveal",
   "description": "A feature section whose heading, cards and picture rise into place as they enter the screen, once, following the scroll exactly, built on scroll-scene.",
   "files": [

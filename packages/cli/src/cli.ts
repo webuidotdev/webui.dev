@@ -8,11 +8,12 @@ import { diff } from './commands/diff'
 import { eject } from './commands/eject'
 import { init } from './commands/init'
 import { create } from './commands/new'
+import { update } from './commands/update'
 import { ownPackage } from './lib/cdn'
 import { createLogger, createPrompts, type Io } from './lib/io'
 import { RegistryError } from './lib/registry'
 
-const commands = [create, init, add, eject, diff] as unknown as Command<Options>[]
+const commands = [create, init, add, update, eject, diff] as unknown as Command<Options>[]
 
 export async function run(argv: string[], io: Io): Promise<number> {
   const log = createLogger(io)

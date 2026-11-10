@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "rich-select",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Rich select",
   "description": "A phone number field whose country code is a select with flags, names and calling codes in the list and only the flag and the code in the field, built from select-picker.",
   "files": [

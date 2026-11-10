@@ -23,6 +23,16 @@ export interface UiConfig {
     skins?: string
     themes?: string
   }
+  /**
+   * What `add` installed: each item's version and the hash of every file as written, keyed by its
+   * project-relative path. `update` compares against it to tell your edits from the registry's.
+   */
+  items?: Record<string, InstalledItem>
+}
+
+export interface InstalledItem {
+  version: string
+  files: Record<string, string>
 }
 
 export interface PackageJson {

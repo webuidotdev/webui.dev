@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "validated-form",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Validated form",
   "description": "A sign-up form built from form-field: native constraints, messages that appear once a field is done, and an error summary that takes focus after a failed submit.",
   "files": [

@@ -11,7 +11,11 @@
     },
     "framework": {
       "description": "How the project loads the package: plain HTML pages (CDN), Vite, or Nuxt (module).",
-      "enum": ["html", "vite", "nuxt"]
+      "enum": [
+        "html",
+        "vite",
+        "nuxt"
+      ]
     },
     "registry": {
       "description": "Registry URL (https://…/r) or a local directory with <name>.json files.",
@@ -20,7 +24,12 @@
     },
     "theme": {
       "description": "Theme loaded after the design system CSS.",
-      "enum": ["default", "flat", "depth", "mono"],
+      "enum": [
+        "default",
+        "flat",
+        "depth",
+        "mono"
+      ],
       "default": "default"
     },
     "paths": {
@@ -40,6 +49,29 @@
         "themes": {
           "description": "Added themes. Defaults to <ui>/themes/.",
           "type": "string"
+        }
+      }
+    },
+    "items": {
+      "description": "What `npx webui.dev add` installed, written by the CLI: each item's version and a hash of every file as added, keyed by its project-relative path. `npx webui.dev update` compares against it to tell your edits from the registry's.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "files"
+        ],
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "files": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
         }
       }
     }

@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "chat-scroller",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Chat scroller",
   "description": "A conversation that keeps the latest message in view as messages and streamed text arrive, stops following when you scroll back and offers a button back to the latest, built on scroll-area's stick-to-bottom mode.",
   "files": [

@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "drawer",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Drawer",
   "description": "Navigation that slides in from the start edge and closes when swiped back, built from a native dialog and sheet-view with side=\"start\".",
   "files": [

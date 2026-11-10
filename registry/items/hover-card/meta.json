@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "hover-card",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Hover card",
   "description": "A preview of a person or link that opens on hover, focus or a long press, and that the pointer can move into, built from pop-over with interestfor and popover=\"hint\".",
   "files": [

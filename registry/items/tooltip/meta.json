@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "tooltip",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Tooltip",
   "description": "Hints for a row of icon buttons that open after a short rest, then instantly as the pointer slides along, show each button's keyboard shortcut and explain an unavailable action, built from hint-popover and interestfor.",
   "files": [

@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "sidebar",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Sidebar",
   "description": "App navigation beside the page that collapses to its icons with a button or ⌘B and remembers it, and becomes a swipeable drawer on narrow screens, built from CSS grid, a native dialog and sheet-view.",
   "files": [

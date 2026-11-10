@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "navigation-stack",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Navigation stack",
   "description": "A full-height app screen whose trips grow out of their tiles and whose rows slide in, with a large title that collapses into the bar and an edge swipe back, built on view-stack.",
   "files": [

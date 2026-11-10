@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "mini-player",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Mini player",
   "description": "A video that keeps playing while you read: it floats into a corner when it scrolls out of view, docks back when you return, and pops out into an always-on-top picture-in-picture window, built from mini-player.",
   "files": [

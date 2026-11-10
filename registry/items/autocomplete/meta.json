@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "autocomplete",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Autocomplete",
   "description": "An airport field that suggests matches as you type, by city, name or code, with a description and the code on each row, built from combo-box.",
   "files": [

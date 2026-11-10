@@ -99,9 +99,19 @@ npx webui.dev eject sheet-view --as share-sheet
 npx webui.dev diff alert-dialog
 ```
 
+## Update what you added
+
+Every recipe has its own version. `add` records the version and a fingerprint of each file in `ui.json`; `update` brings recipes up to the latest version. A file you never touched is replaced. A file you edited, which the registry changed too, keeps your version: in a terminal you choose to keep yours, take theirs, or write theirs beside yours as `<file>.new` to merge by hand; with `--yes` (and in CI) the new version goes beside yours.
+
+```sh
+npx webui.dev update            # everything ui.json records
+npx webui.dev update alert-dialog --dry-run
+npx webui.dev update --force    # take the registry's version, edits too
+```
+
 ## ui.json
 
-`init` writes the file; `add`, `eject` and `diff` read it.
+`init` writes the file; `add` and `update` record what they installed under `items`; `eject` and `diff` read it.
 
 ```json [ui.json]
 {
@@ -109,7 +119,10 @@ npx webui.dev diff alert-dialog
   "framework": "vite",
   "theme": "default",
   "registry": "https://webui.dev/r",
-  "paths": { "ui": "src/ui/" }
+  "paths": { "ui": "src/ui/" },
+  "items": {
+    "alert-dialog": { "version": "1.0.0", "files": { "src/ui/alert-dialog/alert-dialog.html": "3f9c2a…" } }
+  }
 }
 ```
 
