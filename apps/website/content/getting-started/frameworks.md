@@ -106,7 +106,7 @@ export class ShareComponent {
 
 Any server that outputs HTML works: templates in Rails, Laravel, Django, Phoenix, Go or a static site generator. Add the two tags from [Installation](/getting-started/installation) to your layout and write the markup. Elements render only a slot around your content, so the server's HTML is what people see and what assistive technology reads, before and after the script loads.
 
-Pages that swap HTML after load, with htmx, Turbo or a morphing library, keep working: elements rebuild their state whenever they reconnect. [Server-driven DOM](/guides/server-driven-dom) covers the details.
+Pages that swap HTML after load, restore cached snapshots or morph their markup keep working: elements rebuild their state whenever they reconnect. [Server-rendered pages and partial updates](/guides/server-rendered-pages) covers the details.
 
 ## What elements change in your markup
 
