@@ -265,8 +265,9 @@ describe('ui new', () => {
     const hashes = inlineScriptHashes(read(root, 'index.html'))
     expect(hashes).toHaveLength(2)
     const headers = read(root, '_headers')
-    expect(headers).toContain(`script-src 'self' ${hashes.join(' ')} 'inline-speculation-rules'`)
+    expect(headers).toContain(`script-src 'self' ${hashes.join(' ')} https://cdn.jsdelivr.net/npm/webui.dev@0/;`)
     expect(headers).not.toContain('sha256-stale=')
+    expect(headers).not.toContain('inline-speculation-rules')
 
     const expires = new Date(/^Expires: (.+)$/m.exec(read(root, '.well-known/security.txt'))![1]!)
     expect(expires.getTime()).toBeGreaterThan(Date.now())

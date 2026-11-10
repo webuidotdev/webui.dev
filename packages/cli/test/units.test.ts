@@ -147,10 +147,15 @@ describe('CSP hashes', () => {
   })
 
   it('replaces the hashes of script-src and keeps the other sources', () => {
-    const headers = '/*\n  Content-Security-Policy: default-src \'self\'; script-src \'self\' \'sha256-old=\' \'inline-speculation-rules\'; object-src \'none\'\n'
+    const headers = '/*\n  Content-Security-Policy: default-src \'self\'; script-src \'self\' \'sha256-old=\' https://cdn.example; object-src \'none\'\n'
     expect(updateCspHashes(headers, ['\'sha256-new=\''])).toBe(
-      '/*\n  Content-Security-Policy: default-src \'self\'; script-src \'self\' \'sha256-new=\' \'inline-speculation-rules\'; object-src \'none\'\n',
+      '/*\n  Content-Security-Policy: default-src \'self\'; script-src \'self\' \'sha256-new=\' https://cdn.example; object-src \'none\'\n',
     )
+  })
+
+  it('drops a stale \'inline-speculation-rules\', which the hashes replace', () => {
+    const headers = '/*\n  Content-Security-Policy: script-src \'self\' \'sha256-old=\' \'inline-speculation-rules\'\n'
+    expect(updateCspHashes(headers, ['\'sha256-new=\''])).toBe('/*\n  Content-Security-Policy: script-src \'self\' \'sha256-new=\'\n')
   })
 })
 
