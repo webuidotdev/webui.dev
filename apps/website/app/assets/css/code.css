@@ -116,3 +116,58 @@ pre .line.highlight {
     border: 1px solid CanvasText;
   }
 }
+
+/* ---------------------------------------------------------------- code block preferences
+   The package manager and line numbers are attributes on <html>, set before paint, so every
+   variant is in the page and CSS shows the chosen one without a flash. */
+.code-block-caption {
+  margin-inline-end: auto;
+}
+
+.code-block-count {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.code-block-pm {
+  --field-height-override: var(--control-height-sm);
+  min-inline-size: 0;
+  inline-size: auto;
+  padding-inline: var(--space-2) var(--space-6);
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+}
+
+.code-block-lines {
+  font-family: var(--font-mono);
+}
+
+.pm-variant {
+  display: none;
+}
+
+:root:not([data-pm]) .pm-variant[data-pm="npm"],
+:root[data-pm="npm"] .pm-variant[data-pm="npm"],
+:root[data-pm="pnpm"] .pm-variant[data-pm="pnpm"],
+:root[data-pm="yarn"] .pm-variant[data-pm="yarn"],
+:root[data-pm="bun"] .pm-variant[data-pm="bun"],
+:root[data-pm="deno"] .pm-variant[data-pm="deno"] {
+  display: block;
+}
+
+/* Line numbers: a counter on Shiki's .line spans, out of the selection and the copy. */
+:root[data-code-lines] .code-block pre code {
+  counter-reset: code-line;
+}
+
+:root[data-code-lines] .code-block pre .line::before {
+  counter-increment: code-line;
+  content: counter(code-line);
+  display: inline-block;
+  inline-size: 3ch;
+  margin-inline-end: 2ch;
+  color: var(--color-text-disabled);
+  text-align: end;
+  user-select: none;
+}

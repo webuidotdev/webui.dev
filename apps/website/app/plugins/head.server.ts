@@ -3,12 +3,16 @@
 const script = `(() => {
   const root = document.documentElement
   root.classList.replace('no-js', 'js')
-  let scheme, theme
+  let scheme, theme, pm, lines
   try {
     scheme = localStorage.getItem('color-scheme')
     theme = localStorage.getItem('theme')
+    pm = localStorage.getItem('tabs:package-manager')
+    lines = localStorage.getItem('code-lines')
   } catch {}
   if (theme === 'flat' || theme === 'depth' || theme === 'mono') root.dataset.theme = theme
+  if (pm === 'pnpm' || pm === 'yarn' || pm === 'bun' || pm === 'deno') root.dataset.pm = pm
+  if (lines === 'on') root.setAttribute('data-code-lines', '')
   const colorScheme = document.querySelector('meta[name="color-scheme"]')
   if (!colorScheme || (scheme !== 'light' && scheme !== 'dark')) return
   colorScheme.content = scheme

@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { codeTheme } from './shared/code-theme'
+import { addPackageVariants } from './shared/package-commands'
 
 const root = fileURLToPath(new URL('../..', import.meta.url))
 const ui = join(root, 'packages/ui/dist')
@@ -85,6 +86,14 @@ export default defineNuxtConfig({
         { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
         { rel: 'manifest', href: '/manifest.webmanifest' },
       ],
+    },
+  },
+
+  hooks: {
+    // Shell blocks with npm commands get every package manager's version (nypm), at build time.
+    'content:file:afterParse'(context) {
+      const body = (context.content as { body?: { value?: unknown[] } }).body
+      if (Array.isArray(body?.value)) addPackageVariants(body.value)
     },
   },
 

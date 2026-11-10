@@ -13,14 +13,15 @@
     "postinstall": "nuxt prepare || true"
   },
   "dependencies": {
-    "nuxt": "4.5.2",
     "@nuxt/content": "3.16.1",
-    "vue": "3.5.43",
     "@ui/core": "workspace:*",
     "@ui/css": "workspace:*",
-    "@ui/tokens": "workspace:*",
     "@ui/elements": "workspace:*",
     "@ui/nuxt": "workspace:*",
+    "@ui/tokens": "workspace:*",
+    "nuxt": "4.5.2",
+    "nypm": "0.6.12",
+    "vue": "3.5.43",
     "web-features": "3.40.0"
   },
   "devDependencies": {
