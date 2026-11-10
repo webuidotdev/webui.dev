@@ -34,8 +34,8 @@ export default defineConfig({
     exclude: ['**/node_modules/**', ...(process.env.UI_TEST_TEMPLATE ? [] : ['_template/**'])],
     browser: browser(),
     projects: [
-      { extends: true, test: { name: 'native' } },
-      { extends: true, test: { name: 'polyfill', setupFiles: ['../../tooling/test/polyfill-mode.ts'] } },
+      { extends: true, test: { name: 'native', setupFiles: ['../../tooling/test/live-regions.ts'] } },
+      { extends: true, test: { name: 'polyfill', setupFiles: ['../../tooling/test/live-regions.ts', '../../tooling/test/polyfill-mode.ts'] } },
     ],
   },
 })

@@ -27,6 +27,7 @@ export default defineConfig({
   test: {
     name: 'core',
     include: ['test/**/*.test.ts'],
+    setupFiles: ['../../tooling/test/live-regions.ts'],
     browser: browser(),
   },
 })

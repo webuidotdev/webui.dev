@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { useLiveRegion } from '../../../src/controllers/live-region'
 import { h, inScope } from './harness'
 
@@ -107,5 +107,56 @@ describe('useLiveRegion', () => {
     await expect.poll(() => status()[0]!.textContent).toBe('Deleted')
     upper.close()
     lower.close()
+  })
+})
+
+describe('useLiveRegion with ariaNotify()', () => {
+  type Notice = [Element, string, { priority?: string } | undefined]
+  const notices: Notice[] = []
+  const prototype = Element.prototype as Element & { ariaNotify?: (message: string, options?: { priority?: string }) => void }
+
+  beforeEach(() => {
+    notices.length = 0
+    prototype.ariaNotify = function (this: Element, message: string, options?: { priority?: string }) {
+      notices.push([this, message, options])
+    }
+  })
+  afterEach(() => {
+    delete prototype.ariaNotify
+  })
+
+  it('speaks a burst once, from the focused element, with the priority of its politeness', async () => {
+    const button = h('button', {}, 'Save')
+    document.body.append(button)
+    button.focus()
+    const { announce } = inScope(() => useLiveRegion()).result
+    void announce('Saving')
+    await announce('Saved')
+    await announce('Could not save', 'assertive')
+    expect(notices).toEqual([
+      [button, 'Saved', { priority: 'normal' }],
+      [button, 'Could not save', { priority: 'high' }],
+    ])
+  })
+
+  it('speaks from the topmost modal dialog when nothing in the page holds focus', async () => {
+    const dialog = h('dialog', {}, h('p', {}, 'Settings'))
+    document.body.append(dialog)
+    dialog.showModal()
+    ;(document.activeElement as HTMLElement | null)?.blur()
+    const { announce } = inScope(() => useLiveRegion({ join: true })).result
+    void announce('One')
+    await announce('two')
+    expect(notices).toEqual([[dialog, 'One two', { priority: 'normal' }]])
+    dialog.close()
+  })
+
+  it('clear() drops a waiting burst', async () => {
+    const { announce, clear } = inScope(() => useLiveRegion()).result
+    const spoken = announce('Never')
+    clear()
+    await spoken
+    await new Promise((resolve) => setTimeout(resolve, 150))
+    expect(notices).toEqual([])
   })
 })
