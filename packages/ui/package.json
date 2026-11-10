@@ -91,6 +91,9 @@
     "./vue": {
       "types": "./dist/vue.d.ts"
     },
+    "./svelte": {
+      "types": "./dist/svelte.d.ts"
+    },
     "./custom-elements.json": "./dist/custom-elements.json",
     "./tags.json": "./dist/tags.json",
     "./web-types.json": "./dist/web-types.json",

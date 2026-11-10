@@ -6,6 +6,8 @@
 //   tooling/generated/web-types.json              JetBrains
 //   tooling/generated/jsx.d.ts                    JSX / React 19 typings
 //   tooling/generated/vue.d.ts                    Vue GlobalComponents, one entry per tag
+//   tooling/generated/svelte.d.ts                 Svelte (4 and 5) element props and events
+//   (Solid's JSX is augmented in jsx.d.ts, from the same generator as React's)
 //
 // Schemas load through Vite's ssrLoadModule. `@ui/core` is replaced by a stub whose
 // defineElement() only returns the schema, so no element runtime (DOM, Vue app, SFC) runs
@@ -124,11 +126,12 @@ write('custom-elements.json', cem)
 write('tags.json', entries.map((entry) => entry.tag))
 
 // Editor and framework data, generated from the manifest by the wc-toolkit family.
-const [vscode, jetbrains, jsx, vuejs] = await Promise.all([
+const [vscode, jetbrains, jsx, vuejs, svelte] = await Promise.all([
   import('custom-element-vs-code-integration'),
   import('custom-element-jet-brains-integration'),
   import('@wc-toolkit/jsx-types'),
   import('@wc-toolkit/vuejs-types'),
+  import('@wc-toolkit/svelte-types'),
 ])
 const docsUrl = (tag) => `https://webui.dev/elements/${tag}`
 const quiet = { hideLogs: true }
@@ -163,3 +166,4 @@ const onlyClasses = (code) =>
   })
 write('jsx.d.ts', onlyClasses(jsx.generateJsxTypes(cem, typesOptions) ?? 'export {}\n'))
 write('vue.d.ts', onlyClasses(vuejs.generateVuejsTypes(cem, typesOptions) ?? 'export {}\n'))
+write('svelte.d.ts', onlyClasses(svelte.generateSvelteTypes(cem, { ...typesOptions, includeModernEventHandlers: true }) ?? 'export {}\n'))

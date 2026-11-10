@@ -317,7 +317,7 @@ await step('nuxt module', async () => {
 })
 
 await step('metadata files', () => {
-  for (const file of ['custom-elements.json', 'tags.json', 'web-types.json', 'vscode.html-custom-data.json', 'vscode.css-custom-data.json', 'jsx.d.ts', 'vue.d.ts']) {
+  for (const file of ['custom-elements.json', 'tags.json', 'web-types.json', 'vscode.html-custom-data.json', 'vscode.css-custom-data.json', 'jsx.d.ts', 'vue.d.ts', 'svelte.d.ts']) {
     const source = join(generatedDir, file)
     if (existsSync(source)) cpSync(source, join(dist, file))
     else log.warn(`tooling/generated/${file} is missing.`)

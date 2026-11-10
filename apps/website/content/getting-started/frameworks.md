@@ -34,7 +34,7 @@ export function Share({ onDetent }) {
 
 - Open the dialog with a native invoker, `<button commandfor="share" command="show-modal">`, or with `dialogRef.current.showModal()`.
 - Properties set before the element is defined are kept and applied when it upgrades.
-- For types, add `/// <reference types="webui.dev/jsx" />` to a declaration file. It types every element's attributes, properties and events.
+- For types, add `/// <reference types="webui.dev/jsx" />` to a declaration file. It types every element's attributes, properties and events, for React, Preact and Solid alike.
 
 ## Vue
 
@@ -70,6 +70,8 @@ Vue sets a binding as a property when the element has one, which every element p
 ## Svelte 5
 
 Svelte 5 sets properties on custom elements when they exist, and `on…` attributes listen to events of the same name.
+
+For types, add `/// <reference types="webui.dev/svelte" />` to `src/app.d.ts`: it types every element's attributes, properties and events, both `on…` attributes and `on:` directives.
 
 ```svelte [Share.svelte]
 <script>

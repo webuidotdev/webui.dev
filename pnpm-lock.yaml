@@ -202,6 +202,9 @@ importers:
       '@wc-toolkit/jsx-types':
         specifier: 1.8.2
         version: 1.8.2(prettier@3.9.9)
+      '@wc-toolkit/svelte-types':
+        specifier: 1.0.2
+        version: 1.0.2(prettier@3.9.9)
       '@wc-toolkit/vuejs-types':
         specifier: 1.0.3
         version: 1.0.3(prettier@3.9.9)
@@ -2021,6 +2024,9 @@ packages:
 
   '@wc-toolkit/jsx-types@1.8.2':
     resolution: {integrity: sha512-Kgs2AIJuW557eH2vDgcMgf2MjCEldplVGg3rnRLbWTvGfKmD0+LYsj1WT80x/Q2wiWCg81MIBvN0gBH+y+mjEA==}
+
+  '@wc-toolkit/svelte-types@1.0.2':
+    resolution: {integrity: sha512-o4i6mGQKt1ugdkl4qejQdOMPZF1zieg9ko1mLs4VM0XcI6o9c7fdzuQ491f+Dcuwy6qFf6Odsz8C0WP6wSNF7g==}
 
   '@wc-toolkit/vuejs-types@1.0.3':
     resolution: {integrity: sha512-cbXIh1gRP+v6EPjhL/fk7dHX4pvK6Q5cZZQoRTZfTW0wSyPwRiSID1vXnOsroseNeOnV/OjAxc8nycdYICsBTw==}
@@ -7449,6 +7455,13 @@ snapshots:
   '@wc-toolkit/cem-validator@1.3.0': {}
 
   '@wc-toolkit/jsx-types@1.8.2(prettier@3.9.9)':
+    dependencies:
+      '@prettier/sync': 0.6.1(prettier@3.9.9)
+      '@wc-toolkit/cem-generator': 0.1.10
+    transitivePeerDependencies:
+      - prettier
+
+  '@wc-toolkit/svelte-types@1.0.2(prettier@3.9.9)':
     dependencies:
       '@prettier/sync': 0.6.1(prettier@3.9.9)
       '@wc-toolkit/cem-generator': 0.1.10
