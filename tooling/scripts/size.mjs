@@ -47,7 +47,7 @@
 // element code, which measures what the element's own folder adds, so a controller is budgeted
 // once per element and never escapes: it is always part of what a first interaction downloads.
 // The `@ui/core` column shows how much that is.
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { generatedDir } from './lib/elements.mjs'
 
@@ -160,6 +160,8 @@ const isSharedCore = (name) => {
 
 const failures = []
 const notes = []
+/** Raw numbers per element, for the website's bundle map (tooling/generated/size.json). */
+const summary = []
 const rows = elements.map((tag) => {
   const eager = statics(['autoloader.js', `elements/${tag}.js`, `elements/${tag}.define.js`])
   const deferred = new Set()
@@ -192,6 +194,12 @@ const rows = elements.map((tag) => {
     notes.push(`${tag}: ${format(size)} (${conditional.map((name) => chunks[name].facade.split('/').pop()).join(', ')})`)
     if (size > budgets.conditional(tag)) failures.push(`${tag}: engine-conditional ${format(size)} > ${format(budgets.conditional(tag))}`)
   }
+  summary.push({
+    tag,
+    ...measured,
+    core: bytes(shared),
+    budgets: { code: budgets.code(tag), eager: budgets.eager(tag), interaction: budgets.interaction(tag), onDemand: budgets.onDemand(tag) },
+  })
   return [
     tag,
     `${format(measured.code)} / ${format(budgets.code(tag))}`,
@@ -216,6 +224,7 @@ if (packs.length) {
   console.log(`\nLanguage packs, left out above (≤ ${format(2 * kB)} each): ${packs.length}, the largest ${format(largest)}`)
   for (const name of packs) if (chunks[name].bytes > 2 * kB) failures.push(`${chunks[name].facade}: ${format(chunks[name].bytes)} > ${format(2 * kB)}`)
 }
+writeFileSync(join(generatedDir, 'size.json'), `${JSON.stringify({ unit: 'bytes, gzip', elements: summary }, null, 2)}\n`)
 if (failures.length) {
   console.error(`\nsize: ${failures.length} budget${failures.length === 1 ? '' : 's'} exceeded:\n  ${failures.join('\n  ')}`)
   process.exitCode = 1

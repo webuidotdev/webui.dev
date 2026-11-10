@@ -38,6 +38,7 @@ const config = useAppConfig()
             <li><a :href="config.site.repository">GitHub</a></li>
             <li><a :href="config.site.npm">npm</a></li>
             <li><NuxtLink to="/roadmap">Roadmap</NuxtLink></li>
+            <li><NuxtLink to="/bundle">Bundle map</NuxtLink></li>
             <li><NuxtLink to="/changelog">Changelog</NuxtLink></li>
             <li><NuxtLink to="/acknowledgements">Acknowledgements</NuxtLink></li>
           </ul>
