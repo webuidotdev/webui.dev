@@ -282,6 +282,8 @@ The public contract for behavior is Lit's `ReactiveController` protocol (`contro
 | gesture maths (`controllers/gesture.ts`) | `VelocityTracker`, `velocity()`, `project(v, d = 0.998)`, `rubberband(o, dim, c = 0.55)`, `unrubberband()`, `resist()`, `directionLock()`, `isFlick()`, `shouldCommit()`, `nearest()`, `restingIndex()` | shared maths: a flick over 0.11 px/ms decides by its direction, a slow release by distance |
 
 - `useHighlight(name = 'match')` and `findMatches(root, query, { exclude })`: matches compared like `normalizeQuery` (case, accents, whitespace), painted through the CSS Custom Highlight API, never wrapped in `<mark>`. Owners share a name without clearing each other's ranges; the base CSS styles `::highlight(match)` like `<mark>`. combo-box paints its matches this way, leaving descriptions, shortcuts and icons plain.
+- `usePress(target, { onPressStart, onPressEnd, onPress, disabled })`: one press for mouse, pen, touch and keyboard (Enter at once, Space on release). Leaving the target lets go and returning takes it again; a touch the browser turns into a scroll cancels. For rows, cards and custom controls that aren't `<button>`s.
+- `useScrollLock(active, layer)`: the arbiter's scroll lock for engines that ignore `overscroll-behavior` on a backdrop that doesn't scroll (Safari). It stops wheel and single-finger touch moves outside `layer` and where nothing inside it can scroll that way; it never sets `overflow` on the root. Locks stack. The rest of the arbiter (`addLayer`, `openLayers`, `topLayer`, `isInsideLayer`, `nativeLayerAbove`) routes Escape and outside presses to the topmost layer.
 
 ### 4.1 Gesture and scroll rules
 
