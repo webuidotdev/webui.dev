@@ -6,14 +6,15 @@
 //
 //   text  >= 4.5:1   UI (borders, focus, fills) >= 3:1   info: reported, not gated
 //
-// Also checks that prefers-contrast: more widens key pairs by 15 lightness points,
-// and reports ramp colors outside sRGB. Try brand inputs without editing files:
+// Also checks that prefers-contrast: more widens key pairs by 15 lightness points, measures
+// the wide-gamut tiers (color-gamut: p3, rec2020) and fails on ramp colors outside the gamut
+// of the display they are meant for. Try brand inputs without editing files:
 //   node scripts/contrast.mjs --accent-hue=30 --accent-chroma=0.18 [--theme=default]
 
 import { readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { converter, displayable, wcagContrast } from 'culori'
+import { converter, displayable, inGamut, wcagContrast } from 'culori'
 import { composite, computeEnv, evaluateColor, parseStylesheet, substitute } from './lib/evaluate.mjs'
 import { maxChroma } from './lib/ramps.mjs'
 import { THEMES } from './lib/tokens.mjs'
@@ -123,6 +124,9 @@ const columns = themes.flatMap((theme) => ['light', 'dark'].map((scheme) => ({ t
 const modes = [
   { name: 'normal', variants: [] },
   { name: 'prefers-contrast: more', variants: ['contrast-more'] },
+  // A Rec2020 display matches both gamut queries.
+  { name: 'color-gamut: p3', variants: ['gamut-p3'] },
+  { name: 'color-gamut: rec2020', variants: ['gamut-p3', 'gamut-rec2020'] },
 ]
 const failures = []
 let checked = 0
@@ -172,20 +176,28 @@ for (const pair of separation) {
 
 // --- gamut ---------------------------------------------------------------------------
 
+// Each environment's ramps must stay inside the gamut of the display that environment is for.
+const gamuts = [
+  { name: 'sRGB', variants: ['contrast-color'], inside: displayable },
+  { name: 'sRGB (more)', variants: ['contrast-color', 'contrast-more'], inside: displayable },
+  { name: 'P3', variants: ['contrast-color', 'gamut-p3'], inside: inGamut('p3') },
+  { name: 'Rec2020', variants: ['contrast-color', 'gamut-p3', 'gamut-rec2020'], inside: inGamut('rec2020') },
+]
 const clipped = new Set()
 for (const theme of themes) {
-  for (const variants of [['contrast-color'], ['contrast-color', 'contrast-more']]) {
-    const env = environment(theme, variants)
+  for (const gamut of gamuts) {
+    const env = environment(theme, gamut.variants)
     for (const name of env.keys()) {
       if (!/^--(gray|accent|red|amber|green|blue)-a?\d+$/.test(name)) continue
       for (const scheme of ['light', 'dark']) {
         const value = evaluateColor(substitute(`var(${name})`, env), scheme)
-        if (!displayable({ ...toOklch(value), alpha: 1 })) clipped.add(`${theme}${variants.includes('contrast-more') ? ' (more)' : ''} ${scheme} ${name}`)
+        if (!gamut.inside({ ...toOklch(value), alpha: 1 })) clipped.add(`${theme} ${gamut.name} ${scheme} ${name}`)
       }
     }
   }
 }
-console.log(clipped.size ? `\nOutside sRGB (browsers clip these): ${[...clipped].join(', ')}` : '\nAll ramp colors are inside sRGB.')
+console.log(clipped.size ? `\nOutside their display's gamut (browsers clip these): ${[...clipped].join(', ')}` : '\nEvery ramp color is inside the gamut of the display it is meant for.')
+if (clipped.size && !inputs.length) failures.push(`${clipped.size} ramp colors outside their gamut`)
 
 // The largest chroma input that keeps a runtime ramp inside sRGB for its hue, read
 // from the lightness and chroma factor of every step (normal and contrast-more).
@@ -224,7 +236,7 @@ for (const theme of themes) {
   }
 }
 
-console.log(`\n${checked} measurements across ${themes.length} theme(s) × 2 schemes × 2 contrast modes.`)
+console.log(`\n${checked} measurements across ${themes.length} theme(s) × 2 schemes × ${modes.length} modes (normal, more contrast, P3, Rec2020).`)
 if (failures.length) {
   console.log(`\n${failures.length} failing:\n  ${failures.join('\n  ')}`)
   process.exit(1)

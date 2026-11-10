@@ -210,12 +210,15 @@ describe('colors', () => {
       test(`${theme} ${scheme}: every color resolves to its build-time value`, () => {
         const element = probe({ theme, scheme })
         const mismatches = []
+        // The display's gamut picks the tier the browser applies (tokens.meta.json records each).
+        const gamut = matchMedia('(color-gamut: rec2020)').matches ? 'rec2020' : matchMedia('(color-gamut: p3)').matches ? 'p3' : undefined
         for (const token of colors) {
-          const expected = parse(token.resolved![theme][scheme].oklch)!
+          const values = token.resolved![theme][scheme]
+          const expected = parse((gamut && values[gamut]) || values.oklch)!
           const actual = colorOf(element, token.name)
           const off = difference(actual, expected)
           const alpha = Math.abs((actual.alpha ?? 1) - (expected.alpha ?? 1))
-          if (off > 0.004 || alpha > 0.01) mismatches.push(`${token.name}: ${computed(element, 'color', `var(${token.name})`)} vs ${token.resolved![theme][scheme].oklch}`)
+          if (off > 0.004 || alpha > 0.01) mismatches.push(`${token.name}: ${computed(element, 'color', `var(${token.name})`)} vs ${(gamut && values[gamut]) || values.oklch}`)
         }
         expect(mismatches).toEqual([])
       })
@@ -332,7 +335,10 @@ describe('themes', () => {
     const element = probe({ theme: 'default', scheme: 'light', style: '--accent-hue: 300; --accent-chroma: 0.15' })
     const solid = accent(element)
     expect(Math.round(solid.h!)).toBe(300)
-    expect(solid.c).toBeCloseTo(0.15, 2)
+    // Wide-gamut displays ask for up to the tier's boost (reference recipe: p3 1.2, rec2020 1.35).
+    const boost = matchMedia('(color-gamut: rec2020)').matches ? 1.35 : matchMedia('(color-gamut: p3)').matches ? 1.2 : 1
+    expect(solid.c).toBeGreaterThan(0.15 - 0.005)
+    expect(solid.c).toBeLessThan(0.15 * boost + 0.005)
     expect(Math.round(toOklch(colorOf(element, '--color-border-focus')).h!)).toBe(300)
   })
 

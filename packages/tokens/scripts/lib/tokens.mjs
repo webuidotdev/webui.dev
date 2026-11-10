@@ -12,6 +12,9 @@ export const TYPES = new Set([
 // Conditions a token can vary under, in cascade order: later blocks win.
 export const VARIANTS = {
   'pointer-coarse': '@media (pointer: coarse)',
+  // Wide-gamut displays: a Rec2020 display matches both queries, so its block comes later and wins.
+  'gamut-p3': '@media (color-gamut: p3)',
+  'gamut-rec2020': '@media (color-gamut: rec2020)',
   'contrast-color': '@supports (color: contrast-color(red))',
   'reduced-motion': '@media (prefers-reduced-motion: reduce)',
   'contrast-more': '@media (prefers-contrast: more)',

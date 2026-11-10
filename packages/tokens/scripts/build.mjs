@@ -145,18 +145,28 @@ const themeFiles = Object.fromEntries(THEMES.map((name) => {
 const flat = Object.fromEntries([...baseCss.values()].map(({ name, css }) => [name, css.normal]))
 
 const rules = [parseStylesheet(tokensCss), ...THEMES.map((name) => parseStylesheet(themeFiles[name]))]
+const oklchText = (color) => {
+  const alpha = color.alpha ?? 1
+  const chroma = color.c ?? 0
+  const hue = chroma < 0.0005 ? 0 : color.h ?? 0
+  return `oklch(${num(color.l, 4)} ${num(chroma, 4)} ${num(hue, 2)}${alpha < 1 ? ` / ${num(alpha, 3)}` : ''})`
+}
+// Wide-gamut displays: a Rec2020 display matches both gamut queries.
+const WIDE = { p3: ['gamut-p3'], rec2020: ['gamut-p3', 'gamut-rec2020'] }
 const resolved = (theme, name) => {
   const env = computeEnv(rules, { theme })
+  const wide = Object.entries(WIDE).map(([gamut, variants]) => [gamut, computeEnv(rules, { theme, variants: new Set(variants) })])
   const out = {}
   for (const scheme of ['light', 'dark']) {
     const color = toOklch(resolveColor(env, name, scheme))
     const alpha = color.alpha ?? 1
-    const chroma = color.c ?? 0
-    const hue = chroma < 0.0005 ? 0 : color.h ?? 0
+    const base = oklchText(color)
     out[scheme] = {
-      oklch: `oklch(${num(color.l, 4)} ${num(chroma, 4)} ${num(hue, 2)}${alpha < 1 ? ` / ${num(alpha, 3)}` : ''})`,
+      oklch: base,
       hex: formatHex(color),
       ...(alpha < 1 && { alpha: Number(alpha.toFixed(3)) }),
+      // What a P3 or Rec2020 display shows, where it differs from the sRGB value.
+      ...Object.fromEntries(wide.map(([gamut, wideEnv]) => [gamut, oklchText(toOklch(resolveColor(wideEnv, name, scheme)))]).filter(([, value]) => value !== base)),
     }
   }
   return out
