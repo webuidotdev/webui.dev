@@ -77,7 +77,7 @@ const budgets = {
 // Framework chunks: shared by every element, budgeted on their own in .size-limit.json.
 const framework = /^chunks\/(reactivity|motion|dnd|runtime)-/
 // Polyfills load only in engines that lack the feature (webui.dev/polyfills), never on current engines.
-const polyfill = /^chunks\/(interestfor|dialog-closedby|invokers|polyfill|focusgroup)/
+const polyfill = /^chunks\/(interestfor|dialog-closedby|invokers|polyfill|focusgroup|morph-fallback)/
 // Engine-conditional element modules besides the `*fallback.ts` convention: module → the missing feature.
 const engineConditional = new Map([
   ['packages/elements/swipe-actions/timeline.ts', 'scroll-driven animations (named scroll timelines, animation-range)'],

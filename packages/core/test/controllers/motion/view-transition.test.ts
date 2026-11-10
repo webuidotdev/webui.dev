@@ -217,9 +217,8 @@ describe('morph geometry and fallbacks', () => {
     const run = morph(from, to, () => {
       to.hidden = false
     })
-    await run.updateCallbackDone
-    expect(to.getAnimations()).toHaveLength(1)
     await run.ready
+    expect(to.getAnimations()).toHaveLength(1)
     run.skipTransition()
     await run.finished
     expect(to.getAnimations()).toHaveLength(0)

@@ -16,7 +16,7 @@ export const offer = {
     {
       id: 'offer.copy',
       when: { action: 'copy' },
-      choose: [module('clipboard'), planned('copy-button')],
+      choose: [element('copy-button'), module('clipboard')],
       because: 'Copying needs the clipboard API inside a user gesture, a fallback, and a confirmation people can see and hear.',
     },
     {

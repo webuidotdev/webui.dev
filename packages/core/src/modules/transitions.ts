@@ -158,17 +158,11 @@ function pinSnapshots(root: Document | ShadowRoot, name: string, corner: string)
   return adopt(root, `@layer ui.mechanics { ::view-transition-old(${name}), ::view-transition-new(${name}) { object-position: ${corner}; } }`)
 }
 
-/** A duration token in milliseconds (`750ms`, `0.75s`), or `fallback`. */
-function milliseconds(value: string, fallback: number) {
-  const number = Number.parseFloat(value)
-  if (!Number.isFinite(number)) return fallback
-  return value.trim().endsWith('ms') ? number : number * 1000
-}
-
 /**
  * Engines without view transitions: the target grows out of `from`'s box (a FLIP with Web
- * Animations) and fades in, on the default spring. Closing mirrors it (the invoker grows back out
- * of the panel's box); a target that is missing or hidden after the update just updates.
+ * Animations, in a chunk only those engines load) and fades in, on the default spring. Closing
+ * mirrors it (the invoker grows back out of the panel's box); a target that is missing or hidden
+ * after the update just updates.
  */
 function flip(update: Update, from: Element, to: MorphTarget): TransitionResult {
   const previous = deepActiveElement()
@@ -178,30 +172,17 @@ function flip(update: Update, from: Element, to: MorphTarget): TransitionResult 
   const updateCallbackDone = (async () => {
     await update()
     restoreFocus(previous)
-    const target = resolveTarget(to)
-    if (skipped || !target || target === from || !target.isConnected || typeof target.animate !== 'function') return
-    const last = target.getBoundingClientRect()
-    if (!first.width || !first.height || !last.width || !last.height) return
-    const style = getComputedStyle(target)
-    const duration = milliseconds(style.getPropertyValue('--spring-default-duration'), 400)
-    const easing = style.getPropertyValue('--spring-default').trim() || 'cubic-bezier(0.23, 1, 0.32, 1)'
-    const start = `translate(${first.left - last.left}px, ${first.top - last.top}px) scale(${first.width / last.width}, ${first.height / last.height})`
-    animation = target.animate(
-      [
-        { transformOrigin: 'top left', transform: start, opacity: 0 },
-        { transformOrigin: 'top left', transform: 'none', opacity: 1 },
-      ],
-      { duration, easing },
-    )
   })()
-  const ready = updateCallbackDone.then(() => {
+  const ready = updateCallbackDone.then(async () => {
+    const target = resolveTarget(to)
+    if (!skipped && target && target !== from && target.isConnected) {
+      const { growFrom } = await import('./morph-fallback')
+      if (!skipped) animation = growFrom(first, target)
+    }
     if (!animation) throw new DOMException('Transition was skipped', 'AbortError')
   })
   ready.catch(noop)
-  const finished = updateCallbackDone.then(async () => {
-    await animation?.finished.catch(noop)
-  })
-  finished.catch(noop)
+  const finished = ready.then(() => animation?.finished).then(noop, noop)
   return {
     updateCallbackDone,
     ready,

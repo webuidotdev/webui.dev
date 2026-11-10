@@ -13,28 +13,30 @@ export interface LiveRegionOptions {
   join?: boolean | string
 }
 
-/** Messages waiting for their region's write, and the promises they settle. */
-interface Pending {
+/** A burst waiting to be spoken, per document and politeness, and the promises it settles. */
+interface Queue {
   messages: string[]
   done: (() => void)[]
+  timer: number
 }
 
 interface Regions {
   root: HTMLElement
   polite: HTMLElement
   assertive: HTMLElement
-  timers: Map<HTMLElement, number>
-  pending: Map<HTMLElement, Pending>
 }
 
 const perDocument = new WeakMap<Document, Regions>()
+const queues = new WeakMap<Document, Record<Politeness, Queue>>()
 
-/** Bursts waiting for `ariaNotify()`, per document and politeness. */
-interface Notices {
-  timers: Map<Politeness, number>
-  pending: Map<Politeness, Pending>
+function queueFor(doc: Document, politeness: Politeness) {
+  let pair = queues.get(doc)
+  if (!pair) {
+    const empty = (): Queue => ({ messages: [], done: [], timer: 0 })
+    queues.set(doc, (pair = { polite: empty(), assertive: empty() }))
+  }
+  return pair[politeness]
 }
-const noticesPerDocument = new WeakMap<Document, Notices>()
 
 type Notifying = Element & { ariaNotify(message: string, options?: { priority?: 'normal' | 'high' }): void }
 /** `ariaNotify()` speaks without a live region in the DOM (newly available, 2026-09). */
@@ -72,53 +74,49 @@ export function useLiveRegion(options: LiveRegionOptions = {}) {
   const announce = (message: string, politeness: Politeness = 'polite') =>
     new Promise<void>((resolve) => {
       if (!doc?.body) return resolve()
-      if (canNotify()) return notifyLater(doc, message, politeness, separator, resolve)
-      const regions = regionsFor(doc)
-      const moved = place(regions, doc)
-      const region = politeness === 'assertive' ? regions.assertive : regions.polite
-      let pending = regions.pending.get(region)
-      if (!pending) regions.pending.set(region, (pending = { messages: [], done: [] }))
+      const notify = canNotify()
+      const regions = notify ? undefined : regionsFor(doc)
+      const moved = regions ? place(regions, doc) : false
+      const region = regions && (politeness === 'assertive' ? regions.assertive : regions.polite)
+      const queue = queueFor(doc, politeness)
       // Only this caller's mode decides how its message joins the burst.
-      if (separator === null) pending.messages = [message]
-      else pending.messages.push(message)
-      pending.done.push(resolve)
-      region.textContent = ''
-      window.clearTimeout(regions.timers.get(region))
-      regions.timers.set(
-        region,
-        window.setTimeout(
-          () => {
-            const batch = regions.pending.get(region)
-            regions.pending.delete(region)
-            region.textContent = batch ? batch.messages.join(separator ?? ' ') : message
-            for (const done of batch?.done ?? []) done()
-            regions.timers.set(
-              region,
-              window.setTimeout(() => (region.textContent = ''), CLEAR_AFTER),
-            )
-          },
-          moved ? MOVED_DELAY : WRITE_DELAY,
-        ),
+      if (separator === null) queue.messages = [message]
+      else queue.messages.push(message)
+      queue.done.push(resolve)
+      if (region) region.textContent = ''
+      window.clearTimeout(queue.timer)
+      queue.timer = window.setTimeout(
+        () => {
+          const text = queue.messages.join(separator ?? ' ')
+          const done = queue.done
+          queue.messages = []
+          queue.done = []
+          if (region) {
+            region.textContent = text
+            queue.timer = window.setTimeout(() => (region.textContent = ''), CLEAR_AFTER)
+          } else {
+            const focused = doc.activeElement
+            const source = (focused && focused !== doc.body ? focused : hostOf(doc)) as Notifying
+            source.ariaNotify(text, { priority: politeness === 'assertive' ? 'high' : 'normal' })
+          }
+          for (const fn of done) fn()
+        },
+        moved ? MOVED_DELAY : WRITE_DELAY,
       )
     })
 
   const clear = () => {
-    const notices = doc && noticesPerDocument.get(doc)
-    if (notices) {
-      for (const [politeness, timer] of notices.timers) {
-        window.clearTimeout(timer)
-        for (const done of notices.pending.get(politeness)?.done ?? []) done()
-      }
-      notices.timers.clear()
-      notices.pending.clear()
-    }
+    const pair = doc && queues.get(doc)
     const regions = doc && perDocument.get(doc)
-    if (!regions) return
-    for (const region of [regions.polite, regions.assertive]) {
-      window.clearTimeout(regions.timers.get(region))
-      region.textContent = ''
-      for (const done of regions.pending.get(region)?.done ?? []) done()
-      regions.pending.delete(region)
+    for (const politeness of ['polite', 'assertive'] as const) {
+      const queue = pair?.[politeness]
+      if (queue) {
+        window.clearTimeout(queue.timer)
+        for (const fn of queue.done) fn()
+        queue.messages = []
+        queue.done = []
+      }
+      if (regions) regions[politeness].textContent = ''
     }
   }
 
@@ -131,31 +129,6 @@ export function useLiveRegion(options: LiveRegionOptions = {}) {
   }
 
   return { announce, clear, delay }
-}
-
-/** Coalesces a burst like the regions do, then speaks it through `ariaNotify()`. */
-function notifyLater(doc: Document, message: string, politeness: Politeness, separator: string | null, resolve: () => void) {
-  let notices = noticesPerDocument.get(doc)
-  if (!notices) noticesPerDocument.set(doc, (notices = { timers: new Map(), pending: new Map() }))
-  let pending = notices.pending.get(politeness)
-  if (!pending) notices.pending.set(politeness, (pending = { messages: [], done: [] }))
-  if (separator === null) pending.messages = [message]
-  else pending.messages.push(message)
-  pending.done.push(resolve)
-  const { timers } = notices
-  window.clearTimeout(timers.get(politeness))
-  timers.set(
-    politeness,
-    window.setTimeout(() => {
-      const batch = notices.pending.get(politeness)
-      notices.pending.delete(politeness)
-      timers.delete(politeness)
-      const focused = doc.activeElement
-      const source = (focused && focused !== doc.body ? focused : hostOf(doc)) as Notifying
-      source.ariaNotify(batch ? batch.messages.join(separator ?? ' ') : message, { priority: politeness === 'assertive' ? 'high' : 'normal' })
-      for (const done of batch?.done ?? []) done()
-    }, WRITE_DELAY),
-  )
 }
 
 function regionsFor(doc: Document) {
@@ -183,7 +156,7 @@ function regionsFor(doc: Document) {
   assertive.setAttribute('role', 'alert')
   root.append(polite, assertive)
   doc.body.append(root)
-  regions = { root, polite, assertive, timers: new Map(), pending: new Map() }
+  regions = { root, polite, assertive }
   perDocument.set(doc, regions)
   return regions
 }

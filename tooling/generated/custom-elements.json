@@ -730,6 +730,178 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/elements/copy-button.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "CopyButton",
+          "tagName": "copy-button",
+          "customElement": true,
+          "description": "Copies the text of another element, or a value, from its button, falls back to selecting the text, and announces the result.",
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "attributes": [
+            {
+              "name": "for",
+              "fieldName": "for",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\""
+            },
+            {
+              "name": "value",
+              "fieldName": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\""
+            },
+            {
+              "name": "feedback",
+              "fieldName": "feedback",
+              "type": {
+                "text": "number"
+              },
+              "default": "2000"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "for",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "attribute": "for"
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "feedback",
+              "type": {
+                "text": "number"
+              },
+              "default": "2000",
+              "attribute": "feedback"
+            },
+            {
+              "kind": "field",
+              "name": "defaultValue",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "value",
+              "description": "The default value: the `value` attribute. The `value` property is the current value."
+            }
+          ],
+          "events": [
+            {
+              "name": "copyresult",
+              "type": {
+                "text": "CustomEvent<{ text: string, outcome: 'copied' | 'selected' | 'failed' }>"
+              },
+              "description": "Bubbles and is composed."
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Author content. It stays in light DOM."
+            }
+          ],
+          "cssParts": [],
+          "cssStates": [
+            {
+              "name": "copied",
+              "description": "The last copy reached the clipboard (for `feedback` ms)."
+            },
+            {
+              "name": "failed",
+              "description": "The last copy failed; the text may be left selected to copy by hand (for `feedback` ms)."
+            },
+            {
+              "name": "unsupported",
+              "description": "Neither the Clipboard API nor the selection fallback is available."
+            }
+          ],
+          "cssProperties": [],
+          "commands": [
+            {
+              "name": "--copy",
+              "description": "Copies, as a press on the button does."
+            }
+          ],
+          "timelines": [],
+          "platform": [
+            "async-clipboard",
+            "autonomous-custom-elements",
+            "state"
+          ],
+          "anatomy": [
+            {
+              "part": "trigger",
+              "selector": ":scope > button",
+              "required": true,
+              "description": "Copies. Name it for what it copies when it shows only an icon."
+            },
+            {
+              "part": "status",
+              "selector": ":scope > [data-part=\"status\"]",
+              "required": false,
+              "description": "Shows \"Copied\" or the failure next to the button. Hidden from screen readers, which hear the announcement."
+            }
+          ],
+          "status": "experimental",
+          "activate": "connect"
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "CopyButton",
+          "declaration": {
+            "name": "CopyButton",
+            "module": "dist/elements/copy-button.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "default",
+          "declaration": {
+            "name": "CopyButton",
+            "module": "dist/elements/copy-button.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/elements/copy-button.define.js",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "copy-button",
+          "declaration": {
+            "name": "CopyButton",
+            "module": "dist/elements/copy-button.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/elements/dropdown-menu.js",
       "declarations": [
         {
