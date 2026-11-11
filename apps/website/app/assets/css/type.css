@@ -1,0 +1,34 @@
+/* The site's type sets (app/utils/typefaces.ts). Each face falls back to the system font; base.css
+   sets font-size-adjust: from-font, so a late font doesn't reflow the page. The library's own
+   default stays the system stack. */
+:root {
+  --font-sans: "Geologica Variable", var(--font-sans-system);
+  --font-mono: "Martian Mono Variable", var(--font-mono-system);
+  --font-sans-system: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+  --font-mono-system: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Cascadia Mono", "Liberation Mono", monospace;
+}
+
+:root[data-typeface="grotesk"] {
+  --font-sans: "Geist Variable", var(--font-sans-system);
+  --font-mono: "Geist Mono Variable", var(--font-mono-system);
+}
+
+:root[data-typeface="classic"] {
+  --font-sans: "Inter Variable", var(--font-sans-system);
+  --font-mono: "JetBrains Mono Variable", var(--font-mono-system);
+}
+
+:root[data-typeface="rounded"] {
+  --font-sans: "Nunito Variable", var(--font-sans-system);
+  --font-mono: "JetBrains Mono Variable", var(--font-mono-system);
+}
+
+:root[data-typeface="system"] {
+  --font-sans: var(--font-sans-system);
+  --font-mono: var(--font-mono-system);
+}
+
+/* Martian Mono is wide at its default width: code sits a little narrower. */
+:root:not([data-typeface]) :is(code, kbd, samp, pre) {
+  font-stretch: 87.5%;
+}

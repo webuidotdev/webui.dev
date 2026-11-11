@@ -60,7 +60,17 @@ export default defineNuxtConfig({
   // dev server when the manifest is regenerated or the registry is rebuilt.
   watch: [join(paths.generated, 'custom-elements.json'), join(paths.registry, 'index.json')],
 
-  css: ['~/assets/css/site.css', '~/assets/css/prose.css', '~/assets/css/code.css', '~/assets/css/components.css', '~/assets/css/home.css'],
+  css: [
+    // Self-hosted variable faces for the type sets (app/utils/typefaces.ts); a face downloads only when used.
+    '@fontsource-variable/geologica/index.css',
+    '@fontsource-variable/martian-mono/wdth.css',
+    '@fontsource-variable/geist/index.css',
+    '@fontsource-variable/geist-mono/index.css',
+    '@fontsource-variable/inter/index.css',
+    '@fontsource-variable/jetbrains-mono/index.css',
+    '@fontsource-variable/nunito/index.css',
+    '~/assets/css/type.css',
+    '~/assets/css/site.css', '~/assets/css/prose.css', '~/assets/css/code.css', '~/assets/css/components.css', '~/assets/css/home.css'],
   // Stylesheets stay files: cacheable, and no 'unsafe-inline' for styles in a CSP.
   features: { inlineStyles: false },
 

@@ -52,6 +52,8 @@ The reset rules were chosen after surveying nine current reset and default style
 
 `font-optical-sizing: auto`; `tabular-nums` for changing values; `text-wrap: balance` on headings and `pretty` on descriptions. The system font stack puts explicit platform fonts first, so CJK follows `lang` on Windows.
 
+**The website's type** is a visitor's choice beside the accent: Geologica + Martian Mono (the default), Geist + Geist Mono, Inter + JetBrains Mono, Nunito + JetBrains Mono, or the system fonts. All are self-hosted variable fonts with Latin and Cyrillic, so the planned Russian and Ukrainian pages need nothing else; a face downloads only when used. Code in the default set uses Martian Mono at 87.5% width, because its normal width is wide. The library itself keeps the system stack.
+
 ## Color
 - OKLCH 12-step ramps per hue (the role steps are listed in `docs/contracts/tokens.md`): one neutral, one accent, and statuses only when shown.
 - Semantic naming: `--color-{text|bg|border|accent|status}-{variant}-{state}`. Skins never use ramps directly.
