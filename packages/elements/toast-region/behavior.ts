@@ -150,9 +150,12 @@ export default function behavior() {
   const pinned = shallowRef(false)
   const swiping = shallowRef(false)
   const pageHidden = shallowRef(document.visibilityState === 'hidden')
+  // Another window in front: people aren't reading, so the clocks wait (as on a hidden page).
+  // Starts false: a page that never had focus (opened in the background) still counts down.
+  const windowBlurred = shallowRef(false)
 
   const expanded = computed(() => props.expand || hovered.value || focused.value || tapped.value || pinned.value)
-  const paused = computed(() => hovered.value || focused.value || tapped.value || pinned.value || swiping.value || pageHidden.value)
+  const paused = computed(() => hovered.value || focused.value || tapped.value || pinned.value || swiping.value || pageHidden.value || windowBlurred.value)
 
   // Synchronous: a pause must stop the clocks in the same task as the hover or focus that caused it.
   watch(expanded, (on) => state('expanded', on), { immediate: true, flush: 'sync' })
@@ -192,6 +195,10 @@ export default function behavior() {
 
   const onVisibility = () => (pageHidden.value = document.visibilityState === 'hidden')
   document.addEventListener('visibilitychange', onVisibility)
+  const onWindowBlur = () => (windowBlurred.value = true)
+  const onWindowFocus = () => (windowBlurred.value = false)
+  window.addEventListener('blur', onWindowBlur)
+  window.addEventListener('focus', onWindowFocus)
 
   const onOutsidePress = (event: PointerEvent) => {
     if (!event.composedPath().includes(host)) tapped.value = false
@@ -990,6 +997,8 @@ export default function behavior() {
     removals.disconnect()
     cancelAnimationFrame(instantFrame)
     document.removeEventListener('visibilitychange', onVisibility)
+    window.removeEventListener('blur', onWindowBlur)
+    window.removeEventListener('focus', onWindowFocus)
     for (const toast of [...toasts, ...leaving]) {
       stop(toast)
       toast.track?.scrub.cancel()

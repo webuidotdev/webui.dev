@@ -46,7 +46,7 @@ apg: https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/
 ::
 
 - **Name the element, not the input.** The input shows formatted text; the element submits the number.
-- **The input becomes a text spinbutton** with `aria-valuenow`, `aria-valuetext` (the formatted value) and the keypad that fits: numeric for whole positive numbers, decimal otherwise.
+- **The input becomes a text spinbutton** with `aria-valuenow`, `aria-valuetext` (the formatted value) and the keypad that fits: numeric for whole numbers from zero up, decimal for fractions, and the full keyboard when the value can go below zero, since phone keypads have no minus key.
 - **Typed text commits on blur or Enter.** Text that holds no number stays for the person to fix, and the field reports a bad input.
 - **Buttons that show only a sign** get "Increase" and "Decrease" in the page's language, and point at the input with `aria-controls`.
 

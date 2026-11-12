@@ -80,7 +80,7 @@ const Definition = defineElement({
       type: Number,
       default: MIN_DURATION,
       description:
-        'Milliseconds a toast stays, at least 5000. Timers pause while the pointer or focus is on the stack and while the page is hidden. Toasts with an action and errors stay until dismissed.',
+        'Milliseconds a toast stays, at least 5000. Timers pause while the pointer or focus is on the stack, while the page is hidden and while another window is in front. Toasts with an action and errors stay until dismissed.',
     },
     label: {
       type: String,

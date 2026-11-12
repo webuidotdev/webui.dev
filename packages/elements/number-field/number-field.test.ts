@@ -138,6 +138,12 @@ describe('number-field', () => {
     expect(input.inputMode).toBe('decimal')
   })
 
+  test('gives fields that can go below zero the text keyboard, which has a minus key', async () => {
+    const { input } = setup('min="-10" max="10" value="0"')
+    await expect.poll(() => input.getAttribute('role')).toBe('spinbutton')
+    expect(input.inputMode).toBe('text')
+  })
+
   test('has no accessibility violations', async () => {
     const { form } = setup()
     await expectNoA11yViolations(form)

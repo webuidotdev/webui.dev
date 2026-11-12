@@ -52,7 +52,10 @@ export default function behavior() {
       field.id ||= inputId
       field.setAttribute('role', 'spinbutton')
       if (!field.hasAttribute('autocomplete')) field.setAttribute('autocomplete', 'off')
-      field.inputMode = props.step % 1 === 0 && min >= 0 && !options.value.style ? 'numeric' : 'decimal'
+      // iOS numeric and decimal keypads have no minus key: a field that can go below zero (no
+      // `min`, or a negative one) gets the text keyboard. (`null >= 0` is true, hence the check.)
+      const negative = !(typeof min === 'number' && Number.isFinite(min) && min >= 0)
+      field.inputMode = negative ? 'text' : props.step % 1 === 0 && !options.value.style ? 'numeric' : 'decimal'
       if (Number.isFinite(min)) field.setAttribute('aria-valuemin', String(min))
       else field.removeAttribute('aria-valuemin')
       if (Number.isFinite(max)) field.setAttribute('aria-valuemax', String(max))

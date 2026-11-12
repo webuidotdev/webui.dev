@@ -229,6 +229,10 @@ Decisions each element's README states in full; recorded here so reviews don't r
 |---|---|---|
 | Backdrop | `sheet-view` and `pop-over` (in its sheet presentation) draw the dimmed layer as a `backdrop` part; the native `::backdrop` of the dialog or popover is transparent | the dimming follows the drag on a named scroll timeline (`--sheet`, `--pop-over-sheet`). Tested 2026-11-13: `::backdrop` resolves a named timeline through `timeline-scope` in Chromium only; WebKit and Firefox keep it fully dimmed, and Safari is where sheets matter most. Both elements name the part `backdrop` (and `track`) |
 
+### Defaults checked against prior research
+
+Base UI, Apple's Human Interface Guidelines and Vercel's Web Interface Guidelines were compared with our timings, keyboards, targets and copy rules on 2026-11-12. The table, the differences we keep and why, and what we adopted are in `docs/decisions/interface-defaults.md`.
+
 ## Known gaps
 
 | Gap | Where it stands |

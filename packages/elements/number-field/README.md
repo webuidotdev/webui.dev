@@ -13,7 +13,7 @@ A spinbutton over a text input. People type a number in their own notation (`1 2
 
 - `value` (canonical, `''` when empty; the attribute is the default), `name`, `min`, `max`, `step` (values snap to it from `min`), `large-step` (10 steps), `required`.
 - `format`: `Intl.NumberFormat` options as JSON, e.g. `{"style":"currency","currency":"EUR"}` or `{"style":"percent"}`.
-- The input becomes `type="text"` with `role="spinbutton"`, `aria-valuenow`, `aria-valuetext` and the right keypad. Put `name` on the element: the input shows formatted text.
+- The input becomes `type="text"` with `role="spinbutton"`, `aria-valuenow`, `aria-valuetext` and the right keypad: numeric for whole numbers from zero up, decimal for fractions and formatted values, and the text keyboard when the value can go below zero (iOS keypads have no minus key). Put `name` on the element: the input shows formatted text.
 - Typed text commits on blur or Enter. Text that holds no number stays for the person to fix and makes the field invalid (`badInput`).
 - The buttons leave the tab order (the arrows do the same) and get "Increase" and "Decrease" in the page's language when they show only a sign.
 - Native `input` and `change` events fire from the input for every change, typed or stepped.

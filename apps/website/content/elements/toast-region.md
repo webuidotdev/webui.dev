@@ -420,7 +420,7 @@ The element sets states and discrete variables; the skin (or your CSS) draws eve
 | State | When |
 | --- | --- |
 | `:state(expanded)` | The stack is spread out: hover, focus inside, a tap on touch screens, `--expand`, or the `expand` attribute. |
-| `:state(paused)` | Timers are stopped: the same cases as expanded (except the attribute), a swipe, or a hidden page. |
+| `:state(paused)` | Timers are stopped: the same cases as expanded (except the attribute), a swipe, a hidden page or another window in front. |
 | `:state(swiping)` | A toast follows the pointer. That toast has `data-swiping`, and keeps it while it leaves after a swipe. |
 | `:state(empty)` | No toasts. The region is closed. |
 | `:state(instant)` | The region just moved into a modal or back, or keyboard focus spread or folded the stack: skip transitions. |
@@ -493,7 +493,7 @@ keys:
 ::
 
 - **Announced, never focused.** Every toast is spoken through the page's polite live region (`role="status"`), as its title and description, without moving focus. Toasts shown together are announced together, so none is lost. Only an error shown with `urgent: true` uses `role="alert"`, which interrupts. The toasts themselves are not live regions, so nothing is read twice.
-- **Time to read.** Timed toasts stay at least five seconds, and their timers stop while the pointer or keyboard focus is on the stack and while the page is hidden. Toasts with an action, errors and promises in flight stay until dismissed (WCAG 2.2.1). Don't put the only way to do something in a toast; the Undo in a toast should also exist somewhere else, such as the archive.
+- **Time to read.** Timed toasts stay at least five seconds, and their timers stop while the pointer or keyboard focus is on the stack while the page is hidden and while another window is in front. Toasts with an action, errors and promises in flight stay until dismissed (WCAG 2.2.1). Don't put the only way to do something in a toast; the Undo in a toast should also exist somewhere else, such as the archive.
 - **Findable.** The region is a landmark named "Notifications" (change it with `label`), with its shortcut in `aria-keyshortcuts`. Alt+T shows a focus ring around the stack, even right after a click.
 - **Focus never gets lost.** When the focused toast goes, focus moves before the toast leaves the accessibility tree: to the next toast, or back to where it came from. Inside a modal it stays in the modal. After a click, focus is let go, so the stack doesn't stay paused.
 - **No drag-only paths.** Swiping has single-pointer alternatives: every default toast has a dismiss button (44 px on touch screens), and Escape works from the keyboard.
