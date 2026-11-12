@@ -44,6 +44,7 @@ Primitives marked † are planned. The site shows them as *Planned* next to the 
   - many of few → checkboxes or chips;
   - a value the person owns and reads back (a setting) → Ask;
   - a process the person starts → Offer.
+- **Then describe the data:** `type`, `inputmode`, `enterkeyhint` and `autocomplete` give the right keyboard and autofill for free. The [Inputs guide](/guides/inputs) lists them per kind of data.
 
 ### Offer: "What can I do now?"
 - **Dimensions:**

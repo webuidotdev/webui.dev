@@ -1,7 +1,7 @@
 ---
 title: Forms
 description: Native controls, native validation and messages that appear at the right moment. Elements that hold a value take part in forms like inputs do.
-order: 3
+order: 3.5
 ---
 
 Forms are where native HTML already does the most: labels, validation, autofill, the right keyboard on phones, and submission without any script. webui.dev styles all of it and adds only what's missing.
