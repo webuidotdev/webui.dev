@@ -120,3 +120,18 @@ describe('applyDemoState', () => {
     expect(meta.get('content')).toBe('light dark')
   })
 })
+
+describe('playgroundProject', () => {
+  it('posts the files with the site assets, for CodePen and StackBlitz', async () => {
+    const { playgroundProject } = await import('#shared/demo')
+    const project = playgroundProject('Tones', { html: '<button>Save</button>\n', css: 'button { color: red }' }, 'https://webui.dev')
+    const codepen = JSON.parse(project.codepen)
+    expect(codepen).toMatchObject({ title: 'Tones', html: '<button>Save</button>', css: 'button { color: red }', js: '', editors: '110' })
+    expect(codepen.head).toContain('<link rel="stylesheet" href="https://webui.dev/ui/css/index.css">')
+    expect(codepen.head).toContain('<script type="module" src="https://webui.dev/ui/cdn/autoloader.js"></script>')
+    expect(project.stackblitz['project[template]']).toBe('html')
+    expect(project.stackblitz['project[files][index.html]']).toContain('<link rel="stylesheet" href="style.css">')
+    expect(project.stackblitz['project[files][style.css]']).toBe('button { color: red }')
+    expect(project.stackblitz).not.toHaveProperty('project[files][script.js]')
+  })
+})

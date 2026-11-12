@@ -1224,3 +1224,24 @@ main [id] {
   gap: var(--space-1);
   margin-inline-start: auto;
 }
+
+/* The menu's items lead with an icon; links that leave the site end with a small arrow. */
+.page-actions-menu :is(a, button) {
+  gap: var(--space-2);
+
+  & > .icon {
+    inline-size: 1rem;
+    block-size: 1rem;
+    flex: none;
+    color: var(--color-text-secondary);
+  }
+
+  & > span {
+    flex: 1;
+  }
+}
+
+.page-actions-external {
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+}

@@ -4,7 +4,7 @@
 // or a phone. The toolbar changes the color
 // scheme, direction and motion preference of the live document, without a reload. The
 // frame is created when it nears the viewport; the code below it is server-rendered.
-import { applyDemoState, demoDocument, devices, type DemoDevice, type DemoDirection, type DemoFit, type DemoScheme, type DemoState } from '#shared/demo'
+import { applyDemoState, demoDocument, devices, playgroundProject, type DemoDevice, type DemoDirection, type DemoFit, type DemoScheme, type DemoState } from '#shared/demo'
 import { runnableFiles, type CodeFile } from '~/utils/demo-files'
 
 const props = withDefaults(
@@ -111,6 +111,14 @@ function onLoad() {
   resize.observe(doc.body)
 }
 
+// The same demo as a project in an online editor, posted by a plain form (no SDK).
+const site = useRuntimeConfig().public.site.url
+const playground = computed(() => {
+  const files = runnableFiles(props.files)
+  return files.html.trim() ? playgroundProject(name.value, files, site) : undefined
+})
+const openMenu = `${id}-open`
+
 function openInNewTab() {
   const source = props.src ? new URL(props.src, location.href).href : undefined
   if (source) {
@@ -212,17 +220,34 @@ const frameHeight = computed(() => (fit.value === 'content' && contentHeight.val
         <button type="button" data-variant="ghost" data-size="sm" data-icon-only aria-label="Reload" data-hint="Reload" @click="reload">
           <SiteIcon name="reload" />
         </button>
-        <button
+<button
           type="button"
           data-variant="ghost"
           data-size="sm"
           data-icon-only
-          aria-label="Open in a new tab"
-          data-hint="Open in a new tab"
-          @click="openInNewTab"
+          aria-label="Open the demo"
+          data-hint="Open the demo"
+          :commandfor="openMenu"
+          command="toggle-popover"
         >
           <SiteIcon name="external" />
         </button>
+        <dropdown-menu :id="openMenu" popover class="demo-open-menu">
+          <button type="button" @click="openInNewTab"><span>Open in a new tab</span></button>
+          <template v-if="playground">
+            <hr>
+            <button type="submit" :form="`${id}-codepen`"><span>Edit in CodePen</span></button>
+            <button type="submit" :form="`${id}-stackblitz`"><span>Edit in StackBlitz</span></button>
+          </template>
+        </dropdown-menu>
+        <template v-if="playground">
+          <form :id="`${id}-codepen`" action="https://codepen.io/pen/define" method="post" target="_blank" hidden>
+            <input type="hidden" name="data" :value="playground.codepen">
+          </form>
+          <form :id="`${id}-stackblitz`" action="https://stackblitz.com/run?file=index.html" method="post" target="_blank" hidden>
+            <input v-for="(value, field) in playground.stackblitz" :key="field" type="hidden" :name="field" :value="value">
+          </form>
+        </template>
       </div>
     </div>
 

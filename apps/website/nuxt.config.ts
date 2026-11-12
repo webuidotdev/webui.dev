@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { codeTheme } from './shared/code-theme'
+import { stripCodeNotation } from './shared/code-notation'
 import { addPackageVariants } from './shared/package-commands'
 
 const root = fileURLToPath(new URL('../..', import.meta.url))
@@ -110,10 +111,14 @@ export default defineNuxtConfig({
   },
 
   hooks: {
-    // Shell blocks with npm commands get every package manager's version (nypm), at build time.
+    // Shell blocks with npm commands get every package manager's version (nypm), and every block
+    // loses its Shiki notation comments from the code it copies, at build time.
     'content:file:afterParse'(context) {
       const body = (context.content as { body?: { value?: unknown[] } }).body
-      if (Array.isArray(body?.value)) addPackageVariants(body.value)
+      if (Array.isArray(body?.value)) {
+        stripCodeNotation(body.value)
+        addPackageVariants(body.value)
+      }
     },
   },
 
@@ -179,6 +184,8 @@ export default defineNuxtConfig({
 
   routeRules: {
     '/r/**': { headers: { 'access-control-allow-origin': '*' } },
+    // Demos opened in CodePen or StackBlitz load the design system and the elements from here.
+    '/ui/**': { headers: { 'access-control-allow-origin': '*' } },
     // Framework setup moved out of Getting started, which covers the platform only.
     '/getting-started/frameworks': { redirect: { to: '/frameworks', statusCode: 301 } },
     '/getting-started/nuxt': { redirect: { to: '/frameworks/vue', statusCode: 301 } },

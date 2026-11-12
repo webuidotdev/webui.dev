@@ -264,3 +264,56 @@ export function applyDemoState(doc: DemoDocument, state: DemoState) {
   if (view) view.requestAnimationFrame(() => view.requestAnimationFrame(resume))
   else resume()
 }
+
+/**
+ * A demo as a standalone project for an online editor: the page loads the design system and the
+ * elements from the site (`/ui`, served with CORS), and the author's HTML, CSS and JS are files
+ * of their own. For CodePen's prefill API and StackBlitz's POST API, which take a form post, so
+ * no SDK and no script run on the site.
+ */
+export function playgroundProject(title: string, files: DemoFiles, site: string) {
+  const assets = `${site}${assetBase}`
+  const head = [
+    '<meta name="color-scheme" content="light dark">',
+    `<link rel="stylesheet" href="${assets}/css/index.css">`,
+    `<script type="module" src="${assets}/cdn/polyfills.js"></script>`,
+    `<script type="module" src="${assets}/cdn/autoloader.js"></script>`,
+  ].join('\n')
+  const codepen = JSON.stringify({
+    title,
+    description: `From ${site}`,
+    head,
+    html: files.html.trim(),
+    css: files.css ?? '',
+    js: files.js ?? '',
+    editors: files.js ? '111' : files.css ? '110' : '100',
+  })
+  const index = [
+    '<!doctype html>',
+    '<html lang="en">',
+    '<head>',
+    '<meta charset="utf-8">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    `<title>${escapeText(title)}</title>`,
+    head,
+    files.css ? '<link rel="stylesheet" href="style.css">' : '',
+    '</head>',
+    '<body>',
+    files.html.trim(),
+    files.js ? '<script type="module" src="script.js"></script>' : '',
+    '</body>',
+    '</html>',
+    '',
+  ]
+    .filter((line) => line !== '')
+    .join('\n')
+  const stackblitz: Record<string, string> = {
+    'project[title]': title,
+    'project[description]': `From ${site}`,
+    'project[template]': 'html',
+    'project[files][index.html]': index,
+    ...(files.css ? { 'project[files][style.css]': files.css } : {}),
+    ...(files.js ? { 'project[files][script.js]': files.js } : {}),
+  }
+  return { codepen, stackblitz }
+}

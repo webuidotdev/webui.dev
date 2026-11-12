@@ -8,7 +8,7 @@ order: 2
 
 ```ts [nuxt.config.ts]
 export default defineNuxtConfig({
-  modules: ['webui.dev/nuxt'],
+  modules: ['webui.dev/nuxt'], // [!code ++]
 })
 ```
 

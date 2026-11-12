@@ -91,6 +91,72 @@ pre .line.highlight {
   background-color: var(--color-bg-selected);
 }
 
+/* Notation marks (app/mdc.config.ts): added and removed lines carry a sign in the gutter and a
+   tint, so the change reads without color too; focus dims the other lines until the block is
+   hovered or focused. A marked line is a block: removing the comment also removes the line's
+   newline. */
+pre .line:is(.diff, .highlighted) {
+  display: block;
+  position: relative;
+  min-inline-size: 100%;
+  margin-inline: calc(var(--space-4) * -1);
+  padding-inline: var(--space-4);
+}
+
+pre .line.highlighted {
+  background-color: var(--color-bg-selected);
+}
+
+pre .line.diff.add {
+  background-color: color-mix(in oklch, var(--code-inserted) 14%, transparent);
+}
+
+pre .line.diff.remove {
+  background-color: color-mix(in oklch, var(--code-deleted) 14%, transparent);
+  opacity: 0.8;
+}
+
+pre .line.diff::before {
+  position: absolute;
+  inset-inline-start: var(--space-1);
+  user-select: none;
+}
+
+pre .line.diff.add::before {
+  content: "+";
+  color: var(--code-inserted);
+}
+
+pre .line.diff.remove::before {
+  content: "−";
+  color: var(--code-deleted);
+}
+
+pre .highlighted-word {
+  padding: 0.0625rem 0.1875rem;
+  margin: -0.0625rem -0.1875rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg-selected);
+  box-shadow: inset 0 0 0 1px var(--color-border-separator);
+}
+
+pre.has-focused .line:not(.focused) {
+  opacity: 0.45;
+  filter: blur(0.5px);
+  transition: opacity var(--duration-hover) ease, filter var(--duration-hover) ease;
+}
+
+:is(.code-block:hover, .code-block:focus-within) pre.has-focused .line:not(.focused) {
+  opacity: 1;
+  filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  pre.has-focused .line:not(.focused) {
+    filter: none;
+  }
+}
+
 .code-block {
   position: relative;
   margin: 0;
