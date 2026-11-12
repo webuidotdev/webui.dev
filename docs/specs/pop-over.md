@@ -24,7 +24,7 @@ Wave 1 · pattern A (the host is the popover) · flagship ★. Plan §6.2.
 - **Methods:** native `showPopover`/`hidePopover`/`togglePopover` (inherited from HTMLElement).
 - **Events:** native `beforetoggle`/`toggle` only.
 - **States:** `open`, `starting`, `ending`, `sheet`, `instant`, `side-*`, `align-*`.
-- **Parts:** none in anchored mode. In sheet mode the shadow template gains `part="sheet-backdrop"` + `part="sheet-track"`, as in `sheet-view`.
+- **Parts:** none in anchored mode. In sheet mode the shadow template gains `part="backdrop"` + `part="track"`, as in `sheet-view`.
 - **CSS vars:** `--transform-origin`, `--anchor-width`, `--available-height` (computed on open).
 
 ## Behavior

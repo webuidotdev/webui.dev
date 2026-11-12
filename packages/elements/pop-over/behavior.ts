@@ -128,7 +128,7 @@ export default function behavior() {
 
   /* ------------------------------------------------------------------ sheet presentation */
 
-  const track = part('sheet-track')
+  const track = part('track')
   // explicit: the template always has its default slot
   const slot = root.querySelector('slot') as HTMLSlotElement
   /** Settled at the open detent: the snap engine and the mouse drag only run from then on. */

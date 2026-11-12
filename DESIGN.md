@@ -219,6 +219,12 @@ Decisions each element's README states in full; recorded here so reviews don't r
 | Stacking inside the transition | `z-index: 1` and `2` on the view-transition pseudo-elements (the leaving view on pop; the morph group above the receding view on zoom). A documented exception to the "`--z-sticky` only" rule in `docs/contracts/tokens.md`: these are stacking orders inside one `::view-transition` tree, not page layers, and the top layer can't order pseudo-elements. | the pseudo-elements paint in tree order otherwise, which puts the wrong view on top |
 | Taps during a transition | a press skips an element-scoped transition (its pseudo-elements cover the stack); a document transition plays on and keeps the page live (`pointer-events: none` on the root's `::view-transition`) | the tap lands on the live view either way; skipping a document transition would make a view scrolled mid-transition jump |
 
+### Sheets
+
+| Topic | Decision | Rationale |
+|---|---|---|
+| Backdrop | `sheet-view` and `pop-over` (in its sheet presentation) draw the dimmed layer as a `backdrop` part; the native `::backdrop` of the dialog or popover is transparent | the dimming follows the drag on a named scroll timeline (`--sheet`, `--pop-over-sheet`). Tested 2026-11-13: `::backdrop` resolves a named timeline through `timeline-scope` in Chromium only; WebKit and Firefox keep it fully dimmed, and Safari is where sheets matter most. Both elements name the part `backdrop` (and `track`) |
+
 ## Known gaps
 
 | Gap | Where it stands |

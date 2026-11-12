@@ -123,7 +123,7 @@ Continuous values, like how far a sheet has been dragged, never go through a var
   to { opacity: 1; }
 }
 
-.sheet-backdrop {
+sheet-view::part(backdrop) {
   animation: dim linear both;
   animation-timeline: --sheet;
 }
