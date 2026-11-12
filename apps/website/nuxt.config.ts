@@ -69,7 +69,7 @@ export default defineNuxtConfig({
     '@fontsource-variable/jetbrains-mono/index.css',
     '@fontsource-variable/nunito/index.css',
     '~/assets/css/type.css',
-    '~/assets/css/site.css', '~/assets/css/prose.css', '~/assets/css/code.css', '~/assets/css/components.css', '~/assets/css/home.css'],
+    '~/assets/css/site.css', '~/assets/css/prose.css', '~/assets/css/code.css', '~/assets/css/components.css', '~/assets/css/home.css', '~/assets/css/depth.css'],
   // Stylesheets stay files: cacheable, and no 'unsafe-inline' for styles in a CSP.
   features: { inlineStyles: false },
 

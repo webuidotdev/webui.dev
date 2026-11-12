@@ -16,6 +16,7 @@ useSeoMeta({
   ogUrl: `${config.public.site.url}${route.path}`,
 })
 useHead({ link: [{ rel: 'canonical', href: `${config.public.site.url}${route.path}` }] })
+provideElementKnobs(page.value.tag)
 </script>
 
 <template>

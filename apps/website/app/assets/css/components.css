@@ -6,10 +6,10 @@
 /* ------------------------------------------------------------------ demo */
 
 .demo {
-  border-radius: var(--radius-xl);
-  background-color: var(--color-bg-surface);
-  box-shadow: var(--shadow-border);
-  overflow: clip;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--bezel);
+  padding: 0 var(--bezel) var(--bezel);
 }
 
 .demo-toolbar {
@@ -17,8 +17,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) var(--space-3);
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
-  border-block-end: 1px solid var(--color-border-separator);
+  padding: var(--space-1) 0 0 var(--space-3);
 }
 
 .demo-title {
@@ -59,13 +58,7 @@
 .demo-stage {
   display: grid;
   gap: var(--space-3);
-  background-color: var(--color-bg-page);
-  --demo-grid: color-mix(in oklab, var(--color-border-separator) 55%, transparent);
-  background-image:
-    linear-gradient(var(--demo-grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--demo-grid) 1px, transparent 1px);
-  background-size: var(--space-5) var(--space-5);
-  background-position: -1px -1px;
+  overflow: clip;
 
   /* Room around a phone or tablet; a desktop window fills the stage. */
   &:not([data-device="desktop"]) {
@@ -146,8 +139,7 @@
 
 .demo-code {
   position: relative;
-  border-block-start: 1px solid var(--color-border-separator);
-  background-color: var(--code-background);
+  overflow: clip;
 
   & pre {
     margin: 0;
@@ -170,6 +162,7 @@
   min-block-size: 2.5rem;
   padding-inline: var(--space-2) var(--space-1);
   border-block-end: 1px solid var(--color-border-separator);
+  box-shadow: 0 1px 0 light-dark(oklch(1 0 0 / 0.5), oklch(1 0 0 / 0.04));
 }
 
 .demo-code-caption {
@@ -221,7 +214,7 @@
   inline-size: 100%;
   border-radius: 0;
   border-block-start: 1px solid var(--color-border-separator);
-  background-color: var(--code-background);
+  background: none;
   box-shadow: none;
   color: var(--color-text-secondary);
   font-size: var(--text-caption);
@@ -232,6 +225,109 @@
 
   &[aria-expanded="true"] .icon {
     rotate: 180deg;
+  }
+}
+
+/* ------------------------------------------------------------------ demo knobs
+   On the bezel between the stage and the code: controls for the element's properties, and a
+   readout of the events it fires. */
+
+.demo-knobs {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-1);
+}
+
+.demo-knobs-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  gap: var(--space-2) var(--space-3);
+}
+
+.demo-knob {
+  display: grid;
+  align-content: end;
+  gap: var(--space-1);
+  min-inline-size: 0;
+  font-size: var(--text-caption);
+
+  &[data-kind="boolean"] {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  & :is(input:not([type="checkbox"]), select) {
+    --field-height-override: var(--control-height-sm);
+    min-inline-size: 0;
+    font-size: var(--text-caption);
+  }
+}
+
+.demo-knob-name {
+  overflow: hidden;
+  padding: 0;
+  background: none;
+  color: var(--color-text-secondary);
+  text-overflow: ellipsis;
+  text-shadow: var(--engrave);
+  white-space: nowrap;
+}
+
+.demo-events {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-caption);
+}
+
+.demo-events-title {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-weight: var(--weight-medium);
+  text-shadow: var(--engrave);
+}
+
+/* The log is a readout: a small screen of its own. */
+.demo-events-list {
+  display: grid;
+  gap: 2px;
+  max-block-size: 9rem;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  overflow: auto;
+  border-radius: var(--screen-radius);
+  background-color: var(--code-background);
+  background-image: var(--depth-concave-sheen);
+  box-shadow: var(--depth-concave), inset 0 0 0 1px var(--color-border-separator);
+  font-family: var(--font-mono);
+
+  & li {
+    display: flex;
+    gap: var(--space-2);
+    min-inline-size: 0;
+  }
+
+  & code {
+    flex: none;
+    padding: 0;
+    background: none;
+    color: var(--color-accent-text);
+  }
+}
+
+.demo-events-detail {
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.demo-events-empty {
+  margin: 0;
+  color: var(--color-text-secondary);
+
+  & code {
+    padding: 0;
+    background: none;
   }
 }
 

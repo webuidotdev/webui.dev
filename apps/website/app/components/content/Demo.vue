@@ -43,6 +43,8 @@ export default defineComponent({
     hideCode: { type: [Boolean, String], default: false },
   },
   setup(props, { slots }) {
+    // On an element's page, the first demo gets knobs for the element's properties.
+    const knobs = claimElementKnobs()
     return () =>
       h(DemoView, {
         // Read in render, where slots belong.
@@ -56,6 +58,7 @@ export default defineComponent({
         scheme: oneOf<DemoScheme>(props.scheme, ['light', 'dark']),
         dir: props.dir === 'rtl' ? 'rtl' : 'ltr',
         hideCode: flag(props.hideCode),
+        knobs,
       })
   },
 })

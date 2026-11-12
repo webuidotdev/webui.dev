@@ -1,5 +1,7 @@
 /*
-  Code. Syntax colors are system text tokens (shared/code-theme.ts maps TextMate scopes to these
+  Code blocks are instruments: a convex bezel that rises from the page, holding a concave screen
+  sunk into it. The bezel carries engraved labels, a readout and keys; the screen holds the code.
+  Syntax colors are system text tokens (shared/code-theme.ts maps TextMate scopes to these
   variables), so code follows the scheme, the theme and the contrast preference, and every color
   passes 4.5:1 on the code background.
 */
@@ -20,6 +22,49 @@
   --code-type: var(--color-warning-text);
   --code-inserted: var(--color-success-text);
   --code-deleted: var(--color-danger-text);
+  /* The instrument: bezel width and outer radius; the screen's radius is concentric. */
+  --bezel: 0.3125rem;
+  --bezel-radius: var(--radius-xl);
+  --screen-radius: calc(var(--bezel-radius) - var(--bezel));
+  /* Engraved text: a highlight under the letters reads as cut into a lit surface. */
+  --engrave: 0 1px 0 light-dark(oklch(1 0 0 / 0.7), oklch(0 0 0 / 0.5));
+}
+
+/* The bezel: convex, lit from above. */
+:is(.code-block, .demo) {
+  border: 1px solid transparent;
+  border-radius: var(--bezel-radius);
+  background-color: var(--color-bg-raised);
+  background-image: var(--depth-convex-specular), var(--depth-convex-sheen);
+  box-shadow: var(--depth-convex), var(--shadow-1), var(--shadow-border);
+}
+
+/* The screen: concave, darker, shaded along its top edge. */
+:is(.code-block > pre, .demo-stage, .demo-code) {
+  border-radius: var(--screen-radius);
+  background-color: var(--code-background);
+  background-image: var(--depth-concave-sheen);
+  box-shadow: var(--depth-concave), inset 0 0 0 1px var(--color-border-separator);
+}
+
+/* Labels on the bezel are engraved. */
+:is(.code-block-caption, .demo-title, .demo-code-caption) {
+  text-shadow: var(--engrave);
+}
+
+/* A readout: monospaced, tabular, in a small well of its own. */
+.code-block-count {
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-sunken);
+  background-image: var(--depth-concave-sheen);
+  box-shadow: var(--depth-concave);
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 pre {
@@ -49,19 +94,10 @@ pre .line.highlight {
 .code-block {
   position: relative;
   margin: 0;
-  border-radius: var(--radius-lg);
-  background-color: var(--code-background);
-  box-shadow: inset 0 0 0 1px var(--color-border-separator);
+  padding: var(--bezel);
 
   & > pre {
     margin: 0;
-    background: none;
-    border-radius: inherit;
-  }
-
-  & > figcaption + pre {
-    border-start-start-radius: 0;
-    border-start-end-radius: 0;
   }
 }
 
@@ -70,9 +106,9 @@ pre .line.highlight {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  min-block-size: 2.5rem;
-  padding-inline: var(--space-4) var(--space-1);
-  border-block-end: 1px solid var(--color-border-separator);
+  min-block-size: 2.25rem;
+  padding-inline: var(--space-3) 0;
+  padding-block-end: var(--bezel);
   color: var(--color-text-secondary);
   font-size: var(--text-caption);
   font-weight: var(--weight-medium);
@@ -84,11 +120,12 @@ pre .line.highlight {
   white-space: nowrap;
 }
 
-/* Without a caption, the copy button floats in the corner and shows on hover or focus. */
+/* Without a caption, the copy button floats in the screen's corner and shows on hover or focus. */
 .code-block-copy {
   position: absolute;
-  inset-block-start: var(--space-1);
-  inset-inline-end: var(--space-1);
+  inset-block-start: calc(var(--bezel) + var(--space-1));
+  inset-inline-end: calc(var(--bezel) + var(--space-1));
+  z-index: 1;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -122,12 +159,6 @@ pre .line.highlight {
    variant is in the page and CSS shows the chosen one without a flash. */
 .code-block-caption {
   margin-inline-end: auto;
-}
-
-.code-block-count {
-  color: var(--color-text-secondary);
-  font-size: var(--text-caption);
-  font-variant-numeric: tabular-nums;
 }
 
 .code-block-pm {
@@ -170,4 +201,25 @@ pre .line.highlight {
   color: var(--color-text-disabled);
   text-align: end;
   user-select: none;
+}
+
+/* A live demo covers its screen with an iframe, which would hide an inset shadow: the screen's
+   edge is drawn over it instead, and lets every press through. */
+.demo-stage {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: var(--depth-concave), inset 0 0 0 1px var(--color-border-separator);
+    pointer-events: none;
+  }
+}
+
+@media (forced-colors: active) {
+  :is(.code-block > pre, .demo-stage, .demo-code) {
+    border: 1px solid CanvasText;
+  }
 }

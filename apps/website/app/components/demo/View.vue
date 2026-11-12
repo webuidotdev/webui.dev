@@ -26,6 +26,8 @@ const props = withDefaults(
     /** A page to load instead of the snippet (a pattern's /demos/<name>). */
     src?: string
     hideCode?: boolean
+    /** An element tag: knobs for its properties and a log of its events, under the stage. */
+    knobs?: string
   }>(),
   { device: 'desktop', minHeight: undefined, fit: 'content', center: true, dir: 'ltr', hideCode: false },
 )
@@ -60,6 +62,8 @@ const active = ref(false)
 const frameKey = ref(0)
 const srcdoc = ref<string>()
 const contentHeight = ref<number>()
+/** Counts frame loads, so the knobs read the live element again. */
+const loads = ref(0)
 let resize: ResizeObserver | undefined
 let visibility: IntersectionObserver | undefined
 
@@ -94,6 +98,7 @@ function reload() {
 function onLoad() {
   const doc = frame.value?.contentDocument
   if (!doc?.body) return
+  loads.value++
   doc.documentElement.dataset.fit = fit.value
   applyDemoState(doc, state.value)
   resize?.disconnect()
@@ -244,6 +249,8 @@ const frameHeight = computed(() => (fit.value === 'content' && contentHeight.val
         />
       </DeviceFrame>
     </div>
+
+    <DemoKnobs v-if="knobs" :tag="knobs" :frame-document="() => frame?.contentDocument ?? undefined" :loads="loads" />
 
     <DemoCode v-if="!hideCode" :files="files" :label="title ? `${title} files` : 'Files'" />
   </figure>
