@@ -118,7 +118,7 @@ const snippet = (path: string) => snippets.value.find((entry) => entry.path === 
             <button type="button" data-variant="solid">Save</button>
           </footer>
         </article>
-        <p class="home-hero-caption">Plain HTML and the design system. Switch the theme in the header to restyle it.</p>
+        <p class="home-hero-caption">Plain HTML and the design system. Change the accent or the type in the header.</p>
       </div>
     </section>
 
@@ -152,7 +152,7 @@ const snippet = (path: string) => snippets.value.find((entry) => entry.path === 
       <div class="home-section-head">
         <div>
           <h2 id="home-patterns" class="home-section-title">Patterns you can copy</h2>
-          <p class="home-section-lead">Live, themed and accessible. Each one is a single command away.</p>
+          <p class="home-section-lead">Live and accessible. Each one is a single command away.</p>
         </div>
         <NuxtLink to="/patterns" class="home-more">All patterns <SiteIcon name="arrow-right" /></NuxtLink>
       </div>

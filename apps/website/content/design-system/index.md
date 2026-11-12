@@ -73,7 +73,7 @@ The single file is split by layer, and each part stands alone:
 | File | Layer | Contents |
 | --- | --- | --- |
 | `reset.css` | `ui.reset` | Platform fixes, zero specificity |
-| `tokens.css` | `ui.tokens` | Every token, default theme values |
+| `tokens.css` | `ui.tokens` | Every token, with the base values |
 | `themes/default.css` | `ui.tokens` | The base values, to restore them inside a rebranded region |
 | `base.css` | `ui.base` | The classless look, tones, scheme islands, density |
 | `layouts.css` | `ui.layouts` | `data-layout` primitives |

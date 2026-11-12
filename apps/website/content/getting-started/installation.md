@@ -15,7 +15,7 @@ Two tags load the design system and every element. The autoloader defines each e
 ```
 
 - `@0` follows the latest 0.x release. Pin an exact version, such as `webui.dev@0.1.0`, for production.
-- The CDN build bundles Vue, Motion and drag and drop into shared chunks. A chunk loads only when an element on the page needs it.
+- Shared code (reactivity, Motion, drag and drop) sits in chunks that load only when an element on the page needs them.
 - The `color-scheme` meta lets the page follow the system's light or dark setting from the first paint.
 
 For older browsers, add the polyfills. They load only what the browser lacks: invoker commands, interest invokers, `<dialog closedby>` and `CloseWatcher`.
@@ -49,7 +49,7 @@ import 'webui.dev/polyfills'   // only what the browser lacks
 import 'webui.dev/autoloader'  // defines elements as their tags appear
 ```
 
-`vue`, `motion` and `@dnd-kit/dom` are regular dependencies of the package, so your bundler shares them with your app instead of shipping them twice.
+`@vue/reactivity`, `motion` and `@dnd-kit/dom` are regular dependencies, so your bundler shares them with your app instead of shipping them twice.
 
 ### Entry points
 

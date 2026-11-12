@@ -9,13 +9,11 @@ Releases are cut from [Conventional Commits](https://www.conventionalcommits.org
 
 ## Unreleased
 
-The first public release, 0.1, is on its way to the `next` channel. It contains:
+The first public release, 1.0 Core, is on its way. It contains:
 
-- **The design system:** a reset, a classless base for every native element, tokens in the Design Tokens format, three themes (default, glass, mono) in light and dark, nine layout primitives, eighteen CSS-only components and a few utilities, all in cascade layers.
-- **Starters:** the annotated boilerplate, and the blank, site and app templates in plain HTML, Vite and Nuxt.
-- **Patterns:** more than thirty recipes, from sheets, menus and toasts to a command palette, a kanban board and a validated form, in the registry at `/r`.
-- **The CLI:** `new`, `init`, `add`, `eject` and `diff`.
-- **The Nuxt module:** the exact custom element list, the CSS, polyfills, the autoloader and template types.
-- **Modules:** `webui.dev/transitions`, `webui.dev/hotkeys` and `webui.dev/polyfills`.
-
-The elements follow in waves: seven in 0.2, the elements preview, and the rest in 0.3 and 0.4. All seventeen, from `<sheet-view>`, `<pop-over>` and `<select-picker>` to `<toast-region>`, `<sortable-list>` and the Soon lab's `<view-stack>` and `<mini-player>`, can already be tried on their [pages](/elements), marked experimental, with live demos, the API, keyboard support and their platform features.
+- **The design system:** a reset, a classless base for every native element, tokens in the Design Tokens format, one depth design in light and dark with a brand accent, layout primitives, CSS-only components and utilities, all in cascade layers.
+- **Elements:** headless custom elements for overlays, forms, scrolling, navigation, feedback and gestures, each with tests in three engines, string packs in eight languages and a page with live demos and knobs.
+- **The method:** how to choose and compose UI from first principles, with a "When to use" on every element, pattern and component page.
+- **Patterns and starters:** recipes in the registry at `/r`, the annotated boilerplate, and blank, site and app starters in plain HTML, Vite and Nuxt.
+- **The CLI:** `new`, `init`, `add`, `eject`, `diff` and `update`.
+- **Framework guides** and the Nuxt module, plus types for JSX, Vue and Svelte.

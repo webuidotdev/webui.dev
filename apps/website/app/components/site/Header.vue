@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // The sticky header: the navigation drawer button (below 64rem), the name, primary sections,
-// search (⌘K or Ctrl+K, and /), the theme and the color scheme.
+// search (⌘K or Ctrl+K, and /), the accent and type, and the color scheme.
 defineProps<{ drawer?: 'docs' | 'home' }>()
 
 const route = useRoute()
