@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildNavigation, flattenNavigation } from '../app/composables/useSiteNavigation'
+import { buildNavigation, flattenNavigation } from '#shared/navigation'
 
 const docs = [
   { path: '/getting-started', title: 'Introduction', order: 1 },

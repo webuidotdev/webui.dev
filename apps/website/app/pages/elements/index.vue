@@ -1,5 +1,7 @@
 <script setup lang="ts">
 // The flagship elements live, then every element page grouped by category, then what ships next.
+import { elementCategories } from '#shared/navigation'
+
 const { data: elements } = await useAsyncData('elements-index', () =>
   queryCollection('elements').select('path', 'title', 'description', 'tag', 'category', 'status').all(),
   { default: () => [] },

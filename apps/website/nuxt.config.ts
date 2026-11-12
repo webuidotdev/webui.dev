@@ -145,6 +145,8 @@ export default defineNuxtConfig({
         '/404.html',
         '/api/search.json',
         '/sitemap.xml',
+        '/llms.txt',
+        '/llms-full.txt',
         ...registryFiles.map((file) => `/r/${file}`),
         ...patternNames.map((name) => `/demos/${name}`),
       ],

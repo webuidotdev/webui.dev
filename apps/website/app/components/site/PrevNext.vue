@@ -1,5 +1,7 @@
 <script setup lang="ts">
 // The previous and next pages in sidebar order.
+import { flattenNavigation } from '#shared/navigation'
+
 const route = useRoute()
 const { data: groups } = await useSiteNavigation()
 

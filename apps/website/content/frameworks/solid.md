@@ -1,6 +1,6 @@
 ---
 title: Solid
-description: Use prop: and on: to reach properties and events exactly; types come through JSX.
+description: "Use `prop:` and `on:` to reach properties and events exactly; types come through JSX."
 order: 6
 ---
 
