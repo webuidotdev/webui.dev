@@ -29,6 +29,7 @@ useHead({ link: [{ rel: 'canonical', href: `${config.public.site.url}${route.pat
       </SitePageHeader>
       <ContentRenderer :value="page" class="prose" />
       <WhenToUse kind="pattern" :id="String(route.params.name)" class="prose" />
+      <SitePageFooter :title="page.title" />
       <SitePrevNext />
     </article>
     <aside v-if="toc.length" class="doc-aside">

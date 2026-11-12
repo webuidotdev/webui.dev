@@ -203,6 +203,39 @@ pre .line.highlight {
   user-select: none;
 }
 
+/* Wrapped lines break at spaces and, for long tokens, anywhere; the hanging indent keeps a
+   wrapped line visibly part of the one above. */
+.code-block[data-wrap] pre code {
+  inline-size: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* A long block shows a window of its first lines, scrollable without script, until it is
+   expanded; the bottom edge fades to say there is more. */
+.code-block[data-collapsed] > pre {
+  max-block-size: calc(18lh + 2 * var(--space-4));
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 4rem), transparent);
+}
+
+.code-block-expand {
+  display: flex;
+  gap: var(--space-1);
+  inline-size: fit-content;
+  margin: var(--bezel) auto 0;
+  color: var(--color-text-secondary);
+
+  & .icon {
+    inline-size: 1rem;
+    block-size: 1rem;
+    transition: rotate var(--duration-hover) var(--ease-out);
+  }
+
+  &[aria-expanded="true"] .icon {
+    rotate: 180deg;
+  }
+}
+
 /* A live demo covers its screen with an iframe, which would hide an inset shadow: the screen's
    edge is drawn over it instead, and lets every press through. */
 .demo-stage {

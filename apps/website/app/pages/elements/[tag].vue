@@ -32,6 +32,7 @@ provideElementKnobs(page.value.tag)
       <SiteToc v-if="toc.length > 2" :links="toc" inline />
       <ContentRenderer :value="page" class="prose" />
       <WhenToUse kind="element" :id="page.tag" class="prose" />
+      <SitePageFooter :title="page.title" />
       <SitePrevNext />
     </article>
     <aside v-if="toc.length" class="doc-aside">

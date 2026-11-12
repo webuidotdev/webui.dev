@@ -43,6 +43,17 @@ const patternNames = registryFiles
   .filter((file) => !file.includes('/') && file !== 'index.json' && isPattern(file))
   .map((file) => file.replace(/\.json$/, ''))
 
+// Vercel: a request that prefers Markdown gets the page's .md twin (nitro.vercel below).
+const markdownRoutes = [
+  {
+    src: `^/((?!api/|r/|ui/|_nuxt/|demos/|roadmap$|bundle$)[a-z0-9][a-z0-9/-]*?)/?$`,
+    has: [{ type: 'header', key: 'accept', value: '(.*)text/markdown(.*)' }],
+    dest: '/$1.md',
+    headers: { vary: 'Accept', 'content-type': 'text/markdown; charset=utf-8' },
+  },
+  { src: `^/((?!api/|r/|ui/|_nuxt/|demos/)[a-z0-9][a-z0-9/-]*?)/?$`, headers: { vary: 'Accept' }, continue: true },
+]
+
 export default defineNuxtConfig({
   compatibilityDate: '2026-09-29',
   modules: ['@ui/nuxt', '@nuxt/content'],
@@ -147,10 +158,22 @@ export default defineNuxtConfig({
         '/sitemap.xml',
         '/llms.txt',
         '/llms-full.txt',
+        // The overview pages' Markdown (server/middleware/markdown.ts); content pages add their own.
+        '/elements.md',
+        '/patterns.md',
         ...registryFiles.map((file) => `/r/${file}`),
         ...patternNames.map((name) => `/demos/${name}`),
       ],
       failOnError: false,
+    },
+    // Vercel: a request that prefers Markdown (`Accept: text/markdown`, sent by coding agents) gets
+    // the page's prerendered .md twin. These routes run before the filesystem, where a rewrite
+    // can't reach a static file; Vary keeps caches from mixing the two.
+    vercel: {
+      config: {
+        // explicit: Nitro types Build Output routes narrowly (no `has`, only cache-control headers)
+        routes: markdownRoutes as never[],
+      },
     },
   },
 

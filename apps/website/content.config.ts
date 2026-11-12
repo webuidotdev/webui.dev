@@ -103,6 +103,30 @@ function registryFields(item: RegistryItem) {
   }
 }
 
+/** Paths as a ::file-tree: a nested Markdown list, folders first, each with a trailing slash. */
+function fileTree(paths: string[]) {
+  interface Folder {
+    folders: Map<string, Folder>
+    files: string[]
+  }
+  const root: Folder = { folders: new Map(), files: [] }
+  for (const path of paths) {
+    const parts = path.split('/')
+    const file = parts.pop() ?? ''
+    let folder = root
+    for (const part of parts) {
+      if (!folder.folders.has(part)) folder.folders.set(part, { folders: new Map(), files: [] })
+      folder = folder.folders.get(part) ?? folder
+    }
+    folder.files.push(file)
+  }
+  const lines = (folder: Folder, depth: number): string[] => [
+    ...[...folder.folders].toSorted(([a], [b]) => a.localeCompare(b)).flatMap(([name, child]) => [`${'  '.repeat(depth)}- ${name}/`, ...lines(child, depth + 1)]),
+    ...folder.files.toSorted().map((file) => `${'  '.repeat(depth)}- ${file}`),
+  ]
+  return `::file-tree\n${lines(root, 0).join('\n')}\n::`
+}
+
 const frontMatter = (fields: Record<string, unknown>) =>
   `---\n${Object.entries(fields)
     .map(([key, value]) => `${key}: ${JSON.stringify(value)}`)
@@ -119,7 +143,7 @@ function generatedPage(item: RegistryItem) {
       'The CLI copies the files into your project, next to your own code, so you can change anything:',
       `\`\`\`sh\nnpx webui.dev add ${item.name}\n\`\`\``,
       (item.files ?? []).length
-        ? `It writes ${(item.files ?? []).map((file) => `\`${file.target ?? file.path}\``).join(', ')} under the recipes folder in \`ui.json\` (\`ui/\` by default).`
+        ? `It writes these files to the recipes folder set in \`ui.json\` (\`ui/\` by default):\n\n${fileTree((item.files ?? []).map((file) => `ui/${file.target ?? file.path}`))}`
         : '',
     ]
       .filter(Boolean)

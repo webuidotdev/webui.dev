@@ -66,3 +66,8 @@ export function llmsFull(site: string, intro: LlmsIntro, pages: { path: string; 
   const body = pages.map((page) => `<!-- Source: ${site}${page.path} -->\n\n${page.markdown.trim()}`)
   return `${[head, ...body].join('\n\n---\n\n')}\n`
 }
+
+/** An overview page (/elements, /patterns) as Markdown: its title, lead and the pages it lists. */
+export function overviewMarkdown(site: string, page: { title: string; description: string }, pages: OutlinePage[]) {
+  return `# ${page.title}\n\n> ${summary(page.description)}\n\n${pages.map((entry) => line(site, entry)).join('\n')}\n`
+}
