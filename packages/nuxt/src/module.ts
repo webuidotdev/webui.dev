@@ -2,12 +2,12 @@
 //
 //   export default defineNuxtConfig({
 //     modules: ['webui.dev/nuxt'],
-//     elements: { themes: ['depth'] },
+//     elements: { hotkeys: true },
 //   })
 //
 // - Vue compiles exactly the package's tags as custom elements (never "every tag with a dash",
 //   which would swallow kebab-case Vue components), plus any `tags` you add.
-// - Adds the design system CSS and the theme stylesheets you pick.
+// - Adds the design system CSS.
 // - A client plugin loads the conditional polyfills, starts hotkeys when asked, and imports the
 //   autoloader after hydration, so elements never change server-rendered markup mid-hydration.
 // - Generates `GlobalComponents` declarations from the Custom Elements Manifest.
@@ -22,8 +22,6 @@ import { fileURLToPath } from 'node:url'
 import { addPluginTemplate, addTypeTemplate, defineNuxtModule, useLogger } from '@nuxt/kit'
 import { elementDeclarations, renderGlobalComponents, type Manifest } from './manifest'
 
-export type ThemeName = 'default' | 'flat' | 'depth' | 'mono'
-
 export interface ModuleOptions {
   /**
    * The design system stylesheet. `true` adds `webui.dev/css` (reset, tokens, base, layouts,
@@ -32,13 +30,6 @@ export interface ModuleOptions {
    * @default true
    */
   css: boolean | string | string[]
-  /**
-   * Theme stylesheets added after the CSS. One theme styles the whole page. Several themes let
-   * the page switch with `data-theme` on `<html>` or any element; `default` always loads last, so a
-   * page without `data-theme` gets it.
-   * @default []
-   */
-  themes: ThemeName[]
   /**
    * Define elements lazily as their tags appear (`webui.dev/autoloader`). It starts after
    * hydration, so elements never touch server-rendered markup before Vue has claimed it.
@@ -74,15 +65,12 @@ export interface ModuleOptions {
 /** Native elements Vue's compiler doesn't know yet; without this it resolves them as components. */
 const newNativeTags = ['search', 'selectedcontent']
 
-const themeNames: readonly ThemeName[] = ['default', 'flat', 'depth', 'mono']
-
 interface Sources {
   /** Where the files come from: the installed package, or this monorepo's builds. */
   origin: 'package' | 'workspace'
   tagsFile?: string
   manifestFile?: string
   css?: string
-  theme: (name: ThemeName) => string | undefined
   polyfills?: string
   autoloader?: string
   hotkeys?: string
@@ -110,7 +98,6 @@ function packageSources(dist: string): Sources {
     tagsFile: join(dist, 'tags.json'),
     manifestFile: join(dist, 'custom-elements.json'),
     css: 'webui.dev/css',
-    theme: (name) => `webui.dev/css/themes/${name}.css`,
     polyfills: 'webui.dev/polyfills',
     autoloader: 'webui.dev/autoloader',
     hotkeys: 'webui.dev/hotkeys',
@@ -125,7 +112,6 @@ function workspaceSources(root: string, dev: boolean): Sources {
     tagsFile: join(root, 'tooling/generated/tags.json'),
     manifestFile: join(root, 'tooling/generated/custom-elements.json'),
     css: first(join(ui, 'css/index.css'), join(root, 'packages/css/dist/index.css')),
-    theme: (name) => first(join(ui, `css/themes/${name}.css`), join(root, `packages/tokens/dist/themes/${name}.css`)),
     polyfills: first(join(root, 'packages/core/src/modules/polyfills.ts')),
     autoloader: first(join(ui, dev ? 'development/autoloader.js' : 'autoloader.js'), join(ui, 'autoloader.js')),
     hotkeys: first(join(root, 'packages/core/src/modules/hotkeys.ts')),
@@ -150,12 +136,6 @@ function locate(rootDir: string, dev: boolean): Sources {
   } catch {
     return { ...packageSources(''), tagsFile: undefined, manifestFile: undefined }
   }
-}
-
-/** Themes in load order: `default` last, so it applies wherever no `data-theme` picks another. */
-export function orderThemes(themes: readonly string[]) {
-  const known = [...new Set(themes)].filter((name): name is ThemeName => themeNames.includes(name as ThemeName))
-  return known.toSorted((a, b) => Number(a === 'default') - Number(b === 'default'))
 }
 
 /** The exact list of tags Vue should treat as custom elements. */
@@ -198,7 +178,6 @@ const elements: ElementsModule = defineNuxtModule<ModuleOptions>({
   },
   defaults: {
     css: true,
-    themes: [],
     autoloader: true,
     polyfills: true,
     hotkeys: false,
@@ -227,15 +206,9 @@ const elements: ElementsModule = defineNuxtModule<ModuleOptions>({
       nuxt.options.watch.push(sources.tagsFile)
     }
 
-    // CSS: the design system, then the themes.
+    // CSS: the design system.
     const css = cssEntries(options.css, sources)
     if (options.css === true && css.length === 0) missing('The design system CSS')
-    const themes = orderThemes(options.themes)
-    for (const name of themes) {
-      const file = sources.theme(name)
-      if (file) css.push(file)
-      else missing(`The ${name} theme stylesheet`)
-    }
     // First, so the cascade layers are declared before any layer of the app: later layers win.
     nuxt.options.css.unshift(...css.filter((entry) => !nuxt.options.css.includes(entry)))
 
@@ -250,7 +223,7 @@ const elements: ElementsModule = defineNuxtModule<ModuleOptions>({
       addPluginTemplate({ filename: 'elements.client.mjs', mode: 'client', getContents: () => clientPlugin(imports) })
     }
 
-    nuxt.options.runtimeConfig.public.elements = { themes, tags: tags.filter((tag) => !newNativeTags.includes(tag)) }
+    nuxt.options.runtimeConfig.public.elements = { tags: tags.filter((tag) => !newNativeTags.includes(tag)) }
 
     // Types: GlobalComponents from the manifest (regenerated with the other types on each start).
     if (options.types) {
@@ -261,7 +234,7 @@ const elements: ElementsModule = defineNuxtModule<ModuleOptions>({
     }
 
     const count = elementDeclarations(readJson(sources.manifestFile) as Manifest | undefined).length
-    logger.debug(`${count} element${count === 1 ? '' : 's'} from the ${sources.origin}; themes: ${themes.join(', ') || 'none'}`)
+    logger.debug(`${count} element${count === 1 ? '' : 's'} from the ${sources.origin}`)
   },
 })
 

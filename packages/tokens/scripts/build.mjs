@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Builds the design tokens from the DTCG sources in src/:
 //   dist/tokens.css            every token in @layer ui.tokens, with media variants
-//   dist/themes/<theme>.css    default, flat, depth, mono (standalone or via [data-theme])
+//   dist/themes/default.css    the base values, to re-scope them under [data-theme]
 //   dist/tokens.json           flat { "--name": "css value" } of tokens.css
 //   dist/tokens.meta.json      tiers, types, descriptions, variants, theme values and
 //                              resolved colors per theme and scheme (for the docs site)

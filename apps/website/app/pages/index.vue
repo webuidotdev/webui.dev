@@ -16,7 +16,7 @@ const surfaces = [
   {
     icon: 'layers',
     title: 'Design system',
-    text: 'A reset, a classless base that makes native HTML look finished, tokens, three themes, layouts and CSS-only components.',
+    text: 'A reset, a classless base that makes native HTML look finished, tokens, depth, layouts and CSS-only components.',
     to: '/design-system/tokens',
   },
   {
@@ -66,7 +66,7 @@ const { data: counts } = await useAsyncData(
 )
 const shipping = computed(() => {
   const { elements, patterns } = counts.value
-  return elements ? `${elements} elements, ${patterns} patterns and 3 themes` : 'The design system is ready; the elements are on their way'
+  return elements ? `${elements} elements and ${patterns} patterns` : 'The design system is ready; the elements are on their way'
 })
 
 // Code highlighted at build time, like every page.
@@ -95,7 +95,7 @@ const snippet = (path: string) => snippets.value.find((entry) => entry.path === 
       </div>
 
       <div class="home-hero-preview" aria-label="A settings panel built only with the design system" role="group">
-        <article class="card home-panel" data-variant="raised">
+        <article class="card home-panel" data-variant="floating">
           <header class="home-panel-header">
             <h2 class="home-panel-title">Notifications</h2>
             <span class="badge" data-tone="accent">3 new</span>

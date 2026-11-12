@@ -22,16 +22,6 @@
       "type": "string",
       "default": "https://webui.dev/r"
     },
-    "theme": {
-      "description": "Theme loaded after the design system CSS.",
-      "enum": [
-        "default",
-        "flat",
-        "depth",
-        "mono"
-      ],
-      "default": "default"
-    },
     "paths": {
       "description": "Where recipes go. Values are folders relative to the project root or tsconfig aliases such as \"@/ui\" or \"~/ui\".",
       "type": "object",

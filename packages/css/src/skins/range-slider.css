@@ -71,7 +71,7 @@
     border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-full);
     background-color: var(--color-bg-raised);
-    box-shadow: var(--depth-raised), var(--shadow-1);
+    box-shadow: var(--depth-convex), var(--shadow-1);
     transition: scale var(--duration-press) var(--ease-out);
   }
 
@@ -81,7 +81,7 @@
     border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-full);
     background-color: var(--color-bg-raised);
-    box-shadow: var(--depth-raised), var(--shadow-1);
+    box-shadow: var(--depth-convex), var(--shadow-1);
     transition: scale var(--duration-press) var(--ease-out);
   }
 

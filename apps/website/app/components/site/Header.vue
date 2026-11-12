@@ -61,7 +61,6 @@ const { keys, label } = useSearchShortcut()
           <kbd v-if="label" class="search-trigger-keys" aria-hidden="true">{{ label }}</kbd>
         </button>
         <SiteAccentPicker />
-        <SiteThemeSelect />
         <SiteSchemeToggle />
         <a
           :href="config.site.repository"

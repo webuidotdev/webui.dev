@@ -89,22 +89,22 @@ Compact choices that filter a view, and tags people can remove. Checkboxes choos
 
 ## Card
 
-A surface that groups content. `data-variant` makes it raised or sunken; media marked `data-bleed` runs to its edges and follows its corners.
+A surface that groups content, convex by default. `data-variant="floating"` lifts it off the page and `"concave"` sinks it in; media marked `data-bleed` runs to its edges and follows its corners.
 
 ::demo{title="Cards" align="start"}
 ```html
 <div data-layout="grid" style="--min: 12rem">
   <article class="card">
-    <h3>Default</h3>
-    <p>A surface with a shadow for an edge.</p>
+    <h3>Convex</h3>
+    <p>Rises from the page: a bright top edge and a glint.</p>
   </article>
-  <article class="card" data-variant="raised">
-    <h3>Raised</h3>
-    <p>Lifted with an elevation shadow.</p>
+  <article class="card" data-variant="floating">
+    <h3>Floating</h3>
+    <p>Detached above the page, with a cast shadow.</p>
   </article>
-  <article class="card" data-variant="sunken">
-    <h3>Sunken</h3>
-    <p>Set below its surroundings.</p>
+  <article class="card" data-variant="concave">
+    <h3>Concave</h3>
+    <p>Sunk into the page: darker, shaded along the top.</p>
   </article>
   <a class="card" href="#card">
     <h3>Link card</h3>

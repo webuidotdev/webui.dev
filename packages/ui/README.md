@@ -44,7 +44,7 @@ define()                               // every element, skipping tags already d
 | `webui.dev/elements` | element classes, `elements`, `tags`, `define()` |
 | `webui.dev/elements/<tag>` | one element class, without defining it |
 | `webui.dev/autoloader` · `webui.dev/all` | lazy definition · everything at once |
-| `webui.dev/css`, `webui.dev/css/*` | the design system and its files (reset, tokens, base, skins, themes, layouts) |
+| `webui.dev/css`, `webui.dev/css/*` | the design system and its files (reset, tokens, base, skins, layouts, `themes/default.css`) |
 | `webui.dev/transitions` | `transition()` and `morph()` on view transitions, with fallbacks |
 | `webui.dev/hotkeys` | activates elements with `aria-keyshortcuts` |
 | `webui.dev/polyfills` | invoker commands, interest invokers, `<dialog closedby>`, CloseWatcher, loaded only when missing |

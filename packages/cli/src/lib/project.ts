@@ -9,14 +9,12 @@ export type Framework = (typeof frameworks)[number]
 
 export const CONFIG_FILE = 'ui.json'
 export const CONFIG_SCHEMA = 'https://webui.dev/r/schema/ui.json'
-export const themes = ['default', 'flat', 'depth', 'mono'] as const
 
 export interface UiConfig {
   $schema?: string
   framework?: Framework
   /** Registry URL or directory for `add`, `eject` and `diff`. */
   registry?: string
-  theme?: string
   /** Where recipes go. Values are project-relative paths or tsconfig aliases such as `@/ui`. */
   paths?: {
     ui?: string
@@ -102,7 +100,6 @@ export function defaultConfig(framework: Framework): UiConfig {
     $schema: CONFIG_SCHEMA,
     framework,
     registry: DEFAULT_REGISTRY,
-    theme: 'default',
     paths: { ui: 'ui/' },
   }
 }

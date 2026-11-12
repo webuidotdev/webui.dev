@@ -1,14 +1,11 @@
 /// <reference types="vite/client" />
-// The CSS kitchen sink as the page renders it (the built bundle, the themes, the page chrome),
+// The CSS kitchen sink as the page renders it (the built bundle, the default theme, the page chrome),
 // one screenshot per section and color scheme. The page's own script only drives its toolbar;
 // the scheme is pinned here with the same meta tag it writes.
 import { beforeAll, describe, expect, test } from 'vitest'
 import { page } from 'vitest/browser'
 import indexCss from '../../packages/css/dist/index.css?raw'
 import defaultTheme from '../../packages/css/dist/themes/default.css?raw'
-import flatTheme from '../../packages/css/dist/themes/flat.css?raw'
-import depthTheme from '../../packages/css/dist/themes/depth.css?raw'
-import monoTheme from '../../packages/css/dist/themes/mono.css?raw'
 import kitchenSink from '../../packages/css/test/kitchen-sink.html?raw'
 
 const source = new DOMParser().parseFromString(kitchenSink, 'text/html')
@@ -28,9 +25,9 @@ const scheme = document.createElement('meta')
 scheme.name = 'color-scheme'
 
 beforeAll(async () => {
-  // The page's order: the bundle, then flat, depth and mono before default. <style> elements, not
-  // adopted sheets, so @property rules register document-wide.
-  for (const css of [indexCss, flatTheme, depthTheme, monoTheme, defaultTheme]) addStyle(css)
+  // The page's order: the bundle, then the default theme. <style> elements, not adopted sheets, so
+  // @property rules register document-wide.
+  for (const css of [indexCss, defaultTheme]) addStyle(css)
   for (const style of source.head.querySelectorAll('style')) addStyle(style.textContent ?? '')
   // A settled page: nothing mid-transition, no looping animation, no caret.
   addStyle('*, *::before, *::after { transition: none !important; animation: none !important; caret-color: transparent !important; }')

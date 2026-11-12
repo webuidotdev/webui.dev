@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { elementDeclarations, renderGlobalComponents } from '../src/manifest'
-import { customElementTags, orderThemes } from '../src/module'
+import { customElementTags } from '../src/module'
 
 const manifest = {
   modules: [
@@ -71,13 +71,6 @@ describe('GlobalComponents declarations', () => {
     const empty = renderGlobalComponents(undefined)
     expect(empty).toContain('interface GlobalComponents {\n  }')
     expect(empty).toContain('export {}')
-  })
-})
-
-describe('themes', () => {
-  it('loads default last and drops unknown names', () => {
-    expect(orderThemes(['default', 'depth', 'mono', 'depth', 'neon'])).toEqual(['depth', 'mono', 'default'])
-    expect(orderThemes([])).toEqual([])
   })
 })
 

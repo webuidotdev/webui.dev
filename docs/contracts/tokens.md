@@ -88,7 +88,7 @@ This file lists every token the build emits. Skins, base styles, patterns and th
 - `--shadow-1` … `--shadow-5` (overlay elevation, derived from `--shadow-color` and `--shadow-strength`)
 - `--material-surface`, `--material-raised`, `--material-overlay`: what surfaces are made of, opaque by default; a theme can make them translucent with the glass material values. They come with `--material-blur`, `--material-saturate` and `--material-edge` (the backdrop filter and top highlight; `0px`, `100%` and transparent unless the theme is translucent).
 - `--material-glass`, `--glass-blur: 20px`, `--glass-saturate: 180%`, `--glass-edge`: glass bars, in every theme
-- `--depth-raised`, `--depth-raised-sheen`, `--depth-sunken`, `--depth-sunken-sheen`: convex and concave edges, transparent unless a theme sets them (the depth recipe does). Add them to a surface's own shadows and background: `box-shadow: var(--depth-raised), var(--shadow-border); background-image: var(--depth-raised-sheen)`
+- `--depth-convex`, `--depth-convex-sheen`, `--depth-concave`, `--depth-concave-sheen`: convex and concave edges, transparent unless a theme sets them (the depth recipe does). Add them to a surface's own shadows and background: `box-shadow: var(--depth-convex), var(--shadow-border); background-image: var(--depth-convex-sheen)`
 - Feedback: `--sound-volume: 0.35`, `--sound-pitch: 1`, `--haptic-tap: 8ms`, `--haptic-confirm: 16ms`, `--haptic-warning: 24ms`, read by the feedback module when it plays a cue
 - `--blur-sm`, `--blur-md`, `--blur-lg`, `--blur-xl`, `--blur-2xl` (8, 12, 16, 24, 40 px)
 - sticky bars: `--scroll-edge-size`, `--scroll-edge-color`, `--bar-border-width` (a structural border by default; a scroll-edge fade when a theme sets `--scroll-edge-size`)
@@ -134,8 +134,8 @@ Z-order: none. The top layer replaces z-index scales, and the only allowed z-ind
 
 ## Themes
 
-- `packages/tokens/src/themes/{default,flat,depth,mono}` override only the theme inputs, the system tier and the materials.
-- A theme is selected with `data-theme="depth"` on `<html>` or on any element (themes nest), or by importing `webui.dev/css/themes/depth.css` on its own. With several theme files imported and no `data-theme`, the last imported one applies.
+- One design ships, with no theme to choose: `tokens.css` holds its values. Brand it with the theme inputs (`--accent-hue`, `--accent-chroma`, `--gray-hue`, `--gray-chroma`) on `:root` or on any element.
+- `packages/tokens/src/themes/default.tokens.json` sets the theme inputs, the system tier and the materials. `webui.dev/css/themes/default.css` re-declares those base values under `data-theme="default"`, to restore them inside a subtree that overrides them.
 
 Variants, in cascade order after the base values:
 

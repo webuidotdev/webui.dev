@@ -1,17 +1,15 @@
 // Rendered on the server only. The inline script rewrites these before the first paint when a
-// scheme or theme is stored, and the client never manages them, so hydration can't reset a choice.
+// choice is stored, and the client never manages them, so hydration can't reset a choice.
 const script = `(() => {
   const root = document.documentElement
   root.classList.replace('no-js', 'js')
-  let scheme, theme, pm, lines, typeface
+  let scheme, pm, lines, typeface
   try {
     scheme = localStorage.getItem('color-scheme')
-    theme = localStorage.getItem('theme')
     pm = localStorage.getItem('tabs:package-manager')
     lines = localStorage.getItem('code-lines')
     typeface = localStorage.getItem('typeface')
   } catch {}
-  if (theme === 'flat' || theme === 'depth' || theme === 'mono') root.dataset.theme = theme
   if (pm === 'pnpm' || pm === 'yarn' || pm === 'bun' || pm === 'deno') root.dataset.pm = pm
   if (lines === 'on') root.setAttribute('data-code-lines', '')
   if (typeface === 'grotesk' || typeface === 'classic' || typeface === 'rounded' || typeface === 'system') root.dataset.typeface = typeface

@@ -56,7 +56,7 @@ import 'webui.dev/autoloader'  // defines elements as their tags appear
 | Import | What it is |
 | --- | --- |
 | `webui.dev/css` | The design system in one file |
-| `webui.dev/css/*` | Single files: `reset.css`, `tokens.css`, `base.css`, `layouts.css`, `components/<name>.css`, `skins/<tag>.css`, `utilities.css`, `themes/<name>.css` |
+| `webui.dev/css/*` | Single files: `reset.css`, `tokens.css`, `base.css`, `layouts.css`, `components/<name>.css`, `skins/<tag>.css`, `utilities.css` |
 | `webui.dev/autoloader` | Defines elements lazily, as their tags appear |
 | `webui.dev/all` | Defines every element now |
 | `webui.dev/<tag>` | Defines one element, for example `webui.dev/sheet-view` |
@@ -113,34 +113,16 @@ A site that only wants the reset and the tokens:
 
 Elements work without any of the CSS. Import only `webui.dev/autoloader` (or single elements) to get their behavior and accessibility, then style them yourself. [Headless and styling](/guides/headless-and-styling) covers the hooks elements expose.
 
-## Themes
+## Your brand
 
-The design system ships one neutral look, the default, already included in the CSS. Three theme recipes restyle it: flat, depth and mono.
+The design system has one look, built on [depth](/design-system/depth). Recolor it with two numbers:
 
-::tabs{label="Themes"}
-:::tab{label="One theme"}
-Load it after the CSS, and it styles the whole page:
-
-```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/webui.dev@0/dist/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/webui.dev@0/dist/css/themes/depth.css">
+```css
+:root {
+  --accent-hue: 150;
+  --accent-chroma: 0.16;
+}
 ```
-:::
-
-:::tab{label="Switch at runtime"}
-Load every theme you offer, default last, and pick one with `data-theme` on `<html>` or on any element. A page without `data-theme` gets the theme loaded last.
-
-```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/webui.dev@0/dist/css/themes/depth.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/webui.dev@0/dist/css/themes/mono.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/webui.dev@0/dist/css/themes/default.css">
-
-<html lang="en" data-theme="depth">
-```
-:::
-::
-
-[Themes](/design-system/themes) shows each one, and how to make your own.
 
 ## Browsers
 

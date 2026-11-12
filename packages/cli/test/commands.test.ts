@@ -242,11 +242,11 @@ describe('ui diff', () => {
 describe('ui init', () => {
   const page = '<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <title>Home</title>\n  <link rel="stylesheet" href="/site.css">\n  <meta name="description" content="Home">\n</head>\n<body></body>\n</html>\n'
 
-  it('adds the stylesheet, theme and autoloader to plain HTML pages in capo order', async () => {
+  it('adds the stylesheet and autoloader to plain HTML pages in capo order', async () => {
     const dir = temp()
     write(dir, 'index.html', page)
     write(dir, 'blog/post.html', page)
-    const { code } = await cli(['init', '--theme', 'depth', '--yes'], dir)
+    const { code } = await cli(['init', '--yes'], dir)
     expect(code).toBe(0)
     for (const file of ['index.html', 'blog/post.html']) {
       const nodes = parseHead(read(dir, file))!.nodes
@@ -255,15 +255,16 @@ describe('ui init', () => {
         'title',
         '/site.css',
         'https://cdn.jsdelivr.net/npm/webui.dev@0/dist/css/index.css',
-        'https://cdn.jsdelivr.net/npm/webui.dev@0/dist/css/themes/depth.css',
         'https://cdn.jsdelivr.net/npm/webui.dev@0/dist/cdn/autoloader.js',
         'https://cdn.jsdelivr.net/npm/webui.dev@0/dist/cdn/autoloader.js',
         'meta',
       ])
-      expect(nodes[5]!.attrs.rel).toBe('modulepreload')
-      expect(nodes[6]!.attrs.type).toBe('module')
+      expect(nodes[4]!.attrs.rel).toBe('modulepreload')
+      expect(nodes[5]!.attrs.type).toBe('module')
     }
-    expect(JSON.parse(read(dir, 'ui.json'))).toMatchObject({ framework: 'html', theme: 'depth', paths: { ui: 'ui/' }, registry: 'https://webui.dev/r' })
+    const config = JSON.parse(read(dir, 'ui.json'))
+    expect(config).toMatchObject({ framework: 'html', paths: { ui: 'ui/' }, registry: 'https://webui.dev/r' })
+    expect(config).not.toHaveProperty('theme')
 
     const before = read(dir, 'index.html')
     const again = await cli(['init', '--yes'], dir)
@@ -284,14 +285,14 @@ describe('ui init', () => {
     expect(JSON.parse(read(dir, 'ui.json')).framework).toBe('vite')
   })
 
-  it('adds the module (and a theme) to nuxt.config', async () => {
+  it('adds the module to nuxt.config', async () => {
     const dir = temp()
     write(dir, 'package.json', JSON.stringify({ name: 'site', dependencies: { 'nuxt': '^4.5.2', 'webui.dev': '^0.1.0' } }))
     write(dir, 'nuxt.config.ts', 'export default defineNuxtConfig({\n  devtools: { enabled: true },\n})\n')
-    const { code } = await cli(['init', '--theme', 'mono', '--path', '~/ui', '--yes'], dir)
+    const { code } = await cli(['init', '--path', '~/ui', '--yes'], dir)
     expect(code).toBe(0)
-    expect(read(dir, 'nuxt.config.ts')).toBe('export default defineNuxtConfig({\n  css: [\'webui.dev/css/themes/mono.css\'],\n  modules: [\'webui.dev/nuxt\'],\n  devtools: { enabled: true },\n})\n')
-    expect(JSON.parse(read(dir, 'ui.json'))).toMatchObject({ framework: 'nuxt', theme: 'mono', paths: { ui: '~/ui' } })
+    expect(read(dir, 'nuxt.config.ts')).toBe('export default defineNuxtConfig({\n  modules: [\'webui.dev/nuxt\'],\n  devtools: { enabled: true },\n})\n')
+    expect(JSON.parse(read(dir, 'ui.json'))).toMatchObject({ framework: 'nuxt', paths: { ui: '~/ui' } })
   })
 
   it('stores a local registry relative to the project', async () => {

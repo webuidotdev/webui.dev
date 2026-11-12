@@ -22,7 +22,7 @@ export const VARIANTS = {
   'forced-colors': '@media (forced-colors: active)',
 }
 
-export const THEMES = ['default', 'flat', 'depth', 'mono']
+export const THEMES = ['default']
 
 export async function readJson(file) {
   return JSON.parse(await readFile(file, 'utf8'))

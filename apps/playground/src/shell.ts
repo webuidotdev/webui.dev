@@ -1,7 +1,6 @@
 // Shell for element pages. Page state lives in the URL, so every state has a link that
 // Playwright tests and bug reports can open directly:
 //   ?scheme=light|dark      color scheme (default: the system's)
-//   ?theme=flat|depth|mono       design-system theme (default theme otherwise)
 //   ?dir=rtl                right-to-left
 //   ?bare                   no CSS at all: behavior must still work
 //   ?polyfills              remove native APIs and load webui.dev/polyfills (fallback paths)
@@ -14,9 +13,6 @@ function apply() {
   const root = document.documentElement
   const scheme = params.get('scheme')
   document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', scheme === 'light' || scheme === 'dark' ? scheme : 'light dark')
-  const theme = params.get('theme')
-  if (theme) root.dataset.theme = theme
-  else delete root.dataset.theme
   root.dir = params.get('dir') === 'rtl' ? 'rtl' : 'ltr'
 }
 
@@ -57,7 +53,6 @@ function toolbar() {
   const controls = document.createElement('div')
   controls.append(
     select('Scheme', 'scheme', [['', 'System'], ['light', 'Light'], ['dark', 'Dark']]),
-    select('Theme', 'theme', [['', 'Default'], ['flat', 'Flat'], ['depth', 'Depth'], ['mono', 'Mono']]),
     select('Direction', 'dir', [['', 'LTR'], ['rtl', 'RTL']]),
     toggle('No CSS', 'bare'),
     toggle('Polyfill mode', 'polyfills'),

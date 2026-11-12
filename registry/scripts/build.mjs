@@ -3,7 +3,6 @@
  * Builds the registry served at /r:
  *   registry/items/<name>/meta.json + files  → dist/r/<name>.json   (patterns)
  *   packages/css/src/skins/<tag>.css          → dist/r/<tag>-skin.json
- *   built theme stylesheets                   → dist/r/<name>-theme.json
  *   starters/<template>/<flavor>/             → dist/r/<template>-<flavor>.json
  * plus dist/r/index.json (the catalog) and dist/r/schema/*.json.
  *
@@ -36,7 +35,7 @@ const checkOnly = Boolean(args.check)
 const ITEM_SCHEMA = 'https://ui.shadcn.com/schema/registry-item.json'
 const REGISTRY_SCHEMA = 'https://ui.shadcn.com/schema/registry.json'
 const PACKAGE = 'webui.dev'
-/** The library version: skins, themes and starters version with it; patterns version on their own. */
+/** The library version: skins and starters version with it; patterns version on their own. */
 const LIBRARY_VERSION = JSON.parse(await readFile(join(repoRoot, 'packages', 'ui', 'package.json'), 'utf8')).version
 /** The range an item works with unless it says otherwise: the current release line. */
 const DEFAULT_REQUIRES = `^${LIBRARY_VERSION}`
@@ -61,7 +60,6 @@ const lightningcss = await import('lightningcss').catch(() => undefined)
 const items = [
   ...await patternItems(),
   ...await skinItems(),
-  ...await themeItems(),
   ...await starterItems(),
 ]
 
@@ -105,7 +103,7 @@ if (!checkOnly) {
 }
 
 const count = type => items.filter(item => item.meta.type === type).length
-console.log(`${checkOnly ? 'Checked' : `Built ${relative(process.cwd(), outDir) || '.'}:`} ${items.length} items (${count('registry:pattern')} patterns, ${count('registry:skin')} skins, ${count('registry:theme')} themes, ${count('registry:template')} starters)`)
+console.log(`${checkOnly ? 'Checked' : `Built ${relative(process.cwd(), outDir) || '.'}:`} ${items.length} items (${count('registry:pattern')} patterns, ${count('registry:skin')} skins, ${count('registry:template')} starters)`)
 
 // ── patterns ────────────────────────────────────────────────────────────────
 
@@ -182,43 +180,6 @@ async function skinItems() {
       elements: [tag],
       files: [{ path: `skins/${file}`, type: 'registry:file', target: file, content }],
       categories: ['skins'],
-    }))
-  }
-  return built
-}
-
-// ── themes (token overrides, from the built CSS) ────────────────────────────
-
-async function themeItems() {
-  const candidates = [
-    join(repoRoot, 'packages', 'css', 'dist', 'themes'),
-    join(repoRoot, 'packages', 'tokens', 'dist', 'themes'),
-  ]
-  const seen = new Map()
-  for (const dir of candidates) {
-    if (!existsSync(dir)) continue
-    for (const file of (await readdir(dir)).filter(name => name.endsWith('.css') && !name.startsWith('_')).toSorted()) {
-      if (!seen.has(file)) seen.set(file, join(dir, file))
-    }
-  }
-  const descriptions = {
-    default: 'Calm neutral surfaces with one expressive accent: the look every skin is designed against.',
-    flat: 'No elevation in the page: surfaces separate by a 1px border and their tone, and only floating layers keep a faint shadow.',
-    depth: 'Convex controls and cards and concave fields and tracks, from paired 1px insets and a sheen of one hue.',
-    mono: 'Pure neutrals, so color appears only in the accent and the status fills; crisper borders and tighter radii.',
-  }
-  const built = []
-  for (const [file, path] of seen) {
-    const name = basename(file, '.css')
-    const content = await readFile(path, 'utf8')
-    built.push(publish({
-      name: `${name}-theme`,
-      type: 'registry:theme',
-      title: `${name[0].toUpperCase()}${name.slice(1)} theme`,
-      description: descriptions[name] ?? `The ${name} theme: overrides of the system tokens, accent inputs and materials.`,
-      elements: [],
-      files: [{ path: `themes/${file}`, type: 'registry:file', target: file, content }],
-      categories: ['themes'],
     }))
   }
   return built

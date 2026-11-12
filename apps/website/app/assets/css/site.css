@@ -270,42 +270,12 @@ main [id] {
   }
 }
 
-.theme-select {
-  position: relative;
-  display: none;
-
-  & select {
-    --field-height-override: var(--control-height-sm);
-    padding-inline-start: calc(var(--space-3) + 1.25rem);
-    border-color: transparent;
-    background-color: transparent;
-    font-weight: var(--weight-medium);
-  }
-
-  & .theme-select-icon {
-    position: absolute;
-    inset-block-start: 50%;
-    inset-inline-start: var(--space-2);
-    inline-size: 1.125rem;
-    block-size: 1.125rem;
-    color: var(--color-text-secondary);
-    translate: 0 -50%;
-    pointer-events: none;
-  }
-}
-
-@media (hover: hover) {
-  .theme-select select:hover {
-    background-color: var(--color-bg-hover);
-  }
-}
 
 .site-header-link {
   display: none;
 }
 
 @media (width >= 40rem) {
-  .site-header .theme-select,
   .site-header-link {
     display: inline-flex;
   }
@@ -427,10 +397,6 @@ main [id] {
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4) max(var(--space-3), env(safe-area-inset-bottom, 0px));
   border-block-start: 1px solid var(--color-border-separator);
-
-  & .theme-select {
-    display: inline-flex;
-  }
 }
 
 .site-nav-repository {

@@ -107,7 +107,7 @@ A side next to the content, which stacks under it when the content would get nar
 ::demo{title="Sidebar" align="start"}
 ```html
 <div data-layout="sidebar" style="--side: 12rem">
-  <nav aria-label="Settings" class="card" data-variant="sunken">
+  <nav aria-label="Settings" class="card" data-variant="concave">
     <ul role="list" data-layout="stack" style="--gap: var(--space-2)">
       <li><a href="#profile">Profile</a></li>
       <li><a href="#billing">Billing</a></li>
@@ -173,7 +173,7 @@ A block at least `--min-block` tall whose main element, an `h1` or anything with
 
 ::demo{title="Cover" height="360"}
 ```html
-<section data-layout="cover" style="--min-block: 20rem" class="card" data-variant="sunken">
+<section data-layout="cover" style="--min-block: 20rem" class="card" data-variant="concave">
   <p>Chapter one</p>
   <h1>The platform keeps getting better</h1>
   <p><a href="#read">Start reading</a></p>

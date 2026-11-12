@@ -148,7 +148,7 @@ Springs come from Motion's spring generator with the perceptual duration as the 
 |---|---|---|
 | `default` | accent 266° / 0.2, gray 262° / 0.012 | calm, slightly cool neutrals; one expressive blue-violet accent |
 | `flat` | default inputs | no elevation in the page: a plain 1px ring instead of the lifted shadow border, and `--shadow-strength` 0.35, so only floating layers keep a faint shadow |
-| `depth` | default inputs | convex controls and cards, concave fields, tracks and pressed states (`--depth-raised`, `--depth-sunken` and their sheens), and a convex top edge on raised layers |
+| `depth` | default inputs | convex controls and cards, concave fields, tracks and pressed states (`--depth-convex`, `--depth-concave` and their sheens), and a convex top edge on raised layers |
 | `mono` | gray chroma 0 | pure neutrals, so color appears only in the accent and the status fills; darker secondary text; crisper borders; flatter shadows; tighter radii |
 
 The library ships one neutral look. `flat`, `depth` and `mono` are recipes: token-only files you load, switch with `data-theme`, or copy into a project with `npx webui.dev add <name>-theme`. Glass is a material, not a theme: `--material-glass`, `--glass-blur`, `--glass-saturate` and `--glass-edge` work in every theme.

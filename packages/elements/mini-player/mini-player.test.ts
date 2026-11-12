@@ -586,7 +586,7 @@ describe('mini-player', () => {
       const probe = new CSSStyleSheet()
       probe.replaceSync('[data-probe] { color: rgb(1, 2, 3); }')
       document.adoptedStyleSheets = [...document.adoptedStyleSheets, probe]
-      document.documentElement.dataset.theme = 'depth'
+      document.documentElement.dataset.colorScheme = 'dark'
       try {
         const { element, query } = render<Player>(windowed.replace('<p>Now playing</p>', '<p data-probe>Now playing</p>'))
         const probed = query('[data-probe]')
@@ -598,7 +598,7 @@ describe('mini-player', () => {
         expect(await element.popOut()).toBe('window')
         const win = pip.window()
 
-        expect(win.document.documentElement.dataset.theme).toBe('depth')
+        expect(win.document.documentElement.dataset.colorScheme).toBe('dark')
         expect(win.getComputedStyle(probed).color).toBe('rgb(1, 2, 3)')
         await expect.poll(() => scroller.scrollTop).toBe(120)
         await expect.poll(() => win.document.activeElement).toBe(back)
@@ -609,7 +609,7 @@ describe('mini-player', () => {
         await expect.element(back).toHaveFocus()
       } finally {
         document.adoptedStyleSheets = document.adoptedStyleSheets.filter((sheet) => sheet !== probe)
-        delete document.documentElement.dataset.theme
+        delete document.documentElement.dataset.colorScheme
       }
     })
 

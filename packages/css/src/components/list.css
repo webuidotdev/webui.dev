@@ -148,8 +148,8 @@
     border: 1px solid transparent;
     border-radius: var(--list-radius);
     background-color: var(--material-surface);
-    background-image: var(--depth-raised-sheen);
-    box-shadow: var(--depth-raised), var(--shadow-border);
+    background-image: var(--depth-convex-sheen);
+    box-shadow: var(--depth-convex), var(--shadow-border);
     /* Hover fills follow the corners. */
     overflow: clip;
   }

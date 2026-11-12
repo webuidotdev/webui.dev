@@ -77,7 +77,7 @@ registry/items/<id>/                    patterns that use the element: meta.json
 - Start an element with `pnpm new:element <tag>`, which copies `packages/elements/_template`. Folders starting with `_` are never built, published or listed.
 - Elements are **auto-discovered** by the build, the manifest generator, the autoloader, the playground and the website, so there is no shared list to edit.
 - Skins are discovered by the CSS build. Run `node packages/css/scripts/build.mjs` after adding one: it rewrites the generated skins section of `packages/css/src/index.css`, which the playground loads from source.
-- The registry build (`node registry/scripts/build.mjs`) publishes patterns as `<id>`, skins as `<tag>-skin`, themes as `<name>-theme` and starters as `<template>-<flavor>`.
+- The registry build (`node registry/scripts/build.mjs`) publishes patterns as `<id>`, skins as `<tag>-skin` and starters as `<template>-<flavor>`.
 
 ## 3. `defineElement(schema)`
 

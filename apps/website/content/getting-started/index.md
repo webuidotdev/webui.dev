@@ -7,7 +7,7 @@ order: 1
 webui.dev extends HTML and CSS where the platform stops, and adds nothing the platform already does. One package, `webui.dev`, holds four layers. Use one of them or all four.
 
 ::card-grid
-:link-card{title="Design system" to="/design-system" icon="layers" description="A reset, a classless base that finishes native HTML, tokens, three themes, layouts and CSS-only components."}
+:link-card{title="Design system" to="/design-system" icon="layers" description="A reset, a classless base that finishes native HTML, tokens, depth, layouts and CSS-only components."}
 :link-card{title="Elements" to="/elements" icon="package" description="Headless custom elements that add behavior, accessibility and gestures to the HTML you write."}
 :link-card{title="Patterns" to="/patterns" icon="grid" description="Recipes that compose HTML, CSS and elements into real interfaces, copied into your project."}
 :link-card{title="Starters" to="/boilerplate/starters" icon="book" description="The recommended HTML boilerplate, a content site and an installable app shell."}

@@ -79,7 +79,6 @@ onMounted(() => {
       </div>
     </div>
     <div class="site-nav-footer">
-      <SiteThemeSelect />
       <a :href="config.site.repository" class="site-nav-repository">
         <SiteIcon name="repository" />
         <span>GitHub</span>

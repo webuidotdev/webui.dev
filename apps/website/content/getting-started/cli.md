@@ -46,7 +46,7 @@ rows:
 `init` detects Nuxt, Vite or plain HTML pages and wires the package in: the module in `nuxt.config`, imports in your Vite entry, or the two tags in each page's head. It records your choices in `ui.json`.
 
 ```sh
-npx webui.dev init --theme depth
+npx webui.dev init --path ~/ui
 ```
 
 ::props-table{name="Option"}
@@ -55,10 +55,6 @@ rows:
   - name: --framework
     type: nuxt | vite | html
     description: Detected when omitted.
-  - name: --theme
-    type: default | flat | depth | mono
-    default: default
-    description: The theme loaded after the design system CSS.
   - name: --path
     type: folder or alias
     default: ui/
@@ -117,7 +113,6 @@ npx webui.dev update --force    # take the registry's version, edits too
 {
   "$schema": "https://webui.dev/r/schema/ui.json",
   "framework": "vite",
-  "theme": "default",
   "registry": "https://webui.dev/r",
   "paths": { "ui": "src/ui/" },
   "items": {
@@ -128,4 +123,4 @@ npx webui.dev update --force    # take the registry's version, edits too
 
 ## The registry
 
-Patterns, skins, themes and starters are served as JSON at [webui.dev/r](/r/index.json), in the shadcn registry format. Point `--registry` (or `registry` in `ui.json`) at another URL or a local folder to use your own.
+Patterns, skins and starters are served as JSON at [webui.dev/r](/r/index.json), in the shadcn registry format. Point `--registry` (or `registry` in `ui.json`) at another URL or a local folder to use your own.

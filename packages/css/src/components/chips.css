@@ -41,8 +41,8 @@
     border: 1px solid var(--color-border-default);
     border-radius: var(--radius-full);
     background-color: var(--color-bg-surface);
-    background-image: var(--depth-raised-sheen);
-    box-shadow: var(--depth-raised);
+    background-image: var(--depth-convex-specular), var(--depth-convex-sheen);
+    box-shadow: var(--depth-convex);
     color: var(--color-text-primary);
     font-size: var(--text-control);
     font-weight: var(--weight-medium);
@@ -88,8 +88,8 @@
   :where(.chip:has(> input:checked)) {
     border-color: var(--color-accent-border);
     background-color: var(--color-accent-subtle-bg);
-    background-image: var(--depth-sunken-sheen);
-    box-shadow: var(--depth-sunken);
+    background-image: var(--depth-concave-sheen);
+    box-shadow: var(--depth-concave);
     color: var(--color-accent-text);
   }
 

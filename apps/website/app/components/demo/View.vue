@@ -2,9 +2,9 @@
 // A live demo: the snippet runs in an iframe that loads the built package from /ui, framed as a
 // desktop page (height follows the content, or a fixed viewport with `fit="viewport"`), a tablet
 // or a phone. The toolbar changes the color
-// scheme, theme, direction and motion preference of the live document, without a reload. The
+// scheme, direction and motion preference of the live document, without a reload. The
 // frame is created when it nears the viewport; the code below it is server-rendered.
-import { applyDemoState, demoDocument, demoThemes, devices, type DemoDevice, type DemoDirection, type DemoFit, type DemoScheme, type DemoState, type DemoTheme } from '#shared/demo'
+import { applyDemoState, demoDocument, devices, type DemoDevice, type DemoDirection, type DemoFit, type DemoScheme, type DemoState } from '#shared/demo'
 import { runnableFiles, type CodeFile } from '~/utils/demo-files'
 
 const props = withDefaults(
@@ -21,7 +21,6 @@ const props = withDefaults(
     fit?: DemoFit
     padding?: string
     center?: boolean
-    theme?: DemoTheme
     scheme?: DemoScheme
     dir?: DemoDirection
     /** A page to load instead of the snippet (a pattern's /demos/<name>). */
@@ -32,20 +31,18 @@ const props = withDefaults(
 )
 
 const appearance = useAppearance()
-// The site's scheme and theme apply once this demo has mounted (it may hydrate after the app).
+// The site's scheme applies once this demo has mounted (it may hydrate after the app).
 const mounted = useMounted()
 const id = useId()
 const name = computed(() => props.title ?? 'Demo')
 
 const device = ref<DemoDevice>(props.device)
 const localScheme = ref<DemoScheme | undefined>(props.scheme)
-const localTheme = ref<DemoTheme | undefined>(props.theme)
 const dir = ref<DemoDirection>(props.dir)
 const reducedMotion = ref(false)
 
 const state = computed<DemoState>(() => ({
   scheme: localScheme.value ?? (mounted.value && appearance.ready.value ? appearance.scheme.value : undefined),
-  theme: localTheme.value ?? (mounted.value ? appearance.theme.value : 'default'),
   dir: dir.value,
   reducedMotion: reducedMotion.value,
 }))
@@ -156,11 +153,6 @@ onBeforeUnmount(() => {
 useDemoRecovery(frame, reload)
 
 const frameHeight = computed(() => (fit.value === 'content' && contentHeight.value ? `${contentHeight.value}px` : undefined))
-
-function onThemeChange(event: Event) {
-  const value = (event.target as HTMLSelectElement).value
-  if (demoThemes.some((theme) => theme.value === value)) localTheme.value = value as DemoTheme
-}
 </script>
 
 <template>
@@ -212,10 +204,6 @@ function onThemeChange(event: Event) {
         >
           <SiteIcon name="motion" />
         </button>
-        <label class="visually-hidden" :for="`${id}-theme`">Theme</label>
-        <select :id="`${id}-theme`" class="demo-theme" :value="state.theme" @change="onThemeChange">
-          <option v-for="option in demoThemes" :key="option.value" :value="option.value">{{ option.label }}</option>
-        </select>
         <button type="button" data-variant="ghost" data-size="sm" data-icon-only aria-label="Reload" data-hint="Reload" @click="reload">
           <SiteIcon name="reload" />
         </button>

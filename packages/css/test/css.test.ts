@@ -68,9 +68,9 @@ async function tabTo(element: Element) {
 }
 
 describe('build output', () => {
-  test('ships one file per source, the bundle, the tokens and the themes', () => {
+  test('ships one file per source, the bundle, the tokens and the default theme', () => {
     const files = Object.keys(outputs).map((path) => path.replace('../dist/', ''))
-    for (const file of ['index.css', 'index.min.css', 'reset.css', 'base.css', 'layouts.css', 'utilities.css', 'tokens.css', 'themes/default.css', 'themes/flat.css', 'themes/depth.css', 'themes/mono.css', 'components/button.css', 'components/segmented-control.css']) {
+    for (const file of ['index.css', 'index.min.css', 'reset.css', 'base.css', 'layouts.css', 'utilities.css', 'tokens.css', 'themes/default.css', 'components/button.css', 'components/segmented-control.css']) {
       expect(files).toContain(file)
     }
   })

@@ -1,5 +1,5 @@
 // webui.dev: the documentation site. Nuxt 4 + Nuxt Content 3; the chrome dogfoods the design
-// system (the CSS from source, every theme recipe) through the webui.dev Nuxt module.
+// system (the CSS from source) through the webui.dev Nuxt module.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -52,7 +52,6 @@ export default defineNuxtConfig({
   // types. The site reads the CSS from source so edits show up live.
   elements: {
     css: '@ui/css/src/index.css',
-    themes: ['default', 'flat', 'depth', 'mono'],
     hotkeys: true,
   },
 
@@ -158,6 +157,8 @@ export default defineNuxtConfig({
     // Framework setup moved out of Getting started, which covers the platform only.
     '/getting-started/frameworks': { redirect: { to: '/frameworks', statusCode: 301 } },
     '/getting-started/nuxt': { redirect: { to: '/frameworks/vue', statusCode: 301 } },
+    // One depth design replaced the theme recipes.
+    '/design-system/themes': { redirect: { to: '/design-system/depth', statusCode: 301 } },
   },
 
   vite: {

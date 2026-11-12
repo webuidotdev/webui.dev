@@ -9,7 +9,7 @@ The only published package is [`webui.dev`](packages/ui). The plan is in [docs/p
 ```
 packages/
   tokens/     design tokens (DTCG source → CSS variables)
-  css/        reset, base, skins, themes, layouts
+  css/        reset, base, components, skins, layouts
   core/       defineElement(), shared controllers, transitions, hotkeys, polyfills
   elements/   one folder per element (schema, behavior, mechanics CSS, tests); _template to start one
   nuxt/       Nuxt module
@@ -18,7 +18,7 @@ packages/
 apps/
   website/    webui.dev docs (Nuxt)
   playground/ one page per element for manual QA and end-to-end tests
-registry/     patterns, skins and themes for `npx webui.dev add`
+registry/     patterns and skins for `npx webui.dev add`
 starters/     blank, site and app templates
 tooling/
   test/       browser test helpers: fixtures, axe, gestures, polyfill mode

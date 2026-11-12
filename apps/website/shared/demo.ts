@@ -5,7 +5,6 @@
 
 export type DemoDevice = 'desktop' | 'tablet' | 'phone'
 export type DemoScheme = 'light' | 'dark'
-export type DemoTheme = 'default' | 'flat' | 'depth' | 'mono'
 export type DemoDirection = 'ltr' | 'rtl'
 export type DemoFit = 'content' | 'viewport'
 
@@ -18,7 +17,6 @@ export interface DemoFiles {
 /** What the preview toolbar changes. A missing scheme follows the system. */
 export interface DemoState {
   scheme?: DemoScheme
-  theme: DemoTheme
   dir: DemoDirection
   reducedMotion: boolean
 }
@@ -44,18 +42,8 @@ export const devices: Record<DemoDevice, { label: string; width?: number; height
   phone: { label: 'Phone', width: 390, height: 844 },
 }
 
-export const demoThemes: { value: DemoTheme; label: string }[] = [
-  { value: 'default', label: 'Default' },
-  { value: 'flat', label: 'Flat' },
-  { value: 'depth', label: 'Depth' },
-  { value: 'mono', label: 'Mono' },
-]
-
 /** Where the built package is served (Nitro public assets). */
 export const assetBase = '/ui'
-
-/** Theme files in load order: default last, so a document without data-theme gets it. */
-const themeFiles: DemoTheme[] = ['flat', 'depth', 'mono', 'default']
 
 /**
  * Runs first in every demo. `data-reduced-motion` on <html> emulates the preference: media
@@ -216,7 +204,6 @@ export function demoDocument(options: DemoDocumentOptions) {
   const rootAttributes = [
     'lang="en"',
     `dir="${options.dir}"`,
-    options.theme === 'default' ? '' : `data-theme="${options.theme}"`,
     options.reducedMotion ? 'data-reduced-motion' : '',
     `data-fit="${options.fit}"`,
   ].filter(Boolean)
@@ -236,7 +223,6 @@ export function demoDocument(options: DemoDocumentOptions) {
     `<title>${escapeText(options.title)}</title>`,
     `<script>${demoRuntime}</script>`,
     `<link rel="stylesheet" href="${base}/css/index.css">`,
-    ...themeFiles.map((theme) => `<link rel="stylesheet" href="${base}/css/themes/${theme}.css">`),
     `<style>${frameStyle}${variables ? `:root { ${variables} }` : ''}</style>`,
     options.files.css ? `<style>\n${within(options.files.css, 'style')}\n</style>` : '',
     `<script type="module" src="${base}/cdn/polyfills.js"></script>`,
@@ -272,8 +258,6 @@ export function applyDemoState(doc: DemoDocument, state: DemoState) {
   // Suspend transitions while everything recolors at once (the CSS honors data-transitions).
   root.setAttribute('data-transitions', 'none')
   root.dir = state.dir
-  if (state.theme === 'default') root.removeAttribute('data-theme')
-  else root.setAttribute('data-theme', state.theme)
   doc.querySelector('meta[name="color-scheme"]')?.setAttribute('content', state.scheme ?? 'light dark')
   root.toggleAttribute('data-reduced-motion', state.reducedMotion)
   const resume = () => root.removeAttribute('data-transitions')

@@ -54,19 +54,6 @@
   }
 }
 
-.demo-theme {
-  --field-height-override: 2rem;
-  margin-inline: var(--space-1);
-  border-color: transparent;
-  background-color: transparent;
-  font-weight: var(--weight-medium);
-}
-
-@media (hover: hover) {
-  .demo-theme:hover {
-    background-color: var(--color-bg-hover);
-  }
-}
 
 /* A calm stage: the page background with a faint grid, so light content still has an edge. */
 .demo-stage {
@@ -967,23 +954,6 @@
 }
 
 /* ------------------------------------------------------------------ theme previews */
-
-.theme-previews {
-  display: grid;
-  gap: var(--space-5);
-}
-
-.theme-preview-title {
-  margin: 0 0 var(--space-2);
-  font-size: var(--text-body);
-  font-weight: var(--weight-semibold);
-}
-
-.theme-preview-schemes {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-  gap: var(--space-3);
-}
 
 .theme-sample {
   display: grid;

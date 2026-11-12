@@ -8,12 +8,11 @@ Every element in webui.dev is **headless**: it brings state, keyboard support, A
 
 ## Customize, lightest first
 
-1. **Tokens.** Change `--accent-hue` and `--accent-chroma`, and every accent color follows. See [Tokens](/design-system/tokens).
-2. **A theme.** Swap the whole look with `data-theme="flat"`, `depth` or `mono`. See [Themes](/design-system/themes).
-3. **Component tokens.** Each component reads its sizes and radii from variables with an empty override hook, such as `--button-radius-override`.
-4. **States, parts and variables.** Style an element's own states and mechanics from your CSS.
-5. **Your CSS wins.** Everything in the design system sits in `@layer ui.*`, so any unlayered rule of yours overrides it, whatever its specificity.
-6. **Unstyled.** Don't load the skins, or the CSS at all; the elements work the same.
+1. **Tokens.** Change `--accent-hue` and `--accent-chroma`, and every accent color follows. Depth tokens set how surfaces sink and rise. See [Tokens](/design-system/tokens) and [Depth](/design-system/depth).
+2. **Component tokens.** Each component reads its sizes and radii from variables with an empty override hook, such as `--button-radius-override`.
+3. **States, parts and variables.** Style an element's own states and mechanics from your CSS.
+4. **Your CSS wins.** Everything in the design system sits in `@layer ui.*`, so any unlayered rule of yours overrides it, whatever its specificity.
+5. **Unstyled.** Don't load the skins, or the CSS at all; the elements work the same.
 7. **Eject.** Copy a skin into your project with `npx webui.dev eject <tag>` and own it.
 
 ## Cascade layers
