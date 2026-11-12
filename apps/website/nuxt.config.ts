@@ -48,17 +48,21 @@ const patternNames = registryFiles
 // Vercel: a request that prefers Markdown gets the page's .md twin (nitro.vercel below).
 const markdownRoutes = [
   {
-    src: `^/((?!api/|r/|ui/|_nuxt/|demos/|roadmap$|bundle$)[a-z0-9][a-z0-9/-]*?)/?$`,
+    src: `^/((?!api/|r/|ui/|_nuxt/|demos/|mcp|roadmap$|bundle$)[a-z0-9][a-z0-9/-]*?)/?$`,
     has: [{ type: 'header', key: 'accept', value: '(.*)text/markdown(.*)' }],
     dest: '/$1.md',
     headers: { vary: 'Accept', 'content-type': 'text/markdown; charset=utf-8' },
   },
-  { src: `^/((?!api/|r/|ui/|_nuxt/|demos/)[a-z0-9][a-z0-9/-]*?)/?$`, headers: { vary: 'Accept' }, continue: true },
+  { src: `^/((?!api/|r/|ui/|_nuxt/|demos/|mcp)[a-z0-9][a-z0-9/-]*?)/?$`, headers: { vary: 'Accept' }, continue: true },
 ]
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-09-29',
-  modules: ['@ui/nuxt', '@nuxt/content', 'nuxt-og-image'],
+  modules: ['@ui/nuxt', '@nuxt/content', 'nuxt-og-image', '@nuxtjs/mcp-toolkit'],
+
+  // The docs as an MCP server at /mcp (server/mcp/tools): list, read and search pages, and get a
+  // pattern's files. The one route that runs as a function; everything else is prerendered.
+  mcp: { name: 'webui.dev', version: '1.0.0', route: '/mcp' },
 
   // Read by nuxt-og-image for absolute og:image URLs.
   site: { url: 'https://webui.dev', name: 'webui.dev' },
@@ -161,6 +165,8 @@ export default defineNuxtConfig({
   },
 
   nitro: {
+    // MCP tools read the request through useEvent().
+    experimental: { asyncContext: true },
     publicAssets: [
       { dir: paths.css, baseURL: '/ui/css', maxAge: 60 * 60 },
       { dir: paths.cdn, baseURL: '/ui/cdn', maxAge: 60 * 60 },

@@ -21,6 +21,7 @@
     "@fontsource-variable/martian-mono": "^5.3.0",
     "@fontsource-variable/nunito": "^5.3.0",
     "@nuxt/content": "3.16.1",
+    "@nuxtjs/mcp-toolkit": "0.24.3",
     "@takumi-rs/core": "2.20.0",
     "@ui/core": "workspace:*",
     "@ui/css": "workspace:*",
@@ -31,7 +32,8 @@
     "nuxt-og-image": "7.0.7",
     "nypm": "0.6.12",
     "vue": "3.5.43",
-    "web-features": "3.40.0"
+    "web-features": "3.40.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@shikijs/transformers": "4.4.3",
