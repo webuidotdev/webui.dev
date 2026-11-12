@@ -23,6 +23,7 @@ useSeoMeta({
   ogDescription: page.value.description,
   ogUrl: `${config.public.site.url}${route.path}`,
 })
+defineOgImage('Page', { title: page.value.title, description: page.value.description, section: eyebrow.value ?? '' }, { alt: `${page.value.title} · webui.dev` })
 useHead({ link: [{ rel: 'canonical', href: `${config.public.site.url}${route.path}` }] })
 </script>
 

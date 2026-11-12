@@ -5,7 +5,7 @@ order: 2
 toc: false
 ---
 
-Releases are cut from [Conventional Commits](https://www.conventionalcommits.org). Every package version is published with provenance, and the full history lives in the repository.
+Releases are cut from [Conventional Commits](https://www.conventionalcommits.org). Every package version is published with provenance, and the full history lives in the repository. Follow new releases with the [Atom feed](/changelog.xml).
 
 ## Unreleased
 

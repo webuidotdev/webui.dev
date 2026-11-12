@@ -16,6 +16,7 @@ useSeoMeta({
   ogDescription: page.value.description,
   ogUrl: `${config.public.site.url}${route.path}`,
 })
+defineOgImage('Page', { title: `<${page.value.tag}>`, description: page.value.description, section: 'Elements' }, { alt: `<${page.value.tag}> · webui.dev` })
 useHead({ link: [{ rel: 'canonical', href: `${config.public.site.url}${route.path}` }] })
 provideElementKnobs(page.value.tag)
 </script>

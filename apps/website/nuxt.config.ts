@@ -58,7 +58,14 @@ const markdownRoutes = [
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-09-29',
-  modules: ['@ui/nuxt', '@nuxt/content'],
+  modules: ['@ui/nuxt', '@nuxt/content', 'nuxt-og-image'],
+
+  // Read by nuxt-og-image for absolute og:image URLs.
+  site: { url: 'https://webui.dev', name: 'webui.dev' },
+
+  // Social cards for docs, element and pattern pages (app/components/OgImage), rendered while
+  // prerendering and served as static PNGs: no image function at runtime.
+  ogImage: { zeroRuntime: true, defaults: { width: 1200, height: 630 } },
   devtools: { enabled: false },
   // Adds the view transition plugin; app.viewTransition below turns it on for every route.
   experimental: { viewTransition: true },
@@ -112,6 +119,8 @@ export default defineNuxtConfig({
         { rel: 'icon', href: '/icon.svg', type: 'image/svg+xml' },
         { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
         { rel: 'manifest', href: '/manifest.webmanifest' },
+        { rel: 'alternate', type: 'application/atom+xml', title: 'webui.dev changelog', href: '/changelog.xml' },
+        { rel: 'alternate', type: 'text/plain', title: 'Documentation for language models', href: '/llms.txt' },
       ],
     },
   },
@@ -172,6 +181,7 @@ export default defineNuxtConfig({
         '/sitemap.xml',
         '/llms.txt',
         '/llms-full.txt',
+        '/changelog.xml',
         // The overview pages' Markdown (server/middleware/markdown.ts); content pages add their own.
         '/elements.md',
         '/patterns.md',
