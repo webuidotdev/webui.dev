@@ -135,3 +135,10 @@ describe('pageToMarkdown', () => {
     expect(markdown).toContain('**CDN**\n\nA script tag.\n\n**npm**\n\nAn import.')
   })
 })
+
+describe('diagrams', () => {
+  it('writes a diagram as its Mermaid source', async () => {
+    const markdown = await render([['diagram', { source: 'flowchart LR\n  A --> B', title: 'Flow' }, ['svg', {}]]])
+    expect(markdown).toContain('**Flow**\n\n```mermaid\nflowchart LR\n  A --> B\n```')
+  })
+})

@@ -47,4 +47,19 @@ This is how to choose and combine the right pieces for a goal, starting from wha
 7. **Patterns.** Versioned assemblies you copy and edit.
 8. **Theme recipes and starters.**
 
+Which of these a new piece of behavior becomes is decided by a ladder of questions, where the first yes wins (`docs/contracts/architecture.md` §2). Patterns, theme recipes and starters then assemble what the ladder produces.
+
+```mermaid [Which entity a piece of behavior becomes]
+flowchart TD
+  start([A new piece]) --> js{Needs JavaScript?}
+  js -->|no| platform[Platform feature or CSS-only component]
+  js -->|yes| host{Has a host element?}
+  host -->|no| module[Module]
+  host -->|yes| owns{Owns parts, states, commands or a value in light DOM?}
+  owns -->|no| controller[Controller]
+  owns -->|yes| element[Element]
+  element --> capability{Wraps a permission or device feature?}
+  capability -->|yes| capable[Capability element]
+```
+
 What's not built yet is listed in `tooling/roadmap.ts` and shown on the site as *Planned*, always next to the native fallback to use today.

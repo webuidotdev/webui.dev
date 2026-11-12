@@ -510,6 +510,12 @@ const components: Record<string, Component> = {
     return table(['Token', 'Value', 'Description'], shown.map((token) => [code(token.name), code(token.css), token.description ?? '']))
   },
 
+  /** A diagram drawn from Mermaid: its source, which agents read as well as people read the SVG. */
+  async diagram(node) {
+    const title = text(attributes(node).title)
+    return [title ? `**${title}**` : '', fenced(text(attributes(node).source), 'mermaid')].filter(Boolean).join('\n\n')
+  },
+
   async 'card-grid'(node, context) {
     const cards = children(node).flatMap((child) => (isElement(child) && child[0] === 'p' ? children(child) : [child])).filter(isElement)
     const lines = await Promise.all(

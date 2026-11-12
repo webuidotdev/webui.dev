@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { codeTheme } from './shared/code-theme'
 import { stripCodeNotation } from './shared/code-notation'
+import { renderDiagrams } from './shared/diagrams'
 import { addPackageVariants } from './shared/package-commands'
 
 const root = fileURLToPath(new URL('../..', import.meta.url))
@@ -112,10 +113,12 @@ export default defineNuxtConfig({
 
   hooks: {
     // Shell blocks with npm commands get every package manager's version (nypm), and every block
-    // loses its Shiki notation comments from the code it copies, at build time.
+    // loses its Shiki notation comments from the code it copies; ```mermaid blocks become SVG
+    // diagrams (shared/diagrams.ts). All at build time.
     'content:file:afterParse'(context) {
       const body = (context.content as { body?: { value?: unknown[] } }).body
       if (Array.isArray(body?.value)) {
+        renderDiagrams(body.value as never[], context.file?.id) // explicit: minimark nodes, untyped here
         stripCodeNotation(body.value)
         addPackageVariants(body.value)
       }

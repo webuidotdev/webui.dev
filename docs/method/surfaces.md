@@ -43,3 +43,19 @@ Layers stack, and something has to decide who comes first. The **arbiter** is th
 - moving toasts and announcements into the topmost modal, so they stay visible and audible.
 
 So you never have to coordinate a toast with an open dialog, a sheet with a nested sheet, or a menu inside a dialog: each element registers with the arbiter, and the arbiter keeps the stack consistent.
+
+```mermaid [Escape with a menu open inside a modal sheet]
+sequenceDiagram
+  participant P as Person
+  participant A as Arbiter
+  participant M as Menu
+  participant S as Sheet
+  P->>A: Escape
+  A->>M: close, the topmost layer
+  M-->>A: closed
+  A->>S: focus returns to the menu button
+  P->>A: Escape again
+  A->>S: close
+  S-->>A: closed
+  A-->>P: scroll lock and inert lifted, focus back on the page
+```

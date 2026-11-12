@@ -17,6 +17,20 @@ Seven steps take you from a goal to a composed screen. Each step leaves a writte
    7. adaptation (pointer, size, preferences, language, offline).
 7. **Walk the matrix.** Run the screen through every lab toggle: keyboard, touch, screen reader, right‑to‑left, zoom, reduced motion, forced colors, no JavaScript.
 
+When the matrix finds a problem, go back to the step that made the choice, not to the code.
+
+```mermaid [The design flow]
+flowchart LR
+  story[Job story and situation] --> model[Content model]
+  model --> jobs[One job per piece]
+  jobs --> dimensions[Dimensions to primitive]
+  dimensions --> surfaces[Surfaces, weight, persistence]
+  surfaces --> roles[Compose the roles]
+  roles --> matrix[Walk the matrix]
+  matrix -->|a check fails| dimensions
+  matrix -->|passes| trail[Decision trail]
+```
+
 ## Worked example: archiving a message on a phone
 
 1. **Job story and situation.** *"When I'm triaging on my phone, I want to archive a message in one motion so that I keep moving."* Coarse pointer, compact viewport, online, left‑to‑right.
