@@ -7,7 +7,7 @@ const route = useRoute()
 const config = useAppConfig()
 
 const sections = [
-  { title: 'Docs', path: '/getting-started', match: ['/getting-started', '/guides', '/boilerplate'] },
+  { title: 'Docs', path: '/getting-started', match: ['/getting-started', '/guides', '/frameworks', '/boilerplate'] },
   { title: 'Method', path: '/method', match: ['/method'] },
   { title: 'Elements', path: '/elements', match: ['/elements'] },
   { title: 'Patterns', path: '/patterns', match: ['/patterns'] },

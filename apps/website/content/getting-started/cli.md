@@ -1,7 +1,7 @@
 ---
 title: CLI
 description: Create a project from a starter, add webui.dev to an existing one, and copy patterns and skins into your code.
-order: 5
+order: 3
 ---
 
 The package ships a small command line tool. Run it with `npx`; it has no dependencies of its own.

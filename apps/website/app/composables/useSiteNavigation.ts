@@ -27,6 +27,7 @@ const docGroups = [
   { base: 'getting-started', title: 'Getting started' },
   { base: 'method', title: 'Method' },
   { base: 'guides', title: 'Guides' },
+  { base: 'frameworks', title: 'Frameworks' },
   { base: 'design-system', title: 'Design system' },
   { base: 'boilerplate', title: 'Boilerplate' },
 ] as const
@@ -68,7 +69,7 @@ export function buildNavigation(docs: DocEntry[], elements: ElementEntry[], patt
   const groups: NavGroup[] = []
   const section = (base: string) => docs.filter((doc) => doc.path === `/${base}` || doc.path.startsWith(`/${base}/`)).toSorted(byOrder)
 
-  for (const { base, title } of docGroups.slice(0, 3)) {
+  for (const { base, title } of docGroups.slice(0, 4)) {
     groups.push({ title, path: `/${base}`, sections: [{ items: section(base).map(docItem) }] })
   }
 
@@ -103,7 +104,7 @@ export function buildNavigation(docs: DocEntry[], elements: ElementEntry[], patt
     ],
   })
 
-  for (const { base, title } of docGroups.slice(3)) {
+  for (const { base, title } of docGroups.slice(4)) {
     groups.push({ title, path: `/${base}`, sections: [{ items: section(base).map(docItem) }] })
   }
 

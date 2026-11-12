@@ -26,7 +26,7 @@ Each template is a superset of the one before.
 | --- | --- |
 | `html` | Static files that load the package from a CDN. Pass `--vendor` to copy the package files in instead. |
 | `vite` | A Vite multi-page app. Companion files live in `public/`, and Vite writes the module preloads. |
-| `nuxt` | Nuxt with the [module](/getting-started/nuxt). `app.head` mirrors the boilerplate, and a server-only plugin renders the color scheme tags. |
+| `nuxt` | Nuxt with the [module](/frameworks/vue). `app.head` mirrors the boilerplate, and a server-only plugin renders the color scheme tags. |
 
 ## What every starter passes
 

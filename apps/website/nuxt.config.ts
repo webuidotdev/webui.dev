@@ -155,6 +155,9 @@ export default defineNuxtConfig({
 
   routeRules: {
     '/r/**': { headers: { 'access-control-allow-origin': '*' } },
+    // Framework setup moved out of Getting started, which covers the platform only.
+    '/getting-started/frameworks': { redirect: { to: '/frameworks', statusCode: 301 } },
+    '/getting-started/nuxt': { redirect: { to: '/frameworks/vue', statusCode: 301 } },
   },
 
   vite: {

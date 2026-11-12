@@ -1,6 +1,6 @@
 # @ui/nuxt
 
-The Nuxt module, published inside the package as `webui.dev/nuxt`. User docs: [webui.dev/getting-started/nuxt](https://webui.dev/getting-started/nuxt).
+The Nuxt module, published inside the package as `webui.dev/nuxt`. User docs: [webui.dev/frameworks/vue](https://webui.dev/frameworks/vue).
 
 ```ts
 export default defineNuxtConfig({
