@@ -6,6 +6,7 @@ const { data: page } = await useAsyncData(`element:${route.path}`, () => queryCo
 // page. Not fatal on the server, so a missing URL isn't logged as a crash.
 if (!page.value) throw createError({ statusCode: 404, statusMessage: 'Element not found', fatal: import.meta.client })
 
+const markdown = usePageMarkdown()
 const toc = computed(() => page.value?.body?.toc?.links ?? [])
 const config = useRuntimeConfig()
 useSeoMeta({
@@ -22,7 +23,7 @@ provideElementKnobs(page.value.tag)
 <template>
   <div v-if="page" class="doc" data-toc>
     <article class="doc-article">
-      <SitePageHeader :eyebrow="page.category" :title="page.title" :description="page.description">
+      <SitePageHeader :eyebrow="page.category" :title="page.title" :description="page.description" :markdown="markdown">
         <code class="page-tag">&lt;{{ page.tag }}&gt;</code>
         <span class="badge" :data-tone="page.status === 'stable' ? 'success' : 'warning'">{{ page.status === 'stable' ? 'Stable' : 'Experimental' }}</span>
         <span v-if="page.wave" class="badge">{{ page.wave }}</span>
