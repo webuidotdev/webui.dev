@@ -1561,3 +1561,25 @@
     --bg: Canvas;
   }
 }
+
+/* ------------------------------------------------------------------ link previews */
+
+.link-preview {
+  display: grid;
+  gap: var(--space-1);
+  max-inline-size: min(22rem, calc(100vw - 2rem));
+  text-align: start;
+  white-space: normal;
+}
+
+.link-preview-title {
+  font-weight: var(--weight-semibold);
+}
+
+.link-preview-description {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}

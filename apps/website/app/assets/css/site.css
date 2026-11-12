@@ -1245,3 +1245,23 @@ main [id] {
   inline-size: 0.75rem;
   block-size: 0.75rem;
 }
+
+/* ------------------------------------------------------------------ page transitions
+   Client navigation (app.viewTransition): the page crossfades quickly while the header and the
+   docked sidebar stay still, so only what changed moves. */
+
+.site-header {
+  view-transition-name: site-header;
+}
+
+@media (width >= 64rem) {
+  .site-nav {
+    view-transition-name: site-nav;
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--duration-menu);
+  animation-timing-function: var(--ease-out);
+}

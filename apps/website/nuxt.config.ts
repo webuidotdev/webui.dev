@@ -60,6 +60,8 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-09-29',
   modules: ['@ui/nuxt', '@nuxt/content'],
   devtools: { enabled: false },
+  // Adds the view transition plugin; app.viewTransition below turns it on for every route.
+  experimental: { viewTransition: true },
 
   // The webui.dev module: exact custom element tags, polyfills, the autoloader, hotkeys and
   // types. The site reads the CSS from source so edits show up live.
@@ -87,6 +89,9 @@ export default defineNuxtConfig({
   features: { inlineStyles: false },
 
   app: {
+    // Client navigation crossfades the page through a view transition; Nuxt skips it under
+    // reduced motion. The header and the sidebar keep their place (app/assets/css/site.css).
+    viewTransition: true,
     head: {
       htmlAttrs: { lang: 'en', dir: 'ltr' },
       titleTemplate: '%s · webui.dev',
@@ -163,6 +168,7 @@ export default defineNuxtConfig({
         '/',
         '/404.html',
         '/api/search.json',
+        '/api/pages.json',
         '/sitemap.xml',
         '/llms.txt',
         '/llms-full.txt',
