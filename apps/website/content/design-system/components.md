@@ -152,9 +152,9 @@ A label, its control, a hint and an error, laid out by CSS. The error shows once
 ```
 ::
 
-## Switch row
+## Switch
 
-A setting and its switch on one line. The switch is a checkbox with `role="switch"`, so it submits like one.
+A checkbox with `role="switch"`, drawn as a switch, so it submits like one. `.switch-row` puts a setting and its switch on one line.
 
 ::demo{title="Switch rows" align="start"}
 ```html

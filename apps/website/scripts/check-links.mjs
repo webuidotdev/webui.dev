@@ -2,19 +2,21 @@
 // Checks every internal link in the generated site: each page, file and #fragment a link names
 // must exist. Reads the HTML pages, the Markdown twins and llms.txt in .output/public.
 //   pnpm --filter website generate && node apps/website/scripts/check-links.mjs
+//   node apps/website/scripts/check-links.mjs apps/website/.vercel/output/static   (a Vercel build)
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const site = 'https://webui.dev'
-const out = fileURLToPath(new URL('../.output/public/', import.meta.url))
+const out = process.argv[2] ? resolve(process.argv[2]) : fileURLToPath(new URL('../.output/public/', import.meta.url))
 if (!existsSync(out)) {
-  console.error('No generated site in apps/website/.output/public. Run `pnpm --filter website generate` first.')
+  console.error(`No generated site in ${out}. Run \`pnpm --filter website generate\` first.`)
   process.exit(1)
 }
 
 const files = readdirSync(out, { recursive: true, encoding: 'utf8' }).filter((file) => statSync(join(out, file)).isFile())
-const pages = files.filter((file) => file.endsWith('.html') && !['200.html', '404.html'].includes(file))
+// Pattern demos link to pages of the app they imitate (/settings, /stories/1): not site links.
+const pages = files.filter((file) => file.endsWith('.html') && !['200.html', '404.html'].includes(file) && !file.startsWith('demos/'))
 const texts = files.filter((file) => file.endsWith('.md') || file === 'llms.txt')
 
 /** The file a site path is served from, as Nitro's static output lays it out. */

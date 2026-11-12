@@ -9,6 +9,19 @@ import { renderDiagrams } from './shared/diagrams'
 import { addPackageVariants } from './shared/package-commands'
 
 const root = fileURLToPath(new URL('../..', import.meta.url))
+
+const jobIds = ['present', 'ask', 'offer', 'orient', 'focus', 'inform', 'manipulate', 'reveal', 'wait', 'permit']
+/** `present-what-is-this` → `present`, in the page and in its table of contents. */
+function shortenJobAnchors(nodes: unknown[], toc: { id: string; children?: { id: string }[] }[]) {
+  const short = (id: unknown) => (typeof id === 'string' ? jobIds.find((job) => id.startsWith(`${job}-`)) : undefined)
+  for (const node of nodes) {
+    if (!Array.isArray(node)) continue
+    const [tag, attributes] = node as [string, Record<string, unknown>]
+    const job = /^h[2-4]$/.test(tag) ? short(attributes.id) : undefined
+    if (job) attributes.id = job
+  }
+  for (const link of toc.flatMap((entry) => [entry, ...(entry.children ?? [])])) link.id = short(link.id) ?? link.id
+}
 const ui = join(root, 'packages/ui/dist')
 const paths = {
   // Demo assets: the published package build, or the CSS build alone before elements exist.
@@ -134,7 +147,11 @@ export default defineNuxtConfig({
     // loses its Shiki notation comments from the code it copies; ```mermaid blocks become SVG
     // diagrams (shared/diagrams.ts). All at build time.
     'content:file:afterParse'(context) {
-      const body = (context.content as { body?: { value?: unknown[] } }).body
+      const content = context.content as { path?: string; body?: { value?: unknown[]; toc?: { links?: { id: string; children?: { id: string }[] }[] } } }
+      const body = content.body
+      // The ten jobs are linked as /method/jobs#<job> from every "When to use": their headings
+      // ("Present: What is this?") answer to the job's id as well as to their full slug.
+      if (content.path === '/method/jobs' && Array.isArray(body?.value)) shortenJobAnchors(body.value, body.toc?.links ?? [])
       if (Array.isArray(body?.value)) {
         renderDiagrams(body.value as never[], context.file?.id) // explicit: minimark nodes, untyped here
         stripCodeNotation(body.value)

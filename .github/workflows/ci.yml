@@ -246,6 +246,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+          fetch-depth: 0 # "Last updated" on each page is its source's last commit
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v5
         with:
@@ -259,6 +260,9 @@ jobs:
         run: node registry/scripts/build.mjs
       - name: Generate the website
         run: pnpm --filter website generate
+      # Every internal link and #fragment in the pages, the Markdown twins and llms.txt.
+      - name: Check links
+        run: pnpm --filter website check:links
 
   preview:
     name: Package preview (pkg.pr.new)
