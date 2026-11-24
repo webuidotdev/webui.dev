@@ -249,8 +249,10 @@ describe.skipIf(!native)("webui.dev/tools on the browser's own registry", () => 
     init()
     await settle()
     expect(await list()).toEqual(['empty-cart: Run empty-cart', 'open-cart: Run open-cart'])
-    const tools = await browserRegistry().getTools()
-    expect(tools.find((tool) => tool.name === 'empty-cart')?.annotations).toMatchObject({ consequentialHint: true, readOnlyHint: false })
+    const annotations = (await browserRegistry().getTools()).find((tool) => tool.name === 'empty-cart')?.annotations
+    expect(annotations).toMatchObject({ readOnlyHint: false })
+    // Chromium reports consequentialHint from 154; an older one drops the hint it doesn't know.
+    if (annotations && 'consequentialHint' in annotations) expect(annotations.consequentialHint).toBe(true)
 
     expect(await call('open-cart')).toBe('Activated "open-cart".')
     expect(open.clicked).toHaveBeenCalledTimes(1)
