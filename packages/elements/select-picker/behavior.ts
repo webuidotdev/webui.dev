@@ -84,7 +84,16 @@ export default function behavior() {
     select,
     (el, _, onCleanup) => {
       if (!el) return
-      if (supportsBaseSelect) harden(el)
+      const listeners = new AbortController()
+      if (supportsBaseSelect) {
+        harden(el)
+        // On every path: the touch path keeps the system picker, but the button is still in the tree.
+        const options = { signal: listeners.signal }
+        // Also after each choice: a disabled placeholder chosen by --clear or a reset.
+        el.addEventListener('change', () => repair(el), options)
+        el.form?.addEventListener('reset', () => setTimeout(() => repair(el)), options)
+        repair(el)
+      }
       const observer = new MutationObserver((records) => {
         const relevant = records.filter(
           (record) =>
@@ -98,7 +107,10 @@ export default function behavior() {
         resync(el, relevant)
       })
       observer.observe(el, { childList: true, subtree: true, characterData: true, attributes: true })
-      onCleanup(() => observer.disconnect())
+      onCleanup(() => {
+        observer.disconnect()
+        listeners.abort()
+      })
       if (import.meta.env.DEV) {
         if (el.multiple || el.size > 1) warn('multiple selects and list boxes stay native; use combo-box to pick several values')
         else if (!el.labels?.length && !el.hasAttribute('aria-label') && !el.hasAttribute('aria-labelledby')) {
@@ -153,10 +165,6 @@ export default function behavior() {
       el.addEventListener('input', () => instant(true), options)
       el.addEventListener('click', (event) => (inPicker(el, event.target) ? instant(true) : sync()), options)
       for (const type of ['focusin', 'focusout', 'keyup', 'change']) el.addEventListener(type, sync, options)
-      // Also after each choice: a disabled placeholder chosen by --clear or a reset.
-      el.addEventListener('change', () => repair(el), options)
-      el.form?.addEventListener('reset', () => setTimeout(() => repair(el)), options)
-      repair(el)
       sync()
       onCleanup(() => {
         listeners.abort()
@@ -332,7 +340,7 @@ export default function behavior() {
 
   /**
    * WebKit leaves <selectedcontent> empty when the parser selects a disabled option (the usual
-   * placeholder). Fill it in when the native path starts, if it doesn't show the selection.
+   * placeholder). Fill it in when the select connects, if it doesn't show the selection.
    */
   function repair(el: HTMLSelectElement) {
     const option = el.selectedOptions[0]
