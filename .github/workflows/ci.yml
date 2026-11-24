@@ -43,13 +43,13 @@ jobs:
       - name: Commit messages
         if: github.event_name == 'pull_request'
         run: pnpm exec commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }} --verbose
-      - name: Type check
-        run: pnpm typecheck
-
       # Builds every package; webui.dev fails on any missing part (--strict is on in CI). It also
       # regenerates tooling/generated (the element manifest and editor data).
       - name: Build
         run: pnpm build
+      # After the build: the tokens and CSS tests import their packages' dist output.
+      - name: Type check
+        run: pnpm typecheck
       - name: Generated sources are up to date
         run: |
           pnpm --filter @ui/tokens check          # generated token sections, contrast gate
