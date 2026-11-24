@@ -529,6 +529,8 @@ export default function behavior() {
     { immediate: true },
   )
 
+  // Declared before the immediate watcher below, which calls measure() on an element that starts open.
+  let listHeight = 0
   watch(
     [shown, popup, popupMode],
     ([isShown, el, isPopup]) => {
@@ -566,7 +568,6 @@ export default function behavior() {
 
   /* ------------------------------------------------------------------ list height */
 
-  let listHeight = 0
   /**
    * Publishes `--list-height`: the natural height of the list's content, in layout pixels. The
    * popup may be mid-entrance (scaled), so rects are divided by the scale they are drawn at.
