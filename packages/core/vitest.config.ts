@@ -28,6 +28,9 @@ export default defineConfig({
   test: {
     name: 'core',
     include: ['test/**/*.test.ts'],
-    browser: browser(),
+    // Chromium runs with its tool registry (`document.modelContext`, WebMCP) switched on, so
+    // test/modules/tools.test.ts also checks webui.dev/tools against the real thing. Where the
+    // switch does nothing, those tests skip themselves.
+    browser: browser({ chromiumArgs: ['--enable-features=WebMCP'] }),
   },
 })

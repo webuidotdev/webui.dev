@@ -87,6 +87,7 @@
 - `webui.dev/polyfills` loads the 🧩 polyfills conditionally.
 - `webui.dev/transitions` provides `transition()`/`morph()`.
 - `webui.dev/hotkeys` makes any element with the standard `aria-keyshortcuts` attribute (e.g. `aria-keyshortcuts="Meta+K"`) activate on that shortcut, with platform-aware display. Used by command palette, sidebar and toast recipes.
+- `webui.dev/tools` offers any control with `data-tool-name` and `data-tool-description` to AI agents as a tool that clicks it, through `document.modelContext` (WebMCP, 🔮), and exports `registerTool()` for tools with input. Forms are tools natively (`<form toolname>`); the base CSS styles their agent states.
 - `webui.dev/nuxt` is the Nuxt module. Its options sit under a neutral key (`elements`) to avoid clashing with other UI modules.
 - `bin: ui` runs `npx webui.dev new | init | add | eject | diff` and writes `ui.json`.
 

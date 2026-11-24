@@ -466,6 +466,19 @@
     cursor: progress;
   }
 
+  /* A form an agent is filling in (a declarative tool, `<form toolname>`) wears a dashed ring, so
+     the person sees where the agent works; the submit button it then waits on wears the focus
+     ring. Each rule stands alone: a browser without the pseudo-class drops only that rule. */
+  :where(form:tool-form-active) {
+    outline: var(--focus-ring-width) dashed var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  :where(:tool-submit-active) {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
   /* ---------------------------------------------------------------- buttons
      The classless button is the neutral one: a surface with a shadow border. Variants, tones,
      sizes and groups live in components/button.css. */

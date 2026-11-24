@@ -16,6 +16,7 @@ The first public release, 0.1, is on its way to the `next` channel. It contains:
 - **Patterns:** more than thirty recipes, from sheets, menus and toasts to a command palette, a kanban board and a validated form, in the registry at `/r`.
 - **The CLI:** `new`, `init`, `add`, `eject` and `diff`.
 - **The Nuxt module:** the exact custom element list, the CSS, polyfills, the autoloader and template types.
-- **Modules:** `webui.dev/transitions`, `webui.dev/hotkeys` and `webui.dev/polyfills`.
+- **Modules:** `webui.dev/transitions`, `webui.dev/hotkeys`, `webui.dev/tools` and `webui.dev/polyfills`.
+- **Agents:** forms and buttons are tools for AI agents where the browser has WebMCP. See the [guide](/guides/agents).
 
 The elements follow in waves: seven in 0.2, the elements preview, and the rest in 0.3 and 0.4. All seventeen, from `<sheet-view>`, `<pop-over>` and `<select-picker>` to `<toast-region>`, `<sortable-list>` and the Soon lab's `<view-stack>` and `<mini-player>`, can already be tried on their [pages](/elements), marked experimental, with live demos, the API, keyboard support and their platform features.

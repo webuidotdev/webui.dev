@@ -15,6 +15,8 @@ const label = computed(() => (mounted.value && ready.value && scheme.value === '
     data-icon-only
     :aria-label="label"
     :data-hint="label"
+    data-tool-name="toggle-color-scheme"
+    data-tool-description="Switch the page between light and dark mode"
     @click="toggleScheme"
   >
     <SiteIcon name="sun" class="scheme-toggle-light" />

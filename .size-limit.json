@@ -49,9 +49,16 @@
     "disablePlugins": ["@size-limit/esbuild"]
   },
   {
-    "name": "Hotkeys module with its shared parse, match and label chunk (CDN)",
-    "path": ["packages/ui/dist/cdn/hotkeys.js", "packages/ui/dist/cdn/chunks/hotkeys-*.js"],
+    "name": "Hotkeys module with its shared parse, match, label and activation chunks (CDN)",
+    "path": ["packages/ui/dist/cdn/hotkeys.js", "packages/ui/dist/cdn/chunks/hotkeys-*.js", "packages/ui/dist/cdn/chunks/activatable-*.js"],
     "limit": "3 kB",
+    "gzip": true,
+    "disablePlugins": ["@size-limit/esbuild"]
+  },
+  {
+    "name": "Tools module with its shared activation chunk (CDN)",
+    "path": ["packages/ui/dist/cdn/tools.js", "packages/ui/dist/cdn/chunks/activatable-*.js"],
+    "limit": "1.5 kB",
     "gzip": true,
     "disablePlugins": ["@size-limit/esbuild"]
   }

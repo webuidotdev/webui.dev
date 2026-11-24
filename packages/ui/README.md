@@ -47,6 +47,7 @@ define()                               // every element, skipping tags already d
 | `webui.dev/css`, `webui.dev/css/*` | the design system and its files (reset, tokens, base, skins, themes, layouts) |
 | `webui.dev/transitions` | `transition()` and `morph()` on view transitions, with fallbacks |
 | `webui.dev/hotkeys` | activates elements with `aria-keyshortcuts` |
+| `webui.dev/tools` | offers controls with `data-tool-name` to AI agents as tools (WebMCP) |
 | `webui.dev/polyfills` | invoker commands, interest invokers, `<dialog closedby>`, CloseWatcher, loaded only when missing |
 | `webui.dev/nuxt` | Nuxt module |
 | `webui.dev/custom-elements.json` | Custom Elements Manifest (also `tags.json`, `web-types.json`, `vscode.*-custom-data.json`) |

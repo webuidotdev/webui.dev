@@ -56,6 +56,10 @@ rows:
     type: boolean
     default: "false"
     description: Activates any element with aria-keyshortcuts when its shortcut is pressed.
+  - name: tools
+    type: boolean
+    default: "false"
+    description: Offers any control with data-tool-name and data-tool-description to AI agents as a tool, in browsers that have document.modelContext.
   - name: tags
     type: string[]
     default: "[]"

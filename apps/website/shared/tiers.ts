@@ -113,6 +113,7 @@ export const platformNotes: Record<string, PlatformNote> = {
   'accent-color': { tier: 'enhancement', note: 'Native controls keep the system accent where it is unsupported.' },
   'meta-theme-color': { tier: 'enhancement', note: 'Chromium tints its toolbar; Safari samples the page background instead.' },
   manifest: { tier: 'enhancement', note: 'Installs the site as an app where supported; elsewhere it is a regular site.' },
+  'declarative-webmcp': { tier: 'enhancement', note: 'Forms become tools for AI agents where supported; elsewhere the attributes are ignored and the form works as usual.' },
 
   // Newly available, with a note on older engines
   'contrast-color': { note: 'Each theme also sets a static text color for browsers without contrast-color().' },

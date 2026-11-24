@@ -179,11 +179,29 @@ Decisions each element's README states in full; recorded here so reviews don't r
 | Stacking inside the transition | `z-index: 1` and `2` on the view-transition pseudo-elements (the leaving view on pop; the morph group above the receding view on zoom). A documented exception to the "`--z-sticky` only" rule in `docs/contracts/tokens.md`: these are stacking orders inside one `::view-transition` tree, not page layers, and the top layer can't order pseudo-elements. | the pseudo-elements paint in tree order otherwise, which puts the wrong view on top |
 | Taps during a transition | a press skips an element-scoped transition (its pseudo-elements cover the stack); a document transition plays on and keeps the page live (`pointer-events: none` on the root's `::view-transition`) | the tap lands on the live view either way; skipping a document transition would make a view scrolled mid-transition jump |
 
+## Agents (WebMCP)
+Tools for AI agents through `document.modelContext`. The API is a Community Group draft in a Chrome origin trial (limited availability), so all of it is progressive enhancement. Checked against the draft of 23 November 2026 and Chromium 158 with the `WebMCP` feature switched on.
+
+| Topic | Decision | Rationale |
+|---|---|---|
+| Registry | `document.modelContext` only, found by feature detection. No polyfill and no `navigator.modelContext` fallback. | the draft exposes it on `Document`; `navigator.modelContext` is deprecated and already absent in Chromium 158. Without the API there is nobody to offer tools to, so `webui.dev/tools` does nothing: no observer, no listeners |
+| Forms | native `<form toolname tooldescription>`; no script of ours | the browser builds the schema from the controls and fills the form in |
+| Other controls | `data-tool-name`, `data-tool-description` and `data-tool-hints` on any element, registered by `webui.dev/tools` | `toolname` is specified for forms only: `data-*` stays valid HTML and can't collide with what the platform gives buttons later |
+| What a tool does | it clicks the control, under the checks hotkeys use (`controllers/activatable.ts`): not disabled, hidden, inert or behind the open modal | an agent can do what the person could do right now, through the same code path, and the person sees it happen |
+| A refused call | resolves with `{ error }`, never throws | the agent can read why and try something else |
+| Shared names | one tool per name; the first control in document order describes it, the first usable one is clicked | a toolbar button and its menu item are one action |
+| Hints | `readonly` → `readOnlyHint`, `consequential` → `consequentialHint`; no attribute for the others | the two that say something about a button. Hints inform the agent and enforce nothing, so the confirmation a person gets stays |
+| Elements | no element registers a tool on its own | the page decides what agents may do; a library that adds tools silently would surprise its author |
+| `registerTool()` | returns the unregister function, never throws, reports a refusal in development builds | the platform has no `unregisterTool()`: unregistering is an aborted signal, which is easy to get wrong |
+| Agent states | the form an agent fills in (`:tool-form-active`) wears a dashed ring in the focus color; the submit button it waits on (`:tool-submit-active`) wears the focus ring. Each rule stands alone inside `:where()`. | dashed tells agent activity from keyboard focus; the button is where the person acts next, so it reads as focus. A browser without the pseudo-class drops only that rule, and specificity stays zero |
+| Tests | the core project runs Chromium with `--enable-features=WebMCP`; the tests for the browser's own registry skip themselves elsewhere | the stand-in registry follows the draft, the real one catches the draft moving |
+
 ## Known gaps
 
 | Gap | Where it stands |
 |---|---|
 | Localized live-region messages | text an element writes itself is English only in places (`combo-box`'s result counts, `sheet-view`'s filled-in handle label, `sortable-list`'s default announcements, the default toast's "Dismiss"). Numbers are localized; `form-field` and `sortable-list` take translated strings. One shared way to supply strings per language is in the plan's backlog (§5.4). |
+| Form tools and elements that hold a value | Chromium 158 builds a form tool's parameters from native controls only: form-associated custom elements (`combo-box`, `sortable-list`) are left out, while wrapped native controls (`select-picker`, `form-field`) are included. Such forms register a tool with `registerTool()` for now; raise it with the WebMCP group. |
 | Firefox mixed-direction anchoring | anchored boxes whose anchor's direction differs from the page's land in the wrong place; worked around per element, to be filed upstream (contract §4.2). |
 
 ## Palette and themes

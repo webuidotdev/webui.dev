@@ -54,6 +54,8 @@ const { keys, label } = useSearchShortcut()
           command="show-modal"
           aria-haspopup="dialog"
           :aria-keyshortcuts="keys"
+          data-tool-name="open-search"
+          data-tool-description="Open the documentation search"
         >
           <SiteIcon name="search" />
           <span class="search-trigger-label">Search</span>

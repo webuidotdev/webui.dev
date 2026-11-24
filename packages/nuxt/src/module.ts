@@ -8,8 +8,9 @@
 // - Vue compiles exactly the package's tags as custom elements (never "every tag with a dash",
 //   which would swallow kebab-case Vue components), plus any `tags` you add.
 // - Adds the design system CSS and the theme stylesheets you pick.
-// - A client plugin loads the conditional polyfills, starts hotkeys when asked, and imports the
-//   autoloader after hydration, so elements never change server-rendered markup mid-hydration.
+// - A client plugin loads the conditional polyfills, starts hotkeys and tools when asked, and
+//   imports the autoloader after hydration, so elements never change server-rendered markup
+//   mid-hydration.
 // - Generates `GlobalComponents` declarations from the Custom Elements Manifest.
 //
 // The same source runs in two places: published inside `webui.dev` (dist/nuxt/module.mjs, next to
@@ -58,6 +59,12 @@ export interface ModuleOptions {
    */
   hotkeys: boolean
   /**
+   * Offer any control with `data-tool-name` and `data-tool-description` to AI agents as a tool
+   * (`webui.dev/tools`), in browsers that have `document.modelContext`.
+   * @default false
+   */
+  tools: boolean
+  /**
    * More tags for Vue to compile as custom elements, on top of the package's own: elements you
    * defined under another name, or your own.
    * @default []
@@ -86,6 +93,7 @@ interface Sources {
   polyfills?: string
   autoloader?: string
   hotkeys?: string
+  tools?: string
   /** A hint for when a workspace build is missing. */
   build?: string
 }
@@ -114,6 +122,7 @@ function packageSources(dist: string): Sources {
     polyfills: 'webui.dev/polyfills',
     autoloader: 'webui.dev/autoloader',
     hotkeys: 'webui.dev/hotkeys',
+    tools: 'webui.dev/tools',
   }
 }
 
@@ -129,6 +138,7 @@ function workspaceSources(root: string, dev: boolean): Sources {
     polyfills: first(join(root, 'packages/core/src/modules/polyfills.ts')),
     autoloader: first(join(ui, dev ? 'development/autoloader.js' : 'autoloader.js'), join(ui, 'autoloader.js')),
     hotkeys: first(join(root, 'packages/core/src/modules/hotkeys.ts')),
+    tools: first(join(root, 'packages/core/src/modules/tools.ts')),
     build: 'pnpm build:ui',
   }
 }
@@ -171,13 +181,15 @@ function cssEntries(option: ModuleOptions['css'], sources: Sources) {
   return [option].flat().filter(Boolean)
 }
 
-/** The client plugin: polyfills first, hotkeys, then the autoloader once the app has mounted. */
-function clientPlugin(imports: { polyfills?: string; hotkeys?: string; autoloader?: string }) {
+/** The client plugin: polyfills first, hotkeys and tools, then the autoloader once the app has mounted. */
+function clientPlugin(imports: { polyfills?: string; hotkeys?: string; tools?: string; autoloader?: string }) {
   const lines = ["import { defineNuxtPlugin } from '#app/nuxt'"]
   if (imports.polyfills) lines.push(`import ${JSON.stringify(imports.polyfills)}`)
   if (imports.hotkeys) lines.push(`import { init as startHotkeys } from ${JSON.stringify(imports.hotkeys)}`)
+  if (imports.tools) lines.push(`import { init as startTools } from ${JSON.stringify(imports.tools)}`)
   lines.push('', 'export default defineNuxtPlugin({', "  name: 'elements',", '  setup(nuxtApp) {')
   if (imports.hotkeys) lines.push('    startHotkeys()')
+  if (imports.tools) lines.push('    startTools()')
   if (imports.autoloader) lines.push(`    nuxtApp.hook('app:mounted', () => import(${JSON.stringify(imports.autoloader)}))`)
   lines.push('  },', '})', '')
   return lines.join('\n')
@@ -202,6 +214,7 @@ const elements: ElementsModule = defineNuxtModule<ModuleOptions>({
     autoloader: true,
     polyfills: true,
     hotkeys: false,
+    tools: false,
     tags: [],
     types: true,
   },
@@ -244,9 +257,10 @@ const elements: ElementsModule = defineNuxtModule<ModuleOptions>({
     const imports = {
       polyfills: options.polyfills ? sources.polyfills : undefined,
       hotkeys: options.hotkeys ? sources.hotkeys : undefined,
+      tools: options.tools ? sources.tools : undefined,
       autoloader: options.autoloader ? sources.autoloader : undefined,
     }
-    if (imports.polyfills || imports.hotkeys || imports.autoloader) {
+    if (imports.polyfills || imports.hotkeys || imports.tools || imports.autoloader) {
       addPluginTemplate({ filename: 'elements.client.mjs', mode: 'client', getContents: () => clientPlugin(imports) })
     }
 

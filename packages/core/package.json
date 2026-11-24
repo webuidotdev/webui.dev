@@ -8,6 +8,7 @@
     ".": "./src/index.ts",
     "./transitions": "./src/modules/transitions.ts",
     "./hotkeys": "./src/modules/hotkeys.ts",
+    "./tools": "./src/modules/tools.ts",
     "./polyfills": "./src/modules/polyfills.ts"
   },
   "sideEffects": [

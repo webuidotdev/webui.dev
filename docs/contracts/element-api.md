@@ -311,6 +311,7 @@ Measured in Chromium 153, Firefox 155 and WebKit 26.6 unless noted. Each note sa
 
 - `webui.dev/transitions`: `transition(update, { scope?, types?, morph?: [from, to] })` and `morph(from, to, update, options?)`, where `to` may be a function that runs after the update. Both return `{ updateCallbackDone, ready, finished, skipTransition() }`. Element-scoped → document → instant; types are feature-detected; focus the update dropped is restored. It doesn't import Vue.
 - `webui.dev/hotkeys`: `init({ root?, apple? })` (idempotent, returns a destroy function), `destroy()`, `formatShortcut`, `parseShortcut(s)`, `matchesShortcut`, `isApplePlatform`. It activates any element with `aria-keyshortcuts` on that shortcut and skips disabled, hidden and inert elements and anything outside the focused modal. `Meta` maps to Ctrl off Apple platforms; the display is platform-aware (⌘ on Apple).
+- `webui.dev/tools`: tools for AI agents through `document.modelContext` (WebMCP, limited availability; DESIGN.md). `init({ root? })` (idempotent, returns a destroy function) registers every element with `data-tool-name` and `data-tool-description` as a tool that clicks it, and keeps the registry in step with the document; `data-tool-hints` takes `readonly` and `consequential`. It skips the same elements as hotkeys (disabled, hidden, inert, outside the open modal) and answers the agent with `{ error }` instead. `destroy()`, `isSupported()` and `registerTool(tool, { signal?, exposedTo? })`, which returns the unregister function and never throws. Where the API is missing, all of it does nothing. It doesn't import Vue.
 - `webui.dev/polyfills`: each polyfill is a lazy chunk loaded only where the feature is missing:
   - `interestfor`;
   - `dialog-closedby-polyfill`;
@@ -398,6 +399,7 @@ The writing rules come from `better-writing`: sentence case, buttons start with 
 | polyfill loader, before any polyfill loads | ≤ 2 kB |
 | `webui.dev/transitions` | ≤ 2 kB |
 | `webui.dev/hotkeys` | ≤ 3 kB |
+| `webui.dev/tools` | ≤ 1.5 kB |
 | motion chunk | ≤ 20 kB |
 | drag and drop chunk (`sortable-list` extra) | ≤ 40 kB |
 | element code | ≤ 5 kB, or ≤ 12 kB for complex elements (listed in `tooling/scripts/size.mjs`, since the schema has no field for it) |
