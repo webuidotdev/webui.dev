@@ -715,7 +715,8 @@ describe('combo-box', () => {
     test('reads the options from the datalist and commits a pick', async () => {
       const { input, combo, container } = setup(fruits)
       const events: string[] = []
-      combo.addEventListener('select', (event) => events.push(`select:${(event as CustomEvent).detail.value}`))
+      // Only the element's own event: the input also fires the native `select` when its text is selected.
+      combo.addEventListener('select', (event) => event instanceof CustomEvent && events.push(`select:${event.detail.value}`))
       combo.addEventListener('change', () => events.push(`change:${combo.value}`))
       // Mounted: the element has given the form its (empty) value.
       await expect.poll(() => new FormData(container.querySelector('form')!).has('fruit')).toBe(true)
