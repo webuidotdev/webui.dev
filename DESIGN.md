@@ -234,7 +234,7 @@ Decisions each element's README states in full; recorded here so reviews don't r
 Base UI, Apple's Human Interface Guidelines and Vercel's Web Interface Guidelines were compared with our timings, keyboards, targets and copy rules on 2026-11-12. The table, the differences we keep and why, and what we adopted are in `docs/decisions/interface-defaults.md`.
 
 ## Agents (WebMCP)
-Tools for AI agents through `document.modelContext`. The API is a Community Group draft in a Chrome origin trial (limited availability), so all of it is progressive enhancement. Checked against the draft of 23 November 2026 and Chromium 158 with the `WebMCP` feature switched on; the test browser (Chromium 153) has the registry too, without `consequentialHint`, which it reports from 154.
+Tools for AI agents through `document.modelContext`. The API is a Community Group draft in a Chrome origin trial (limited availability), so all of it is progressive enhancement. Checked against the draft of 23 November 2026 and Chromium 158 with the `WebMCP` feature switched on; the test browser (Chromium 153) has the registry too, with two differences the tests allow for: it reports `consequentialHint` only from 154, and its page-side `executeTool()` takes the input as JSON text.
 
 | Topic | Decision | Rationale |
 |---|---|---|

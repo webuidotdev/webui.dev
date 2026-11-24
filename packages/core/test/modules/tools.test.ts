@@ -37,7 +37,7 @@ interface NativeTool {
 const browserRegistry = () =>
   (
     document as unknown as {
-      modelContext: { getTools(): Promise<NativeTool[]>; executeTool(tool: NativeTool, input: object): Promise<string | null> }
+      modelContext: { getTools(): Promise<NativeTool[]>; executeTool(tool: NativeTool, input: object | string): Promise<string | null> }
     }
   ).modelContext
 
@@ -237,9 +237,23 @@ describe('webui.dev/tools', () => {
 describe.skipIf(!native)("webui.dev/tools on the browser's own registry", () => {
   const list = async () => (await browserRegistry().getTools()).map((tool) => `${tool.name}: ${tool.description}`)
   const call = async (name: string, input = {}) => {
-    const tool = (await browserRegistry().getTools()).find((candidate) => candidate.name === name)
+    const registry = browserRegistry()
+    const tool = (await registry.getTools()).find((candidate) => candidate.name === name)
     if (!tool) throw new Error(`no tool named ${name}`)
-    return browserRegistry().executeTool(tool, input)
+    let result: string | null
+    try {
+      result = await registry.executeTool(tool, input)
+    } catch (error) {
+      // Chromium 153, the one Playwright pins, takes the input as JSON text. Newer ones take the object.
+      if (!String(error).includes('parse input')) throw error
+      result = await registry.executeTool(tool, JSON.stringify(input))
+    }
+    // The result comes back as text: JSON for an object, and the text itself or JSON for a string.
+    try {
+      return JSON.parse(result ?? 'null') as unknown
+    } catch {
+      return result
+    }
   }
 
   it('offers controls as tools an agent can find and run', async () => {
@@ -256,7 +270,7 @@ describe.skipIf(!native)("webui.dev/tools on the browser's own registry", () => 
 
     expect(await call('open-cart')).toBe('Activated "open-cart".')
     expect(open.clicked).toHaveBeenCalledTimes(1)
-    expect(JSON.parse((await call('empty-cart')) ?? '')).toEqual({ error: expect.stringContaining('"empty-cart" can\'t be used right now') })
+    expect(await call('empty-cart')).toEqual({ error: expect.stringContaining('"empty-cart" can\'t be used right now') })
     expect(empty.clicked).not.toHaveBeenCalled()
   })
 
@@ -287,7 +301,7 @@ describe.skipIf(!native)("webui.dev/tools on the browser's own registry", () => 
       annotations: { readOnlyHint: true },
     })
     await settle()
-    expect(JSON.parse((await call('find-order', { number: 'A1' })) ?? '')).toEqual({ number: 'A1', status: 'shipped' })
+    expect(await call('find-order', { number: 'A1' })).toEqual({ number: 'A1', status: 'shipped' })
     unregister()
     await settle()
     expect(await list()).toEqual([])
