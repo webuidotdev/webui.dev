@@ -115,8 +115,10 @@ jobs:
         run: pnpm -r --filter "./packages/**" --filter "!webui.dev" run build
       # Every project on one engine: core, tokens, css, elements (native + polyfill mode), test
       # tooling, plus the Node projects (cli, nuxt, website).
+      # WebKit runs one file per project at a time: with three, the runner was shut down mid-run
+      # twice, most likely out of resources, while the suite passes locally.
       - name: Vitest
-        run: pnpm test
+        run: pnpm exec vitest run --max-workers=${{ matrix.browser == 'webkit' && 1 || 3 }}
         env:
           UI_TEST_BROWSERS: ${{ matrix.browser }}
       - uses: actions/upload-artifact@v4
@@ -266,9 +268,11 @@ jobs:
 
   preview:
     name: Package preview (pkg.pr.new)
-    # Needs the pkg.pr.new GitHub App on the repository.
+    # Needs the pkg.pr.new GitHub App on the repository (https://github.com/apps/pkg-pr-new).
+    # Optional until it is installed: a missing preview doesn't block merging.
     if: github.event_name == 'pull_request'
     needs: checks
+    continue-on-error: true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
