@@ -16,10 +16,12 @@ export type Engine = (typeof engines)[number]
 /**
  * Engines that run one test file at a time. Firefox drops some of Playwright's real mouse and
  * keyboard input to test pages that run in parallel in the background, so tests that use
- * `userEvent` or the gesture commands fail at random there. Serial files cost little: the other
- * engines and projects still run in parallel.
+ * `userEvent` or the gesture commands fail at random there. In Chromium, parallel files share one
+ * page, and the touch gesture commands turn on touch emulation for the whole page: while one file
+ * swipes, the others match `(pointer: coarse)` (a select-picker test then takes the touch path).
+ * Serial files cost little: the other engines and projects still run in parallel.
  */
-export const serialEngines: readonly Engine[] = ['firefox']
+export const serialEngines: readonly Engine[] = ['firefox', 'chromium']
 
 /** Engines to run: `UI_TEST_BROWSERS` (comma-separated) or all three. */
 export function selectedEngines(value = process.env.UI_TEST_BROWSERS): Engine[] {
@@ -28,22 +30,6 @@ export function selectedEngines(value = process.env.UI_TEST_BROWSERS): Engine[] 
   const unknown = wanted.filter((name) => !engines.includes(name as Engine))
   if (unknown.length) throw new Error(`UI_TEST_BROWSERS: unknown engine ${unknown.join(', ')}. Use ${engines.join(', ')}.`)
   return engines.filter((engine) => wanted.includes(engine))
-}
-
-/**
- * Chromium reads pointer and hover capabilities from the machine's input devices. A CI runner has
- * none, so headless Chromium there matches `(pointer: none)` and `(hover: none)`, and every test of
- * a fine-pointer path (hover styles, the customizable select) fails. These Blink settings pin a
- * desktop mouse: PointerType fine = 4, HoverType hover = 2.
- */
-const desktopPointer = '--blink-settings=primaryPointerType=4,availablePointerTypes=4,primaryHoverType=2,availableHoverTypes=2'
-
-function instance(engine: Engine, serial: readonly Engine[]) {
-  return {
-    browser: engine,
-    ...(serial.includes(engine) && { fileParallelism: false }),
-    ...(engine === 'chromium' && { provider: playwright({ launchOptions: { args: [desktopPointer] } }) }),
-  }
 }
 
 export interface BrowserOptions {
@@ -62,7 +48,7 @@ export function browser(options: BrowserOptions = {}) {
     headless: true,
     // Same size as Playwright's page, so the test iframe isn't scaled and gesture maths stay 1:1.
     viewport: { width: 1280, height: 720 },
-    instances: selected.map((engine) => instance(engine, serial)),
+    instances: selected.map((engine) => (serial.includes(engine) ? { browser: engine, fileParallelism: false } : { browser: engine })),
     commands,
     screenshotFailures: false,
   }
