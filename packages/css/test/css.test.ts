@@ -116,8 +116,12 @@ describe('reset', () => {
     const dialog = query<HTMLDialogElement>('dialog')
     dialog.showModal()
     await nextFrame()
-    expect(parseFloat(css(dialog, 'margin-left'))).toBeGreaterThan(0)
-    expect(css(dialog, 'margin-left')).toBe(css(dialog, 'margin-right'))
+    const left = parseFloat(css(dialog, 'margin-left'))
+    const right = parseFloat(css(dialog, 'margin-right'))
+    expect(left).toBeGreaterThan(0)
+    // Auto margins center the dialog; engines split an odd remainder at layout-unit precision
+    // (1/60 px in Gecko, 1/64 px in Blink), so the two sides can differ by a fraction of a pixel.
+    expect(Math.abs(left - right)).toBeLessThan(1)
     dialog.close()
 
     const popover = query('[popover]')
