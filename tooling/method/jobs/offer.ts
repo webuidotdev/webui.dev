@@ -60,6 +60,12 @@ export const offer = {
       avoid: [{ entity: element('context-menu'), because: 'A context menu is hidden by design, so its actions must also be reachable another way.' }],
     },
     {
+      id: 'offer.agent',
+      when: { input: 'agent' },
+      choose: [module('tools')],
+      because: 'An agent acting for a person gets the page’s own forms and buttons as named tools, so it acts through controls the person can see and never guesses where to click.',
+    },
+    {
       id: 'offer.keyboard',
       when: { frequency: 'frequent', input: 'keyboard' },
       choose: [module('hotkeys'), css('kbd'), controller('hotkeys'), controller('modality')],
