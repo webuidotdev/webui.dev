@@ -222,8 +222,10 @@ describe('media', () => {
   })
 
   test('resets after each test, and on demand', async () => {
-    // The previous test left contrast on and a light scheme: both reset.
+    // The previous test left contrast on and a light scheme: both reset, to a desktop's defaults.
     expect(matches('(prefers-contrast: more)')).toBe(false)
+    expect(matches('(prefers-reduced-motion: no-preference)')).toBe(true)
+    expect(matches('(forced-colors: none)')).toBe(true)
     await emulateMedia({ media: 'print' })
     expect(matches('print')).toBe(true)
     await resetMedia()
