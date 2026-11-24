@@ -3513,7 +3513,7 @@
             }
           ],
           "status": "experimental",
-          "activate": "visible",
+          "activate": "idle",
           "role": "region"
         }
       ],

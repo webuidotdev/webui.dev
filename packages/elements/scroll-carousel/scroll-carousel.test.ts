@@ -54,7 +54,7 @@ function setup(options: Options = {}) {
   return { ...rendered, carousel }
 }
 
-/** Resolves once behavior has mounted: the element activates when it nears the viewport. */
+/** Resolves once behavior has mounted: the element activates at the next idle moment. */
 async function mounted(element: Element) {
   await expect
     .poll(() => element.matches(':state(overflow)') || element.matches(':state(at-start)') || element.matches(':state(at-end)'), { timeout: 4000 })
