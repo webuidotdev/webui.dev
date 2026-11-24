@@ -44,15 +44,17 @@ for (const { tag } of pages) {
 
     test('has no serious or critical accessibility violations', async ({ page }) => {
       await open(page, `/elements/${tag}/`)
+      // Lazy chunks (behaviors, dnd-kit) write roles and names when they arrive: scan after them.
+      await page.waitForLoadState('networkidle')
       await page.addScriptTag({ path: axeScript })
 
       const violations = await page.evaluate(async () => {
         // explicit: axe-core is injected as a global script, not imported
-        const { axe } = window as unknown as { axe: { run: (context: Element | null, options: object) => Promise<{ violations: { id: string; impact: string | null; help: string; nodes: unknown[] }[] }> } }
+        const { axe } = window as unknown as { axe: { run: (context: Element | null, options: object) => Promise<{ violations: { id: string; impact: string | null; help: string; nodes: { target: unknown[] }[] }[] }> } }
         const results = await axe.run(document.querySelector('main'), { resultTypes: ['violations'] })
         return results.violations
           .filter((violation) => violation.impact === 'serious' || violation.impact === 'critical')
-          .map((violation) => `${violation.id} (${violation.impact}): ${violation.help}, ${violation.nodes.length} node(s)`)
+          .map((violation) => `${violation.id} (${violation.impact}): ${violation.help}: ${violation.nodes.map((node) => node.target.join(' ')).join(', ')}`)
       })
 
       expect(violations).toEqual([])
