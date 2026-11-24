@@ -560,10 +560,12 @@ describe('combo-box', () => {
     })
 
     test('the input’s own change and select events stay inside; the host’s change bubbles', async () => {
-      const { input, focus, container } = setup()
+      const { input, focus, container, combo } = setup()
       const seen: string[] = []
       container.addEventListener('change', (event) => seen.push(`change:${(event.target as Element).localName}`))
-      container.addEventListener('select', (event) => seen.push(`select:${(event.target as Element).localName}`))
+      // Only the combo-box's own events: on Linux, Tab into the next field selects its text, which
+      // fires that field's own select event.
+      container.addEventListener('select', (event) => combo.contains(event.target as Node) && seen.push(`select:${(event.target as Element).localName}`))
       await ready(input)
       await focus()
       await type('lviv')

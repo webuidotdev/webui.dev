@@ -214,15 +214,23 @@ describe('tokens through the base', () => {
   })
 
   test('soft buttons deepen through the tint tokens on hover', async () => {
-    const { query } = render('<div><button data-variant="soft">Soft</button> <button data-variant="soft" data-tone="danger">Delete</button></div>')
-    const soft = query('[data-variant="soft"]:not([data-tone])')
-    const danger = query('[data-tone="danger"]')
-    expect(css(soft, 'background-color')).toBe(token('--color-accent-subtle-bg'))
-    await userEvent.hover(soft)
-    await expect.poll(() => css(soft, 'background-color')).toBe(token('--color-accent-subtle-bg-hover'))
-    await userEvent.hover(danger)
-    await expect.poll(() => css(danger, 'background-color')).toBe(token('--color-danger-subtle-bg-hover'))
-    await userEvent.unhover(danger)
+    // The tokens are under test, not the transition: on a busy runner its frames come late.
+    const still = new CSSStyleSheet()
+    still.replaceSync('button { transition: none !important; }')
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, still]
+    try {
+      const { query } = render('<div><button data-variant="soft">Soft</button> <button data-variant="soft" data-tone="danger">Delete</button></div>')
+      const soft = query('[data-variant="soft"]:not([data-tone])')
+      const danger = query('[data-tone="danger"]')
+      expect(css(soft, 'background-color')).toBe(token('--color-accent-subtle-bg'))
+      await userEvent.hover(soft)
+      await expect.poll(() => css(soft, 'background-color'), { timeout: 3000 }).toBe(token('--color-accent-subtle-bg-hover'))
+      await userEvent.hover(danger)
+      await expect.poll(() => css(danger, 'background-color'), { timeout: 3000 }).toBe(token('--color-danger-subtle-bg-hover'))
+      await userEvent.unhover(danger)
+    } finally {
+      document.adoptedStyleSheets = document.adoptedStyleSheets.filter((sheet) => sheet !== still)
+    }
   })
 
   test('disabled controls fade by the disabled opacity token', () => {
