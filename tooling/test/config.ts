@@ -30,6 +30,22 @@ export function selectedEngines(value = process.env.UI_TEST_BROWSERS): Engine[] 
   return engines.filter((engine) => wanted.includes(engine))
 }
 
+/**
+ * Chromium reads pointer and hover capabilities from the machine's input devices. A CI runner has
+ * none, so headless Chromium there matches `(pointer: none)` and `(hover: none)`, and every test of
+ * a fine-pointer path (hover styles, the customizable select) fails. These Blink settings pin a
+ * desktop mouse: PointerType fine = 4, HoverType hover = 2.
+ */
+const desktopPointer = '--blink-settings=primaryPointerType=4,availablePointerTypes=4,primaryHoverType=2,availableHoverTypes=2'
+
+function instance(engine: Engine, serial: readonly Engine[]) {
+  return {
+    browser: engine,
+    ...(serial.includes(engine) && { fileParallelism: false }),
+    ...(engine === 'chromium' && { provider: playwright({ launchOptions: { args: [desktopPointer] } }) }),
+  }
+}
+
 export interface BrowserOptions {
   /** Engines to run. Default: `UI_TEST_BROWSERS`, or all three. */
   engines?: Engine[]
@@ -46,7 +62,7 @@ export function browser(options: BrowserOptions = {}) {
     headless: true,
     // Same size as Playwright's page, so the test iframe isn't scaled and gesture maths stay 1:1.
     viewport: { width: 1280, height: 720 },
-    instances: selected.map((engine) => (serial.includes(engine) ? { browser: engine, fileParallelism: false } : { browser: engine })),
+    instances: selected.map((engine) => instance(engine, serial)),
     commands,
     screenshotFailures: false,
   }

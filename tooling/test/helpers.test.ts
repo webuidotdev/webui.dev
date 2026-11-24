@@ -9,6 +9,14 @@ import { ariaOf, hasState, internalsOf, labelOf, roleOf, statesOf } from './inte
 import { emulateMedia, resetMedia } from './media'
 import { screenshot, screenshotPath } from './screenshots'
 
+describe('environment', () => {
+  // Tests of hover styles and fine-pointer paths assume a desktop with a mouse, on CI runners too.
+  test('the browser reports a fine pointer that hovers', () => {
+    expect(matchMedia('(pointer: fine)').matches).toBe(true)
+    expect(matchMedia('(hover: hover)').matches).toBe(true)
+  })
+})
+
 describe('fixture', () => {
   test('parses inertly: scripts do not run', () => {
     const { container } = render('<p>Text</p><script>globalThis.fixtureScriptRan = true</script>')
