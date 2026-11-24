@@ -92,12 +92,20 @@ jobs:
           retention-days: 7
 
   test:
-    name: Browser tests (${{ matrix.browser }})
+    name: Browser tests (${{ matrix.browser }}${{ matrix.shard != '1/1' && format(' {0}', matrix.shard) || '' }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox, webkit]
+        # WebKit is split in three: its web process grows by about 1 GB over one large test file
+        # (mini-player), the browser projects run side by side, and the 8 GB runner was shut down
+        # out of memory before the suite finished.
+        include:
+          - { browser: chromium, shard: 1/1 }
+          - { browser: firefox, shard: 1/1 }
+          - { browser: webkit, shard: 1/3 }
+          - { browser: webkit, shard: 2/3 }
+          - { browser: webkit, shard: 3/3 }
     steps:
       - uses: actions/checkout@v5
         with:
@@ -115,16 +123,14 @@ jobs:
         run: pnpm -r --filter "./packages/**" --filter "!webui.dev" run build
       # Every project on one engine: core, tokens, css, elements (native + polyfill mode), test
       # tooling, plus the Node projects (cli, nuxt, website).
-      # WebKit runs one file per project at a time: with three, the runner was shut down mid-run
-      # twice, most likely out of resources, while the suite passes locally.
       - name: Vitest
-        run: pnpm exec vitest run --max-workers=${{ matrix.browser == 'webkit' && 1 || 3 }}
+        run: pnpm exec vitest run --max-workers=3 --shard=${{ matrix.shard }}
         env:
           UI_TEST_BROWSERS: ${{ matrix.browser }}
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: vitest-attachments-${{ matrix.browser }}
+          name: vitest-attachments-${{ matrix.browser }}-${{ strategy.job-index }}
           path: .vitest/attachments
           if-no-files-found: ignore
           retention-days: 7
