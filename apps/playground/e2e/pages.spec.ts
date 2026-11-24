@@ -44,8 +44,10 @@ for (const { tag } of pages) {
 
     test('has no serious or critical accessibility violations', async ({ page }) => {
       await open(page, `/elements/${tag}/`)
-      // Lazy chunks (behaviors, dnd-kit) write roles and names when they arrive: scan after them.
+      // Lazy chunks (behaviors, dnd-kit) write roles and names when they arrive, and dnd-kit
+      // writes them in an animation frame: scan after the chunks and two frames.
       await page.waitForLoadState('networkidle')
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
       await page.addScriptTag({ path: axeScript })
 
       const violations = await page.evaluate(async () => {
