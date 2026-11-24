@@ -335,6 +335,19 @@ describe('toast-region', () => {
       expect(shown(region)).toHaveLength(1)
     })
 
+    test('pauses while another window is in front', async () => {
+      const { region } = await setup()
+      fakeTimers()
+      region.show({ title: 'Saved' })
+      window.dispatchEvent(new FocusEvent('blur'))
+      restores.push(() => window.dispatchEvent(new FocusEvent('focus')))
+      expect(hasState(region, 'paused')).toBe(true)
+      vi.advanceTimersByTime(10000)
+      expect(shown(region)).toHaveLength(1)
+      window.dispatchEvent(new FocusEvent('focus'))
+      expect(hasState(region, 'paused')).toBe(false)
+    })
+
     test('a promise toast stays while the promise is in flight, whatever its type', async () => {
       const { region } = await setup()
       let resolve!: () => void

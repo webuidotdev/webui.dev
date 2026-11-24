@@ -68,9 +68,9 @@ async function tabTo(element: Element) {
 }
 
 describe('build output', () => {
-  test('ships one file per source, the bundle, the tokens and the themes', () => {
+  test('ships one file per source, the bundle, the tokens and the default theme', () => {
     const files = Object.keys(outputs).map((path) => path.replace('../dist/', ''))
-    for (const file of ['index.css', 'index.min.css', 'reset.css', 'base.css', 'layouts.css', 'utilities.css', 'tokens.css', 'themes/default.css', 'themes/glass.css', 'themes/mono.css', 'components/button.css', 'components/segmented-control.css']) {
+    for (const file of ['index.css', 'index.min.css', 'reset.css', 'base.css', 'layouts.css', 'utilities.css', 'tokens.css', 'themes/default.css', 'components/button.css', 'components/segmented-control.css']) {
       expect(files).toContain(file)
     }
   })
@@ -116,8 +116,12 @@ describe('reset', () => {
     const dialog = query<HTMLDialogElement>('dialog')
     dialog.showModal()
     await nextFrame()
-    expect(parseFloat(css(dialog, 'margin-left'))).toBeGreaterThan(0)
-    expect(css(dialog, 'margin-left')).toBe(css(dialog, 'margin-right'))
+    const left = parseFloat(css(dialog, 'margin-left'))
+    const right = parseFloat(css(dialog, 'margin-right'))
+    expect(left).toBeGreaterThan(0)
+    // Auto margins center the dialog; engines split an odd remainder at layout-unit precision
+    // (1/60 px in Gecko, 1/64 px in Blink), so the two sides can differ by a fraction of a pixel.
+    expect(Math.abs(left - right)).toBeLessThan(1)
     dialog.close()
 
     const popover = query('[popover]')
@@ -125,6 +129,18 @@ describe('reset', () => {
     await nextFrame()
     expect(parseFloat(css(popover, 'margin-left'))).toBeGreaterThan(0)
     popover.hidePopover()
+  })
+
+  test('a modal dialog contains scrolling over its backdrop without locking the root', async () => {
+    const { query } = render('<dialog><p>Dialog</p></dialog>')
+    const dialog = query<HTMLDialogElement>('dialog')
+    dialog.showModal()
+    await nextFrame()
+    expect(css(dialog, 'overscroll-behavior-y')).toBe('contain')
+    expect(css(dialog, 'overflow-y', '::backdrop')).toBe('hidden')
+    expect(css(dialog, 'overscroll-behavior-y', '::backdrop')).toBe('contain')
+    expect(css(document.documentElement, 'overflow-y')).toBe('visible')
+    dialog.close()
   })
 
   test('boxes size by their border box, pseudo-elements included', () => {
@@ -198,15 +214,23 @@ describe('tokens through the base', () => {
   })
 
   test('soft buttons deepen through the tint tokens on hover', async () => {
-    const { query } = render('<div><button data-variant="soft">Soft</button> <button data-variant="soft" data-tone="danger">Delete</button></div>')
-    const soft = query('[data-variant="soft"]:not([data-tone])')
-    const danger = query('[data-tone="danger"]')
-    expect(css(soft, 'background-color')).toBe(token('--color-accent-subtle-bg'))
-    await userEvent.hover(soft)
-    await expect.poll(() => css(soft, 'background-color')).toBe(token('--color-accent-subtle-bg-hover'))
-    await userEvent.hover(danger)
-    await expect.poll(() => css(danger, 'background-color')).toBe(token('--color-danger-subtle-bg-hover'))
-    await userEvent.unhover(danger)
+    // The tokens are under test, not the transition: on a busy runner its frames come late.
+    const still = new CSSStyleSheet()
+    still.replaceSync('button { transition: none !important; }')
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, still]
+    try {
+      const { query } = render('<div><button data-variant="soft">Soft</button> <button data-variant="soft" data-tone="danger">Delete</button></div>')
+      const soft = query('[data-variant="soft"]:not([data-tone])')
+      const danger = query('[data-tone="danger"]')
+      expect(css(soft, 'background-color')).toBe(token('--color-accent-subtle-bg'))
+      await userEvent.hover(soft)
+      await expect.poll(() => css(soft, 'background-color'), { timeout: 3000 }).toBe(token('--color-accent-subtle-bg-hover'))
+      await userEvent.hover(danger)
+      await expect.poll(() => css(danger, 'background-color'), { timeout: 3000 }).toBe(token('--color-danger-subtle-bg-hover'))
+      await userEvent.unhover(danger)
+    } finally {
+      document.adoptedStyleSheets = document.adoptedStyleSheets.filter((sheet) => sheet !== still)
+    }
   })
 
   test('disabled controls fade by the disabled opacity token', () => {

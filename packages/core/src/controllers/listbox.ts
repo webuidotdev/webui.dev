@@ -1,5 +1,5 @@
-import { computed, getCurrentInstance, ref, toRaw, toValue, useId, watch, watchEffect, type MaybeRefOrGetter } from 'vue'
-
+import { computed, ref, toRaw, toValue, watch, watchEffect, type MaybeRefOrGetter } from '../reactivity'
+import { inElement, useId } from '../context'
 /** How the query narrows the list. `none` keeps every item, for results filtered elsewhere (a server). */
 export type ListboxFilter = 'contains' | 'startswith' | 'fuzzy' | 'none'
 
@@ -44,7 +44,7 @@ export function useListbox<T>(options: ListboxOptions<T>) {
   const getValue = options.getValue ?? ((item: T) => defaultValue(item, getLabel))
   const getKeywords = options.getKeywords ?? defaultKeywords
   const isDisabled = options.isDisabled ?? defaultDisabled
-  const idBase = getCurrentInstance() ? useId() : ''
+  const idBase = inElement() ? useId() : ''
 
   const query = ref('')
   const active = ref(-1)

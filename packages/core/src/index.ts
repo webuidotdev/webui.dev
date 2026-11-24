@@ -1,5 +1,7 @@
 export { defineElement, internalsOf } from './define-element'
-export { ELEMENT_KEY, useElement } from './context'
+export { inElement, useElement, useId } from './context'
+export * from './reactivity'
+export { ControllerHost, ScopeController, type ReactiveController, type ReactiveControllerHost } from './controllers/host'
 export type {
   ActivationInfo,
   ActivationPolicy,
@@ -32,3 +34,18 @@ export type {
 
 export * from './controllers/overlay'
 export * from './controllers/motion'
+export {
+  formatString,
+  fullPacks,
+  langOf,
+  loadStrings,
+  registerStrings,
+  translate,
+  useStrings,
+  type Pack,
+  type Plural,
+  type StringKey,
+  type StringParams,
+  type Strings,
+  type Translator,
+} from './strings'

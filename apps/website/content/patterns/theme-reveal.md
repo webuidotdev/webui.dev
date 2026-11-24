@@ -35,7 +35,7 @@ To apply a stored choice before the first paint, keep the starters' classic head
 
 - **A text switch.** Replace the icons with text, as the starters do ("Dark theme"); keep `aria-pressed`.
 - **From anywhere.** The circle starts at the element passed to `reveal()`: a menu item, a settings row.
-- **Themes, not only schemes.** The same reveal works for `data-theme` (default, glass, mono): change the attribute inside the update instead of the meta tag.
+- **More than schemes.** The same reveal works for any page-wide change, such as a brand color: change it inside the update instead of the meta tag.
 
 ## Accessibility
 

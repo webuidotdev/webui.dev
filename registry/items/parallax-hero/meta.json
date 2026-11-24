@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "parallax-hero",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Parallax hero",
   "description": "A full-screen opening scene whose layers drift at different speeds as you scroll past, while the headline fades and lifts away, built on scroll-scene's --scene timeline.",
   "files": [

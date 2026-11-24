@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { nextTick, ref } from 'vue'
+import { nextTick, ref } from '../../../src/reactivity'
 import { useDismiss } from '../../../src/controllers/dismiss'
 import { openLayers } from '../../../src/controllers/layers'
 import { CloseWatcherShim } from '../../../src/modules/polyfills'

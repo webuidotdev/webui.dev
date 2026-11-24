@@ -13,11 +13,9 @@
   "dependencies": {
     "@ui/core": "workspace:*",
     "@ui/css": "workspace:*",
-    "@ui/elements": "workspace:*",
-    "vue": "3.5.43"
+    "@ui/elements": "workspace:*"
   },
   "devDependencies": {
-    "vite": "8.3.1",
-    "@vitejs/plugin-vue": "6.0.9"
+    "vite": "8.3.1"
   }
 }

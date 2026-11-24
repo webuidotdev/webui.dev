@@ -492,8 +492,8 @@ The element sets states and variables; the skin (or your CSS) draws everything. 
 
 | Part | What it is |
 | --- | --- |
-| `::part(sheet-backdrop)` | The dimmed layer behind a sheet. |
-| `::part(sheet-track)` | The empty space above a sheet: its closed position. |
+| `::part(backdrop)` | The dimmed layer behind a sheet. |
+| `::part(track)` | The empty space above a sheet: its closed position. |
 
 | Skin token | Default | Override on any ancestor |
 | --- | --- | --- |

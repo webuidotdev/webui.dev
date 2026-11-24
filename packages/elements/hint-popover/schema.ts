@@ -55,7 +55,7 @@ const Definition = defineElement({
   role: 'tooltip',
   // Vue mounts on the first hover, focus or long-press of a trigger, so dormant hints cost nothing.
   activate: 'interest',
-  component: () => import('./HintPopover.ce.vue'),
+  component: () => import('./behavior'),
   platform: ['interest-invokers', 'popover-hint', 'popover', 'anchor-positioning', 'starting-style', 'overlay', 'state'],
   anatomy: [
     {

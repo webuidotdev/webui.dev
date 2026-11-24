@@ -50,8 +50,8 @@
 }
 
 /* The sheet presentation's nodes exist only while it is on. */
-[part="sheet-backdrop"],
-[part="sheet-track"] {
+[part="backdrop"],
+[part="track"] {
   display: none;
 }
 
@@ -60,14 +60,14 @@
   backdrop stays put and lets touches through to the scroller, the track is the closed position
   (scroll offset 0) and the slot, holding your panel, snaps with its end at the viewport's end.
 */
-:host(:state(sheet)) [part="sheet-backdrop"] {
+:host(:state(sheet)) [part="backdrop"] {
   display: block;
   position: fixed;
   inset: 0;
   pointer-events: none;
 }
 
-:host(:state(sheet)) [part="sheet-track"] {
+:host(:state(sheet)) [part="track"] {
   display: block;
   block-size: 100%;
   scroll-snap-align: start;

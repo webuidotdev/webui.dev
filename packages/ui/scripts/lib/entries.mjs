@@ -9,7 +9,7 @@ export const packageDir = join(root, 'packages/ui')
 const coreDir = join(root, 'packages/core')
 
 /** `webui.dev/<name>` modules that come from @ui/core's exports map. */
-export const moduleNames = ['transitions', 'hotkeys', 'tools', 'polyfills']
+export const moduleNames = ['transitions', 'hotkeys', 'tools', 'polyfills', 'feedback', 'clipboard', 'scheduling']
 
 /** The @ui/core module files that exist, by public name. */
 export function coreModules(log = console) {

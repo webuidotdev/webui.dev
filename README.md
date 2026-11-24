@@ -9,7 +9,7 @@ The only published package is [`webui.dev`](packages/ui). The plan is in [docs/p
 ```
 packages/
   tokens/     design tokens (DTCG source → CSS variables)
-  css/        reset, base, skins, themes, layouts
+  css/        reset, base, components, skins, layouts
   core/       defineElement(), shared controllers, transitions, hotkeys, tools, polyfills
   elements/   one folder per element (schema, behavior, mechanics CSS, tests); _template to start one
   nuxt/       Nuxt module
@@ -18,7 +18,7 @@ packages/
 apps/
   website/    webui.dev docs (Nuxt)
   playground/ one page per element for manual QA and end-to-end tests
-registry/     patterns, skins and themes for `npx webui.dev add`
+registry/     patterns and skins for `npx webui.dev add`
 starters/     blank, site and app templates
 tooling/
   test/       browser test helpers: fixtures, axe, gestures, polyfill mode
@@ -35,14 +35,15 @@ Node 24 and pnpm 12.
 |---|---|
 | `pnpm install` | install, and set up the commit hooks |
 | `pnpm build` | build every package; `pnpm build:ui` builds `webui.dev` alone |
-| `pnpm dev:playground` | element pages at http://localhost:5173 |
-| `pnpm dev:website` | the docs site |
+| `pnpm dev` | the docs site at https://webui.localhost and the element pages at https://playground.webui.localhost, through [portless](https://github.com/vercel-labs/portless): install it globally; names are in `portless.json`, and the domain follows your proxy's TLD |
+| `pnpm dev:playground` · `pnpm dev:website` | the same servers without portless, at http://localhost:5173 and :3000 |
 | `pnpm test` | browser tests in Chromium, Firefox and WebKit, native and polyfill mode |
 | `pnpm test:chromium` | the same on one engine (also `test:firefox`, `test:webkit`) |
 | `pnpm test:polyfill` | element tests with native APIs removed |
 | `pnpm test:e2e` | Playwright against the playground, desktop and phones |
 | `pnpm lint` · `pnpm typecheck` | oxlint · TypeScript and vue-tsc |
 | `pnpm manifest` · `pnpm features` | element metadata · platform feature data, into `tooling/generated/` |
+| `pnpm method` · `pnpm method:check` | regenerate the method's entity ids and `docs/roadmap.md` · check the decision data and roadmap (`tooling/method/`, `tooling/roadmap.ts`) |
 | `pnpm validate` | check the shipped Custom Elements Manifest against the package |
 | `pnpm size` | size budgets on the CDN build |
 | `pnpm check:package` | publint and are-the-types-wrong on the packed package |

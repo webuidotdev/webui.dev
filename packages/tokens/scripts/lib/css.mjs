@@ -46,6 +46,8 @@ function single(type, value, ref, unit) {
     case 'cubicBezier': return `cubic-bezier(${value.map((part) => num(part, 3)).join(', ')})`
     case 'fontFamily': return (Array.isArray(value) ? value : [value]).map(family).join(', ')
     case 'fontWeight': return String(value)
+    // DTCG gradients carry no direction; tokens of this package are vertical (top to bottom).
+    case 'gradient': return `linear-gradient(${value.map((stop) => `${colorOf(stop.color, ref)} ${num(stop.position * 100)}%`).join(', ')})`
     default: throw new Error(`Cannot convert ${type} to CSS`)
   }
 }

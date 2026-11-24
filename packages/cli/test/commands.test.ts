@@ -126,6 +126,66 @@ describe('ui add', () => {
   })
 })
 
+describe('ui update', () => {
+  /** A registry with a `note` item at 1.0.0 (base) and 1.1.0 (latest), both files changed. */
+  function versions() {
+    const dir = temp('ui-registry-')
+    const item = (version: string, css: string, html: string) => JSON.stringify({
+      name: 'note',
+      type: 'registry:block',
+      title: 'Note',
+      description: 'A note.',
+      files: [
+        { path: 'items/note/note.css', type: 'registry:file', target: 'note/note.css', content: css },
+        { path: 'items/note/note.html', type: 'registry:file', target: 'note/note.html', content: html },
+      ],
+      meta: { type: 'registry:pattern', elements: [], version },
+    })
+    write(dir, 'note@1.0.0.json', item('1.0.0', '.note { color: red; }\n', '<p class="note">One</p>\n'))
+    const latest = item('1.1.0', '.note { color: blue; }\n', '<p class="note">Two</p>\n')
+    write(dir, 'note@1.1.0.json', latest)
+    return { dir, publish: (version = '1.0.0') => write(dir, 'note.json', version === '1.0.0' ? read(dir, 'note@1.0.0.json') : latest) }
+  }
+
+  it('records what add installed, then updates untouched files and keeps edited ones beside the new version', async () => {
+    const { dir: source, publish } = versions()
+    publish('1.0.0')
+    const project = temp()
+    expect((await cli(['add', 'note', '--registry', source], project)).code).toBe(0)
+    const config = JSON.parse(read(project, 'ui.json'))
+    expect(config.items.note.version).toBe('1.0.0')
+    expect(Object.keys(config.items.note.files)).toEqual(['ui/note/note.css', 'ui/note/note.html'])
+
+    write(project, 'ui/note/note.html', '<p class="note">Mine</p>\n')
+    publish('1.1.0')
+    const { code, stdout } = await cli(['update', '--registry', source, '--yes'], project)
+    expect(code).toBe(0)
+    expect(read(project, 'ui/note/note.css')).toBe('.note { color: blue; }\n')
+    expect(read(project, 'ui/note/note.html')).toBe('<p class="note">Mine</p>\n')
+    expect(read(project, 'ui/note/note.html.new')).toBe('<p class="note">Two</p>\n')
+    expect(stdout).toContain('1.0.0 → 1.1.0')
+    expect(JSON.parse(read(project, 'ui.json')).items.note.version).toBe('1.1.0')
+
+    const again = await cli(['update', '--registry', source], project)
+    expect(again.stdout).toContain('note 1.1.0 is the latest')
+  })
+
+  it('--force takes the new version of edited files; unknown names and empty records fail', async () => {
+    const { dir: source, publish } = versions()
+    publish('1.0.0')
+    const project = temp()
+    await cli(['add', 'note', '--registry', source], project)
+    write(project, 'ui/note/note.css', '.note { color: green; }\n')
+    publish('1.1.0')
+    expect((await cli(['update', 'note', '--registry', source, '--force'], project)).code).toBe(0)
+    expect(read(project, 'ui/note/note.css')).toBe('.note { color: blue; }\n')
+    expect(exists(project, 'ui/note/note.css.new')).toBe(false)
+
+    expect((await cli(['update', 'other', '--registry', source], project)).stderr).toContain('other was not added')
+    expect((await cli(['update', '--registry', source], temp())).stderr).toContain('records no added recipes')
+  })
+})
+
 describe('ui eject', () => {
   it('copies a skin and renames its selectors for another tag', async () => {
     const dir = temp()
@@ -182,11 +242,11 @@ describe('ui diff', () => {
 describe('ui init', () => {
   const page = '<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <title>Home</title>\n  <link rel="stylesheet" href="/site.css">\n  <meta name="description" content="Home">\n</head>\n<body></body>\n</html>\n'
 
-  it('adds the stylesheet, theme and autoloader to plain HTML pages in capo order', async () => {
+  it('adds the stylesheet and autoloader to plain HTML pages in capo order', async () => {
     const dir = temp()
     write(dir, 'index.html', page)
     write(dir, 'blog/post.html', page)
-    const { code } = await cli(['init', '--theme', 'glass', '--yes'], dir)
+    const { code } = await cli(['init', '--yes'], dir)
     expect(code).toBe(0)
     for (const file of ['index.html', 'blog/post.html']) {
       const nodes = parseHead(read(dir, file))!.nodes
@@ -195,15 +255,16 @@ describe('ui init', () => {
         'title',
         '/site.css',
         'https://cdn.jsdelivr.net/npm/webui.dev@0/dist/css/index.css',
-        'https://cdn.jsdelivr.net/npm/webui.dev@0/dist/css/themes/glass.css',
         'https://cdn.jsdelivr.net/npm/webui.dev@0/dist/cdn/autoloader.js',
         'https://cdn.jsdelivr.net/npm/webui.dev@0/dist/cdn/autoloader.js',
         'meta',
       ])
-      expect(nodes[5]!.attrs.rel).toBe('modulepreload')
-      expect(nodes[6]!.attrs.type).toBe('module')
+      expect(nodes[4]!.attrs.rel).toBe('modulepreload')
+      expect(nodes[5]!.attrs.type).toBe('module')
     }
-    expect(JSON.parse(read(dir, 'ui.json'))).toMatchObject({ framework: 'html', theme: 'glass', paths: { ui: 'ui/' }, registry: 'https://webui.dev/r' })
+    const config = JSON.parse(read(dir, 'ui.json'))
+    expect(config).toMatchObject({ framework: 'html', paths: { ui: 'ui/' }, registry: 'https://webui.dev/r' })
+    expect(config).not.toHaveProperty('theme')
 
     const before = read(dir, 'index.html')
     const again = await cli(['init', '--yes'], dir)
@@ -224,14 +285,14 @@ describe('ui init', () => {
     expect(JSON.parse(read(dir, 'ui.json')).framework).toBe('vite')
   })
 
-  it('adds the module (and a theme) to nuxt.config', async () => {
+  it('adds the module to nuxt.config', async () => {
     const dir = temp()
     write(dir, 'package.json', JSON.stringify({ name: 'site', dependencies: { 'nuxt': '^4.5.2', 'webui.dev': '^0.1.0' } }))
     write(dir, 'nuxt.config.ts', 'export default defineNuxtConfig({\n  devtools: { enabled: true },\n})\n')
-    const { code } = await cli(['init', '--theme', 'mono', '--path', '~/ui', '--yes'], dir)
+    const { code } = await cli(['init', '--path', '~/ui', '--yes'], dir)
     expect(code).toBe(0)
-    expect(read(dir, 'nuxt.config.ts')).toBe('export default defineNuxtConfig({\n  css: [\'webui.dev/css/themes/mono.css\'],\n  modules: [\'webui.dev/nuxt\'],\n  devtools: { enabled: true },\n})\n')
-    expect(JSON.parse(read(dir, 'ui.json'))).toMatchObject({ framework: 'nuxt', theme: 'mono', paths: { ui: '~/ui' } })
+    expect(read(dir, 'nuxt.config.ts')).toBe('export default defineNuxtConfig({\n  modules: [\'webui.dev/nuxt\'],\n  devtools: { enabled: true },\n})\n')
+    expect(JSON.parse(read(dir, 'ui.json'))).toMatchObject({ framework: 'nuxt', paths: { ui: '~/ui' } })
   })
 
   it('stores a local registry relative to the project', async () => {
@@ -265,8 +326,9 @@ describe('ui new', () => {
     const hashes = inlineScriptHashes(read(root, 'index.html'))
     expect(hashes).toHaveLength(2)
     const headers = read(root, '_headers')
-    expect(headers).toContain(`script-src 'self' ${hashes.join(' ')} 'inline-speculation-rules'`)
+    expect(headers).toContain(`script-src 'self' ${hashes.join(' ')} https://cdn.jsdelivr.net/npm/webui.dev@0/;`)
     expect(headers).not.toContain('sha256-stale=')
+    expect(headers).not.toContain('inline-speculation-rules')
 
     const expires = new Date(/^Expires: (.+)$/m.exec(read(root, '.well-known/security.txt'))![1]!)
     expect(expires.getTime()).toBeGreaterThan(Date.now())

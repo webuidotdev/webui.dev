@@ -2,7 +2,7 @@
 // and those of its descendants, are scrubbed from the slide's view progress through the carousel,
 // the progress `animation-timeline: view(inline)` would give them. Loaded lazily by the component,
 // because `useScrollScrub` runs on Motion's `scroll()`.
-import { effectScope, watch, type Ref } from 'vue'
+import { effectScope, watch, type Ref } from '@ui/core'
 import { useScrollScrub } from '@ui/core'
 
 export function scrubSlides(

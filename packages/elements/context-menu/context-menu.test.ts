@@ -84,12 +84,12 @@ function setup(markup = FILES) {
  * A right-click at a viewport point, dispatched: pointerdown, then contextmenu. By default the
  * button is up by the time `contextmenu` fires (Windows); `buttons: 2` keeps it down (macOS, Linux).
  */
-function rightClick(target: Element, x?: number, y?: number, buttons = 0) {
+function rightClick(target: Element, x?: number, y?: number, buttons = 0, modifiers: { shiftKey?: boolean } = {}) {
   const box = rect(target)
   const clientX = x ?? box.left + box.width / 2
   const clientY = y ?? box.top + box.height / 2
-  target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true, pointerType: 'mouse', button: 2, buttons: 2, clientX, clientY }))
-  const event = new PointerEvent('contextmenu', { bubbles: true, composed: true, cancelable: true, pointerType: 'mouse', button: 2, buttons, clientX, clientY })
+  target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true, pointerType: 'mouse', button: 2, buttons: 2, clientX, clientY, ...modifiers }))
+  const event = new PointerEvent('contextmenu', { bubbles: true, composed: true, cancelable: true, pointerType: 'mouse', button: 2, buttons, clientX, clientY, ...modifiers })
   target.dispatchEvent(event)
   return event
 }
@@ -338,6 +338,26 @@ describe('context-menu', () => {
       const { menu, row } = setup()
       row('report').addEventListener('contextmenu', (event) => event.preventDefault())
       rightClick(row('report'))
+      await wait(50)
+      expect(isOpen(menu)).toBe(false)
+    })
+
+    test('Shift with a right-click leaves the browser its own menu', async () => {
+      const { menu, row } = setup()
+      const event = rightClick(row('report'), undefined, undefined, 0, { shiftKey: true })
+      expect(event.defaultPrevented).toBe(false)
+      await wait(50)
+      expect(isOpen(menu)).toBe(false)
+    })
+
+    test('a text field inside the region keeps the native menu, by pointer and by key', async () => {
+      const { menu, query } = setup(FILES.replace('>notes.md</li>', '><input aria-label="Rename notes" value="notes.md"></li>'))
+      const field = query<HTMLInputElement>('#notes input')
+      expect(rightClick(field).defaultPrevented).toBe(false)
+      field.focus()
+      const key = new KeyboardEvent('keydown', { key: 'ContextMenu', bubbles: true, composed: true, cancelable: true })
+      field.dispatchEvent(key)
+      expect(key.defaultPrevented).toBe(false)
       await wait(50)
       expect(isOpen(menu)).toBe(false)
     })

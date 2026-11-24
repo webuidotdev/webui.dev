@@ -7,23 +7,30 @@
 // - status ramps are static: chroma is capped inside the sRGB gamut per step, so
 //   every hue keeps the same proportion of what it can actually reach.
 
-import { converter, displayable, formatHex, wcagContrast } from 'culori'
+import { converter, displayable, formatHex, inGamut, wcagContrast } from 'culori'
 import { num } from './css.mjs'
 
 const toRgb = converter('rgb')
 const toOklab = converter('oklab')
 const STEPS = 12
 
-export function maxChroma(l, h) {
+const GAMUTS = { srgb: displayable, p3: inGamut('p3'), rec2020: inGamut('rec2020') }
+
+/** The largest OKLCH chroma at lightness `l` and hue `h` that stays inside `gamut`. */
+export function maxChroma(l, h, gamut = 'srgb') {
+  const inside = GAMUTS[gamut]
   let lo = 0
-  let hi = 0.5
+  let hi = 0.6
   for (let i = 0; i < 32; i++) {
     const mid = (lo + hi) / 2
-    if (displayable({ mode: 'oklch', l, c: mid, h })) lo = mid
+    if (inside({ mode: 'oklch', l, c: mid, h })) lo = mid
     else hi = mid
   }
   return lo
 }
+
+/** The wide-gamut tiers of the recipe, widest last: [['p3', boost], ['rec2020', boost]]. */
+const tiersOf = (recipe) => Object.entries(recipe.tiers ?? {}).filter(([name]) => name in GAMUTS && name !== 'srgb').map(([name, tier]) => [name, tier.boost])
 
 export const oklch = (l, c, h, alpha = 1) => ({ mode: 'oklch', l, c, h, alpha })
 
@@ -89,32 +96,35 @@ export function generateRamps(recipe, themes) {
     const chroma = inputs[spec.chroma]
     const [hueVar, chromaVar] = [spec.hue, spec.chroma].map((path) => path.replace('.', '-'))
     // The curve is the intent; where a shipped theme's hue cannot reach it inside
-    // sRGB at a step's lightness, the factor is capped so every theme stays in gamut.
-    const factor = (mode, scheme, i) => {
+    // the gamut at a step's lightness, the factor is capped so every theme stays in it.
+    // A wide tier asks for `boost` times the intent, capped inside its own gamut.
+    const factor = (mode, scheme, i, gamut = 'srgb', boost = 1) => {
       const l = lightness[mode][scheme][i]
-      let value = curve[scheme][i]
+      let value = curve[scheme][i] * boost
       for (const theme of themes) {
         const c = theme[spec.chroma]
-        if (c > 0) value = Math.min(value, (recipe.gamut * maxChroma(l, theme[spec.hue])) / c)
+        if (c > 0) value = Math.min(value, (recipe.gamut * maxChroma(l, theme[spec.hue], gamut)) / c)
       }
       return Number(value.toFixed(3))
     }
+    const tiers = spec.wide ? tiersOf(recipe) : []
     const group = {
       $type: 'color',
       $description: spec.description,
     }
     for (let i = 0; i < STEPS; i++) {
-      const formula = (mode) => {
+      const formula = (mode, gamut = 'srgb', boost = 1) => {
         const { light, dark } = lightness[mode]
-        return `light-dark(${runtimeCss(light[i], chromaVar, factor(mode, 'light', i), hueVar)}, ${runtimeCss(dark[i], chromaVar, factor(mode, 'dark', i), hueVar)})`
+        return `light-dark(${runtimeCss(light[i], chromaVar, factor(mode, 'light', i, gamut, boost), hueVar)}, ${runtimeCss(dark[i], chromaVar, factor(mode, 'dark', i, gamut, boost), hueVar)})`
       }
+      const wide = Object.fromEntries(tiers.map(([gamut, boost]) => [`gamut-${gamut}`, { css: formula('normal', gamut, boost) }]))
       group[String(i + 1)] = {
         $value: dtcgColor(oklch(lightness.normal.light[i], chroma * factor('normal', 'light', i), hue)),
         $extensions: {
           ui: {
             dark: dtcgColor(oklch(lightness.normal.dark[i], chroma * factor('normal', 'dark', i), hue)),
             css: formula('normal'),
-            when: { 'contrast-more': { css: formula('more') } },
+            when: { ...wide, 'contrast-more': { css: formula('more') } },
           },
         },
       }
@@ -128,21 +138,35 @@ export function generateRamps(recipe, themes) {
     const group = { $type: 'color', $description: spec.description }
     // Solid steps (9, 10) carry white text: where a hue is lighter than the table
     // allows, step its lightness down until the text passes.
-    const color = (l, factor, step) => {
+    const color = (l, factor, step, gamut = 'srgb', boost = 1) => {
       let lightnessValue = l
-      const make = () => oklch(lightnessValue, Math.min(spec.chroma * factor, recipe.gamut * maxChroma(lightnessValue, spec.hue)), spec.hue)
+      const make = () => oklch(lightnessValue, Math.min(spec.chroma * factor * boost, recipe.gamut * maxChroma(lightnessValue, spec.hue, gamut)), spec.hue)
       if (recipe.solidText && (step === 8 || step === 9)) {
-        while (wcagContrast(make(), WHITE) < recipe.solidText) lightnessValue -= 0.0025
+        // White text must pass, and must beat black, so contrast-color() keeps white on the fill and
+        // its hover step. Wide tiers keep a margin: themes may use a near-white instead of white.
+        const target = gamut === 'srgb' ? recipe.solidText : recipe.solidText + 0.15
+        const passes = () => wcagContrast(make(), WHITE) >= target && wcagContrast(make(), WHITE) >= wcagContrast(make(), BLACK)
+        while (!passes()) lightnessValue -= 0.0025
       }
       return make()
     }
     for (let i = 0; i < STEPS; i++) {
+      const wide = Object.fromEntries(
+        tiersOf(recipe).map(([gamut, boost]) => [
+          `gamut-${gamut}`,
+          {
+            value: dtcgColor(color(lightness.normal.light[i], curve.light[i], i, gamut, boost)),
+            dark: dtcgColor(color(lightness.normal.dark[i], curve.dark[i], i, gamut, boost)),
+          },
+        ]),
+      )
       group[String(i + 1)] = {
         $value: dtcgColor(color(lightness.normal.light[i], curve.light[i], i)),
         $extensions: {
           ui: {
             dark: dtcgColor(color(lightness.normal.dark[i], curve.dark[i], i)),
             when: {
+              ...wide,
               'contrast-more': {
                 value: dtcgColor(color(lightness.more.light[i], curve.light[i], i)),
                 dark: dtcgColor(color(lightness.more.dark[i], curve.dark[i], i)),
@@ -158,6 +182,7 @@ export function generateRamps(recipe, themes) {
 }
 
 const WHITE = { mode: 'rgb', r: 1, g: 1, b: 1 }
+const BLACK = { mode: 'rgb', r: 0, g: 0, b: 0 }
 
 // Translucent neutrals: ink over the backdrop lands on the solid step's lightness.
 // Light mode composites over white (surfaces), dark mode over step 1 (the page).

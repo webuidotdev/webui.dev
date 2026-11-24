@@ -73,7 +73,7 @@ export const SwipeActions = defineElement({
   // Long lists hold hundreds of rows: behavior mounts 200px before a row scrolls into view.
   // Commands and property writes sent earlier are kept and applied on mount.
   activate: 'visible',
-  component: () => import('./SwipeActions.ce.vue'),
+  component: () => import('./behavior'),
   platform: [
     'scroll-snap',
     'scrollend',

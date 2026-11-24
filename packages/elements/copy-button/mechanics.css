@@ -1,0 +1,6 @@
+/* The button and the status bubble lay out in a row; the status is positioned by the skin. */
+:host {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+}

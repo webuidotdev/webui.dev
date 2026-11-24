@@ -1,5 +1,4 @@
-import { nextTick, onScopeDispose, readonly, ref, toValue, watch, type MaybeRefOrGetter } from 'vue'
-
+import { nextTick, onScopeDispose, readonly, ref, toValue, watch, type MaybeRefOrGetter } from '../reactivity'
 /** Where an element is in its enter/exit lifecycle. */
 export type PresenceState = 'closed' | 'starting' | 'open' | 'ending'
 

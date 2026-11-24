@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "lightbox",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Lightbox",
   "description": "A photo grid whose photos grow out of their thumbnails into a full-screen viewer that swipes between photos and closes with a drag down, built from a native dialog, sheet-view, scroll-carousel and a view transition morph.",
   "files": [

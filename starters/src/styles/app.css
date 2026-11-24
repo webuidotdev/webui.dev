@@ -373,7 +373,7 @@ html {
   border-radius: var(--radius-full);
   background: none;
   box-shadow: none;
-  /* Primary text: bars on glass carry primary text and icons only (DESIGN.md, glass theme). */
+  /* Primary text: bars on glass carry primary text and icons only (DESIGN.md, glass material). */
   color: var(--color-text-primary);
   font: inherit;
   font-size: var(--text-xs);

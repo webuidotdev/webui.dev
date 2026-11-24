@@ -1,0 +1,27 @@
+<button type="button" id="delete-project" data-tone="danger">Delete project</button>
+
+<!-- One dialog for every confirmation; confirm-dialog.js fills it in and resolves the answer. -->
+<dialog id="confirm-dialog" class="confirm-dialog" role="alertdialog" closedby="closerequest" aria-labelledby="confirm-dialog-title" aria-describedby="confirm-dialog-message">
+  <form method="dialog" class="confirm-dialog-panel">
+    <h2 id="confirm-dialog-title" class="confirm-dialog-title">Are you sure?</h2>
+    <p id="confirm-dialog-message" class="confirm-dialog-message"></p>
+    <div class="confirm-dialog-actions">
+      <button type="button" commandfor="confirm-dialog" command="request-close" value="cancel" autofocus class="confirm-dialog-cancel">Cancel</button>
+      <button type="submit" value="confirm" data-variant="solid" class="confirm-dialog-confirm">Confirm</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module">
+  import { confirmAction } from './confirm-dialog.js'
+
+  document.getElementById('delete-project').addEventListener('click', async () => {
+    const yes = await confirmAction({
+      title: 'Delete this project?',
+      message: 'Its 12 files and their history go too. This can’t be undone.',
+      confirm: 'Delete project',
+      tone: 'danger',
+    })
+    if (yes) document.getElementById('delete-project').textContent = 'Deleted'
+  })
+</script>

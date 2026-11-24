@@ -1,5 +1,6 @@
 import { createInterface } from 'node:readline/promises'
 import { styleText } from 'node:util'
+import { isAgent, isCI } from 'std-env'
 
 type Format = Parameters<typeof styleText>[0]
 
@@ -21,7 +22,8 @@ export function processIo(): Io {
     stdout: process.stdout,
     stderr: process.stderr,
     stdin: process.stdin,
-    interactive: Boolean(process.stdin.isTTY && process.stdout.isTTY) && !process.env.CI,
+    // Never ask in CI or when an AI coding agent runs the CLI (std-env): defaults apply instead.
+    interactive: Boolean(process.stdin.isTTY && process.stdout.isTTY) && !isCI && !isAgent,
     fetch: globalThis.fetch,
   }
 }

@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "navigation-menu",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Navigation menu",
   "description": "A site's top navigation whose buttons open large panels of links on hover or click, and whose panel resizes and slides toward the next button instead of closing, built from pop-over, interestfor and a view transition.",
   "files": [

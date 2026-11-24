@@ -1,7 +1,7 @@
 ---
 title: CLI
 description: Create a project from a starter, add webui.dev to an existing one, and copy patterns and skins into your code.
-order: 5
+order: 3
 ---
 
 The package ships a small command line tool. Run it with `npx`; it has no dependencies of its own.
@@ -46,7 +46,7 @@ rows:
 `init` detects Nuxt, Vite or plain HTML pages and wires the package in: the module in `nuxt.config`, imports in your Vite entry, or the two tags in each page's head. It records your choices in `ui.json`.
 
 ```sh
-npx webui.dev init --theme glass
+npx webui.dev init --path ~/ui
 ```
 
 ::props-table{name="Option"}
@@ -55,10 +55,6 @@ rows:
   - name: --framework
     type: nuxt | vite | html
     description: Detected when omitted.
-  - name: --theme
-    type: default | glass | mono
-    default: default
-    description: The theme loaded after the design system CSS.
   - name: --path
     type: folder or alias
     default: ui/
@@ -99,20 +95,32 @@ npx webui.dev eject sheet-view --as share-sheet
 npx webui.dev diff alert-dialog
 ```
 
+## Update what you added
+
+Every recipe has its own version. `add` records the version and a fingerprint of each file in `ui.json`; `update` brings recipes up to the latest version. A file you never touched is replaced. A file you edited, which the registry changed too, keeps your version: in a terminal you choose to keep yours, take theirs, or write theirs beside yours as `<file>.new` to merge by hand; with `--yes` (and in CI) the new version goes beside yours.
+
+```sh
+npx webui.dev update            # everything ui.json records
+npx webui.dev update alert-dialog --dry-run
+npx webui.dev update --force    # take the registry's version, edits too
+```
+
 ## ui.json
 
-`init` writes the file; `add`, `eject` and `diff` read it.
+`init` writes the file; `add` and `update` record what they installed under `items`; `eject` and `diff` read it.
 
 ```json [ui.json]
 {
   "$schema": "https://webui.dev/r/schema/ui.json",
   "framework": "vite",
-  "theme": "default",
   "registry": "https://webui.dev/r",
-  "paths": { "ui": "src/ui/" }
+  "paths": { "ui": "src/ui/" },
+  "items": {
+    "alert-dialog": { "version": "1.0.0", "files": { "src/ui/alert-dialog/alert-dialog.html": "3f9c2a…" } }
+  }
 }
 ```
 
 ## The registry
 
-Patterns, skins, themes and starters are served as JSON at [webui.dev/r](/r/index.json), in the shadcn registry format. Point `--registry` (or `registry` in `ui.json`) at another URL or a local folder to use your own.
+Patterns, skins and starters are served as JSON at [webui.dev/r](/r/index.json), in the shadcn registry format. Point `--registry` (or `registry` in `ui.json`) at another URL or a local folder to use your own.

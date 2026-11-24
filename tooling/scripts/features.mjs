@@ -5,9 +5,13 @@
 //
 //   status  'high' | 'low' | false        (Baseline widely / newly / limited)
 //   tier    'widely' | 'newly' | 'polyfill' | 'limited'
-//           `polyfill`: limited, and webui.dev/polyfills backfills it. Whether a limited
-//           feature is "soon", an enhancement or avoided is an editorial call made in the
-//           platform radar, not here.
+//           `polyfill`: limited, and webui.dev/polyfills backfills it.
+//   editorial, note
+//           the editorial call from tooling/platform/notes.ts: whether a limited feature is
+//           'soon', an 'enhancement' or 'avoid', and what happens where it is missing.
+//
+// Since web-features 3.42 a browser-compat-data key can belong to several features; keys the
+// referenced features share with others are reported, so an MDN link isn't credited to the wrong one.
 //
 // Moved feature ids resolve to their new entry. Unknown ids in element schemas are reported
 // (reading tooling/generated/custom-elements.json when it exists); --strict fails on them.
@@ -19,6 +23,7 @@ import { join, relative } from 'node:path'
 import { isDeepStrictEqual, parseArgs } from 'node:util'
 import { features } from 'web-features'
 import { generatedDir, root } from './lib/elements.mjs'
+import { platformNotes } from '../platform/notes.ts'
 
 const { values: options } = parseArgs({
   options: {
@@ -33,6 +38,7 @@ const polyfills = {
   'interest-invokers': 'interestfor',
   'dialog-closedby': 'dialog-closedby-polyfill',
   closewatcher: 'keydown shim',
+  focusgroup: 'our focusgroup polyfill',
 }
 
 /**
@@ -135,6 +141,8 @@ function entry(id, data) {
     since: { newly: status.baseline_low_date ?? null, widely: status.baseline_high_date ?? null },
     support: status.support ?? {},
     polyfill: polyfills[id] ?? null,
+    editorial: status.baseline === false ? (platformNotes[id]?.tier ?? (polyfills[id] ? null : 'soon')) : platformNotes[id]?.tier === 'avoid' ? 'avoid' : null,
+    note: platformNotes[id]?.note ?? null,
     spec: [data.spec].flat().filter(Boolean),
     group: [data.group ?? []].flat(),
     caniuse: [data.caniuse ?? []].flat(),
@@ -170,17 +178,29 @@ for (const [id, data] of Object.entries(features)) {
 // Cross-check the ids element schemas reference.
 const manifestFile = join(generatedDir, 'custom-elements.json')
 const unknown = []
+const referenced = new Set()
 if (existsSync(manifestFile)) {
   const manifest = JSON.parse(readFileSync(manifestFile, 'utf8'))
   for (const module of manifest.modules ?? []) {
     for (const declaration of module.declarations ?? []) {
       for (const id of declaration.platform ?? []) {
+        referenced.add(id)
         if (!output[id]) unknown.push(`${declaration.tagName}: ${id}`)
         else if (features[id]?.kind === 'moved') console.warn(`features: ${declaration.tagName} uses the moved id "${id}"; use "${features[id].redirect_target}".`)
       }
     }
   }
 }
+
+// Compat keys a referenced feature shares with another feature.
+const owners = new Map()
+for (const [id, data] of Object.entries(features)) {
+  for (const key of data.compat_features ?? []) owners.set(key, [...(owners.get(key) ?? []), id])
+}
+const shared = [...referenced].flatMap((id) =>
+  (features[id]?.compat_features ?? []).filter((key) => owners.get(key).length > 1).map((key) => `${id}: ${key} (also ${owners.get(key).filter((other) => other !== id).join(', ')})`),
+)
+const notedButUnknown = Object.keys(platformNotes).filter((id) => !output[id])
 
 mkdirSync(options.out, { recursive: true })
 const file = join(options.out, 'features.json')
@@ -193,6 +213,11 @@ const applied = Object.keys(overrides).filter((id) => output[id])
 if (applied.length) console.log(`features: overrides for ${applied.join(', ')} (web-features vs MDN BCD)`)
 if (staleOverrides.length) {
   console.warn(`features: web-features changed under an override; check it against MDN BCD, then update or remove it:\n  ${staleOverrides.join('\n  ')}`)
+  if (options.strict) process.exitCode = 1
+}
+if (shared.length) console.log(`features: ${shared.length} compat key${shared.length === 1 ? '' : 's'} of referenced features also belong to others:\n  ${shared.join('\n  ')}`)
+if (notedButUnknown.length) {
+  console.warn(`features: tooling/platform/notes.ts has notes for ids web-features doesn't know: ${notedButUnknown.join(', ')}`)
   if (options.strict) process.exitCode = 1
 }
 if (unknown.length) {

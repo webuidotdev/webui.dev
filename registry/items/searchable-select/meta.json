@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "searchable-select",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Searchable select",
   "description": "A time zone picker you can type into: a select that filters by city and country, keeps a checkmark on the choice and only accepts values from its list, built from combo-box.",
   "files": [

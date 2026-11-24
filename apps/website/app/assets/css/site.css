@@ -270,42 +270,12 @@ main [id] {
   }
 }
 
-.theme-select {
-  position: relative;
-  display: none;
-
-  & select {
-    --field-height-override: var(--control-height-sm);
-    padding-inline-start: calc(var(--space-3) + 1.25rem);
-    border-color: transparent;
-    background-color: transparent;
-    font-weight: var(--weight-medium);
-  }
-
-  & .theme-select-icon {
-    position: absolute;
-    inset-block-start: 50%;
-    inset-inline-start: var(--space-2);
-    inline-size: 1.125rem;
-    block-size: 1.125rem;
-    color: var(--color-text-secondary);
-    translate: 0 -50%;
-    pointer-events: none;
-  }
-}
-
-@media (hover: hover) {
-  .theme-select select:hover {
-    background-color: var(--color-bg-hover);
-  }
-}
 
 .site-header-link {
   display: none;
 }
 
 @media (width >= 40rem) {
-  .site-header .theme-select,
   .site-header-link {
     display: inline-flex;
   }
@@ -427,10 +397,6 @@ main [id] {
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4) max(var(--space-3), env(safe-area-inset-bottom, 0px));
   border-block-start: 1px solid var(--color-border-separator);
-
-  & .theme-select {
-    display: inline-flex;
-  }
 }
 
 .site-nav-repository {
@@ -819,6 +785,56 @@ main [id] {
   }
 }
 
+/* ------------------------------------------------------------------ page footer */
+
+.page-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+  margin-block-start: var(--space-9);
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+
+  & + .prev-next {
+    margin-block-start: var(--space-4);
+  }
+}
+
+.page-updated {
+  margin: 0;
+}
+
+.page-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+
+  & a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-block-size: 2.75rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  & .icon {
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+  }
+}
+
+@media (hover: hover) {
+  .page-footer-links a:hover {
+    color: var(--color-text-primary);
+    text-decoration: underline;
+  }
+}
+
 /* ------------------------------------------------------------------ previous and next */
 
 .prev-next {
@@ -1186,4 +1202,66 @@ main [id] {
       background-color: Canvas;
     }
   }
+}
+
+/* The eyebrow and the page's actions share the first row; the actions keep to the end. */
+.page-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-block-end: var(--space-2);
+
+  & .page-eyebrow {
+    margin: 0;
+  }
+}
+
+.page-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-inline-start: auto;
+}
+
+/* The menu's items lead with an icon; links that leave the site end with a small arrow. */
+.page-actions-menu :is(a, button) {
+  gap: var(--space-2);
+
+  & > .icon {
+    inline-size: 1rem;
+    block-size: 1rem;
+    flex: none;
+    color: var(--color-text-secondary);
+  }
+
+  & > span {
+    flex: 1;
+  }
+}
+
+.page-actions-external {
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+}
+
+/* ------------------------------------------------------------------ page transitions
+   Client navigation (app.viewTransition): the page crossfades quickly while the header and the
+   docked sidebar stay still, so only what changed moves. */
+
+.site-header {
+  view-transition-name: site-header;
+}
+
+@media (width >= 64rem) {
+  .site-nav {
+    view-transition-name: site-nav;
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--duration-menu);
+  animation-timing-function: var(--ease-out);
 }

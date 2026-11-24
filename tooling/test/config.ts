@@ -16,10 +16,12 @@ export type Engine = (typeof engines)[number]
 /**
  * Engines that run one test file at a time. Firefox drops some of Playwright's real mouse and
  * keyboard input to test pages that run in parallel in the background, so tests that use
- * `userEvent` or the gesture commands fail at random there. Serial files cost little: the other
- * engines and projects still run in parallel.
+ * `userEvent` or the gesture commands fail at random there. In Chromium, parallel files share one
+ * page, and the touch gesture commands turn on touch emulation for the whole page: while one file
+ * swipes, the others match `(pointer: coarse)` (a select-picker test then takes the touch path).
+ * Serial files cost little: the other engines and projects still run in parallel.
  */
-export const serialEngines: readonly Engine[] = ['firefox']
+export const serialEngines: readonly Engine[] = ['firefox', 'chromium']
 
 /** Engines to run: `UI_TEST_BROWSERS` (comma-separated) or all three. */
 export function selectedEngines(value = process.env.UI_TEST_BROWSERS): Engine[] {

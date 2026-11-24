@@ -117,7 +117,7 @@ const Definition = defineElement({
   template: ({ slot }) => [slot(), slot('placeholder')],
   // Mounts on the first hover or focus of an invoker (or the player), so the first click already has it.
   activate: 'interest',
-  component: () => import('./MiniPlayer.ce.vue'),
+  component: () => import('./behavior'),
   platform: [
     'document-picture-in-picture',
     'popover',

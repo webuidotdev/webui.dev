@@ -1,13 +1,14 @@
 <script setup lang="ts">
 // The sticky header: the navigation drawer button (below 64rem), the name, primary sections,
-// search (⌘K or Ctrl+K, and /), the theme and the color scheme.
+// search (⌘K or Ctrl+K, and /), the accent and type, and the color scheme.
 defineProps<{ drawer?: 'docs' | 'home' }>()
 
 const route = useRoute()
 const config = useAppConfig()
 
 const sections = [
-  { title: 'Docs', path: '/getting-started', match: ['/getting-started', '/guides', '/boilerplate'] },
+  { title: 'Docs', path: '/getting-started', match: ['/getting-started', '/guides', '/frameworks', '/boilerplate'] },
+  { title: 'Method', path: '/method', match: ['/method'] },
   { title: 'Elements', path: '/elements', match: ['/elements'] },
   { title: 'Patterns', path: '/patterns', match: ['/patterns'] },
   { title: 'Design system', path: '/design-system', match: ['/design-system'] },
@@ -61,7 +62,7 @@ const { keys, label } = useSearchShortcut()
           <span class="search-trigger-label">Search</span>
           <kbd v-if="label" class="search-trigger-keys" aria-hidden="true">{{ label }}</kbd>
         </button>
-        <SiteThemeSelect />
+        <SiteAccentPicker />
         <SiteSchemeToggle />
         <a
           :href="config.site.repository"

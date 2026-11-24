@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "sheet",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Sheet",
   "description": "A share sheet that opens at half height, expands to full height and closes when dragged down, built from a native dialog and sheet-view with two detents.",
   "files": [

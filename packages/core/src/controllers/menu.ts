@@ -11,7 +11,8 @@
  * map, typeahead, activation with the cancelable `select` event, hover intent with a safe area
  * towards an open submenu, focus recovery, and closing the tree when focus leaves it.
  */
-import { onScopeDispose, shallowRef, toValue, useId, watch, type MaybeRefOrGetter } from 'vue'
+import { onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter } from '../reactivity'
+import { useId } from '../context'
 import type { ElementContext } from '../types'
 import { kindOf } from './invokers'
 import { lastPointer, modality, trackModality } from './modality'

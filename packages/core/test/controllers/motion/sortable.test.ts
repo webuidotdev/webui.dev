@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { shallowRef } from 'vue'
+import { shallowRef } from '../../../src/reactivity'
 import { moveNode, useSortable, type SortableOptions, type SortableReorder } from '../../../src/controllers/sortable'
 import { cleanup, h, inScope } from './harness'
 

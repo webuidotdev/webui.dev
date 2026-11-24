@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // A live demo without the toolbar or the code: the files run in a fixed-height window that
-// follows the site's color scheme and theme. It loads when it nears the viewport. Used by the
+// follows the site's color scheme. It loads when it nears the viewport. Used by the
 // element showcase; ::demo (DemoView) is the full version.
 import { applyDemoState, demoDocument, type DemoFiles } from '#shared/demo'
 
@@ -27,7 +27,6 @@ let observer: IntersectionObserver | undefined
 
 const state = computed(() => ({
   scheme: mounted.value && appearance.ready.value ? appearance.scheme.value : undefined,
-  theme: mounted.value ? appearance.theme.value : ('default' as const),
   dir: 'ltr' as const,
   reducedMotion: false,
 }))

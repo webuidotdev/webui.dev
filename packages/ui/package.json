@@ -60,6 +60,21 @@
       "development": "./dist/development/transitions.js",
       "default": "./dist/transitions.js"
     },
+    "./feedback": {
+      "types": "./dist/feedback.d.ts",
+      "development": "./dist/development/feedback.js",
+      "default": "./dist/feedback.js"
+    },
+    "./clipboard": {
+      "types": "./dist/clipboard.d.ts",
+      "development": "./dist/development/clipboard.js",
+      "default": "./dist/clipboard.js"
+    },
+    "./scheduling": {
+      "types": "./dist/scheduling.d.ts",
+      "development": "./dist/development/scheduling.js",
+      "default": "./dist/scheduling.js"
+    },
     "./hotkeys": {
       "types": "./dist/hotkeys.d.ts",
       "development": "./dist/development/hotkeys.js",
@@ -81,6 +96,9 @@
     },
     "./vue": {
       "types": "./dist/vue.d.ts"
+    },
+    "./svelte": {
+      "types": "./dist/svelte.d.ts"
     },
     "./custom-elements.json": "./dist/custom-elements.json",
     "./tags.json": "./dist/tags.json",
@@ -127,7 +145,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "vue": "3.5.43",
+    "@vue/reactivity": "3.5.43",
     "motion": "13.4.6",
     "@dnd-kit/dom": "0.5.0",
     "@dnd-kit/abstract": "0.5.0",
@@ -143,5 +161,13 @@
     "@ui/elements": "workspace:*",
     "@ui/cli": "workspace:*",
     "@ui/nuxt": "workspace:*"
+  },
+  "peerDependencies": {
+    "vue": ">=3.5"
+  },
+  "peerDependenciesMeta": {
+    "vue": {
+      "optional": true
+    }
   }
 }

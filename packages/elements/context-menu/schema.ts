@@ -77,7 +77,7 @@ const ContextMenuElement = defineElement({
   // Mounts on the first open: the triggers live in the class, so a region with a hundred rows
   // and a menu each costs nothing until one opens. The behavior chunk is fetched on idle.
   activate: 'open',
-  component: () => import('./ContextMenu.ce.vue'),
+  component: () => import('./behavior'),
   platform: ['popover', 'anchor-positioning', 'invoker-commands', 'toggleevent-source', 'overlay', 'transition-behavior', 'backdrop-filter', 'state', 'has'],
   anatomy: [
     {

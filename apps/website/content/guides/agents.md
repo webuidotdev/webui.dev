@@ -121,7 +121,7 @@ const unregister = registerTool({
 
 ## Nuxt
 
-The [Nuxt module](/getting-started/nuxt) starts the module on the client with one option:
+The [Nuxt module](/frameworks/vue) starts the module on the client with one option:
 
 ```ts [nuxt.config.ts]
 export default defineNuxtConfig({

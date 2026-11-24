@@ -2,7 +2,7 @@
 // the --sheet timeline (the backdrop, and the indent of a sheet covered by another one) are
 // scrubbed from the sheet's scroll progress instead. A separate module, so Motion's scroll()
 // is downloaded only by the engines that need it.
-import { effectScope, watch, type Ref } from 'vue'
+import { effectScope, watch, type Ref } from '@ui/core'
 import { useScrollScrub } from '@ui/core'
 
 export interface SheetScrubOptions {

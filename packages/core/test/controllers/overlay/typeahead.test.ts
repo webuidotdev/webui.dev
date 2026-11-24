@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { ref } from 'vue'
+import { ref } from '../../../src/reactivity'
 import { useTypeahead } from '../../../src/controllers/typeahead'
 import { cleanup, h, inScope, sleep } from './harness'
 

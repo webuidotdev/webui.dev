@@ -111,7 +111,7 @@ export const SheetView = defineElement({
   template: ({ el, slot }): Node[] => [el('div', { part: 'backdrop' }), el('div', { part: 'track' }), slot()],
   // The component listens to the container from the start: its commands, toggles and close requests.
   activate: 'connect',
-  component: () => import('./SheetView.ce.vue'),
+  component: () => import('./behavior'),
   platform: [
     'dialog',
     'popover',

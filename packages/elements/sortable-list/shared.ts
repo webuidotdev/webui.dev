@@ -22,27 +22,8 @@ export interface Strings {
   handle: string
 }
 
-export const STRINGS: Strings = {
-  start: 'Picked up {item}. Position {position} of {total}.',
-  over: '{item} moved to position {position} of {total}.',
-  drop: '{item} dropped at position {position} of {total}.',
-  cancel: 'Movement canceled. {item} returned to position {position} of {total}.',
-  move: '{item} moved to position {position} of {total}.',
-  instructions:
-    'To pick up an item, press Space or Enter. Use the arrow keys to move it, then press Space or Enter to drop it, or Escape to cancel.',
-  handle: 'Move {item}',
-}
-
-/** Lists of a group exchange items, so the messages name the list. */
-export const GROUP_STRINGS: Partial<Strings> = {
-  start: 'Picked up {item}. Position {position} of {total} in {list}.',
-  over: '{item} moved to position {position} of {total} in {list}.',
-  drop: '{item} dropped at position {position} of {total} in {list}.',
-  cancel: 'Movement canceled. {item} returned to position {position} of {total} in {list}.',
-  move: '{item} moved to position {position} of {total} in {list}.',
-}
-
-const KEYS = new Set(Object.keys(STRINGS))
+/** The keys an `announcements` attribute may set. */
+const KEYS = new Set<string>(['start', 'over', 'drop', 'cancel', 'move', 'instructions', 'handle'])
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
@@ -58,10 +39,9 @@ function pickStrings(source: Record<string, unknown>) {
 /**
  * Parses the `announcements` attribute: either one set of strings, or sets keyed by language tag
  * (`{"de": {…}, "fr": {…}}`), picked by `lang` (exact tag, then its primary subtag). Invalid JSON
- * falls back to English and reports why.
+ * falls back to the defaults (the list's language) and reports why.
  */
-export function parseStrings(json: string, lang: string, grouped: boolean): { strings: Strings; error?: string } {
-  const base = grouped ? { ...STRINGS, ...GROUP_STRINGS } : STRINGS
+export function parseStrings(json: string, lang: string, base: Strings): { strings: Strings; error?: string } {
   const text = json.trim()
   if (!text) return { strings: base }
   let parsed: unknown

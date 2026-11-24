@@ -12,7 +12,7 @@ import {
   type DragStartEvent,
 } from '@dnd-kit/dom'
 import { isSortable, Sortable } from '@dnd-kit/dom/sortable'
-import { getCurrentScope, onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter, type ShallowRef } from 'vue'
+import { getCurrentScope, onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter, type ShallowRef } from '../reactivity'
 import { useLiveRegion } from './live-region'
 
 // Reorderable lists on `@dnd-kit/dom`: pointer, touch and keyboard sensors, auto-scroll,

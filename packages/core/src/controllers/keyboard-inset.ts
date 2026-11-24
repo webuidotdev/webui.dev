@@ -1,5 +1,4 @@
-import { getCurrentScope, onScopeDispose, shallowRef } from 'vue'
-
+import { getCurrentScope, onScopeDispose, shallowRef } from '../reactivity'
 // How much of the layout viewport's bottom the on-screen keyboard covers, in CSS px.
 // The VirtualKeyboard API (Chromium) reports it when the app opted into `overlaysContent`;
 // this never changes that global setting. Otherwise the visual viewport tells: the keyboard

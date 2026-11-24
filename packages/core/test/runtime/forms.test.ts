@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, expectTypeOf, it } from 'vitest'
 import { defineElement } from '../../src/index'
 import { encodeState } from '../../src/forms'
-import FieldProbe from './fixtures/FieldProbe.vue'
+import FieldProbe from './fixtures/FieldProbe'
 import { probe, uniqueTag } from './fixtures/probe'
 
 afterEach(() => document.body.replaceChildren())
@@ -14,7 +14,7 @@ function defineField() {
       value: { type: String, default: '' },
       required: { type: Boolean },
     },
-    component: FieldProbe,
+    component: { setup: FieldProbe },
   })
   El.define()
   return El

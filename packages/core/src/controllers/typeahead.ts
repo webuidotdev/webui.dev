@@ -1,5 +1,4 @@
-import { onScopeDispose, toValue, type MaybeRefOrGetter } from 'vue'
-
+import { onScopeDispose, toValue, type MaybeRefOrGetter } from '../reactivity'
 export interface TypeaheadOptions<T> {
   /** Milliseconds of silence that end a search. Default `500`. */
   timeout?: number

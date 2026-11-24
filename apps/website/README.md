@@ -4,7 +4,8 @@ webui.dev: the docs, demos and registry. Nuxt 4, Nuxt Content 3 (native SQLite),
 
 ```sh
 pnpm build:ui                    # the CSS and the element bundles the demos load (optional, see below)
-pnpm dev:website                 # http://localhost:3000
+cd apps/website && portless      # https://webui.localhost (or `pnpm dev` at the root for the playground too)
+pnpm dev:website                 # http://localhost:3000, without portless
 pnpm --filter website build      # .output/, with every page prerendered
 pnpm --filter website generate   # the same site as static files
 pnpm --filter website test       # demo documents, support tiers, navigation, showcase

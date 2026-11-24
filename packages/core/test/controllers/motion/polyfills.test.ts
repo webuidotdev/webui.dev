@@ -31,7 +31,7 @@ describe('polyfill loader', () => {
 
     // Current Chromium has all four natively: nothing is downloaded there.
     if (/Chrome\//.test(navigator.userAgent)) {
-      expect(report).toEqual({ interestfor: 'native', closedby: 'native', invokers: 'native', closewatcher: 'native' })
+      expect(report).toEqual({ interestfor: 'native', closedby: 'native', invokers: 'native', closewatcher: 'native', focusgroup: 'native' })
     }
   })
 })

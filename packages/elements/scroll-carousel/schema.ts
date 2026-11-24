@@ -66,10 +66,11 @@ export const ScrollCarousel = defineElement({
   documentMechanics: 'scroll-carousel { scroll-timeline: --carousel x; }',
   template: ({ slot }) => [slot()],
   role: 'region',
-  // Carousels are often below the fold: behavior mounts 200px before one scrolls into view.
-  // Commands sent earlier are queued and replayed.
-  activate: 'visible',
-  component: () => import('./ScrollCarousel.ce.vue'),
+  // Idle, not visible: a dormant carousel has no slide roles or labels and, with no focusable
+  // content, no tab stop, so a carousel below the fold would be unlabeled for screen readers and
+  // unreachable by Tab where scrollers aren't focusable (WebKit). Commands sent earlier are queued.
+  activate: 'idle',
+  component: () => import('./behavior'),
   platform: [
     'scroll-snap',
     'scrollend',

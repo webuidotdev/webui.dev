@@ -1,0 +1,119 @@
+/*
+  Skin for <number-field>: one field-shaped box around the buttons and the input, so the buttons
+  read as part of the control. The value is centred when buttons flank it; the scrub handle shows
+  the resize cursor and takes the touch for itself.
+*/
+@layer ui.skins {
+  :where(number-field) {
+    --number-field-height: var(--number-field-height-override, var(--control-height-md));
+    --number-field-radius: var(--number-field-radius-override, var(--radius-lg));
+    display: inline-flex;
+    align-items: stretch;
+    min-block-size: var(--number-field-height);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--number-field-radius);
+    background-color: var(--color-bg-surface);
+    box-shadow: var(--depth-concave);
+    vertical-align: middle;
+    transition: border-color var(--duration-hover) ease;
+  }
+
+  :where(number-field:not(:defined)) {
+    display: inline-flex;
+  }
+
+  :where(number-field:focus-within) {
+    border-color: var(--focus-ring-color);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(var(--focus-ring-width) / -2);
+  }
+
+  :where(number-field:invalid:not(:focus-within)) {
+    border-color: var(--color-danger-border-strong);
+  }
+
+  /* The input loses its own box: the element is the box. */
+  :where(number-field) > :where(input) {
+    flex: 1;
+    min-inline-size: 4ch;
+    inline-size: 10ch;
+    min-block-size: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+  }
+
+  /* The box grows with what it shows (a currency, a long number) where fields can size to content. */
+  @supports (field-sizing: content) {
+    :where(number-field) > :where(input) {
+      field-sizing: content;
+      inline-size: auto;
+    }
+  }
+
+  :where(number-field:has(> [data-part="increment"], > [data-part="decrement"])) > :where(input) {
+    text-align: center;
+  }
+
+  :where(number-field) > :where([data-part="increment"], [data-part="decrement"]) {
+    flex: none;
+    inline-size: var(--number-field-height);
+    min-block-size: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--color-text-secondary);
+    font-size: var(--text-body);
+  }
+
+  :where(number-field) > :where([data-part="decrement"]) {
+    border-start-start-radius: inherit;
+    border-end-start-radius: inherit;
+  }
+
+  :where(number-field) > :where([data-part="increment"]) {
+    border-start-end-radius: inherit;
+    border-end-end-radius: inherit;
+  }
+
+  @media (hover: hover) {
+    :where(number-field) > :where([data-part="increment"], [data-part="decrement"]):where(:hover:not(:disabled)) {
+      background-color: var(--color-bg-hover);
+      color: var(--color-text-primary);
+    }
+  }
+
+  :where(number-field) > :where([data-part="increment"], [data-part="decrement"]):where(:disabled) {
+    color: var(--color-text-disabled);
+    opacity: 1;
+  }
+
+  :where(number-field) > :where([data-part="scrub"]) {
+    display: inline-grid;
+    place-items: center;
+    padding-inline: var(--space-2);
+    color: var(--color-text-secondary);
+    cursor: ew-resize;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  :where(number-field:state(scrubbing)) > :where([data-part="scrub"]) {
+    color: var(--color-accent-text);
+  }
+
+  @media (forced-colors: active) {
+    :where(number-field) {
+      border-color: ButtonText;
+    }
+
+    :where(number-field:focus-within) {
+      outline-color: Highlight;
+    }
+  }
+}

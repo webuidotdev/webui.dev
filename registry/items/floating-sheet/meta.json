@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "floating-sheet",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Floating sheet",
   "description": "A short prompt that floats clear of the screen edges, as tall as its content, built from a native dialog and sheet-view with the floating variant.",
   "files": [

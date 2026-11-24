@@ -10,20 +10,35 @@
     "preview": "nuxt preview",
     "test": "vitest run",
     "typecheck": "vue-tsc -b --noEmit",
+    "check:links": "node scripts/check-links.mjs",
     "postinstall": "nuxt prepare || true"
   },
   "dependencies": {
-    "nuxt": "4.5.2",
+    "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource-variable/geist-mono": "^5.3.0",
+    "@fontsource-variable/geologica": "^5.3.0",
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/martian-mono": "^5.3.0",
+    "@fontsource-variable/nunito": "^5.3.0",
     "@nuxt/content": "3.16.1",
-    "vue": "3.5.43",
+    "@nuxtjs/mcp-toolkit": "0.24.3",
+    "@takumi-rs/core": "2.20.0",
     "@ui/core": "workspace:*",
     "@ui/css": "workspace:*",
-    "@ui/tokens": "workspace:*",
     "@ui/elements": "workspace:*",
     "@ui/nuxt": "workspace:*",
-    "web-features": "3.40.0"
+    "@ui/tokens": "workspace:*",
+    "nuxt": "4.6.4",
+    "nuxt-og-image": "7.0.7",
+    "nypm": "0.6.12",
+    "vue": "3.5.43",
+    "web-features": "3.40.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
+    "@shikijs/transformers": "4.4.3",
+    "beautiful-mermaid": "1.1.3",
     "webui.dev": "workspace:*"
   }
 }

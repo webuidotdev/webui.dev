@@ -7,9 +7,10 @@
   <title>Kitchen sink · CSS</title>
   <!-- Visual QA for @ui/css: every native element and CSS-only component in every state.
        Build first (node packages/css/scripts/build.mjs), then open this file in a browser.
-       Themes: glass and mono load before default, so default applies without data-theme. -->
+       Theme recipes: flat, depth and mono load before default, so default applies without data-theme. -->
   <link rel="stylesheet" href="../dist/index.css">
-  <link rel="stylesheet" href="../dist/themes/glass.css">
+  <link rel="stylesheet" href="../dist/themes/flat.css">
+  <link rel="stylesheet" href="../dist/themes/depth.css">
   <link rel="stylesheet" href="../dist/themes/mono.css">
   <link rel="stylesheet" href="../dist/themes/default.css">
   <style>
@@ -50,7 +51,8 @@
       </select>
       <select name="theme" aria-label="Theme">
         <option value="">Default theme</option>
-        <option value="glass">Glass</option>
+        <option value="flat">Flat</option>
+        <option value="depth">Depth</option>
         <option value="mono">Mono</option>
       </select>
       <select name="dir" aria-label="Direction">
@@ -386,23 +388,75 @@
       </div>
     </section>
 
+    <!-- ============================================================ choices and rows -->
+    <section class="sink-section" aria-labelledby="rows-heading">
+      <h2 id="rows-heading">Chips, lists, steps and presence</h2>
+      <div data-layout="grid" style="--min: 18rem">
+        <div data-layout="stack">
+          <fieldset class="chips">
+            <legend>Show</legend>
+            <label class="chip"><input type="checkbox" name="show" value="unread" checked> Unread</label>
+            <label class="chip"><input type="checkbox" name="show" value="starred"> Starred</label>
+            <label class="chip"><input type="checkbox" name="show" value="files" disabled> With files</label>
+          </fieldset>
+          <fieldset class="chips">
+            <legend>Sort</legend>
+            <label class="chip"><input type="radio" name="sort" value="new" checked> Newest</label>
+            <label class="chip"><input type="radio" name="sort" value="old"> Oldest</label>
+          </fieldset>
+          <div class="chips">
+            <span class="chip">Design <button type="button" aria-label="Remove Design"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></button></span>
+          </div>
+          <ol class="steps">
+            <li data-state="complete"><a href="#rows-heading">Cart <span class="visually-hidden">(done)</span></a></li>
+            <li aria-current="step">Shipping</li>
+            <li>Payment</li>
+          </ol>
+          <p data-layout="cluster">
+            <span class="presence" data-status="online" role="img" aria-label="Online"></span>
+            <span class="presence" data-status="away" role="img" aria-label="Away"></span>
+            <span class="presence" data-status="busy" role="img" aria-label="Busy"></span>
+            <span class="presence" data-status="offline" role="img" aria-label="Offline"></span>
+            <span class="avatar" role="img" aria-label="Ada Lovelace, online">AL<span class="presence" data-status="online"></span></span>
+          </p>
+        </div>
+        <div data-layout="stack">
+          <ul class="list" data-variant="inset" role="list">
+            <li>
+              <a href="#rows-heading" data-part="row">
+                <span data-part="label">Network <small>Home</small></span>
+                <span data-part="value">On</span>
+              </a>
+            </li>
+            <li><span data-part="label">Version</span><span data-part="value">2.4</span></li>
+            <li><label data-part="row"><span data-part="label">Sounds</span> <input type="checkbox" role="switch" checked></label></li>
+          </ul>
+          <div class="selection-bar" role="toolbar" aria-label="Selected messages">
+            <output data-part="count">3 selected</output>
+            <button type="button">Archive</button>
+            <button type="button" data-part="clear" aria-label="Clear selection"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ============================================================ surfaces -->
     <section class="sink-section" aria-labelledby="surfaces-heading">
       <h2 id="surfaces-heading">Cards and callouts</h2>
       <div data-layout="stack">
         <div data-layout="grid" style="--min: 14rem">
           <article class="card">
-            <h3>Default card</h3>
+            <h3>Convex card</h3>
             <p>A surface with a shadow border, grouped content inside.</p>
             <div data-layout="cluster" style="--gap: var(--space-2)"><button type="button" data-size="sm">Cancel</button><button type="button" data-size="sm" data-variant="solid">Accept</button></div>
           </article>
-          <article class="card" data-variant="raised">
-            <h3>Raised card</h3>
-            <p>Lifted with an elevation shadow.</p>
+          <article class="card" data-variant="floating">
+            <h3>Floating card</h3>
+            <p>Detached above the page, with a cast shadow.</p>
           </article>
-          <article class="card" data-variant="sunken">
-            <h3>Sunken card</h3>
-            <p>Recessed below its surroundings.</p>
+          <article class="card" data-variant="concave">
+            <h3>Concave card</h3>
+            <p>Sunk into the page, shaded along the top.</p>
           </article>
           <a class="card" href="#surfaces-heading">
             <h3>Link card</h3>
@@ -612,7 +666,7 @@
   </main>
 
   <script type="module">
-    // QA page only: toolbar state lives in the URL (?scheme=dark&theme=glass&dir=rtl&density=compact).
+    // QA page only: toolbar state lives in the URL (?scheme=dark&theme=depth&dir=rtl&density=compact).
     const form = document.querySelector('[data-sink-controls]')
     const params = new URLSearchParams(location.search)
     const root = document.documentElement

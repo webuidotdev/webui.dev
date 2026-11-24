@@ -6,17 +6,59 @@
       "page": {
         "$description": "Page background (ramp step 1).",
         "$value": "{gray.1}",
-        "$extensions": { "ui": { "when": { "forced-colors": { "css": "Canvas" } } } }
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "Canvas"
+              }
+            }
+          }
+        }
       },
       "surface": {
         "$description": "Cards, panels and fields sitting on the page. White in light mode; lighter than the page in dark mode.",
-        "$value": { "colorSpace": "oklch", "components": [1, 0, 0], "hex": "#ffffff" },
-        "$extensions": { "ui": { "dark": "{gray.2}", "when": { "forced-colors": { "css": "Canvas" } } } }
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            1,
+            0,
+            0
+          ],
+          "hex": "#ffffff"
+        },
+        "$extensions": {
+          "ui": {
+            "dark": "{gray.2}",
+            "when": {
+              "forced-colors": {
+                "css": "Canvas"
+              }
+            }
+          }
+        }
       },
       "raised": {
         "$description": "Menus, popovers and dialogs above the page. Elevation reads as lighter in dark mode.",
-        "$value": { "colorSpace": "oklch", "components": [1, 0, 0], "hex": "#ffffff" },
-        "$extensions": { "ui": { "dark": "{gray.3}", "when": { "forced-colors": { "css": "Canvas" } } } }
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            1,
+            0,
+            0
+          ],
+          "hex": "#ffffff"
+        },
+        "$extensions": {
+          "ui": {
+            "dark": "{gray.3}",
+            "when": {
+              "forced-colors": {
+                "css": "Canvas"
+              }
+            }
+          }
+        }
       },
       "sunken": {
         "$description": "Wells, code blocks and recessed areas: darker than what surrounds them in both schemes.",
@@ -24,18 +66,33 @@
         "$extensions": {
           "ui": {
             "css": "light-dark({gray.2}, color-mix(in oklab, {gray.1} 78%, oklch(0 0 0)))",
-            "when": { "forced-colors": { "css": "Canvas" } }
+            "when": {
+              "forced-colors": {
+                "css": "Canvas"
+              }
+            }
           }
         }
       },
       "overlay": {
         "$description": "Scrim behind modal tasks. More opaque when transparency is reduced.",
-        "$value": { "colorSpace": "oklch", "components": [0.2, 0.01, 262], "alpha": 0.32, "hex": "#141619" },
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.2,
+            0.01,
+            262
+          ],
+          "alpha": 0.32,
+          "hex": "#141619"
+        },
         "$extensions": {
           "ui": {
             "css": "light-dark(oklch(0.2 calc({gray.chroma} * 0.8) {gray.hue} / 0.32), oklch(0.08 calc({gray.chroma} * 0.5) {gray.hue} / 0.6))",
             "when": {
-              "reduced-transparency": { "css": "light-dark(oklch(0.2 calc({gray.chroma} * 0.8) {gray.hue} / 0.6), oklch(0.08 calc({gray.chroma} * 0.5) {gray.hue} / 0.82))" }
+              "reduced-transparency": {
+                "css": "light-dark(oklch(0.2 calc({gray.chroma} * 0.8) {gray.hue} / 0.6), oklch(0.08 calc({gray.chroma} * 0.5) {gray.hue} / 0.82))"
+              }
             }
           }
         }
@@ -43,7 +100,15 @@
       "inverse": {
         "$description": "Inverted surfaces such as tooltips: dark in light mode, light in dark mode.",
         "$value": "{gray.12}",
-        "$extensions": { "ui": { "when": { "forced-colors": { "css": "Canvas" } } } }
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "Canvas"
+              }
+            }
+          }
+        }
       },
       "hover": {
         "$description": "Hovered rows, items and ghost controls. Translucent, so it works on every surface.",
@@ -55,13 +120,26 @@
       },
       "selected": {
         "$description": "Selected rows and items: a translucent accent tint that works on every surface.",
-        "$value": { "colorSpace": "oklch", "components": [0.545, 0.2, 266], "alpha": 0.12, "hex": "#4f5ce0" },
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.545,
+            0.2,
+            266
+          ],
+          "alpha": 0.12,
+          "hex": "#4f5ce0"
+        },
         "$extensions": {
           "ui": {
             "css": "color-mix(in oklab, {accent.9} 12%, transparent)",
             "when": {
-              "contrast-more": { "css": "color-mix(in oklab, {accent.9} 18%, transparent)" },
-              "forced-colors": { "css": "Highlight" }
+              "contrast-more": {
+                "css": "color-mix(in oklab, {accent.9} 18%, transparent)"
+              },
+              "forced-colors": {
+                "css": "Highlight"
+              }
             }
           }
         }
@@ -71,230 +149,1113 @@
       "primary": {
         "$description": "Body text and headings (ramp step 12).",
         "$value": "{gray.12}",
-        "$extensions": { "ui": { "when": { "forced-colors": { "css": "CanvasText" } } } }
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "CanvasText"
+              }
+            }
+          }
+        }
       },
       "secondary": {
         "$description": "Descriptions, captions and metadata (ramp step 11). Passes 4.5:1 on every background up to the component steps.",
         "$value": "{gray.11}",
-        "$extensions": { "ui": { "when": { "forced-colors": { "css": "CanvasText" } } } }
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "CanvasText"
+              }
+            }
+          }
+        }
       },
       "disabled": {
         "$description": "Disabled labels. Exempt from contrast minimums but kept legible.",
         "$value": "{gray.8}",
-        "$extensions": { "ui": { "when": { "forced-colors": { "css": "GrayText" } } } }
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "GrayText"
+              }
+            }
+          }
+        }
       },
       "inverse": {
         "$description": "Text on inverted surfaces (--color-bg-inverse).",
         "$value": "{gray.1}",
-        "$extensions": { "ui": { "when": { "forced-colors": { "css": "CanvasText" } } } }
-      },
-      "on-accent": {
-        "$description": "Text and icons on the accent solid fill. Uses contrast-color() where supported, so any brand accent gets readable text; the fallback suits the theme's own accent.",
-        "$value": { "colorSpace": "oklch", "components": [1, 0, 0], "hex": "#ffffff" },
         "$extensions": {
           "ui": {
             "when": {
-              "contrast-color": { "css": "contrast-color({color.accent.solid})" },
-              "forced-colors": { "css": "ButtonText" }
+              "forced-colors": {
+                "css": "CanvasText"
+              }
+            }
+          }
+        }
+      },
+      "on-accent": {
+        "$description": "Text and icons on the accent solid fill. Uses contrast-color() where supported, so any brand accent gets readable text; the fallback suits the theme's own accent.",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            1,
+            0,
+            0
+          ],
+          "hex": "#ffffff"
+        },
+        "$extensions": {
+          "ui": {
+            "when": {
+              "contrast-color": {
+                "css": "contrast-color({color.accent.solid})"
+              },
+              "forced-colors": {
+                "css": "ButtonText"
+              }
             }
           }
         }
       },
       "on-danger": {
         "$description": "Text and icons on the danger solid fill.",
-        "$value": { "colorSpace": "oklch", "components": [1, 0, 0], "hex": "#ffffff" },
-        "$extensions": { "ui": { "when": { "contrast-color": { "css": "contrast-color({color.danger.solid})" }, "forced-colors": { "css": "ButtonText" } } } }
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            1,
+            0,
+            0
+          ],
+          "hex": "#ffffff"
+        },
+        "$extensions": {
+          "ui": {
+            "when": {
+              "contrast-color": {
+                "css": "contrast-color({color.danger.solid})"
+              },
+              "forced-colors": {
+                "css": "ButtonText"
+              }
+            }
+          }
+        }
       },
       "on-warning": {
         "$description": "Text and icons on the warning solid fill.",
-        "$value": { "colorSpace": "oklch", "components": [1, 0, 0], "hex": "#ffffff" },
-        "$extensions": { "ui": { "when": { "contrast-color": { "css": "contrast-color({color.warning.solid})" }, "forced-colors": { "css": "ButtonText" } } } }
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            1,
+            0,
+            0
+          ],
+          "hex": "#ffffff"
+        },
+        "$extensions": {
+          "ui": {
+            "when": {
+              "contrast-color": {
+                "css": "contrast-color({color.warning.solid})"
+              },
+              "forced-colors": {
+                "css": "ButtonText"
+              }
+            }
+          }
+        }
       },
       "on-success": {
         "$description": "Text and icons on the success solid fill.",
-        "$value": { "colorSpace": "oklch", "components": [1, 0, 0], "hex": "#ffffff" },
-        "$extensions": { "ui": { "when": { "contrast-color": { "css": "contrast-color({color.success.solid})" }, "forced-colors": { "css": "ButtonText" } } } }
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            1,
+            0,
+            0
+          ],
+          "hex": "#ffffff"
+        },
+        "$extensions": {
+          "ui": {
+            "when": {
+              "contrast-color": {
+                "css": "contrast-color({color.success.solid})"
+              },
+              "forced-colors": {
+                "css": "ButtonText"
+              }
+            }
+          }
+        }
       },
       "on-info": {
         "$description": "Text and icons on the info solid fill.",
-        "$value": { "colorSpace": "oklch", "components": [1, 0, 0], "hex": "#ffffff" },
-        "$extensions": { "ui": { "when": { "contrast-color": { "css": "contrast-color({color.info.solid})" }, "forced-colors": { "css": "ButtonText" } } } }
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            1,
+            0,
+            0
+          ],
+          "hex": "#ffffff"
+        },
+        "$extensions": {
+          "ui": {
+            "when": {
+              "contrast-color": {
+                "css": "contrast-color({color.info.solid})"
+              },
+              "forced-colors": {
+                "css": "ButtonText"
+              }
+            }
+          }
+        }
       },
       "link": {
         "$description": "Inline links.",
         "$value": "{accent.11}",
-        "$extensions": { "ui": { "when": { "forced-colors": { "css": "LinkText" } } } }
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "LinkText"
+              }
+            }
+          }
+        }
       }
     },
     "border": {
       "subtle": {
         "$description": "Quiet borders: table cells, subtle dividers (ramp step 6).",
         "$value": "{gray.6}",
-        "$extensions": { "ui": { "when": { "forced-colors": { "css": "CanvasText" } } } }
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "CanvasText"
+              }
+            }
+          }
+        }
       },
       "default": {
         "$description": "Default borders around content (ramp step 7). Decorative: use --color-border-strong for form control boundaries.",
         "$value": "{gray.7}",
-        "$extensions": { "ui": { "when": { "forced-colors": { "css": "CanvasText" } } } }
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "CanvasText"
+              }
+            }
+          }
+        }
       },
       "strong": {
         "$description": "Form control boundaries and emphasized borders (ramp step 8). At least 3:1 against every background.",
         "$value": "{gray.8}",
-        "$extensions": { "ui": { "when": { "forced-colors": { "css": "CanvasText" } } } }
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "CanvasText"
+              }
+            }
+          }
+        }
       },
       "focus": {
         "$description": "Focus ring (accent step 8). At least 3:1 against every background it can cross.",
         "$value": "{accent.8}",
-        "$extensions": { "ui": { "when": { "forced-colors": { "css": "Highlight" } } } }
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "Highlight"
+              }
+            }
+          }
+        }
       },
       "separator": {
         "$description": "Dividers between groups and under bars. Translucent, so it works on every surface.",
         "$value": "{gray.a6}",
-        "$extensions": { "ui": { "when": { "forced-colors": { "css": "CanvasText" } } } }
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "CanvasText"
+              }
+            }
+          }
+        }
       },
       "image": {
         "$description": "Hairline inside photos and video (outline with a -1px offset), so they never bleed into the surface: black or white at 10%, never a tinted neutral. Decorative: in forced colors it takes the canvas color instead of framing every image in CanvasText.",
-        "$value": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.1, "hex": "#000000" },
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.1,
+          "hex": "#000000"
+        },
         "$extensions": {
           "ui": {
-            "dark": { "colorSpace": "oklch", "components": [1, 0, 0], "alpha": 0.1, "hex": "#ffffff" },
-            "when": { "forced-colors": { "css": "Canvas" } }
+            "dark": {
+              "colorSpace": "oklch",
+              "components": [
+                1,
+                0,
+                0
+              ],
+              "alpha": 0.1,
+              "hex": "#ffffff"
+            },
+            "when": {
+              "forced-colors": {
+                "css": "Canvas"
+              }
+            }
           }
         }
       }
     },
     "accent": {
-      "subtle-bg": { "$description": "Tinted accent background (step 3).", "$value": "{accent.3}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "Canvas" } } } } },
-      "subtle-bg-hover": { "$description": "Hovered tinted background, e.g. a soft button (step 4).", "$value": "{accent.4}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "Canvas" } } } } },
-      "subtle-bg-active": { "$description": "Pressed tinted background (step 5).", "$value": "{accent.5}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "Canvas" } } } } },
-      "border": { "$description": "Accent border (step 7).", "$value": "{accent.7}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "CanvasText" } } } } },
-      "solid": { "$description": "The one filled action per view (step 9).", "$value": "{accent.9}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "ButtonFace" } } } } },
-      "solid-hover": { "$description": "Hovered solid fill (step 10).", "$value": "{accent.10}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "ButtonFace" } } } } },
-      "text": { "$description": "Accent-colored text and icons (step 11).", "$value": "{accent.11}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "CanvasText" } } } } }
+      "subtle-bg": {
+        "$description": "Tinted accent background (step 3).",
+        "$value": "{accent.3}",
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "Canvas"
+              }
+            }
+          }
+        }
+      },
+      "subtle-bg-hover": {
+        "$description": "Hovered tinted background, e.g. a soft button (step 4).",
+        "$value": "{accent.4}",
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "Canvas"
+              }
+            }
+          }
+        }
+      },
+      "subtle-bg-active": {
+        "$description": "Pressed tinted background (step 5).",
+        "$value": "{accent.5}",
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "Canvas"
+              }
+            }
+          }
+        }
+      },
+      "border": {
+        "$description": "Accent border (step 7).",
+        "$value": "{accent.7}",
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "CanvasText"
+              }
+            }
+          }
+        }
+      },
+      "solid": {
+        "$description": "The one filled action per view (step 9).",
+        "$value": "{accent.9}",
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "ButtonFace"
+              }
+            }
+          }
+        }
+      },
+      "solid-hover": {
+        "$description": "Hovered solid fill (step 10).",
+        "$value": "{accent.10}",
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "ButtonFace"
+              }
+            }
+          }
+        }
+      },
+      "text": {
+        "$description": "Accent-colored text and icons (step 11).",
+        "$value": "{accent.11}",
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "CanvasText"
+              }
+            }
+          }
+        }
+      }
     },
     "danger": {
-      "subtle-bg": { "$value": "{red.3}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "Canvas" } } } } },
-      "subtle-bg-hover": { "$value": "{red.4}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "Canvas" } } } } },
-      "subtle-bg-active": { "$value": "{red.5}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "Canvas" } } } } },
-      "border": { "$value": "{red.7}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "CanvasText" } } } } },
-      "solid": { "$value": "{red.9}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "ButtonFace" } } } } },
-      "solid-hover": { "$value": "{red.10}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "ButtonFace" } } } } },
-      "text": { "$value": "{red.11}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "CanvasText" } } } } },
+      "subtle-bg": {
+        "$value": "{red.3}",
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "Canvas"
+              }
+            }
+          }
+        }
+      },
+      "subtle-bg-hover": {
+        "$value": "{red.4}",
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "Canvas"
+              }
+            }
+          }
+        }
+      },
+      "subtle-bg-active": {
+        "$value": "{red.5}",
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "Canvas"
+              }
+            }
+          }
+        }
+      },
+      "border": {
+        "$value": "{red.7}",
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "CanvasText"
+              }
+            }
+          }
+        }
+      },
+      "solid": {
+        "$value": "{red.9}",
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "ButtonFace"
+              }
+            }
+          }
+        }
+      },
+      "solid-hover": {
+        "$value": "{red.10}",
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "ButtonFace"
+              }
+            }
+          }
+        }
+      },
+      "text": {
+        "$value": "{red.11}",
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "CanvasText"
+              }
+            }
+          }
+        }
+      },
       "border-strong": {
         "$description": "The edge of an invalid form control: halfway between the solid and the text step, so it sits further from every background than --color-border-strong, in both schemes and under prefers-contrast: more (the solid alone darkens toward a dark card there).",
         "$value": "{red.9}",
-        "$extensions": { "ui": { "css": "color-mix(in oklab, {red.9}, {red.11} 50%)", "when": { "forced-colors": { "css": "CanvasText" } } } }
+        "$extensions": {
+          "ui": {
+            "css": "color-mix(in oklab, {red.9}, {red.11} 50%)",
+            "when": {
+              "forced-colors": {
+                "css": "CanvasText"
+              }
+            }
+          }
+        }
       }
     },
     "warning": {
-      "subtle-bg": { "$value": "{amber.3}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "Canvas" } } } } },
-      "subtle-bg-hover": { "$value": "{amber.4}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "Canvas" } } } } },
-      "subtle-bg-active": { "$value": "{amber.5}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "Canvas" } } } } },
-      "border": { "$value": "{amber.7}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "CanvasText" } } } } },
-      "solid": { "$value": "{amber.9}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "ButtonFace" } } } } },
-      "solid-hover": { "$value": "{amber.10}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "ButtonFace" } } } } },
-      "text": { "$value": "{amber.11}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "CanvasText" } } } } }
+      "subtle-bg": {
+        "$value": "{amber.3}",
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "Canvas"
+              }
+            }
+          }
+        }
+      },
+      "subtle-bg-hover": {
+        "$value": "{amber.4}",
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "Canvas"
+              }
+            }
+          }
+        }
+      },
+      "subtle-bg-active": {
+        "$value": "{amber.5}",
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "Canvas"
+              }
+            }
+          }
+        }
+      },
+      "border": {
+        "$value": "{amber.7}",
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "CanvasText"
+              }
+            }
+          }
+        }
+      },
+      "solid": {
+        "$value": "{amber.9}",
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "ButtonFace"
+              }
+            }
+          }
+        }
+      },
+      "solid-hover": {
+        "$value": "{amber.10}",
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "ButtonFace"
+              }
+            }
+          }
+        }
+      },
+      "text": {
+        "$value": "{amber.11}",
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "CanvasText"
+              }
+            }
+          }
+        }
+      }
     },
     "success": {
-      "subtle-bg": { "$value": "{green.3}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "Canvas" } } } } },
-      "subtle-bg-hover": { "$value": "{green.4}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "Canvas" } } } } },
-      "subtle-bg-active": { "$value": "{green.5}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "Canvas" } } } } },
-      "border": { "$value": "{green.7}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "CanvasText" } } } } },
-      "solid": { "$value": "{green.9}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "ButtonFace" } } } } },
-      "solid-hover": { "$value": "{green.10}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "ButtonFace" } } } } },
-      "text": { "$value": "{green.11}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "CanvasText" } } } } }
+      "subtle-bg": {
+        "$value": "{green.3}",
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "Canvas"
+              }
+            }
+          }
+        }
+      },
+      "subtle-bg-hover": {
+        "$value": "{green.4}",
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "Canvas"
+              }
+            }
+          }
+        }
+      },
+      "subtle-bg-active": {
+        "$value": "{green.5}",
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "Canvas"
+              }
+            }
+          }
+        }
+      },
+      "border": {
+        "$value": "{green.7}",
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "CanvasText"
+              }
+            }
+          }
+        }
+      },
+      "solid": {
+        "$value": "{green.9}",
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "ButtonFace"
+              }
+            }
+          }
+        }
+      },
+      "solid-hover": {
+        "$value": "{green.10}",
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "ButtonFace"
+              }
+            }
+          }
+        }
+      },
+      "text": {
+        "$value": "{green.11}",
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "CanvasText"
+              }
+            }
+          }
+        }
+      }
     },
     "info": {
-      "subtle-bg": { "$value": "{blue.3}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "Canvas" } } } } },
-      "subtle-bg-hover": { "$value": "{blue.4}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "Canvas" } } } } },
-      "subtle-bg-active": { "$value": "{blue.5}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "Canvas" } } } } },
-      "border": { "$value": "{blue.7}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "CanvasText" } } } } },
-      "solid": { "$value": "{blue.9}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "ButtonFace" } } } } },
-      "solid-hover": { "$value": "{blue.10}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "ButtonFace" } } } } },
-      "text": { "$value": "{blue.11}", "$extensions": { "ui": { "when": { "forced-colors": { "css": "CanvasText" } } } } }
+      "subtle-bg": {
+        "$value": "{blue.3}",
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "Canvas"
+              }
+            }
+          }
+        }
+      },
+      "subtle-bg-hover": {
+        "$value": "{blue.4}",
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "Canvas"
+              }
+            }
+          }
+        }
+      },
+      "subtle-bg-active": {
+        "$value": "{blue.5}",
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "Canvas"
+              }
+            }
+          }
+        }
+      },
+      "border": {
+        "$value": "{blue.7}",
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "CanvasText"
+              }
+            }
+          }
+        }
+      },
+      "solid": {
+        "$value": "{blue.9}",
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "ButtonFace"
+              }
+            }
+          }
+        }
+      },
+      "solid-hover": {
+        "$value": "{blue.10}",
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "ButtonFace"
+              }
+            }
+          }
+        }
+      },
+      "text": {
+        "$value": "{blue.11}",
+        "$extensions": {
+          "ui": {
+            "when": {
+              "forced-colors": {
+                "css": "CanvasText"
+              }
+            }
+          }
+        }
+      }
     }
   },
   "font": {
     "$type": "fontFamily",
     "sans": {
       "$description": "System UI stack. Explicit platform fonts come before system-ui so CJK text follows lang on Windows; emoji fonts close the stack.",
-      "$value": ["-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "Noto Sans", "Helvetica Neue", "Arial", "system-ui", "sans-serif", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"]
+      "$value": [
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "Segoe UI",
+        "Roboto",
+        "Noto Sans",
+        "Helvetica Neue",
+        "Arial",
+        "system-ui",
+        "sans-serif",
+        "Apple Color Emoji",
+        "Segoe UI Emoji",
+        "Noto Color Emoji"
+      ]
     },
     "mono": {
       "$description": "Monospace stack for code, keys and tabular data.",
-      "$value": ["ui-monospace", "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Cascadia Mono", "Liberation Mono", "monospace"]
+      "$value": [
+        "ui-monospace",
+        "SFMono-Regular",
+        "SF Mono",
+        "Menlo",
+        "Consolas",
+        "Cascadia Mono",
+        "Liberation Mono",
+        "monospace"
+      ]
     }
   },
   "text": {
     "$type": "dimension",
     "display": {
       "$description": "Display role: fluid from 30px on phones to 36px on wide screens (rem + vw, so zoom still works).",
-      "$value": { "value": 2.25, "unit": "rem" },
-      "$extensions": { "ui": { "fluid": { "min": { "value": 1.875, "unit": "rem" } } } }
+      "$value": {
+        "value": 2.25,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "ui": {
+          "fluid": {
+            "min": {
+              "value": 1.875,
+              "unit": "rem"
+            }
+          }
+        }
+      }
     },
-    "title": { "$description": "Title role: 24px.", "$value": { "value": 1.5, "unit": "rem" } },
-    "heading": { "$description": "Heading role: 18px.", "$value": { "value": 1.125, "unit": "rem" } },
-    "body": { "$description": "Body role: 16px.", "$value": { "value": 1, "unit": "rem" } },
-    "caption": { "$description": "Caption role: 13px.", "$value": { "value": 0.8125, "unit": "rem" } },
+    "title": {
+      "$description": "Title role: 24px.",
+      "$value": {
+        "value": 1.5,
+        "unit": "rem"
+      }
+    },
+    "heading": {
+      "$description": "Heading role: 18px.",
+      "$value": {
+        "value": 1.125,
+        "unit": "rem"
+      }
+    },
+    "body": {
+      "$description": "Body role: 16px.",
+      "$value": {
+        "value": 1,
+        "unit": "rem"
+      }
+    },
+    "caption": {
+      "$description": "Caption role: 13px.",
+      "$value": {
+        "value": 0.8125,
+        "unit": "rem"
+      }
+    },
     "control": {
       "$description": "Inputs, buttons and menus: 14px on fine pointers, 16px on coarse pointers so mobile browsers never zoom into a focused field.",
-      "$value": { "value": 0.875, "unit": "rem" },
-      "$extensions": { "ui": { "when": { "pointer-coarse": { "value": { "value": 1, "unit": "rem" } } } } }
+      "$value": {
+        "value": 0.875,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "ui": {
+          "when": {
+            "pointer-coarse": {
+              "value": {
+                "value": 1,
+                "unit": "rem"
+              }
+            }
+          }
+        }
+      }
     }
   },
   "leading": {
     "$type": "number",
-    "display": { "$value": 1.1 },
-    "title": { "$value": 1.2 },
-    "heading": { "$value": 1.3 },
-    "body": { "$value": 1.5 },
-    "caption": { "$value": 1.4 }
+    "display": {
+      "$value": 1.1
+    },
+    "title": {
+      "$value": 1.2
+    },
+    "heading": {
+      "$value": 1.3
+    },
+    "body": {
+      "$value": 1.5
+    },
+    "caption": {
+      "$value": 1.4
+    }
   },
   "weight": {
     "$type": "fontWeight",
-    "regular": { "$value": 400 },
-    "medium": { "$value": 500 },
-    "semibold": { "$value": 600 }
+    "regular": {
+      "$value": 400
+    },
+    "medium": {
+      "$value": 500
+    },
+    "semibold": {
+      "$value": 600
+    }
   },
   "tracking": {
     "$type": "number",
-    "display": { "$description": "Display headings.", "$value": -0.02, "$extensions": { "ui": { "unit": "em" } } },
-    "caps": { "$description": "Uppercase labels.", "$value": 0.05, "$extensions": { "ui": { "unit": "em" } } }
+    "display": {
+      "$description": "Display headings.",
+      "$value": -0.02,
+      "$extensions": {
+        "ui": {
+          "unit": "em"
+        }
+      }
+    },
+    "caps": {
+      "$description": "Uppercase labels.",
+      "$value": 0.05,
+      "$extensions": {
+        "ui": {
+          "unit": "em"
+        }
+      }
+    }
   },
   "measure": {
     "$type": "number",
     "$description": "Comfortable line length for prose (60–75 characters).",
     "$value": 65,
-    "$extensions": { "ui": { "unit": "ch" } }
+    "$extensions": {
+      "ui": {
+        "unit": "ch"
+      }
+    }
   },
   "type": {
     "$type": "typography",
     "$description": "Type roles as DTCG typography composites, for design tools. CSS uses the individual --text-*, --leading-*, --weight-* and --tracking-* tokens.",
-    "display": { "$value": { "fontFamily": "{font.sans}", "fontSize": "{text.display}", "fontWeight": "{weight.semibold}", "lineHeight": "{leading.display}" }, "$extensions": { "ui": { "emit": false, "letterSpacing": "{tracking.display}" } } },
-    "title": { "$value": { "fontFamily": "{font.sans}", "fontSize": "{text.title}", "fontWeight": "{weight.semibold}", "lineHeight": "{leading.title}" }, "$extensions": { "ui": { "emit": false } } },
-    "heading": { "$value": { "fontFamily": "{font.sans}", "fontSize": "{text.heading}", "fontWeight": "{weight.semibold}", "lineHeight": "{leading.heading}" }, "$extensions": { "ui": { "emit": false } } },
-    "body": { "$value": { "fontFamily": "{font.sans}", "fontSize": "{text.body}", "fontWeight": "{weight.regular}", "lineHeight": "{leading.body}" }, "$extensions": { "ui": { "emit": false } } },
-    "caption": { "$value": { "fontFamily": "{font.sans}", "fontSize": "{text.caption}", "fontWeight": "{weight.regular}", "lineHeight": "{leading.caption}" }, "$extensions": { "ui": { "emit": false } } },
-    "control": { "$value": { "fontFamily": "{font.sans}", "fontSize": "{text.control}", "fontWeight": "{weight.medium}", "lineHeight": "{leading.caption}" }, "$extensions": { "ui": { "emit": false } } }
+    "display": {
+      "$value": {
+        "fontFamily": "{font.sans}",
+        "fontSize": "{text.display}",
+        "fontWeight": "{weight.semibold}",
+        "lineHeight": "{leading.display}"
+      },
+      "$extensions": {
+        "ui": {
+          "emit": false,
+          "letterSpacing": "{tracking.display}"
+        }
+      }
+    },
+    "title": {
+      "$value": {
+        "fontFamily": "{font.sans}",
+        "fontSize": "{text.title}",
+        "fontWeight": "{weight.semibold}",
+        "lineHeight": "{leading.title}"
+      },
+      "$extensions": {
+        "ui": {
+          "emit": false
+        }
+      }
+    },
+    "heading": {
+      "$value": {
+        "fontFamily": "{font.sans}",
+        "fontSize": "{text.heading}",
+        "fontWeight": "{weight.semibold}",
+        "lineHeight": "{leading.heading}"
+      },
+      "$extensions": {
+        "ui": {
+          "emit": false
+        }
+      }
+    },
+    "body": {
+      "$value": {
+        "fontFamily": "{font.sans}",
+        "fontSize": "{text.body}",
+        "fontWeight": "{weight.regular}",
+        "lineHeight": "{leading.body}"
+      },
+      "$extensions": {
+        "ui": {
+          "emit": false
+        }
+      }
+    },
+    "caption": {
+      "$value": {
+        "fontFamily": "{font.sans}",
+        "fontSize": "{text.caption}",
+        "fontWeight": "{weight.regular}",
+        "lineHeight": "{leading.caption}"
+      },
+      "$extensions": {
+        "ui": {
+          "emit": false
+        }
+      }
+    },
+    "control": {
+      "$value": {
+        "fontFamily": "{font.sans}",
+        "fontSize": "{text.control}",
+        "fontWeight": "{weight.medium}",
+        "lineHeight": "{leading.caption}"
+      },
+      "$extensions": {
+        "ui": {
+          "emit": false
+        }
+      }
+    }
   },
   "space": {
     "$type": "dimension",
-    "unit": { "$description": "Base spacing unit (4px). Multiply it for one-off values.", "$value": { "value": 0.25, "unit": "rem" } },
-    "1": { "$value": { "value": 0.25, "unit": "rem" } },
-    "2": { "$value": { "value": 0.5, "unit": "rem" } },
-    "3": { "$value": { "value": 0.75, "unit": "rem" } },
-    "4": { "$value": { "value": 1, "unit": "rem" } },
-    "5": { "$value": { "value": 1.5, "unit": "rem" } },
-    "6": { "$value": { "value": 2, "unit": "rem" } },
-    "7": { "$value": { "value": 2.5, "unit": "rem" } },
-    "8": { "$value": { "value": 3, "unit": "rem" } },
-    "9": { "$value": { "value": 4, "unit": "rem" } },
+    "unit": {
+      "$description": "Base spacing unit (4px). Multiply it for one-off values.",
+      "$value": {
+        "value": 0.25,
+        "unit": "rem"
+      }
+    },
+    "1": {
+      "$value": {
+        "value": 0.25,
+        "unit": "rem"
+      }
+    },
+    "2": {
+      "$value": {
+        "value": 0.5,
+        "unit": "rem"
+      }
+    },
+    "3": {
+      "$value": {
+        "value": 0.75,
+        "unit": "rem"
+      }
+    },
+    "4": {
+      "$value": {
+        "value": 1,
+        "unit": "rem"
+      }
+    },
+    "5": {
+      "$value": {
+        "value": 1.5,
+        "unit": "rem"
+      }
+    },
+    "6": {
+      "$value": {
+        "value": 2,
+        "unit": "rem"
+      }
+    },
+    "7": {
+      "$value": {
+        "value": 2.5,
+        "unit": "rem"
+      }
+    },
+    "8": {
+      "$value": {
+        "value": 3,
+        "unit": "rem"
+      }
+    },
+    "9": {
+      "$value": {
+        "value": 4,
+        "unit": "rem"
+      }
+    },
     "fluid": {
       "$description": "Fluid spacing between 360px and 1280px viewports, for page gutters and section rhythm.",
-      "1": { "$value": { "value": 1, "unit": "rem" }, "$extensions": { "ui": { "fluid": { "min": { "value": 0.75, "unit": "rem" } } } } },
-      "2": { "$value": { "value": 1.5, "unit": "rem" }, "$extensions": { "ui": { "fluid": { "min": { "value": 1, "unit": "rem" } } } } },
-      "3": { "$value": { "value": 2.5, "unit": "rem" }, "$extensions": { "ui": { "fluid": { "min": { "value": 1.5, "unit": "rem" } } } } },
-      "4": { "$value": { "value": 4, "unit": "rem" }, "$extensions": { "ui": { "fluid": { "min": { "value": 2, "unit": "rem" } } } } }
+      "1": {
+        "$value": {
+          "value": 1,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ui": {
+            "fluid": {
+              "min": {
+                "value": 0.75,
+                "unit": "rem"
+              }
+            }
+          }
+        }
+      },
+      "2": {
+        "$value": {
+          "value": 1.5,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ui": {
+            "fluid": {
+              "min": {
+                "value": 1,
+                "unit": "rem"
+              }
+            }
+          }
+        }
+      },
+      "3": {
+        "$value": {
+          "value": 2.5,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ui": {
+            "fluid": {
+              "min": {
+                "value": 1.5,
+                "unit": "rem"
+              }
+            }
+          }
+        }
+      },
+      "4": {
+        "$value": {
+          "value": 4,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ui": {
+            "fluid": {
+              "min": {
+                "value": 2,
+                "unit": "rem"
+              }
+            }
+          }
+        }
+      }
     }
   },
   "flow": {
@@ -313,40 +1274,157 @@
     "height": {
       "$type": "dimension",
       "$description": "Heights of buttons, fields, segmented controls and pagination items. On coarse pointers each is at least --target-touch, so every control meets the touch target without rules of its own.",
-      "sm": { "$value": { "value": 2, "unit": "rem" }, "$extensions": { "ui": { "when": { "pointer-coarse": { "css": "max(2rem, {target.touch})" } } } } },
-      "md": { "$value": { "value": 2.5, "unit": "rem" }, "$extensions": { "ui": { "when": { "pointer-coarse": { "css": "max(2.5rem, {target.touch})" } } } } },
-      "lg": { "$value": { "value": 3, "unit": "rem" }, "$extensions": { "ui": { "when": { "pointer-coarse": { "css": "max(3rem, {target.touch})" } } } } }
+      "sm": {
+        "$value": {
+          "value": 2,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ui": {
+            "when": {
+              "pointer-coarse": {
+                "css": "max(2rem, {target.touch})"
+              }
+            }
+          }
+        }
+      },
+      "md": {
+        "$value": {
+          "value": 2.5,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ui": {
+            "when": {
+              "pointer-coarse": {
+                "css": "max(2.5rem, {target.touch})"
+              }
+            }
+          }
+        }
+      },
+      "lg": {
+        "$value": {
+          "value": 3,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "ui": {
+            "when": {
+              "pointer-coarse": {
+                "css": "max(3rem, {target.touch})"
+              }
+            }
+          }
+        }
+      }
     }
   },
   "target": {
     "$type": "dimension",
-    "min": { "$description": "Minimum pointer target (WCAG 2.5.8).", "$value": { "value": 24, "unit": "px" } },
-    "touch": { "$description": "Touch target on coarse pointers.", "$value": { "value": 44, "unit": "px" } }
+    "min": {
+      "$description": "Minimum pointer target (WCAG 2.5.8).",
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
+    "touch": {
+      "$description": "Touch target on coarse pointers.",
+      "$value": {
+        "value": 44,
+        "unit": "px"
+      }
+    }
   },
   "radius": {
     "$type": "dimension",
     "$description": "Corner radii. Nested corners are concentric: inner = outer − padding.",
-    "xs": { "$value": { "value": 0.125, "unit": "rem" } },
-    "sm": { "$value": { "value": 0.25, "unit": "rem" } },
-    "md": { "$value": { "value": 0.375, "unit": "rem" } },
-    "lg": { "$value": { "value": 0.5, "unit": "rem" } },
-    "xl": { "$value": { "value": 0.75, "unit": "rem" } },
-    "2xl": { "$value": { "value": 1, "unit": "rem" } },
-    "3xl": { "$value": { "value": 1.5, "unit": "rem" } },
-    "4xl": { "$value": { "value": 2, "unit": "rem" } },
-    "full": { "$description": "Pills and circles.", "$value": { "value": 9999, "unit": "px" } },
+    "xs": {
+      "$value": {
+        "value": 0.125,
+        "unit": "rem"
+      }
+    },
+    "sm": {
+      "$value": {
+        "value": 0.25,
+        "unit": "rem"
+      }
+    },
+    "md": {
+      "$value": {
+        "value": 0.375,
+        "unit": "rem"
+      }
+    },
+    "lg": {
+      "$value": {
+        "value": 0.5,
+        "unit": "rem"
+      }
+    },
+    "xl": {
+      "$value": {
+        "value": 0.75,
+        "unit": "rem"
+      }
+    },
+    "2xl": {
+      "$value": {
+        "value": 1,
+        "unit": "rem"
+      }
+    },
+    "3xl": {
+      "$value": {
+        "value": 1.5,
+        "unit": "rem"
+      }
+    },
+    "4xl": {
+      "$value": {
+        "value": 2,
+        "unit": "rem"
+      }
+    },
+    "full": {
+      "$description": "Pills and circles.",
+      "$value": {
+        "value": 9999,
+        "unit": "px"
+      }
+    },
     "conditional": {
       "$description": "--radius-lg, or square when the element spans the full viewport width (edge-to-edge cards and sheets on phones).",
       "$value": "{radius.lg}",
-      "$extensions": { "ui": { "css": "clamp(0px, calc(100vw - 100%) * 1e5, {radius.lg})" } }
+      "$extensions": {
+        "ui": {
+          "css": "clamp(0px, calc(100vw - 100%) * 1e5, {radius.lg})"
+        }
+      }
     }
   },
   "shadow": {
     "color": {
       "$type": "color",
       "$description": "Shadow tint, slightly tinted by the neutral hue. Dark mode is stronger, since shadows read less on dark surfaces.",
-      "$value": { "colorSpace": "oklch", "components": [0.22, 0.02, 262], "alpha": 0.5, "hex": "#15181d" },
-      "$extensions": { "ui": { "css": "light-dark(oklch(0.22 calc({gray.chroma} * 1.5) {gray.hue} / 0.5), oklch(0.05 calc({gray.chroma} * 0.5) {gray.hue} / 1))" } }
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.22,
+          0.02,
+          262
+        ],
+        "alpha": 0.5,
+        "hex": "#15181d"
+      },
+      "$extensions": {
+        "ui": {
+          "css": "light-dark(oklch(0.22 calc({gray.chroma} * 1.5) {gray.hue} / 0.5), oklch(0.05 calc({gray.chroma} * 0.5) {gray.hue} / 1))"
+        }
+      }
     },
     "strength": {
       "$type": "number",
@@ -357,23 +1435,212 @@
       "$type": "shadow",
       "$description": "Shadow used as a border for cards, buttons and containers: a 1px ring plus lift in light mode, a single light ring in dark mode.",
       "$value": [
-        { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.06, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 0, "unit": "px" }, "blur": { "value": 0, "unit": "px" }, "spread": { "value": 1, "unit": "px" } },
-        { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.06, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 1, "unit": "px" }, "blur": { "value": 2, "unit": "px" }, "spread": { "value": -1, "unit": "px" } },
-        { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.04, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 2, "unit": "px" }, "blur": { "value": 4, "unit": "px" }, "spread": { "value": 0, "unit": "px" } }
+        {
+          "color": {
+            "colorSpace": "oklch",
+            "components": [
+              0,
+              0,
+              0
+            ],
+            "alpha": 0.06,
+            "hex": "#000000"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 0,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 0,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 1,
+            "unit": "px"
+          }
+        },
+        {
+          "color": {
+            "colorSpace": "oklch",
+            "components": [
+              0,
+              0,
+              0
+            ],
+            "alpha": 0.06,
+            "hex": "#000000"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 1,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 2,
+            "unit": "px"
+          },
+          "spread": {
+            "value": -1,
+            "unit": "px"
+          }
+        },
+        {
+          "color": {
+            "colorSpace": "oklch",
+            "components": [
+              0,
+              0,
+              0
+            ],
+            "alpha": 0.04,
+            "hex": "#000000"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 2,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 4,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
       ],
       "$extensions": {
         "ui": {
           "dark": [
-            { "color": { "colorSpace": "oklch", "components": [1, 0, 0], "alpha": 0.08, "hex": "#ffffff" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 0, "unit": "px" }, "blur": { "value": 0, "unit": "px" }, "spread": { "value": 1, "unit": "px" } }
+            {
+              "color": {
+                "colorSpace": "oklch",
+                "components": [
+                  1,
+                  0,
+                  0
+                ],
+                "alpha": 0.08,
+                "hex": "#ffffff"
+              },
+              "offsetX": {
+                "value": 0,
+                "unit": "px"
+              },
+              "offsetY": {
+                "value": 0,
+                "unit": "px"
+              },
+              "blur": {
+                "value": 0,
+                "unit": "px"
+              },
+              "spread": {
+                "value": 1,
+                "unit": "px"
+              }
+            }
           ],
           "when": {
             "contrast-more": {
               "value": [
-                { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.3, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 0, "unit": "px" }, "blur": { "value": 0, "unit": "px" }, "spread": { "value": 1, "unit": "px" } },
-                { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.06, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 1, "unit": "px" }, "blur": { "value": 2, "unit": "px" }, "spread": { "value": -1, "unit": "px" } }
+                {
+                  "color": {
+                    "colorSpace": "oklch",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.3,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 1,
+                    "unit": "px"
+                  }
+                },
+                {
+                  "color": {
+                    "colorSpace": "oklch",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.06,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 1,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 2,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": -1,
+                    "unit": "px"
+                  }
+                }
               ],
               "dark": [
-                { "color": { "colorSpace": "oklch", "components": [1, 0, 0], "alpha": 0.35, "hex": "#ffffff" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 0, "unit": "px" }, "blur": { "value": 0, "unit": "px" }, "spread": { "value": 1, "unit": "px" } }
+                {
+                  "color": {
+                    "colorSpace": "oklch",
+                    "components": [
+                      1,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.35,
+                    "hex": "#ffffff"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 1,
+                    "unit": "px"
+                  }
+                }
               ]
             }
           }
@@ -384,23 +1651,212 @@
       "$type": "shadow",
       "$description": "Hovered shadow border.",
       "$value": [
-        { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.08, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 0, "unit": "px" }, "blur": { "value": 0, "unit": "px" }, "spread": { "value": 1, "unit": "px" } },
-        { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.08, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 1, "unit": "px" }, "blur": { "value": 2, "unit": "px" }, "spread": { "value": -1, "unit": "px" } },
-        { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.06, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 2, "unit": "px" }, "blur": { "value": 4, "unit": "px" }, "spread": { "value": 0, "unit": "px" } }
+        {
+          "color": {
+            "colorSpace": "oklch",
+            "components": [
+              0,
+              0,
+              0
+            ],
+            "alpha": 0.08,
+            "hex": "#000000"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 0,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 0,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 1,
+            "unit": "px"
+          }
+        },
+        {
+          "color": {
+            "colorSpace": "oklch",
+            "components": [
+              0,
+              0,
+              0
+            ],
+            "alpha": 0.08,
+            "hex": "#000000"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 1,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 2,
+            "unit": "px"
+          },
+          "spread": {
+            "value": -1,
+            "unit": "px"
+          }
+        },
+        {
+          "color": {
+            "colorSpace": "oklch",
+            "components": [
+              0,
+              0,
+              0
+            ],
+            "alpha": 0.06,
+            "hex": "#000000"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 2,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 4,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
       ],
       "$extensions": {
         "ui": {
           "dark": [
-            { "color": { "colorSpace": "oklch", "components": [1, 0, 0], "alpha": 0.13, "hex": "#ffffff" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 0, "unit": "px" }, "blur": { "value": 0, "unit": "px" }, "spread": { "value": 1, "unit": "px" } }
+            {
+              "color": {
+                "colorSpace": "oklch",
+                "components": [
+                  1,
+                  0,
+                  0
+                ],
+                "alpha": 0.13,
+                "hex": "#ffffff"
+              },
+              "offsetX": {
+                "value": 0,
+                "unit": "px"
+              },
+              "offsetY": {
+                "value": 0,
+                "unit": "px"
+              },
+              "blur": {
+                "value": 0,
+                "unit": "px"
+              },
+              "spread": {
+                "value": 1,
+                "unit": "px"
+              }
+            }
           ],
           "when": {
             "contrast-more": {
               "value": [
-                { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.45, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 0, "unit": "px" }, "blur": { "value": 0, "unit": "px" }, "spread": { "value": 1, "unit": "px" } },
-                { "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.08, "hex": "#000000" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 1, "unit": "px" }, "blur": { "value": 2, "unit": "px" }, "spread": { "value": -1, "unit": "px" } }
+                {
+                  "color": {
+                    "colorSpace": "oklch",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.45,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 1,
+                    "unit": "px"
+                  }
+                },
+                {
+                  "color": {
+                    "colorSpace": "oklch",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.08,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 1,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 2,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": -1,
+                    "unit": "px"
+                  }
+                }
               ],
               "dark": [
-                { "color": { "colorSpace": "oklch", "components": [1, 0, 0], "alpha": 0.5, "hex": "#ffffff" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 0, "unit": "px" }, "blur": { "value": 0, "unit": "px" }, "spread": { "value": 1, "unit": "px" } }
+                {
+                  "color": {
+                    "colorSpace": "oklch",
+                    "components": [
+                      1,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.5,
+                    "hex": "#ffffff"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 1,
+                    "unit": "px"
+                  }
+                }
               ]
             }
           }
@@ -411,60 +1867,552 @@
       "$type": "shadow",
       "$description": "Elevation 1: small lifted controls (switch thumbs, segmented indicators).",
       "$value": [
-        { "color": "{shadow.color}", "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 1, "unit": "px" }, "blur": { "value": 2, "unit": "px" }, "spread": { "value": 0, "unit": "px" } },
-        { "color": "{shadow.color}", "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 1, "unit": "px" }, "blur": { "value": 3, "unit": "px" }, "spread": { "value": -1, "unit": "px" } }
+        {
+          "color": "{shadow.color}",
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 1,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 2,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "color": "{shadow.color}",
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 1,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 3,
+            "unit": "px"
+          },
+          "spread": {
+            "value": -1,
+            "unit": "px"
+          }
+        }
       ],
-      "$extensions": { "ui": { "mix": { "by": "{shadow.strength}", "percent": [14, 10] } } }
+      "$extensions": {
+        "ui": {
+          "mix": {
+            "by": "{shadow.strength}",
+            "percent": [
+              14,
+              10
+            ]
+          }
+        }
+      }
     },
     "2": {
       "$type": "shadow",
       "$description": "Elevation 2: tooltips, menus and popovers.",
       "$value": [
-        { "color": "{shadow.color}", "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 2, "unit": "px" }, "blur": { "value": 4, "unit": "px" }, "spread": { "value": -1, "unit": "px" } },
-        { "color": "{shadow.color}", "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 6, "unit": "px" }, "blur": { "value": 16, "unit": "px" }, "spread": { "value": -4, "unit": "px" } }
+        {
+          "color": "{shadow.color}",
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 2,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 4,
+            "unit": "px"
+          },
+          "spread": {
+            "value": -1,
+            "unit": "px"
+          }
+        },
+        {
+          "color": "{shadow.color}",
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 6,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 16,
+            "unit": "px"
+          },
+          "spread": {
+            "value": -4,
+            "unit": "px"
+          }
+        }
       ],
-      "$extensions": { "ui": { "mix": { "by": "{shadow.strength}", "percent": [12, 22] } } }
+      "$extensions": {
+        "ui": {
+          "mix": {
+            "by": "{shadow.strength}",
+            "percent": [
+              12,
+              22
+            ]
+          }
+        }
+      }
     },
     "3": {
       "$type": "shadow",
       "$description": "Elevation 3: toasts, floating panels and dragged items.",
       "$value": [
-        { "color": "{shadow.color}", "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 4, "unit": "px" }, "blur": { "value": 8, "unit": "px" }, "spread": { "value": -2, "unit": "px" } },
-        { "color": "{shadow.color}", "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 12, "unit": "px" }, "blur": { "value": 28, "unit": "px" }, "spread": { "value": -6, "unit": "px" } }
+        {
+          "color": "{shadow.color}",
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 4,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 8,
+            "unit": "px"
+          },
+          "spread": {
+            "value": -2,
+            "unit": "px"
+          }
+        },
+        {
+          "color": "{shadow.color}",
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 12,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 28,
+            "unit": "px"
+          },
+          "spread": {
+            "value": -6,
+            "unit": "px"
+          }
+        }
       ],
-      "$extensions": { "ui": { "mix": { "by": "{shadow.strength}", "percent": [12, 26] } } }
+      "$extensions": {
+        "ui": {
+          "mix": {
+            "by": "{shadow.strength}",
+            "percent": [
+              12,
+              26
+            ]
+          }
+        }
+      }
     },
     "4": {
       "$type": "shadow",
       "$description": "Elevation 4: dialogs and sheets.",
       "$value": [
-        { "color": "{shadow.color}", "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 8, "unit": "px" }, "blur": { "value": 16, "unit": "px" }, "spread": { "value": -4, "unit": "px" } },
-        { "color": "{shadow.color}", "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 24, "unit": "px" }, "blur": { "value": 56, "unit": "px" }, "spread": { "value": -12, "unit": "px" } }
+        {
+          "color": "{shadow.color}",
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 8,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 16,
+            "unit": "px"
+          },
+          "spread": {
+            "value": -4,
+            "unit": "px"
+          }
+        },
+        {
+          "color": "{shadow.color}",
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 24,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 56,
+            "unit": "px"
+          },
+          "spread": {
+            "value": -12,
+            "unit": "px"
+          }
+        }
       ],
-      "$extensions": { "ui": { "mix": { "by": "{shadow.strength}", "percent": [14, 32] } } }
+      "$extensions": {
+        "ui": {
+          "mix": {
+            "by": "{shadow.strength}",
+            "percent": [
+              14,
+              32
+            ]
+          }
+        }
+      }
     },
     "5": {
       "$type": "shadow",
       "$description": "Elevation 5: full-screen overlays and the top of a sheet stack.",
       "$value": [
-        { "color": "{shadow.color}", "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 12, "unit": "px" }, "blur": { "value": 24, "unit": "px" }, "spread": { "value": -6, "unit": "px" } },
-        { "color": "{shadow.color}", "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 40, "unit": "px" }, "blur": { "value": 80, "unit": "px" }, "spread": { "value": -16, "unit": "px" } }
+        {
+          "color": "{shadow.color}",
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 12,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 24,
+            "unit": "px"
+          },
+          "spread": {
+            "value": -6,
+            "unit": "px"
+          }
+        },
+        {
+          "color": "{shadow.color}",
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 40,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 80,
+            "unit": "px"
+          },
+          "spread": {
+            "value": -16,
+            "unit": "px"
+          }
+        }
       ],
-      "$extensions": { "ui": { "mix": { "by": "{shadow.strength}", "percent": [16, 40] } } }
+      "$extensions": {
+        "ui": {
+          "mix": {
+            "by": "{shadow.strength}",
+            "percent": [
+              16,
+              40
+            ]
+          }
+        }
+      }
+    }
+  },
+  "depth": {
+    "$description": "The depth model. Light falls from above: convex surfaces rise toward it (lighter, a bright top edge, a darker bottom edge, a sheen lighter at the top and a specular glint), concave surfaces sink away from it (darker, an inner shadow along the top, a light catch along the bottom lip). Floating layers add the convex edge to a cast shadow (--material-edge, --shadow-*). Insets stay sharp (blur at most 2px), alpha over the fill keeps one hue on any surface, and the real 1px border keeps every edge in forced colors.",
+    "convex": {
+      "$root": {
+        "$type": "shadow",
+        "$description": "Convex edge for buttons, thumbs, cards and keys: a light inset along the top, a dark one along the bottom. Combine it with the surface's own shadows: box-shadow: var(--depth-convex), var(--shadow-border).",
+        "$value": [
+          {
+            "color": {
+              "colorSpace": "oklch",
+              "components": [
+                1,
+                0,
+                0
+              ],
+              "alpha": 0.6,
+              "hex": "#ffffff"
+            },
+            "offsetX": {
+              "value": 0,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": 1,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 0,
+              "unit": "px"
+            },
+            "spread": {
+              "value": 0,
+              "unit": "px"
+            },
+            "inset": true
+          },
+          {
+            "color": {
+              "colorSpace": "oklch",
+              "components": [
+                0,
+                0,
+                0
+              ],
+              "alpha": 0.08,
+              "hex": "#000000"
+            },
+            "offsetX": {
+              "value": 0,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": -1,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 0,
+              "unit": "px"
+            },
+            "spread": {
+              "value": 0,
+              "unit": "px"
+            },
+            "inset": true
+          }
+        ],
+        "$extensions": {
+          "ui": {
+            "css": "inset 0 1px 0 light-dark(oklch(1 0 0 / 0.6), oklch(1 0 0 / 0.1)), inset 0 -1px 0 light-dark(oklch(0 0 0 / 0.08), oklch(0 0 0 / 0.3))"
+          }
+        }
+      },
+      "sheen": {
+        "$type": "gradient",
+        "$description": "Vertical sheen for convex surfaces, lighter at the top: background-image: var(--depth-convex-sheen) over the fill.",
+        "$value": [
+          {
+            "color": {
+              "colorSpace": "oklch",
+              "components": [
+                1,
+                0,
+                0
+              ],
+              "alpha": 0.16,
+              "hex": "#ffffff"
+            },
+            "position": 0
+          },
+          {
+            "color": {
+              "colorSpace": "oklch",
+              "components": [
+                0,
+                0,
+                0
+              ],
+              "alpha": 0.04,
+              "hex": "#000000"
+            },
+            "position": 1
+          }
+        ],
+        "$extensions": {
+          "ui": {
+            "css": "linear-gradient(light-dark(oklch(1 0 0 / 0.16), oklch(1 0 0 / 0.06)), light-dark(oklch(0 0 0 / 0.04), oklch(0 0 0 / 0.1)))"
+          }
+        }
+      },
+      "specular": {
+        "$type": "gradient",
+        "$description": "Light reflected off the top of a convex surface: a soft glint that fades before the middle. Layer it over the sheen: background-image: var(--depth-convex-specular), var(--depth-convex-sheen).",
+        "$value": [
+          {
+            "color": {
+              "colorSpace": "oklch",
+              "components": [
+                1,
+                0,
+                0
+              ],
+              "alpha": 0.22,
+              "hex": "#ffffff"
+            },
+            "position": 0
+          },
+          {
+            "color": {
+              "colorSpace": "oklch",
+              "components": [
+                1,
+                0,
+                0
+              ],
+              "alpha": 0,
+              "hex": "#ffffff"
+            },
+            "position": 0.6
+          }
+        ],
+        "$extensions": {
+          "ui": {
+            "css": "radial-gradient(120% 90% at 50% -30%, light-dark(oklch(1 0 0 / 0.22), oklch(1 0 0 / 0.07)), transparent 60%)"
+          }
+        }
+      }
+    },
+    "concave": {
+      "$root": {
+        "$type": "shadow",
+        "$description": "Concave edge for fields, tracks, wells, code and pressed controls: an inner shadow along the top, a light catch along the bottom lip.",
+        "$value": [
+          {
+            "color": {
+              "colorSpace": "oklch",
+              "components": [
+                0,
+                0,
+                0
+              ],
+              "alpha": 0.1,
+              "hex": "#000000"
+            },
+            "offsetX": {
+              "value": 0,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": 1,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 2,
+              "unit": "px"
+            },
+            "spread": {
+              "value": 0,
+              "unit": "px"
+            },
+            "inset": true
+          },
+          {
+            "color": {
+              "colorSpace": "oklch",
+              "components": [
+                1,
+                0,
+                0
+              ],
+              "alpha": 0.5,
+              "hex": "#ffffff"
+            },
+            "offsetX": {
+              "value": 0,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": -1,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 0,
+              "unit": "px"
+            },
+            "spread": {
+              "value": 0,
+              "unit": "px"
+            },
+            "inset": true
+          }
+        ],
+        "$extensions": {
+          "ui": {
+            "css": "inset 0 1px 2px light-dark(oklch(0 0 0 / 0.1), oklch(0 0 0 / 0.4)), inset 0 -1px 0 light-dark(oklch(1 0 0 / 0.5), oklch(1 0 0 / 0.06))"
+          }
+        }
+      },
+      "sheen": {
+        "$type": "gradient",
+        "$description": "Vertical shade for concave surfaces, darker at the top: background-image: var(--depth-concave-sheen) over the fill.",
+        "$value": [
+          {
+            "color": {
+              "colorSpace": "oklch",
+              "components": [
+                0,
+                0,
+                0
+              ],
+              "alpha": 0.05,
+              "hex": "#000000"
+            },
+            "position": 0
+          },
+          {
+            "color": {
+              "colorSpace": "oklch",
+              "components": [
+                0,
+                0,
+                0
+              ],
+              "alpha": 0,
+              "hex": "#000000"
+            },
+            "position": 1
+          }
+        ],
+        "$extensions": {
+          "ui": {
+            "css": "linear-gradient(light-dark(oklch(0 0 0 / 0.05), oklch(0 0 0 / 0.14)), transparent)"
+          }
+        }
+      }
     }
   },
   "material": {
     "$type": "color",
-    "$description": "What surfaces are made of. Opaque in the default and mono themes; translucent over a blurred backdrop in the glass theme. Always opaque when transparency is reduced.",
+    "$description": "What surfaces are made of. Opaque by default; a theme can make them translucent over a blurred backdrop with the glass values below. Always opaque when transparency is reduced.",
     "surface": {
       "$description": "Cards and panels.",
       "$value": "{color.bg.surface}",
       "$extensions": {
         "ui": {
           "when": {
-            "contrast-more": { "value": "{color.bg.surface}" },
-            "reduced-transparency": { "value": "{color.bg.surface}" },
-            "forced-colors": { "css": "Canvas" }
+            "contrast-more": {
+              "value": "{color.bg.surface}"
+            },
+            "reduced-transparency": {
+              "value": "{color.bg.surface}"
+            },
+            "forced-colors": {
+              "css": "Canvas"
+            }
           }
         }
       }
@@ -475,9 +2423,15 @@
       "$extensions": {
         "ui": {
           "when": {
-            "contrast-more": { "value": "{color.bg.raised}" },
-            "reduced-transparency": { "value": "{color.bg.raised}" },
-            "forced-colors": { "css": "Canvas" }
+            "contrast-more": {
+              "value": "{color.bg.raised}"
+            },
+            "reduced-transparency": {
+              "value": "{color.bg.raised}"
+            },
+            "forced-colors": {
+              "css": "Canvas"
+            }
           }
         }
       }
@@ -488,23 +2442,44 @@
       "$extensions": {
         "ui": {
           "when": {
-            "contrast-more": { "value": "{color.bg.raised}" },
-            "reduced-transparency": { "value": "{color.bg.raised}" },
-            "forced-colors": { "css": "Canvas" }
+            "contrast-more": {
+              "value": "{color.bg.raised}"
+            },
+            "reduced-transparency": {
+              "value": "{color.bg.raised}"
+            },
+            "forced-colors": {
+              "css": "Canvas"
+            }
           }
         }
       }
     },
     "glass": {
       "$description": "Bars and floating chrome over scrolling content (with --glass-blur and --glass-saturate). Opaque enough that primary text stays above 4.5:1 over any content.",
-      "$value": { "colorSpace": "oklch", "components": [1, 0, 0], "alpha": 0.72, "hex": "#ffffff" },
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          1,
+          0,
+          0
+        ],
+        "alpha": 0.72,
+        "hex": "#ffffff"
+      },
       "$extensions": {
         "ui": {
           "css": "light-dark(color-mix(in oklab, {color.bg.raised} 72%, transparent), color-mix(in oklab, {color.bg.raised} 76%, transparent))",
           "when": {
-            "contrast-more": { "css": "light-dark(color-mix(in oklab, {color.bg.raised} 90%, transparent), color-mix(in oklab, {color.bg.raised} 92%, transparent))" },
-            "reduced-transparency": { "value": "{color.bg.raised}" },
-            "forced-colors": { "css": "Canvas" }
+            "contrast-more": {
+              "css": "light-dark(color-mix(in oklab, {color.bg.raised} 90%, transparent), color-mix(in oklab, {color.bg.raised} 92%, transparent))"
+            },
+            "reduced-transparency": {
+              "value": "{color.bg.raised}"
+            },
+            "forced-colors": {
+              "css": "Canvas"
+            }
           }
         }
       }
@@ -512,41 +2487,204 @@
     "blur": {
       "$type": "dimension",
       "$description": "Backdrop blur behind raised and overlay materials: 0 when they are opaque.",
-      "$value": { "value": 0, "unit": "px" },
-      "$extensions": { "ui": { "when": { "reduced-transparency": { "value": { "value": 0, "unit": "px" } } } } }
+      "$value": {
+        "value": 0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "ui": {
+          "when": {
+            "reduced-transparency": {
+              "value": {
+                "value": 0,
+                "unit": "px"
+              }
+            }
+          }
+        }
+      }
     },
     "saturate": {
       "$type": "number",
       "$description": "Backdrop saturation behind raised and overlay materials.",
       "$value": 100,
-      "$extensions": { "ui": { "unit": "%", "when": { "reduced-transparency": { "value": 100 } } } }
+      "$extensions": {
+        "ui": {
+          "unit": "%",
+          "when": {
+            "reduced-transparency": {
+              "value": 100
+            }
+          }
+        }
+      }
     },
     "edge": {
       "$type": "shadow",
-      "$description": "Inset highlight along the top edge of raised materials. Transparent unless the theme is translucent; combine it with an elevation shadow.",
-      "$value": { "color": { "colorSpace": "oklch", "components": [1, 0, 0], "alpha": 0, "hex": "#ffffff" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 1, "unit": "px" }, "blur": { "value": 0, "unit": "px" }, "spread": { "value": 0, "unit": "px" }, "inset": true }
+      "$description": "Convex top edge of floating layers (cards, menus, popovers, dialogs, toasts). Combine it with an elevation shadow: box-shadow: var(--material-edge), var(--shadow-3), var(--shadow-border).",
+      "$value": {
+        "color": {
+          "colorSpace": "oklch",
+          "components": [
+            1,
+            0,
+            0
+          ],
+          "alpha": 0.6,
+          "hex": "#ffffff"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 1,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 0,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        },
+        "inset": true
+      },
+      "$extensions": {
+        "ui": {
+          "dark": {
+            "color": {
+              "colorSpace": "oklch",
+              "components": [
+                1,
+                0,
+                0
+              ],
+              "alpha": 0.08,
+              "hex": "#ffffff"
+            },
+            "offsetX": {
+              "value": 0,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": 1,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 0,
+              "unit": "px"
+            },
+            "spread": {
+              "value": 0,
+              "unit": "px"
+            },
+            "inset": true
+          }
+        }
+      }
     }
   },
   "glass": {
     "blur": {
       "$type": "dimension",
       "$description": "Backdrop blur of the glass material.",
-      "$value": { "value": 20, "unit": "px" },
-      "$extensions": { "ui": { "when": { "reduced-transparency": { "value": { "value": 0, "unit": "px" } } } } }
+      "$value": {
+        "value": 20,
+        "unit": "px"
+      },
+      "$extensions": {
+        "ui": {
+          "when": {
+            "reduced-transparency": {
+              "value": {
+                "value": 0,
+                "unit": "px"
+              }
+            }
+          }
+        }
+      }
     },
     "saturate": {
       "$type": "number",
       "$description": "Backdrop saturation of the glass material.",
       "$value": 180,
-      "$extensions": { "ui": { "unit": "%", "when": { "reduced-transparency": { "value": 100 } } } }
+      "$extensions": {
+        "ui": {
+          "unit": "%",
+          "when": {
+            "reduced-transparency": {
+              "value": 100
+            }
+          }
+        }
+      }
     },
     "edge": {
       "$type": "shadow",
       "$description": "The bright top edge of glass: an inset highlight to combine with an elevation shadow.",
-      "$value": { "color": { "colorSpace": "oklch", "components": [1, 0, 0], "alpha": 0.6, "hex": "#ffffff" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 1, "unit": "px" }, "blur": { "value": 0, "unit": "px" }, "spread": { "value": 0, "unit": "px" }, "inset": true },
+      "$value": {
+        "color": {
+          "colorSpace": "oklch",
+          "components": [
+            1,
+            0,
+            0
+          ],
+          "alpha": 0.6,
+          "hex": "#ffffff"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 1,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 0,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        },
+        "inset": true
+      },
       "$extensions": {
         "ui": {
-          "dark": { "color": { "colorSpace": "oklch", "components": [1, 0, 0], "alpha": 0.1, "hex": "#ffffff" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 1, "unit": "px" }, "blur": { "value": 0, "unit": "px" }, "spread": { "value": 0, "unit": "px" }, "inset": true }
+          "dark": {
+            "color": {
+              "colorSpace": "oklch",
+              "components": [
+                1,
+                0,
+                0
+              ],
+              "alpha": 0.1,
+              "hex": "#ffffff"
+            },
+            "offsetX": {
+              "value": 0,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": 1,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 0,
+              "unit": "px"
+            },
+            "spread": {
+              "value": 0,
+              "unit": "px"
+            },
+            "inset": true
+          }
         }
       }
     }
@@ -554,17 +2692,45 @@
   "blur": {
     "$type": "dimension",
     "$description": "Blur scale for backdrops and effects. Keep blur under 20px on large, moving areas.",
-    "sm": { "$value": { "value": 8, "unit": "px" } },
-    "md": { "$value": { "value": 12, "unit": "px" } },
-    "lg": { "$value": { "value": 16, "unit": "px" } },
-    "xl": { "$value": { "value": 24, "unit": "px" } },
-    "2xl": { "$value": { "value": 40, "unit": "px" } }
+    "sm": {
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      }
+    },
+    "md": {
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      }
+    },
+    "lg": {
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "xl": {
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
+    "2xl": {
+      "$value": {
+        "value": 40,
+        "unit": "px"
+      }
+    }
   },
   "scroll-edge": {
     "size": {
       "$type": "dimension",
       "$description": "Height of the fade where content scrolls under sticky bars. 0 in themes that separate bars with a border.",
-      "$value": { "value": 0, "unit": "px" }
+      "$value": {
+        "value": 0,
+        "unit": "px"
+      }
     },
     "color": {
       "$type": "color",
@@ -576,40 +2742,167 @@
     "border-width": {
       "$type": "dimension",
       "$description": "Structural border under sticky headers and above tab bars (with --color-border-separator). 0 where the theme uses a scroll-edge fade instead.",
-      "$value": { "value": 1, "unit": "px" }
+      "$value": {
+        "value": 1,
+        "unit": "px"
+      }
     }
   },
   "focus-ring": {
-    "width": { "$type": "dimension", "$value": { "value": 2, "unit": "px" } },
-    "offset": { "$type": "dimension", "$value": { "value": 2, "unit": "px" } },
-    "color": { "$type": "color", "$value": "{color.border.focus}" }
+    "width": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    },
+    "offset": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    },
+    "color": {
+      "$type": "color",
+      "$value": "{color.border.focus}"
+    }
+  },
+  "sound": {
+    "$description": "UI sounds: synthesized cues that reinforce feedback people caused (never the only signal). Off until people turn them on; the feedback module reads these values when it plays.",
+    "volume": {
+      "$type": "number",
+      "$description": "Gain of every cue, 0–1.",
+      "$value": 0.35
+    },
+    "pitch": {
+      "$type": "number",
+      "$description": "Multiplies every cue's frequencies; a theme can lower or raise the whole set.",
+      "$value": 1
+    }
+  },
+  "haptic": {
+    "$type": "duration",
+    "$description": "Vibration lengths for devices that support navigator.vibrate(). Reinforcement only, inside a gesture people make.",
+    "tap": {
+      "$description": "A selection or a toggle.",
+      "$value": {
+        "value": 8,
+        "unit": "ms"
+      }
+    },
+    "confirm": {
+      "$description": "A finished action, such as a full swipe or a drop.",
+      "$value": {
+        "value": 16,
+        "unit": "ms"
+      }
+    },
+    "warning": {
+      "$description": "A refused action or an error; played twice with a gap of the same length.",
+      "$value": {
+        "value": 24,
+        "unit": "ms"
+      }
+    }
   },
   "opacity": {
     "disabled": {
       "$type": "number",
       "$description": "Disabled controls that keep their own colors (buttons, choices, sliders) fade to half. 1 in forced colors, where disabled is carried by GrayText (--color-text-disabled) instead of a faded system color.",
       "$value": 0.5,
-      "$extensions": { "ui": { "when": { "forced-colors": { "value": 1 } } } }
+      "$extensions": {
+        "ui": {
+          "when": {
+            "forced-colors": {
+              "value": 1
+            }
+          }
+        }
+      }
     }
   },
   "breakpoint": {
     "$type": "dimension",
     "$description": "Documented constants: custom properties cannot be used inside @media, so media queries repeat these values. Prefer container queries.",
-    "sm": { "$value": { "value": 40, "unit": "rem" } },
-    "md": { "$value": { "value": 48, "unit": "rem" } },
-    "lg": { "$value": { "value": 64, "unit": "rem" } },
-    "xl": { "$value": { "value": 80, "unit": "rem" } },
-    "2xl": { "$value": { "value": 96, "unit": "rem" } }
+    "sm": {
+      "$value": {
+        "value": 40,
+        "unit": "rem"
+      }
+    },
+    "md": {
+      "$value": {
+        "value": 48,
+        "unit": "rem"
+      }
+    },
+    "lg": {
+      "$value": {
+        "value": 64,
+        "unit": "rem"
+      }
+    },
+    "xl": {
+      "$value": {
+        "value": 80,
+        "unit": "rem"
+      }
+    },
+    "2xl": {
+      "$value": {
+        "value": 96,
+        "unit": "rem"
+      }
+    }
   },
   "container": {
     "$type": "dimension",
-    "sm": { "$value": { "value": 24, "unit": "rem" } },
-    "md": { "$value": { "value": 28, "unit": "rem" } },
-    "lg": { "$value": { "value": 32, "unit": "rem" } },
-    "xl": { "$value": { "value": 36, "unit": "rem" } },
-    "2xl": { "$value": { "value": 42, "unit": "rem" } },
-    "prose": { "$type": "number", "$value": 65, "$extensions": { "ui": { "unit": "ch" } } },
-    "page": { "$value": { "value": 80, "unit": "rem" } }
+    "sm": {
+      "$value": {
+        "value": 24,
+        "unit": "rem"
+      }
+    },
+    "md": {
+      "$value": {
+        "value": 28,
+        "unit": "rem"
+      }
+    },
+    "lg": {
+      "$value": {
+        "value": 32,
+        "unit": "rem"
+      }
+    },
+    "xl": {
+      "$value": {
+        "value": 36,
+        "unit": "rem"
+      }
+    },
+    "2xl": {
+      "$value": {
+        "value": 42,
+        "unit": "rem"
+      }
+    },
+    "prose": {
+      "$type": "number",
+      "$value": 65,
+      "$extensions": {
+        "ui": {
+          "unit": "ch"
+        }
+      }
+    },
+    "page": {
+      "$value": {
+        "value": 80,
+        "unit": "rem"
+      }
+    }
   },
   "z": {
     "sticky": {

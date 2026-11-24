@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Per-element size budgets on the CDN build (gzip), from the module graph that
 // packages/ui/scripts/build.mjs writes to tooling/generated/cdn-graph.json. The shared framework
-// chunks (vue, runtime, motion, dnd) and the modules have fixed budgets in .size-limit.json; this
+// chunks (reactivity, runtime, motion, dnd) and the modules have fixed budgets in .size-limit.json; this
 // script covers what depends on the element (docs/plan.md §8, docs/contracts/element-api.md §11).
 //
 // What an element loads, in the order a page loads it:
@@ -20,7 +20,9 @@
 // Left out of every number, like the polyfills (webui.dev/polyfills): engine-conditional chunks,
 // which an element loads only where the engine lacks a platform feature. They are element modules
 // named `fallback.ts` or `<name>-fallback.ts`, or listed in `engineConditional` with the feature.
-// They are listed under the table, with a cap of their own.
+// They are listed under the table, with a cap of their own. Language packs
+// (packages/core/src/strings/packs) are left out too: a page loads at most the one for its
+// language, so each pack is capped on its own (≤ 2 kB).
 //
 // Budgets (a first interaction waits for its chunks: at 200 kB/s, a slow mobile link, 20 kB is
 // about 100 ms):
@@ -29,7 +31,8 @@
 //                       define, behavior, its lazy chunks, and any @ui/core code only it uses (the
 //                       bundler puts that inside the element's chunks). ≤ 5 kB, or ≤ 12 kB for the
 //                       elements in `complex`.
-//   eager path          ≤ 33 kB: Vue (21.7 kB), the runtime (≤ 8 kB in .size-limit.json), the
+//   eager path          ≤ 18 kB: @vue/reactivity (≈ 6.3 kB; the renderer left the elements,
+//                       docs/decisions/engine.md), the runtime (≤ 8 kB in .size-limit.json), the
 //                       autoloader and the entry stubs (≈ 0.9 kB), and ≈ 2.4 kB for the class chunk.
 //   first interaction   ≤ 12 kB, or ≤ 20 kB for complex elements, framework and shared chunks
 //                       included. sortable-list adds its drag and drop chunk (≤ 40 kB).
@@ -44,7 +47,7 @@
 // element code, which measures what the element's own folder adds, so a controller is budgeted
 // once per element and never escapes: it is always part of what a first interaction downloads.
 // The `@ui/core` column shows how much that is.
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { generatedDir } from './lib/elements.mjs'
 
@@ -60,9 +63,11 @@ const complex = new Set([
 const budgets = {
   code: (tag) => (complex.has(tag) ? 12 : 5) * kB,
   // context-menu must cancel the native `contextmenu` event while it fires, so its trigger code
-  // (class, long press, modality) can't wait for a lazy chunk: +2 kB eager (DESIGN.md, size budgets).
-  eager: (tag) => (tag === 'context-menu' ? 35 : 33) * kB,
-  interaction: (tag) => ((complex.has(tag) ? 20 : 12) + (tag === 'sortable-list' ? 40 : 0)) * kB,
+  // (class, long press, modality) can't wait for a lazy chunk: +3 kB eager (DESIGN.md, size budgets).
+  eager: (tag) => (tag === 'context-menu' ? 21 : 18) * kB,
+  // sheet-view: detents, physics, the keyboard inset and the shared strings chunk (0.8 kB) come with
+  // the first open: +1 kB until the v1 bundle pass moves reactivity off the eager path.
+  interaction: (tag) => ((complex.has(tag) ? 20 : 12) + (tag === 'sortable-list' ? 40 : 0) + (tag === 'sheet-view' ? 1 : 0)) * kB,
   // pop-over's sheet presentation is the whole sheet gesture engine (snap engine, pointer drag,
   // springs, motion); it loads only when `adaptive` matches, so it is on demand, with its own cap.
   onDemand: (tag) => (tag === 'pop-over' ? 12 : 3) * kB,
@@ -70,9 +75,9 @@ const budgets = {
 }
 
 // Framework chunks: shared by every element, budgeted on their own in .size-limit.json.
-const framework = /^chunks\/(vue|motion|dnd|runtime)-/
+const framework = /^chunks\/(reactivity|motion|dnd|runtime)-/
 // Polyfills load only in engines that lack the feature (webui.dev/polyfills), never on current engines.
-const polyfill = /^chunks\/(interestfor|dialog-closedby|invokers|polyfill)/
+const polyfill = /^chunks\/(interestfor|dialog-closedby|invokers|polyfill|focusgroup|morph-fallback)/
 // Engine-conditional element modules besides the `*fallback.ts` convention: module → the missing feature.
 const engineConditional = new Map([
   ['packages/elements/swipe-actions/timeline.ts', 'scroll-driven animations (named scroll timelines, animation-range)'],
@@ -105,12 +110,14 @@ for (const module of [...engineConditional.keys(), ...onDemand.keys()]) {
 const isConditional = (name) =>
   polyfill.test(name) || fallbackModule.test(chunks[name]?.facade ?? '') || engineConditional.has(chunks[name]?.facade)
 const isOnDemand = (name) => onDemand.has(chunks[name]?.facade)
+const languagePack = /^packages\/core\/src\/strings\/packs\/[\w-]+\.ts$/
+const isLanguagePack = (name) => languagePack.test(chunks[name]?.facade ?? '')
 
 /** Static imports of `starts`, not crossing `stop`. */
 function statics(starts, stop = new Set()) {
   const seen = new Set()
   const visit = (name) => {
-    if (seen.has(name) || stop.has(name) || !chunks[name] || isConditional(name)) return
+    if (seen.has(name) || stop.has(name) || !chunks[name] || isConditional(name) || isLanguagePack(name)) return
     seen.add(name)
     for (const next of chunks[name].imports) visit(next)
   }
@@ -128,7 +135,7 @@ function lazy(starts, stop, deferred = new Set()) {
   const visitDynamic = (name) => {
     if (framework.test(name)) return
     for (const next of chunks[name]?.dynamicImports ?? []) {
-      if (isConditional(next)) continue
+      if (isConditional(next) || isLanguagePack(next)) continue
       if (isOnDemand(next)) deferred.add(next)
       else visit(next)
     }
@@ -153,6 +160,8 @@ const isSharedCore = (name) => {
 
 const failures = []
 const notes = []
+/** Raw numbers per element, for the website's bundle map (tooling/generated/size.json). */
+const summary = []
 const rows = elements.map((tag) => {
   const eager = statics(['autoloader.js', `elements/${tag}.js`, `elements/${tag}.define.js`])
   const deferred = new Set()
@@ -185,6 +194,12 @@ const rows = elements.map((tag) => {
     notes.push(`${tag}: ${format(size)} (${conditional.map((name) => chunks[name].facade.split('/').pop()).join(', ')})`)
     if (size > budgets.conditional(tag)) failures.push(`${tag}: engine-conditional ${format(size)} > ${format(budgets.conditional(tag))}`)
   }
+  summary.push({
+    tag,
+    ...measured,
+    core: bytes(shared),
+    budgets: { code: budgets.code(tag), eager: budgets.eager(tag), interaction: budgets.interaction(tag), onDemand: budgets.onDemand(tag) },
+  })
   return [
     tag,
     `${format(measured.code)} / ${format(budgets.code(tag))}`,
@@ -203,6 +218,13 @@ else {
   for (const row of [header, ...rows]) console.log(row.map((cell, column) => cell.padEnd(widths[column])).join('   ').trimEnd())
   if (notes.length) console.log(`\nEngine-conditional chunks, left out above (≤ ${format(budgets.conditional())} each element):\n  ${notes.join('\n  ')}`)
 }
+const packs = Object.keys(chunks).filter(isLanguagePack)
+if (packs.length) {
+  const largest = Math.max(...packs.map((name) => chunks[name].bytes))
+  console.log(`\nLanguage packs, left out above (≤ ${format(2 * kB)} each): ${packs.length}, the largest ${format(largest)}`)
+  for (const name of packs) if (chunks[name].bytes > 2 * kB) failures.push(`${chunks[name].facade}: ${format(chunks[name].bytes)} > ${format(2 * kB)}`)
+}
+writeFileSync(join(generatedDir, 'size.json'), `${JSON.stringify({ unit: 'bytes, gzip', elements: summary }, null, 2)}\n`)
 if (failures.length) {
   console.error(`\nsize: ${failures.length} budget${failures.length === 1 ? '' : 's'} exceeded:\n  ${failures.join('\n  ')}`)
   process.exitCode = 1

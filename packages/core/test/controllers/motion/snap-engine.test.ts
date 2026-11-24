@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { shallowRef } from 'vue'
+import { shallowRef } from '../../../src/reactivity'
 import { useSnapEngine, type SnapChangeInfo, type SnapEngineOptions } from '../../../src/controllers/snap-engine'
 import { cleanup, css, frame, h, hide, inScope, stubMatchMedia } from './harness'
 

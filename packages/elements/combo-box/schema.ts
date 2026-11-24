@@ -109,7 +109,7 @@ export const ComboBox = defineElement({
   formAssociated: true,
   // Form-associated: the value must reach the form as soon as the element connects.
   activate: 'connect',
-  component: () => import('./ComboBox.ce.vue'),
+  component: () => import('./behavior'),
   platform: [
     'popover',
     'anchor-positioning',

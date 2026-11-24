@@ -5,7 +5,14 @@
   "description": "Source metadata of a registry item: registry/items/<name>/meta.json next to the item's files. The build (registry/scripts/build.mjs) inlines the file contents and publishes /r/<name>.json in the shadcn registry item format: pattern becomes registry:block, skin registry:style, theme registry:theme and template registry:item, while the original type stays in meta.type.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["name", "type", "title", "description", "files"],
+  "required": [
+    "name",
+    "type",
+    "version",
+    "title",
+    "description",
+    "files"
+  ],
   "properties": {
     "$schema": {
       "type": "string"
@@ -17,7 +24,21 @@
     },
     "type": {
       "description": "What the item is. Patterns are HTML + CSS recipes, skins the look of one element, themes token overrides and templates the starters.",
-      "enum": ["registry:pattern", "registry:skin", "registry:theme", "registry:template"]
+      "enum": [
+        "registry:pattern",
+        "registry:skin",
+        "registry:theme",
+        "registry:template"
+      ]
+    },
+    "version": {
+      "description": "The item's own semver version. Raise it with every change: `npx webui.dev update` compares it with the version a project installed (recorded in ui.json).",
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$"
+    },
+    "requires": {
+      "description": "The range of webui.dev the item works with, as a semver range (default: the current release line).",
+      "type": "string"
     },
     "title": {
       "description": "Human-readable name in sentence case.",
@@ -36,7 +57,10 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["path", "target"],
+        "required": [
+          "path",
+          "target"
+        ],
         "properties": {
           "path": {
             "description": "File name inside the item folder.",
@@ -89,7 +113,9 @@
         "platform": {
           "description": "web-features ids of the platform features the item relies on, for tier badges.",
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         },
         "apg": {
           "description": "The ARIA Authoring Practices pattern the item follows.",
@@ -98,11 +124,19 @@
         },
         "wave": {
           "type": "string",
-          "enum": ["W1", "W2", "W3", "lab"]
+          "enum": [
+            "W1",
+            "W2",
+            "W3",
+            "lab"
+          ]
         },
         "status": {
           "type": "string",
-          "enum": ["experimental", "stable"]
+          "enum": [
+            "experimental",
+            "stable"
+          ]
         },
         "demo": {
           "description": "The file the website renders as the live demo.",

@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "sticky-header",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Sticky header",
   "description": "A bar that stays at the top of a scrolling screen, clear at the top of the content and glass once content scrolls under it, while the large title moves into the bar, built on scroll-area's scrolled state and --scroll timeline.",
   "files": [

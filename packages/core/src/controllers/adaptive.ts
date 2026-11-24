@@ -1,5 +1,4 @@
-import { readonly, ref, toValue, watchEffect, type MaybeRefOrGetter } from 'vue'
-
+import { readonly, ref, toValue, watchEffect, type MaybeRefOrGetter } from '../reactivity'
 /**
  * A media query as a reactive boolean, for adaptive presentations such as
  * `adaptive="(width < 40rem)"` switching a popover to a sheet.

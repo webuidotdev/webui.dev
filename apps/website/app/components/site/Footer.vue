@@ -17,6 +17,7 @@ const config = useAppConfig()
           <p class="site-footer-title">Docs</p>
           <ul role="list">
             <li><NuxtLink to="/getting-started">Get started</NuxtLink></li>
+            <li><NuxtLink to="/method">Method</NuxtLink></li>
             <li><NuxtLink to="/guides/headless-and-styling">Guides</NuxtLink></li>
             <li><NuxtLink to="/design-system/tokens">Design system</NuxtLink></li>
             <li><NuxtLink to="/boilerplate">Boilerplate</NuxtLink></li>
@@ -36,6 +37,8 @@ const config = useAppConfig()
           <ul role="list">
             <li><a :href="config.site.repository">GitHub</a></li>
             <li><a :href="config.site.npm">npm</a></li>
+            <li><NuxtLink to="/roadmap">Roadmap</NuxtLink></li>
+            <li><NuxtLink to="/bundle">Bundle map</NuxtLink></li>
             <li><NuxtLink to="/changelog">Changelog</NuxtLink></li>
             <li><NuxtLink to="/acknowledgements">Acknowledgements</NuxtLink></li>
           </ul>

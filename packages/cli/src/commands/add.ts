@@ -2,7 +2,8 @@ import { basename, relative, resolve } from 'node:path'
 import { defineCommand, UserError } from '../command'
 import { decodeFile, readIfExists, safeJoin, writeFileDeep } from '../lib/files'
 import { addCommand, detectPackageManager, formatCommand } from '../lib/package-manager'
-import { CONFIG_FILE, hasDependency, readConfig, readPackageJson, resolveTargetDirs } from '../lib/project'
+import { hashOf, recordItem } from '../lib/lock'
+import { CONFIG_FILE, hasDependency, readConfig, readPackageJson, resolveTargetDirs, type UiConfig, writeConfig } from '../lib/project'
 import { DEFAULT_REGISTRY, itemElements, itemKind, openRegistry, type RegistryItem, resolveItems } from '../lib/registry'
 
 export const add = defineCommand({
@@ -55,7 +56,9 @@ export const add = defineCommand({
     const conflicts: string[] = []
     const stylesheets: string[] = []
 
+    let record: UiConfig = config ?? {}
     for (const item of items) {
+      const installed: Record<string, string> = {}
       const kind = itemKind(item)
       const base = kind === 'skin' ? dirs.skins : kind === 'theme' ? dirs.themes : dirs.ui
       const dependency = !ids.includes(item.name)
@@ -67,6 +70,8 @@ export const add = defineCommand({
         const content = decodeFile(file)
         const current = await readIfExists(target)
         if (target.endsWith('.css')) stylesheets.push(shown)
+        // The registry's version of the file is the base `update` compares your copy with.
+        installed[relative(root, target).split('\\').join('/')] = hashOf(content)
 
         if (current?.equals(content)) {
           unchanged++
@@ -85,6 +90,12 @@ export const add = defineCommand({
         written++
         log.success(`${dryRun ? 'Would write' : current ? 'Updated' : 'Added'} ${shown}`)
       }
+      record = recordItem(record, item.name, item.meta?.version ?? '0.0.0', installed)
+    }
+
+    if (!dryRun) {
+      await writeConfig(root, record)
+      if (!config) log.step(`Created ${CONFIG_FILE} to record what was added, for ${log.code('npx webui.dev update')}.`)
     }
 
     const elements = [...new Set(items.flatMap(itemElements))]
@@ -95,7 +106,7 @@ export const add = defineCommand({
       if (config?.framework === 'html' || !pkg) {
         log.info('The autoloader defines them when they appear on a page.')
       } else if (!hasDependency(pkg, 'webui.dev')) {
-        log.info(`Install the package: ${log.code(formatCommand(addCommand(detectPackageManager(root), ['webui.dev'])))}`)
+        log.info(`Install the package: ${log.code(formatCommand(addCommand(await detectPackageManager(root), ['webui.dev'])))}`)
       }
     }
 

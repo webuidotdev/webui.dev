@@ -9,7 +9,7 @@ The design system is a stylesheet, `webui.dev/css`, built from design tokens. It
 
 ::card-grid
 :link-card{title="Tokens" to="/design-system/tokens" icon="palette" description="Colors, type, space, radii, depth and motion, drawn live."}
-:link-card{title="Themes" to="/design-system/themes" icon="layers" description="Default, glass and mono, in light and dark, on the page or any element."}
+:link-card{title="Depth" to="/design-system/depth" icon="layers" description="Concave, convex and floating surfaces lit from above, your brand color, light and dark."}
 :link-card{title="Reset and base" to="/design-system/reset-and-base" icon="book" description="Every rule of the reset and what the classless base does."}
 :link-card{title="Layouts" to="/design-system/layouts" icon="grid" description="Stack, cluster, grid, sidebar, switcher and more, as attributes."}
 :link-card{title="Components" to="/design-system/components" icon="sparkle" description="Buttons, badges, cards, callouts, fields and the rest, in CSS only."}
@@ -17,7 +17,7 @@ The design system is a stylesheet, `webui.dev/css`, built from design tokens. It
 
 ## Native HTML, finished
 
-Everything below is plain HTML with no class names. Change the theme, the color scheme or the direction from the demo's toolbar.
+Everything below is plain HTML with no class names. Change the color scheme or the direction from the demo's toolbar.
 
 ::demo{title="Classless HTML" height="560" align="start"}
 ```html
@@ -60,7 +60,8 @@ Everything that changes the whole page is an attribute or a meta tag:
 | Follow the system's light or dark | `<meta name="color-scheme" content="light dark">`, the default |
 | Pin a scheme for the page | `<meta name="color-scheme" content="dark">`; the CSS honors it |
 | Pin a scheme for a region | `data-color-scheme="light"` or `"dark"` on any element |
-| Theme | `data-theme="glass"` or `"mono"` on `<html>` or any element, with the theme files loaded |
+| Depth layer | `data-depth="concave"`, `"convex"` or `"floating"` on any element |
+| Brand color | `--accent-hue` and `--accent-chroma` on `:root` or any element |
 | Density | `data-density="compact"` or `"comfortable"`: control padding scales |
 | Switch without smearing | `data-transitions="none"` on `<html>` during the switch, removed two frames later |
 | Reserve the scrollbar | `--scrollbar-gutter: stable` on `:root` |
@@ -72,8 +73,8 @@ The single file is split by layer, and each part stands alone:
 | File | Layer | Contents |
 | --- | --- | --- |
 | `reset.css` | `ui.reset` | Platform fixes, zero specificity |
-| `tokens.css` | `ui.tokens` | Every token, default theme values |
-| `themes/<name>.css` | `ui.tokens` | Default, glass or mono |
+| `tokens.css` | `ui.tokens` | Every token, with the base values |
+| `themes/default.css` | `ui.tokens` | The base values, to restore them inside a rebranded region |
 | `base.css` | `ui.base` | The classless look, tones, scheme islands, density |
 | `layouts.css` | `ui.layouts` | `data-layout` primitives |
 | `components/<name>.css` | `ui.components` | One CSS-only component |

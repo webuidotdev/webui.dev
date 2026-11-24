@@ -1,4 +1,3 @@
-import { createApp, shallowReactive, type App, type Component } from 'vue'
 import {
   cancelIdle,
   cancelInterest,
@@ -9,14 +8,16 @@ import {
   whenVisible,
   type Wake,
 } from './activation'
-import { ELEMENT_KEY, Session, type ElementRuntime } from './context'
+import { runSetup, Session, type ElementRuntime } from './context'
 import { checkAnatomy, checkSchema, devWarn } from './dev'
+import { Controllers, type ReactiveController, type ReactiveControllerHost } from './controllers/host'
 import { ROUTED_EVENTS } from './events'
 import { adopt } from './dom'
 import { applyInvokerDefaults } from './invoker-defaults'
 import { decodeState, FORM_MEMBERS } from './forms'
 import { Definition, pascal, type PropRecord } from './schema'
-import type { ElementConstructor, ElementSchema, FormStateRestoreMode } from './types'
+import { effectScope, shallowReactive, type EffectScope } from './reactivity'
+import type { ElementConstructor, ElementSchema, FormStateRestoreMode, Setup } from './types'
 
 const DEFINITION = Symbol('definition')
 
@@ -71,7 +72,7 @@ let formMember: (name: FormMember) => PropertyDescriptor
 let formCallbacks: PropertyDescriptorMap
 let routeEvent: EventListener
 
-class UIElement extends Base {
+class UIElement extends Base implements ReactiveControllerHost {
   static define(tag?: string, registry: CustomElementRegistry = customElements) {
     const self = this as unknown as CustomElementConstructor & { readonly tag: string }
     const name = tag ?? self.tag
@@ -87,7 +88,8 @@ class UIElement extends Base {
   #props: Record<string, unknown> | undefined
   #phase: 'dormant' | 'loading' | 'mounted' = 'dormant'
   #built = false
-  #app: App | undefined
+  #scope: EffectScope | undefined
+  readonly #controllers = new Controllers()
   #session: Session | undefined
   #pending: Pending[] | undefined
   /** Upgrade-time attribute callbacks to skip, because a captured property wins over the attribute. */
@@ -125,6 +127,26 @@ class UIElement extends Base {
     this.#capture()
   }
 
+  /* ----------------------------------------------------------- controllers */
+
+  // Lit's ReactiveControllerHost protocol, so the same controllers run in these elements, in
+  // authors' own elements (`ControllerHost`) and in Lit elements (controllers/host.ts).
+  addController(controller: ReactiveController) {
+    this.#controllers.add(controller)
+  }
+
+  removeController(controller: ReactiveController) {
+    this.#controllers.remove(controller)
+  }
+
+  requestUpdate() {
+    this.#controllers.request()
+  }
+
+  get updateComplete() {
+    return this.#controllers.complete
+  }
+
   /* ------------------------------------------------------------ lifecycle */
 
   connectedCallback() {
@@ -146,6 +168,7 @@ class UIElement extends Base {
     if (schema.invokerDefaults) applyInvokerDefaults(this, schema.invokerDefaults)
     const reinserted = this.#detached
     this.#detached = false
+    this.#controllers.connected()
     if (this.#phase === 'mounted') {
       // Removed and inserted again in the same task: the app survived, the platform may not have
       // kept everything (an open popover host was hidden without toggle events).
@@ -159,6 +182,7 @@ class UIElement extends Base {
   disconnectedCallback() {
     this.#unschedule()
     this.#detached = true
+    this.#controllers.disconnected()
     // Moves (remove + insert in the same task) reconnect before this runs, so the app survives them.
     queueMicrotask(() => {
       if (this.isConnected) return
@@ -325,25 +349,33 @@ class UIElement extends Base {
     )
   }
 
-  #mount(component: Component | undefined) {
+  #mount(setup: Setup | undefined) {
     const tag = this.localName
     this.#phase = 'mounted'
     const containerEvents = this.#containerEvents
     this.#containerEvents = []
     this.#unwatchContainer()
-    if (component) {
+    if (setup) {
       const session = new Session({
         ...this.#runtimeOf(),
         activation: { requested: this.#requested, mounted: now(), containerEvents },
       })
-      const app = createApp(component)
-      app.config.idPrefix = `${tag}-${(this.#instanceId ??= nextInstanceId(tag))}`
-      app.config.errorHandler = (error, _instance, info) => console.error(`[${tag}] ${info}`, error)
-      app.provide(ELEMENT_KEY, session.context)
+      const prefix = `${tag}-${(this.#instanceId ??= nextInstanceId(tag))}`
+      let ids = 0
+      const scope = effectScope(true)
       this.#session = session
-      this.#app = app
-      // explicit: Vue types the container as Element, but its DOM renderer mounts into a ShadowRoot as well
-      app.mount(this.#root as unknown as Element)
+      this.#scope = scope
+      // The behavior is renderless: its setup runs in an effect scope the element owns, with the
+      // element context current. No renderer, no app (docs/decisions/engine.md).
+      scope.run(() =>
+        runSetup({ context: session.context, nextId: () => `${prefix}-${ids++}` }, () => {
+          try {
+            setup()
+          } catch (error) {
+            console.error(`[${tag}] setup function`, error)
+          }
+        }),
+      )
     }
     if (import.meta.env.DEV) checkAnatomy(this, tag, this.#definition.schema)
     const pending = this.#pending
@@ -357,9 +389,9 @@ class UIElement extends Base {
     this.#phase = 'dormant'
     this.#drop(new DOMException(`<${this.localName}> was disconnected`, 'AbortError'))
     if (phase !== 'mounted') return
-    this.#app?.unmount()
+    this.#scope?.stop()
     this.#session?.dispose()
-    this.#app = undefined
+    this.#scope = undefined
     this.#session = undefined
     // The component re-derives states and variables when it mounts again.
     this.#internals.states.clear()

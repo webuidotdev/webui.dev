@@ -1,0 +1,166 @@
+/*
+  List: rows of related items (settings, navigation, people), alone or in an inset group.
+    <ul class="list" role="list">
+      <li>
+        <a href="/network" data-part="row">
+          <svg data-part="icon" aria-hidden="true">…</svg>
+          <span data-part="label">Network <small>Home</small></span>
+          <span data-part="value">On</span>
+          <svg data-part="chevron" aria-hidden="true">…</svg>
+        </a>
+      </li>
+      <li><span data-part="label">Version</span><span data-part="value">2.4</span></li>
+      <li><label data-part="row"><span data-part="label">Sounds</span> <input type="checkbox" role="switch"></label></li>
+    </ul>
+    data-part="row"          one a, button or label filling the li: the whole row is the target
+    data-part="icon"         leading icon; an .avatar or img works too
+    data-part="label"        the text; a <small> inside is the supporting line
+    data-part="value"        trailing value or control
+    data-part="chevron"      a disclosure arrow, mirrored in right-to-left
+    data-variant="inset"     a rounded group on the page, the way settings screens group rows
+  Separators run between rows and start at the text. role="list" keeps the list semantics that
+  Safari drops from unstyled lists.
+*/
+@layer ui.components {
+  :where(.list) {
+    --list-row-height: var(--list-row-height-override, var(--control-height-lg));
+    --list-inset: var(--list-inset-override, var(--space-4));
+    --list-radius: var(--list-radius-override, var(--radius-xl));
+    --list-icon-size: var(--list-icon-size-override, 1.25rem);
+    --list-gap: var(--space-3);
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    & > :where(li) {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: var(--list-gap);
+      min-block-size: var(--list-row-height);
+      margin: 0;
+      padding-block: var(--space-2);
+      padding-inline: var(--list-inset);
+    }
+
+    & > :where(li:has(> [data-part="row"])) {
+      padding: 0;
+    }
+
+    /* The separator belongs to the lower row and starts where the text starts. */
+    & > :where(li + li)::before {
+      content: "";
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline: var(--list-separator-start, var(--list-inset)) 0;
+      border-block-start: 1px solid var(--color-border-separator);
+    }
+
+    & > :where(li:has([data-part="icon"], > [data-part="row"] > :is(.avatar, img):first-child)) {
+      --list-separator-start: calc(var(--list-inset) + var(--list-icon-size) + var(--list-gap));
+    }
+  }
+
+  :where(.list) :where([data-part="row"]) {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--list-gap);
+    min-inline-size: 0;
+    min-block-size: var(--list-row-height);
+    padding-block: var(--space-2);
+    padding-inline: var(--list-inset);
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    box-shadow: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    white-space: normal;
+    transition: background-color var(--duration-hover) ease;
+  }
+
+  :where(.list) :where(label[data-part="row"]) {
+    cursor: pointer;
+  }
+
+  @media (hover: hover) {
+    :where(.list) :where(a, button, label)[data-part="row"]:where(:hover) {
+      background-color: var(--color-bg-hover);
+      box-shadow: none;
+    }
+  }
+
+  /* A full-width row darkens on press instead of scaling. */
+  :where(.list) :where(a, button, label)[data-part="row"]:where(:active) {
+    background-color: var(--color-bg-active);
+    scale: none;
+  }
+
+  :where(.list) :where([data-part="row"]:focus-visible) {
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  }
+
+  :where(.list) :where([data-part="icon"]) {
+    flex: none;
+    inline-size: var(--list-icon-size);
+    block-size: var(--list-icon-size);
+    color: var(--color-text-secondary);
+  }
+
+  :where(.list) :where([data-part="label"]) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-inline-size: 0;
+
+    & > :where(small) {
+      color: var(--color-text-secondary);
+      font-size: var(--text-caption);
+      line-height: var(--leading-caption);
+    }
+  }
+
+  :where(.list) :where([data-part="value"]) {
+    flex: none;
+    color: var(--color-text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where(.list) :where([data-part="chevron"]) {
+    flex: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+    color: var(--color-text-secondary);
+
+    &:where(:dir(rtl)) {
+      scale: -1 1;
+    }
+  }
+
+  :where(.list[data-variant="inset"]) {
+    border: 1px solid transparent;
+    border-radius: var(--list-radius);
+    background-color: var(--material-surface);
+    background-image: var(--depth-convex-sheen);
+    box-shadow: var(--depth-convex), var(--shadow-border);
+    /* Hover fills follow the corners. */
+    overflow: clip;
+  }
+
+  @media (forced-colors: active) {
+    :where(.list[data-variant="inset"]) {
+      border-color: CanvasText;
+    }
+
+    :where(.list) > :where(li + li)::before {
+      border-color: CanvasText;
+    }
+  }
+}

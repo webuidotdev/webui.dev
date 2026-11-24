@@ -1,6 +1,6 @@
 // Declaration files for the element entries, generated from the Custom Elements Manifest
-// (itself generated from each schema). Element sources lazily import .vue files, so their
-// compiler-emitted declarations would leak SFC types; the manifest has everything users need.
+// (itself generated from each schema). Declarations emitted from the sources would expose the
+// internal behavior modules; the manifest has everything users need.
 
 const doc = (lines) => {
   const text = lines.filter(Boolean)

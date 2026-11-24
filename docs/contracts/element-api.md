@@ -42,7 +42,7 @@ Documented exceptions (one row per element or library; each element's README lis
 Some behavior needs the document, not only the host and its parts. It is allowed on these terms:
 - one shared instance per document (or per root node), however many elements need it, created on first use; anything that costs work per event or per frame (a poll, an observer) runs only while an element needs it;
 - styles only through adopted stylesheets (§3.9), inside `@layer ui.mechanics`, rebuilt with `replaceSync()` and removed when nothing needs them;
-- listeners observe; they cancel only an event the element is answerable for (a submit one of its fields now refuses, the native menu over a context-menu region, a close the element animates first), never anything else.
+- listeners observe; they cancel only an event the element is answerable for (a submit one of its fields now refuses, the native menu over a context-menu region, a close the element animates first), never anything else. The platform's own behavior stays one step away: a context-menu region leaves the native menu to Shift with a right-click and to text fields inside it.
 
 | Who | What, and why |
 |---|---|
@@ -52,7 +52,7 @@ Some behavior needs the document, not only the host and its parts. It is allowed
 | `tab-group`, `view-stack` | a document sheet on `::view-transition` that forwards the element's transition tokens (`--duration-tab`, `--tab-shift`, the view-stack motion tokens): document transitions inherit from the root, not the element. Replaced per transition. |
 | `form-field` | one capture `submit` listener on the window for every field (checked again right before sending); it cancels only a submit that one of its fields now refuses, then requests it again. |
 | `select-picker` (fallback) | one set of document listeners and a shared 200 ms poll (visible pages only) while any fallback picker exists, to notice programmatic selection. |
-| `context-menu` | one set of document `contextmenu`, pointer and key listeners for every menu (triggers must cancel the native menu while the event dispatches, before the lazy behavior loads). |
+| `context-menu` | one set of document `contextmenu`, pointer and key listeners for every menu (triggers must cancel the native menu while the event dispatches, before the lazy behavior loads). They leave it alone for Shift with a right-click (the escape Firefox already reserves) and for text fields inside the region (paste, spelling, autofill); a region that is itself editable keeps the menu. |
 | `toast-region` | a MutationObserver on `open` attributes, to follow modal dialogs (the region moves into the topmost one, §1.1). |
 
 ## 2. Files per element
@@ -60,7 +60,8 @@ Some behavior needs the document, not only the host and its parts. It is allowed
 ```
 packages/elements/<tag>/
   schema.ts          defineElement(...) call; the schema is the single source of truth
-  <Name>.ce.vue      behavior (renderless Vue SFC: <script setup lang="ts">, no visual template)
+  behavior.ts        behavior: a default-exported setup function built from controllers and @ui/core
+                     reactivity (a renderless <Name>.ce.vue until Phase 1 migrates the element)
   mechanics.css      shadow-root mechanics only (imported with ?inline); may be empty
   index.ts           export { <Name> } from './schema'; export default <Name>; the HTMLElementTagNameMap entry
   define.ts          side-effect entry: <Name>.define()
@@ -76,7 +77,7 @@ registry/items/<id>/                    patterns that use the element: meta.json
 - Start an element with `pnpm new:element <tag>`, which copies `packages/elements/_template`. Folders starting with `_` are never built, published or listed.
 - Elements are **auto-discovered** by the build, the manifest generator, the autoloader, the playground and the website, so there is no shared list to edit.
 - Skins are discovered by the CSS build. Run `node packages/css/scripts/build.mjs` after adding one: it rewrites the generated skins section of `packages/css/src/index.css`, which the playground loads from source.
-- The registry build (`node registry/scripts/build.mjs`) publishes patterns as `<id>`, skins as `<tag>-skin`, themes as `<name>-theme` and starters as `<template>-<flavor>`.
+- The registry build (`node registry/scripts/build.mjs`) publishes patterns as `<id>`, skins as `<tag>-skin` and starters as `<template>-<flavor>`.
 
 ## 3. `defineElement(schema)`
 
@@ -108,7 +109,7 @@ export const SheetView = defineElement({
   role: undefined,                                      // default ARIA role through ElementInternals
   formAssociated: false,
   activate: 'connect',                                  // 'connect' | 'idle' | 'visible' | 'interest' | 'open'
-  component: () => import('./SheetView.ce.vue'),        // any function is treated as a lazy loader
+  component: () => import('./behavior'),                // any function is treated as a lazy loader
   platform: ['scroll-snap', 'scroll-driven-animations', 'dialog'],   // web-features ids for docs tier badges
   anatomy: [ { part: 'panel', selector: ':scope > :first-element-child', required: true } ],   // also multiple?, description?
 })
@@ -132,9 +133,9 @@ export const SheetView = defineElement({
 |---|---|
 | constructor | `attachShadow({ mode: 'open' })`, `attachInternals()`, apply `role`, capture pre-upgrade properties. Nothing expensive. |
 | `connectedCallback` | build the static shadow template once (DOM APIs only, no `innerHTML`), adopt the shared mechanics sheet (one `CSSStyleSheet` per definition), adopt document mechanics once per root node, then activate according to `activate` |
-| activation | `createApp(component)`, `app.config.idPrefix = '<tag>-<n>'`, `app.config.errorHandler` (logs with the tag), `app.provide(ELEMENT_KEY, context)`, `app.mount(shadowRoot)`. Vue inserts the dash after the prefix, so `useId()` returns `<tag>-<n>-<i>`, with `n` unique per instance and stable across remounts. The component is renderless or renders only mechanics nodes. Mount happens once per connection. |
+| activation | runs the behavior's setup (a `behavior.ts` default export, or the `setup()` of a renderless SFC) in a detached effect scope the element owns, with the element context current for `useElement()` and `useId()`. There is no Vue app and no renderer (`docs/decisions/engine.md`). `useId()` returns `<tag>-<n>-<i>`, with `n` unique per instance and stable across remounts. Errors thrown by the setup are logged with the tag. Mount happens once per connection; unmount stops the scope, which runs every `onScopeDispose`. |
 | `disconnectedCallback` | schedule `app.unmount()` on the next microtask **if still disconnected**, so moves survive; host states and host styles are cleared on unmount |
-| `connectedMoveCallback` | no-op, so `moveBefore()` keeps state |
+| `connectedMoveCallback` | keeps the mounted behavior (nothing unmounts), adopts the document mechanics in the new root and runs the element's `onReconnect` hooks with `'move'`, so `moveBefore()` keeps state and the behavior can re-derive what depends on its place |
 | `attributeChangedCallback` | parse the attribute into the props store (never re-render the host) |
 
 The activation triggers are:
@@ -250,7 +251,9 @@ The anchoring rule is one of the document-level writes §1.2 allows. The others 
 
 ## 4. Shared controllers (`@ui/core`)
 
-Controllers are plain functions used inside `<script setup>`. They take explicit elements, refs or getters, use Vue reactivity, and clean up with `onScopeDispose`. They never reach into another element's internals.
+Controllers are plain functions used inside a behavior's setup. They take explicit elements, refs or getters, use the reactivity `@ui/core` re-exports (`@vue/reactivity` with Vue's `flush` timing, `packages/core/src/reactivity.ts`), and clean up with `onScopeDispose`. They never reach into another element's internals.
+
+The public contract for behavior is Lit's `ReactiveController` protocol (`controllers/host.ts`). Every element is a `ReactiveControllerHost`; `ControllerHost(HTMLElement)` makes an author's own element one; Lit elements are hosts already. `ScopeController` runs a composable while its host is connected, in an effect scope that stops on disconnect. Phase 1 wraps the public controllers below this way.
 
 | Controller | Signature (abridged) | Purpose |
 |---|---|---|
@@ -277,6 +280,10 @@ Controllers are plain functions used inside `<script setup>`. They take explicit
 | `modality()`, `keyboardInitiated()`, `useModality()` (`controllers/modality.ts`) | `'keyboard' \| 'pointer'`, `boolean` | the last input's kind, from one set of passive capture listeners on the window; a `command` or a method call says nothing about how it was triggered, so elements ask this before animating (DESIGN.md: keyboard-initiated actions never animate) |
 | `stopScroll(el)` (`controllers/stop-scroll.ts`) | — | stops a smooth scroll in flight where it is, on both axes, right-to-left included (§4.2, Firefox) |
 | gesture maths (`controllers/gesture.ts`) | `VelocityTracker`, `velocity()`, `project(v, d = 0.998)`, `rubberband(o, dim, c = 0.55)`, `unrubberband()`, `resist()`, `directionLock()`, `isFlick()`, `shouldCommit()`, `nearest()`, `restingIndex()` | shared maths: a flick over 0.11 px/ms decides by its direction, a slow release by distance |
+
+- `useHighlight(name = 'match')` and `findMatches(root, query, { exclude })`: matches compared like `normalizeQuery` (case, accents, whitespace), painted through the CSS Custom Highlight API, never wrapped in `<mark>`. Owners share a name without clearing each other's ranges; the base CSS styles `::highlight(match)` like `<mark>`. combo-box paints its matches this way, leaving descriptions, shortcuts and icons plain.
+- `usePress(target, { onPressStart, onPressEnd, onPress, disabled })`: one press for mouse, pen, touch and keyboard (Enter at once, Space on release). Leaving the target lets go and returning takes it again; a touch the browser turns into a scroll cancels. For rows, cards and custom controls that aren't `<button>`s.
+- `useScrollLock(active, layer)`: the arbiter's scroll lock for engines that ignore `overscroll-behavior` on a backdrop that doesn't scroll (Safari). It stops wheel and single-finger touch moves outside `layer` and where nothing inside it can scroll that way; it never sets `overflow` on the root. Locks stack. The rest of the arbiter (`addLayer`, `openLayers`, `topLayer`, `isInsideLayer`, `nativeLayerAbove`) routes Escape and outside presses to the topmost layer.
 
 ### 4.1 Gesture and scroll rules
 
@@ -316,9 +323,13 @@ Measured in Chromium 153, Firefox 155 and WebKit 26.6 unless noted. Each note sa
   - `interestfor`;
   - `dialog-closedby-polyfill`;
   - `invokers-polyfill` (only when `commandForElement` is missing);
-  - `CloseWatcherShim`: Escape only (DESIGN.md).
+  - `CloseWatcherShim`: Escape only (DESIGN.md);
+  - `focusgroup`: our own, after the Open UI scoped focusgroup explainer (2026-07). Behaviors `toolbar | tablist | radiogroup | listbox | menu | menubar` with their default axes, `inline | block | wrap | nowrap | nomemory`, `focusgroup="none"` and `focusgroupstart`; one Tab stop with memory through a managed `tabindex`, Home and End, inline arrows mirrored in right-to-left, controls that use arrows themselves keep them, and role inference for generic containers and items. Light DOM only.
 
   `ready` starts loading on import and resolves with a `native | polyfill | error` report per polyfill; it never rejects. `loadPolyfills()` and `missing()` are exported too.
+- `webui.dev/feedback`: `feedback(cue)` with `tick | pop | swish | success | error`, `soundsOn()`, `setSounds(on)`, `hapticsOn()`. Sounds are synthesized with Web Audio, off until `<html data-sounds>`, and play only after a user activation; vibrations use `navigator.vibrate()` unless `<html data-haptics="off">`. The `--sound-*` and `--haptic-*` tokens tune both. Never the only signal.
+- `webui.dev/clipboard`: `copy(text | element)` and `copyData({ 'text/plain', 'text/html', … })` resolve to `copied | selected | failed`, `textOf(element)`. The Async Clipboard API first; for an element, the fallback copies a selection of its text in place and leaves it selected when even that fails. Call them inside the gesture.
+- `webui.dev/scheduling`: `yieldToMain()` (`scheduler.yield()`, a zero-delay timer elsewhere) and `eachInChunks(items, work, { budget = 50, signal })`, which yields whenever a piece has run past its budget.
 
 ## 6. Motion rules for skins and components
 
@@ -339,6 +350,7 @@ The values come from `DESIGN.md`:
 - Visible focus, target sizes (24 px minimum, 44 px on touch via a hit-area pseudo-element in the skin), no pointer-only paths, and WCAG 2.5.7 alternatives for every drag.
 - Names: elements fill in missing `aria-*` and `id`s and warn in dev about invalid anatomy (§3.2).
 - Live regions: one stable region, polite by default.
+- **Strings.** An element never hard-codes a string people see or hear. It reads `useStrings()` (`@ui/core`) with its English defaults from `@ui/core/strings/en/<tag>`, so a page bundles only its own elements' English. Other languages are packs in `packages/core/src/strings/packs/`, loaded on first use for the nearest `lang`; ar, es, fr, ja, ru, uk and zh are complete, and a test checks that each has every key with the same placeholders. Plurals use `Intl.PluralRules` categories, and numbers are formatted for the language. Strings follow `lang` changes. An attribute the element offers (`slide-label`, `announcements`, an author's `aria-label`) always wins; `registerStrings(lang, pack)` adds a language or corrects one.
 - Across the shadow boundary, use ARIA element reflection (`ariaLabelledByElements`, `ariaDescribedByElements`), never IDREFs into the shadow root.
 - **Within one tree scope, `aria-errormessage` is an IDREF, not `ariaErrorMessageElements`.** Assigning the property writes `aria-errormessage=""` on the element, which axe (4.13) reports as a critical `aria-valid-attr-value` violation. `form-field`'s parts share one tree scope, so the id reference is equivalent (reading `ariaErrorMessageElements` still returns the error part). The error part also stays in `aria-describedby`: `aria-errormessage` support is uneven, and axe expects the pair. Reflection remains the rule wherever the target is in another tree scope.
 
@@ -389,21 +401,6 @@ The writing rules come from `better-writing`: sentence case, buttons start with 
 
 ## 11. Budgets (gzip, CDN build)
 
-`pnpm size` enforces them: `.size-limit.json` for shared chunks and modules, `tooling/scripts/size.mjs` per element. The module budgets were set during the foundation; M0 confirms all of them.
-
-| Item | Budget |
-|---|---|
-| Vue runtime chunk | ≤ 27 kB |
-| element runtime chunk (`@ui/core`) | ≤ 8 kB |
-| autoloader | ≤ 1 kB |
-| polyfill loader, before any polyfill loads | ≤ 2 kB |
-| `webui.dev/transitions` | ≤ 2 kB |
-| `webui.dev/hotkeys` | ≤ 3 kB |
-| `webui.dev/tools` | ≤ 1.5 kB |
-| motion chunk | ≤ 20 kB |
-| drag and drop chunk (`sortable-list` extra) | ≤ 40 kB |
-| element code | ≤ 5 kB, or ≤ 12 kB for complex elements (listed in `tooling/scripts/size.mjs`, since the schema has no field for it) |
-| first element on a page, all-in | ≤ 35 kB (`sortable-list`: 75 kB with its drag and drop chunk) |
-| 1,000 dormant `interest` elements | ≤ 50 ms to connect at 4× CPU throttle |
+`pnpm size` enforces them: `.size-limit.json` for shared chunks and modules, `tooling/scripts/size.mjs` per element. The values live in one table, `DESIGN.md` (Size budgets), with the v1 engine targets.
 
 The template element already costs 33.6 kB of the 35 kB first-element budget, so an element that needs `motion` or `@dnd-kit/dom` must load them lazily.

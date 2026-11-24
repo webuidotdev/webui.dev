@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { nextTick, ref } from 'vue'
+import { nextTick, ref } from '../../../src/reactivity'
 import { useRovingFocus, type RovingFocusOptions } from '../../../src/controllers/roving-focus'
 import { cleanup, h, inScope } from './harness'
 

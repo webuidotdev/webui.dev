@@ -87,7 +87,7 @@ export const ScrollScene = defineElement({
   template: ({ slot }): Node[] => [slot()],
   // No role: a scene is presentation. Its content keeps its own semantics.
   activate: 'connect',
-  component: () => import('./ScrollScene.ce.vue'),
+  component: () => import('./behavior'),
   platform: [
     'autonomous-custom-elements',
     'state',

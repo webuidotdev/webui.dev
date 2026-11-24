@@ -85,9 +85,8 @@ const entries = libraryEntries(elements, modules)
 const dependencies = Object.keys({ ...pkg.dependencies, ...pkg.peerDependencies })
 const external = (id) => dependencies.some((name) => id === name || id.startsWith(`${name}/`))
 
-const [{ build: vite }, { default: vue }, { build: tsdown }] = await Promise.all([
+const [{ build: vite }, { build: tsdown }] = await Promise.all([
   import('vite'),
-  import('@vitejs/plugin-vue'),
   import('tsdown'),
 ])
 
@@ -103,7 +102,6 @@ async function library({ outDir, mode, cdn = false }) {
     logLevel: 'warn',
     publicDir: false,
     plugins: [
-      vue(),
       virtualModules(elements),
       // Production bundles drop schema descriptions and CSS comments; the manifest and docs read
       // the sources (scripts/lib/schema-docs.mjs). The development build keeps them.
@@ -147,7 +145,7 @@ async function library({ outDir, mode, cdn = false }) {
             // element class machinery of @ui/core (controllers stay with the elements that use them).
             codeSplitting: {
               groups: [
-                { name: 'vue', test: /[\\/]node_modules[\\/](?:vue|@vue[\\/][^\\/]+)[\\/]/ },
+                { name: 'reactivity', test: /[\\/]node_modules[\\/]@vue[\\/](?:reactivity|shared)[\\/]/ },
                 { name: 'motion', test: /[\\/]node_modules[\\/](?:motion|motion-dom|motion-utils|framer-motion)[\\/]/ },
                 { name: 'dnd', test: /[\\/]node_modules[\\/]@dnd-kit[\\/]/ },
                 { name: 'runtime', test: /[\\/]packages[\\/]core[\\/]src[\\/](?:define-element|context|schema|activation|dom|events|forms|dev)\.ts$/ },
@@ -319,7 +317,7 @@ await step('nuxt module', async () => {
 })
 
 await step('metadata files', () => {
-  for (const file of ['custom-elements.json', 'tags.json', 'web-types.json', 'vscode.html-custom-data.json', 'vscode.css-custom-data.json', 'jsx.d.ts', 'vue.d.ts']) {
+  for (const file of ['custom-elements.json', 'tags.json', 'web-types.json', 'vscode.html-custom-data.json', 'vscode.css-custom-data.json', 'jsx.d.ts', 'vue.d.ts', 'svelte.d.ts']) {
     const source = join(generatedDir, file)
     if (existsSync(source)) cpSync(source, join(dist, file))
     else log.warn(`tooling/generated/${file} is missing.`)

@@ -1,4 +1,5 @@
-import { computed, onScopeDispose, shallowRef, toValue, useId, watch, type MaybeRefOrGetter } from 'vue'
+import { computed, onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter } from '../reactivity'
+import { useId } from '../context'
 import type { ElementContext } from '../types'
 import { useAnchor, type AnchorAlign, type AnchorSide } from './anchor'
 import { setDocumentRule } from './document-rules'

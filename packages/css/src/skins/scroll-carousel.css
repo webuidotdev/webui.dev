@@ -122,7 +122,7 @@
      share, so only the controls a carousel manages (it writes their aria-controls) are styled here,
      and only icon buttons (an svg child and an aria-label or aria-labelledby) become round buttons
      on the raised material; a "Next" button with text keeps the base button look. They read over
-     photos and over the page, and turn to glass in the glass theme. */
+     photos and over the page. */
   :where(button[command="--prev"][aria-controls], button[command="--next"][aria-controls], button[command="--toggle-autoplay"][aria-controls]):where(:is([aria-label], [aria-labelledby]):has(> svg)) {
     --scroll-carousel-control-size: var(--scroll-carousel-control-size-override, var(--control-height-md));
     --button-height: var(--scroll-carousel-control-size);

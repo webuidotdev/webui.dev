@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "reading-progress",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Reading progress",
   "description": "A glass bar that stays at the top of an article and fills as you read, with the share read beside the title, built on scroll-scene's --scene timeline and --scene-progress.",
   "files": [

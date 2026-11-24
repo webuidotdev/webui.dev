@@ -22,7 +22,6 @@ const name = pascal(tag)
 const title = tag.replace(/-/g, ' ').replace(/^./, (char) => char.toUpperCase())
 
 cpSync(join(elementsDir, '_template'), target, { recursive: true })
-renameSync(join(target, 'ExampleElement.ce.vue'), join(target, `${name}.ce.vue`))
 renameSync(join(target, 'example-element.test.ts'), join(target, `${tag}.test.ts`))
 
 for (const file of readdirSync(target)) {
@@ -42,6 +41,6 @@ console.log(`Created ${relative(root, target)}/ from the template:
   ${readdirSync(target).join('\n  ')}
 
 Next:
-  1. Rewrite schema.ts (the single source of truth), then ${name}.ce.vue, then ${tag}.test.ts.
+  1. Rewrite schema.ts (the single source of truth), then behavior.ts, then ${tag}.test.ts.
   2. Add packages/css/src/skins/${tag}.css, apps/website/content/elements/${tag}.md and the playground page.
   3. pnpm manifest && pnpm --filter @ui/elements typecheck && pnpm --filter @ui/elements test`)

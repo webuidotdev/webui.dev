@@ -1,0 +1,42 @@
+<!--
+  Playground page for <number-field>: an HTML fragment wrapped by apps/playground.
+-->
+<h1>Number field</h1>
+
+<form id="order" data-layout="stack">
+  <div data-layout="cluster">
+    <label for="quantity">Quantity</label>
+    <number-field name="quantity" min="1" max="99" value="1">
+      <button data-part="decrement">−</button>
+      <input id="quantity">
+      <button data-part="increment">+</button>
+    </number-field>
+  </div>
+  <div data-layout="cluster">
+    <label for="price">Price</label>
+    <number-field name="price" min="0" step="0.01" value="1234.5" format='{"style":"currency","currency":"EUR"}'>
+      <input id="price">
+    </number-field>
+  </div>
+  <div data-layout="cluster">
+    <span id="opacity-label">Opacity</span>
+    <number-field name="opacity" min="0" max="1" step="0.01" value="0.8" format='{"style":"percent"}'>
+      <span data-part="scrub" aria-hidden="true">↔</span>
+      <input aria-labelledby="opacity-label">
+    </number-field>
+  </div>
+  <div lang="fr" data-layout="cluster">
+    <label for="distance">Distance (fr)</label>
+    <number-field name="distance" step="0.1" value="12345.6"><input id="distance"></number-field>
+  </div>
+  <button type="submit">Submit</button>
+  <output data-log></output>
+</form>
+
+<script type="module">
+  const form = document.querySelector('#order')
+  form.addEventListener('submit', (event) => {
+    event.preventDefault()
+    form.querySelector('[data-log]').textContent = new URLSearchParams(new FormData(form)).toString()
+  })
+</script>

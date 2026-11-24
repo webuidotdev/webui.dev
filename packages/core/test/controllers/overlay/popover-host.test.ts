@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { defineComponent } from 'vue'
 import { defineElement, useElement } from '../../../src/index'
 import { usePopoverHost, type PopoverHostOptions } from '../../../src/controllers/popover-host'
 import { cleanup, css, frame, h } from './harness'
@@ -18,12 +17,11 @@ function define(options: PopoverHostOptions = {}) {
     states: ['open', 'starting', 'ending', 'instant', 'side-*', 'align-*', 'anchor-*'],
     cssVars: ['--transform-origin', '--anchor-width', '--available-height'],
     mechanics: ':host { inset: auto; margin: 0; padding: 0; border: 0; inline-size: 120px; }',
-    component: defineComponent({
+    component: {
       setup() {
         hooks.host = usePopoverHost(useElement(), options)
-        return () => null
       },
-    }),
+    },
   })
   El.define()
   return { El, hooks }

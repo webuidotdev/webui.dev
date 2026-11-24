@@ -1,28 +1,28 @@
 ---
 title: Introduction
-description: What webui.dev is, how its layers fit together, and where to start.
+description: Headless elements and a CSS design system on the modern web platform. You write HTML; the platform and a little script do the rest.
 order: 1
 ---
 
-webui.dev extends HTML and CSS where the platform stops, and adds nothing the platform already does. One package, `webui.dev`, holds four layers. Use one of them or all four.
+webui.dev is one package in four parts. Each works alone.
 
 ::card-grid
-:link-card{title="Design system" to="/design-system" icon="layers" description="A reset, a classless base that finishes native HTML, tokens, three themes, layouts and CSS-only components."}
-:link-card{title="Elements" to="/elements" icon="package" description="Headless custom elements that add behavior, accessibility and gestures to the HTML you write."}
-:link-card{title="Patterns" to="/patterns" icon="grid" description="Recipes that compose HTML, CSS and elements into real interfaces, copied into your project."}
-:link-card{title="Starters" to="/boilerplate/starters" icon="book" description="The recommended HTML boilerplate, a content site and an installable app shell."}
+:link-card{title="Design system" to="/design-system" icon="layers" description="A stylesheet that finishes native HTML without classes: tokens, depth, layouts and components."}
+:link-card{title="Elements" to="/elements" icon="package" description="Headless custom elements that add behavior, keyboard support and gestures to your markup."}
+:link-card{title="Patterns" to="/patterns" icon="grid" description="Recipes that combine HTML, CSS and elements, copied into your project."}
+:link-card{title="Starters" to="/boilerplate/starters" icon="book" description="The HTML boilerplate, a content site and an installable app."}
 ::
 
 ## How it works
 
-- **You write HTML.** A `<dialog>`, a `<select>`, a `<button>` with a command. The design system styles native elements without classes, and elements add behavior around markup you keep control of.
-- **Elements are headless.** They ship state, keyboard support, ARIA and gestures, and no visual CSS. The default look is a separate stylesheet you can replace or eject.
-- **The platform goes first.** Popover, dialog, invoker commands, anchor positioning, scroll snap and view transitions do the heavy lifting. Script fills the gaps, and each gap closes as browsers ship.
-- **Support is explicit.** Every page lists the platform features it relies on, their Baseline status and what happens where they're missing. The [support policy](/guides/support-policy) explains the tiers.
+- **You write HTML.** A `<dialog>`, a `<select>`, a `<button>` with a command. The design system styles them as they are.
+- **Elements are headless.** They bring state, keyboard support, ARIA and gestures, and no visual CSS. Their look is a separate stylesheet you can replace.
+- **The platform goes first.** Popover, dialog, invoker commands, anchor positioning and view transitions do the work. Script fills only the gaps.
+- **Support is explicit.** Every page lists the platform features it uses, their Baseline status and the fallback. See the [support policy](/guides/support-policy).
 
 ## A page in one minute
 
-Two tags load the design system and every element, straight from a CDN. The page below has no class names; the dialog opens with an invoker command and closes on Escape or a click outside.
+Two tags load everything from a CDN. The page below has no class names; the dialog opens with an invoker command and closes on Escape or a click outside.
 
 ::demo{title="A first page" height="420" align="start"}
 ```html
@@ -55,8 +55,8 @@ The whole document:
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Hello</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/webui.dev/dist/css/index.css">
-  <script type="module" src="https://cdn.jsdelivr.net/npm/webui.dev/dist/cdn/autoloader.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/webui.dev@0/dist/css/index.css">
+  <script type="module" src="https://cdn.jsdelivr.net/npm/webui.dev@0/dist/cdn/autoloader.js"></script>
 </head>
 <body>
   <!-- the markup above -->
@@ -66,21 +66,15 @@ The whole document:
 
 For a production head (icons, a color scheme that remembers the visitor's choice without a flash, security headers), start from the [boilerplate](/boilerplate).
 
-## Where it's going
+## Status
 
-webui.dev is in preview, and APIs may change until 1.0. Every element is here to try, and marked experimental until its release is out:
-
-- **0.1** ships the design system, the boilerplate and the starters.
-- **0.2** adds the first seven elements: sheet, popover, tooltip, select, form field, carousel and scroll area.
-- **0.3 and 0.4** add menus, toasts, combobox, tabs, scroll scenes, sortable lists and swipe actions.
-
-The [Soon lab](/guides/soon-lab) holds experiments on APIs that only some browsers have.
+webui.dev is in preview: APIs may change until 1.0. Each element page says whether it is stable or experimental, and the [roadmap](/roadmap) lists what comes next.
 
 ## Next steps
 
 ::card-grid
-:link-card{title="Install" to="/getting-started/installation" icon="package" description="CDN, npm or Vite, and how to pick single files."}
-:link-card{title="Headless and styling" to="/guides/headless-and-styling" icon="layers" description="Cascade layers, states, parts and skins."}
-:link-card{title="Tokens" to="/design-system/tokens" icon="palette" description="Colors, type, space and motion, drawn live."}
-:link-card{title="The boilerplate" to="/boilerplate" icon="code" description="Every line of a modern index.html, explained."}
+:link-card{title="Install" to="/getting-started/installation" icon="package" description="A CDN, npm or Vite, the whole system or single files."}
+:link-card{title="The method" to="/method" icon="book" description="How to choose the right piece for each part of an interface."}
+:link-card{title="Inputs" to="/guides/inputs" icon="code" description="The right control, keyboard and autofill for every kind of data."}
+:link-card{title="Frameworks" to="/frameworks" icon="layers" description="Vue and Nuxt, React and Next.js, Svelte, Angular, Solid, Astro."}
 ::

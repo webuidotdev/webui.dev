@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "sheet-stack",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Sheet stack",
   "description": "Sheets opened from inside sheets: each one steps the sheet below it back, and the page recedes behind the first, built from nested dialogs with sheet-view.",
   "files": [

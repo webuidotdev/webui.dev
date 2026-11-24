@@ -12,6 +12,7 @@ const eyebrow = computed(() => {
   const group = groups.value.find((entry) => entry.sections.some((section) => section.items.some((item) => item.path === route.path)))?.title
   return group === page.value?.title ? undefined : group
 })
+const markdown = usePageMarkdown()
 const toc = computed(() => (page.value?.toc === false ? [] : (page.value?.body?.toc?.links ?? [])))
 
 const config = useRuntimeConfig()
@@ -22,15 +23,17 @@ useSeoMeta({
   ogDescription: page.value.description,
   ogUrl: `${config.public.site.url}${route.path}`,
 })
+defineOgImage('Page', { title: page.value.title, description: page.value.description, section: eyebrow.value ?? '' }, { alt: `${page.value.title} · webui.dev` })
 useHead({ link: [{ rel: 'canonical', href: `${config.public.site.url}${route.path}` }] })
 </script>
 
 <template>
   <div v-if="page" class="doc" :data-toc="toc.length ? '' : undefined">
     <article class="doc-article">
-      <SitePageHeader :eyebrow="eyebrow" :title="page.title" :description="page.description" />
+      <SitePageHeader :eyebrow="eyebrow" :title="page.title" :description="page.description" :markdown="markdown" />
       <SiteToc v-if="toc.length > 2" :links="toc" inline />
       <ContentRenderer :value="page" class="prose" />
+      <SitePageFooter :title="page.title" />
       <SitePrevNext />
     </article>
     <aside v-if="toc.length" class="doc-aside">

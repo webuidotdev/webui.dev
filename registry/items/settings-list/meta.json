@@ -1,0 +1,21 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "settings-list",
+  "type": "registry:pattern",
+  "version": "1.0.0",
+  "title": "Settings list",
+  "description": "Grouped settings rows with native switches, supporting text and a value row, built from the list component and <input type=\"checkbox\" switch>.",
+  "files": [
+    { "path": "settings-list.html", "target": "settings-list/settings-list.html" },
+    { "path": "settings-list.css", "target": "settings-list/settings-list.css" }
+  ],
+  "categories": ["forms"],
+  "docs": "Each row is a `<label>` around the text and a checkbox with `switch` and `role=\"switch\"`, so a press anywhere on the row toggles it and screen readers hear a switch. A switch applies at once: save each change as it happens (and say so if it fails), or use plain checkboxes and a Save button when changes wait for a submit. Group rows with a heading per `<section>`; a row that opens a sub-page is a link with a chevron.",
+  "meta": {
+    "platform": ["input-checkbox", "switch-control", "has"],
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/switch/",
+    "wave": "W1",
+    "status": "experimental",
+    "demo": "settings-list.html"
+  }
+}

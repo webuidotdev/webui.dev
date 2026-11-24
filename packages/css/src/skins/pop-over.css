@@ -257,11 +257,11 @@
     padding-block-start: calc(var(--pop-over-padding) + var(--space-2));
   }
 
-  :where(pop-over:state(sheet))::part(sheet-track) {
+  :where(pop-over:state(sheet))::part(track) {
     position: relative;
   }
 
-  :where(pop-over:state(sheet))::part(sheet-track)::after {
+  :where(pop-over:state(sheet))::part(track)::after {
     content: "";
     position: absolute;
     z-index: 1;
@@ -276,42 +276,42 @@
     transition: opacity var(--duration-menu) var(--ease-out) calc(var(--duration-sheet) * 0.5);
   }
 
-  :where(pop-over:state(sheet):is(:state(starting), :state(ending)):not(:state(instant)))::part(sheet-track)::after {
+  :where(pop-over:state(sheet):is(:state(starting), :state(ending)):not(:state(instant)))::part(track)::after {
     opacity: 0;
   }
 
-  :where(pop-over:state(sheet):is(:state(ending), :state(instant)))::part(sheet-track)::after {
+  :where(pop-over:state(sheet):is(:state(ending), :state(instant)))::part(track)::after {
     transition: none;
   }
 
   /* The dimmed layer fades in and out with the sheet; its fill follows a drag (below). */
-  :where(pop-over:state(sheet))::part(sheet-backdrop) {
+  :where(pop-over:state(sheet))::part(backdrop) {
     transition: opacity var(--duration-sheet) var(--ease-drawer);
   }
 
-  :where(pop-over:state(sheet))::part(sheet-backdrop)::before {
+  :where(pop-over:state(sheet))::part(backdrop)::before {
     content: "";
     position: absolute;
     inset: 0;
     background-color: var(--color-bg-overlay);
   }
 
-  :where(pop-over:state(sheet):state(ending))::part(sheet-backdrop) {
+  :where(pop-over:state(sheet):state(ending))::part(backdrop) {
     transition-duration: calc(var(--duration-sheet) * var(--duration-exit-factor));
   }
 
-  :where(pop-over:state(sheet):is(:state(starting), :state(ending)):not(:state(instant)))::part(sheet-backdrop) {
+  :where(pop-over:state(sheet):is(:state(starting), :state(ending)):not(:state(instant)))::part(backdrop) {
     opacity: 0;
   }
 
-  :where(pop-over:state(sheet):state(instant))::part(sheet-backdrop) {
+  :where(pop-over:state(sheet):state(instant))::part(backdrop) {
     transition-duration: 0s;
   }
 
   /* The dimming follows the sheet while it is dragged: the element publishes its scroll
      progress as the --pop-over-sheet timeline. Opacity, so the compositor runs it. */
   @supports (animation-timeline: scroll()) {
-    :where(pop-over:state(sheet))::part(sheet-backdrop)::before {
+    :where(pop-over:state(sheet))::part(backdrop)::before {
       animation: pop-over-dim linear both;
       animation-timeline: --pop-over-sheet;
     }
@@ -343,7 +343,9 @@
   /* ------------------------------------------------------------ morph
      A view transition from the invoker to the panel and back. The surface is what morphs: the
      group grows on the default spring and clips what it holds. Neither snapshot stretches; each
-     keeps its size from the corner the popover grows out of. The one leaving fades out fast, the
+     keeps its size from the corner the popover grows out of (left top here; the transitions
+     module pins the snapshots to the corner the invoker actually holds, so a panel flipped above or
+     toward the start doesn't slide, and closing mirrors opening). The one leaving fades out fast, the
      one arriving fades in. The page around it holds still, and the invoker stays where it is: it
      is the anchor and the way back. Under reduced motion the element skips the transition. */
   @media (prefers-reduced-motion: no-preference) {
@@ -406,7 +408,7 @@
       border-block-end-color: transparent;
     }
 
-    :where(pop-over:state(sheet))::part(sheet-track)::after {
+    :where(pop-over:state(sheet))::part(track)::after {
       forced-color-adjust: none;
       background-color: CanvasText;
     }

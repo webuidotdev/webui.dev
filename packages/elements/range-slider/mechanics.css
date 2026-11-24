@@ -1,0 +1,26 @@
+/*
+  The inputs stack on one track. The host takes pointer input (the nearest thumb moves, from a
+  press anywhere on the track); keyboard input stays the inputs' own.
+*/
+:host {
+  display: grid;
+  position: relative;
+  align-items: center;
+  touch-action: pan-y;
+}
+
+:host(:state(vertical)) {
+  justify-items: center;
+  touch-action: pan-x;
+}
+
+::slotted(input[type="range"]) {
+  grid-area: 1 / 1;
+  margin: 0;
+  pointer-events: none;
+}
+
+:host(:state(vertical)) ::slotted(input[type="range"]) {
+  writing-mode: vertical-lr;
+  direction: rtl;
+}

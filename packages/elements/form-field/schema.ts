@@ -69,7 +69,7 @@ export const FormField = defineElement({
   mechanics,
   template: ({ slot }) => [slot()],
   activate: 'connect',
-  component: () => import('./FormField.ce.vue'),
+  component: () => import('./behavior'),
   platform: ['autonomous-custom-elements', 'state', 'constraint-validation', 'user-pseudos', 'has', 'intl-plural-rules', 'starting-style'],
   anatomy: [
     { part: 'label', selector: ':scope label', description: 'Names the control.' },

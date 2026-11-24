@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { nextTick, ref } from 'vue'
+import { nextTick, ref } from '../../../src/reactivity'
 import { matchScore, normalizeQuery, useListbox } from '../../../src/controllers/listbox'
 import { cleanup, h, inApp, inScope } from './harness'
 
