@@ -25,7 +25,7 @@ export interface DetentChangeDetail {
 // ::backdrop can't follow a named scroll timeline itself in WebKit and Firefox (DESIGN.md), but a
 // custom property animated on the container reaches it. The property doesn't inherit, so the
 // sheet's content doesn't restyle every frame; only ::backdrop takes it, explicitly. The behavior
-// registers it from script (`CSS.registerProperty`): an `@property` here didn't take in WebKit.
+// registers it from script (`CSS.registerProperty`): `@property` is ignored in shadow roots.
 // The host publishes two timelines: the container scopes --sheet-container to itself, so each
 // sheet's progress follows its own sheet, and --sheet stays visible in the document scope, so
 // skins can bind the page to it.

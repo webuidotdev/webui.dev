@@ -1269,8 +1269,7 @@ export default function behavior() {
 /**
  * `--sheet-progress`, the travel the container hands its ::backdrop (see the document mechanics),
  * must be a registered number to animate smoothly. Registered from script, as scroll-scene does:
- * `@property` in an adopted sheet is ignored inside shadow roots, and in WebKit the mechanics'
- * `@property` didn't take (CI, 29 Nov 2026: the backdrop stuck at 1, a discrete flip).
+ * the document mechanics are also adopted into shadow roots, where `@property` is ignored.
  */
 function registerProgress() {
   if (typeof CSS === 'undefined' || typeof CSS.registerProperty !== 'function') return
