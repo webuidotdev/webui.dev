@@ -28,7 +28,7 @@
 
   /* The sheet's travel is a timeline the whole page can bind to (a page that recedes, for
      instance). A sheet that is open publishes it; the sheet-stack pattern sends the page back with it.
-     Inside the sheet, --sheet-progress (on the container, inherited) carries the same travel. */
+     The container carries the same travel as --sheet-progress, which only its ::backdrop takes. */
   :where(body) {
     timeline-scope: --sheet;
   }

@@ -1,15 +1,16 @@
 // Loaded only where scroll-driven animations are missing (Firefox before 159): the container's
-// --sheet-progress (which its ::backdrop follows) and the skin's keyframes bound to the --sheet
-// timeline (the indent of a sheet covered by another one) are scrubbed from the sheet's scroll
-// progress instead. A separate module, so Motion's scroll()
-// is downloaded only by the engines that need it.
-import { effectScope, watch, type Ref } from '@ui/core'
+// --sheet-progress animation (which its ::backdrop follows) takes its time from the sheet's scroll
+// progress, and the skin's keyframes bound to the --sheet timeline (the indent of a sheet covered
+// by another one) are scrubbed from it. A separate module, so Motion's scroll() is downloaded only
+// by the engines that need it.
+import { scroll } from 'motion'
+import { effectScope, watch, type Ref, type ShallowRef } from '@ui/core'
 import { useScrollScrub } from '@ui/core'
 
 export interface SheetScrubOptions {
   host: HTMLElement
-  /** The sheet's `<dialog>` or `[popover]`, whose --sheet-progress animation the mechanics declare. */
-  container: HTMLElement
+  /** The paused --sheet-progress animation on the sheet's `<dialog>` or `[popover]`. */
+  progress: ShallowRef<Animation | undefined>
   inline: Ref<boolean>
   panel: Ref<HTMLElement | null>
   /** The open sheet above this one, whose scroll drives this panel's indent. */
@@ -18,26 +19,21 @@ export interface SheetScrubOptions {
 
 type Scrub = ReturnType<typeof useScrollScrub>
 
-export function useSheetScrub({ host, container, inline, panel, covering }: SheetScrubOptions) {
-  let progressScrub: Scrub | undefined
+export function useSheetScrub({ host, progress, inline, panel, covering }: SheetScrubOptions) {
   let panelScrub: Scrub | undefined
 
   watch(
-    inline,
-    (isInline, _, onCleanup) => {
-      const scope = effectScope()
-      progressScrub = scope.run(() =>
-        useScrollScrub(container, {
-          source: host,
-          timeline: 'scroll',
-          axis: isInline ? 'x' : 'y',
-          filter: (animation) => animation.animationName === 'sheet-view-progress',
-        }),
+    [progress, inline],
+    ([animation, isInline], _, onCleanup) => {
+      if (!animation) return
+      const span = Number(animation.effect?.getTiming().duration) || 0
+      const stop = scroll(
+        (value: number) => {
+          animation.currentTime = value * span
+        },
+        { container: host, axis: isInline ? 'x' : 'y' },
       )
-      onCleanup(() => {
-        scope.stop()
-        progressScrub = undefined
-      })
+      onCleanup(stop)
     },
     { immediate: true },
   )
@@ -58,9 +54,8 @@ export function useSheetScrub({ host, container, inline, panel, covering }: Shee
   )
 
   return {
-    /** Picks up animations that just started (the container opened, the sheet got covered). */
+    /** Picks up animations that just started (the sheet got covered). */
     refresh() {
-      progressScrub?.refresh()
       panelScrub?.refresh()
     },
   }

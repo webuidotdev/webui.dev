@@ -19,21 +19,14 @@ export interface DetentChangeDetail {
 
 // The container becomes a transparent, full-viewport layer. `!important` only on the geometry the
 // gesture needs. The base styles' modal and popover transitions would move or blur the whole
-// layer: reset here. The scrim is the container's own ::backdrop: the container publishes the
-// sheet's travel as --sheet-progress (0 closed, 1 at the end of the travel), its ::backdrop
-// inherits it, and the skin (or your CSS) writes `opacity: var(--sheet-progress)` there.
-// ::backdrop can't follow a named scroll timeline itself in WebKit and Firefox (DESIGN.md), but a
-// custom property animated on the container reaches it. The property doesn't inherit, so the
-// sheet's content doesn't restyle every frame; only ::backdrop takes it, explicitly. The behavior
-// registers it from script (`CSS.registerProperty`): `@property` is ignored in shadow roots.
-// The host publishes two timelines: the container scopes --sheet-container to itself, so each
-// sheet's progress follows its own sheet, and --sheet stays visible in the document scope, so
-// skins can bind the page to it.
+// layer: reset here. The scrim is the container's own ::backdrop: the behavior animates the
+// container's --sheet-progress (0 closed, 1 at the end of the travel) on a ScrollTimeline of the
+// sheet, its ::backdrop inherits it, and the skin (or your CSS) writes
+// `opacity: var(--sheet-progress)` there. The property doesn't inherit, so the sheet's content
+// doesn't restyle every frame; only ::backdrop takes it, explicitly.
+// The --sheet timeline is declared in the document scope, so skins (also document scope) can
+// bind to it, and only on open sheets, so `timeline-scope` finds one sheet, not every closed one.
 const documentMechanics = `
-@keyframes sheet-view-progress {
-  from { --sheet-progress: 0; }
-  to { --sheet-progress: 1; }
-}
 :where(dialog, [popover]):has(> sheet-view) {
   position: fixed;
   inset: 0 !important;
@@ -54,12 +47,6 @@ const documentMechanics = `
   filter: none;
   backdrop-filter: none;
   transition: none;
-  timeline-scope: --sheet-container;
-  animation: sheet-view-progress linear both;
-  animation-timeline: --sheet-container;
-}
-:where(dialog, [popover]):has(> sheet-view:is(:state(side-top), :state(side-start))) {
-  animation-direction: reverse;
 }
 :where(dialog, [popover]):has(> sheet-view)::backdrop {
   --sheet-progress: inherit;
@@ -68,10 +55,10 @@ const documentMechanics = `
   pointer-events: none;
 }
 :where(sheet-view:state(open)) {
-  scroll-timeline: --sheet block, --sheet-container block;
+  scroll-timeline: --sheet block;
 }
 :where(sheet-view:state(open):is(:state(side-start), :state(side-end))) {
-  scroll-timeline: --sheet inline, --sheet-container inline;
+  scroll-timeline: --sheet inline;
 }
 `
 

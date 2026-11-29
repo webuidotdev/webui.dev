@@ -136,7 +136,7 @@ function progressReport(dialog: Element) {
   const backdrop = getComputedStyle(dialog, '::backdrop')
   const animations = dialog.getAnimations().map((animation) => {
     const timing = animation.effect?.getComputedTiming()
-    const name = (animation as CSSAnimation).animationName
+    const name = (animation as CSSAnimation).animationName ?? animation.id
     return `${name} on ${animation.timeline?.constructor.name}, ${animation.playState}, time ${String(animation.currentTime)}, progress ${timing?.progress}, duration ${String(timing?.duration)}`
   })
   return [
