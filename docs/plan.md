@@ -176,7 +176,7 @@
   - `--anchor-width`, `--transform-origin`, `--available-height` (computed on open);
   - `--detent-height`, `--nested-count`, `--keyboard-inset`;
   - `--toast-index`, `--toast-count`, `--toast-offset`, `--list-height`.
-- **Parts** exist only on mechanics nodes, e.g. `sheet-view::part(backdrop)`. Your panel is always your own light-DOM element.
+- **Parts** exist only on mechanics nodes, e.g. `sheet-view::part(track)`. Your panel is always your own light-DOM element.
 
 ### 3.4 Authoring: behaviors on our own element class
 **Decision of 2026-11-10.** No element renders a template: all 18 `*.ce.vue` files are `<script setup>` only. Vue supplies reactivity, `inject`, `useId` and `nextTick`, while its 21.7 kB renderer sits on the eager path because `define-element.ts` imports `createApp`. So:
@@ -762,7 +762,7 @@ Before building each element, retrieve its modern-web-guidance guides (named per
   - Native commands, modality, initial focus, labelling, Android back and `closedby` all keep working.
   - A document-level mechanics rule turns the container into a transparent full-viewport layer: `:where(dialog, [popover]):has(> sheet-view)`, in `@layer ui.mechanics`, with `!important` only on the few properties the gesture needs.
 - **Anatomy:**
-  - The host is the snap viewport. Its shadow root holds `part="backdrop"` + `part="track"` (a closed spacer + detent markers) + `<slot>`.
+  - The host is the snap viewport. Its shadow root holds an unpainted shield + `part="track"` (a closed spacer + detent markers) + `<slot>`. The scrim is the container's native `::backdrop`.
   - Your single child is the panel.
   - An optional `[data-part=handle]` button steps through detents; it is the WCAG 2.5.7 alternative to dragging.
 - **API:**

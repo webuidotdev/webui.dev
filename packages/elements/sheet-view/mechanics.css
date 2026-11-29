@@ -50,8 +50,9 @@
   grid-template-columns: max-content 100%;
 }
 
-/* Fixed to the viewport, under the panel. Touches on it never pan the sheet. */
-[part~="backdrop"] {
+/* The shield: fixed to the viewport, under the panel, unpainted (the scrim is the container's
+   ::backdrop). Touches on it never pan the sheet, and the element cancels the wheel over it. */
+[data-shield] {
   position: fixed;
   inset: 0;
   z-index: -1;

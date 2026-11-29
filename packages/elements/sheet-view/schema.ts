@@ -17,12 +17,27 @@ export interface DetentChangeDetail {
   index: number
 }
 
-// The container becomes a transparent, full-viewport layer; the element draws its own backdrop,
-// so the native ::backdrop is transparent. `!important` only on the geometry the gesture needs.
-// The base styles' modal and popover transitions would move or blur the whole layer: reset here.
-// The --sheet timeline is declared in the document scope, so skins (also document scope) can
-// bind to it, and only on open sheets, so `timeline-scope` finds one sheet, not every closed one.
+// The container becomes a transparent, full-viewport layer. `!important` only on the geometry the
+// gesture needs. The base styles' modal and popover transitions would move or blur the whole
+// layer: reset here. The scrim is the container's own ::backdrop: the container publishes the
+// sheet's travel as --sheet-progress (0 closed, 1 at the end of the travel), its ::backdrop
+// inherits it, and the skin (or your CSS) writes `opacity: var(--sheet-progress)` there.
+// ::backdrop can't follow a named scroll timeline itself in WebKit and Firefox (DESIGN.md), but a
+// custom property animated on the container reaches it. The property doesn't inherit, so the
+// sheet's content doesn't restyle every frame; only ::backdrop takes it, explicitly.
+// The host publishes two timelines: the container scopes --sheet-container to itself, so each
+// sheet's progress follows its own sheet, and --sheet stays visible in the document scope, so
+// skins can bind the page to it.
 const documentMechanics = `
+@property --sheet-progress {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@keyframes sheet-view-progress {
+  from { --sheet-progress: 0; }
+  to { --sheet-progress: 1; }
+}
 :where(dialog, [popover]):has(> sheet-view) {
   position: fixed;
   inset: 0 !important;
@@ -43,18 +58,24 @@ const documentMechanics = `
   filter: none;
   backdrop-filter: none;
   transition: none;
+  timeline-scope: --sheet-container;
+  animation: sheet-view-progress linear both;
+  animation-timeline: --sheet-container;
+}
+:where(dialog, [popover]):has(> sheet-view:is(:state(side-top), :state(side-start))) {
+  animation-direction: reverse;
 }
 :where(dialog, [popover]):has(> sheet-view)::backdrop {
-  background: transparent;
+  --sheet-progress: inherit;
 }
 :where([popover="manual" i], dialog:not(:modal)):has(> sheet-view) {
   pointer-events: none;
 }
 :where(sheet-view:state(open)) {
-  scroll-timeline: --sheet block;
+  scroll-timeline: --sheet block, --sheet-container block;
 }
 :where(sheet-view:state(open):is(:state(side-start), :state(side-end))) {
-  scroll-timeline: --sheet inline;
+  scroll-timeline: --sheet inline, --sheet-container inline;
 }
 `
 
@@ -101,14 +122,15 @@ export const SheetView = defineElement({
   },
   commands: ['--detent', '--expand', '--collapse'],
   states: ['open', 'ending', 'dragging', 'snapped', 'covered', 'instant', 'side-*'],
-  parts: ['backdrop', 'track'],
+  parts: ['track'],
   timelines: ['--sheet'],
-  cssVars: ['--detent-height', '--keyboard-inset', '--nested-count'],
+  cssVars: ['--detent-height', '--keyboard-inset', '--nested-count', '--sheet-progress'],
   mechanics,
   documentMechanics,
-  // The backdrop, then the track (one snap marker per detent plus the closed one), then the panel.
+  // The shield (an unpainted layer that keeps the wheel and touch over the dimmed page from moving
+  // anything), then the track (one snap marker per detent plus the closed one), then the panel.
   // explicit: el() resolves through HTMLElementTagNameMap, which names this class: annotating breaks the cycle
-  template: ({ el, slot }): Node[] => [el('div', { part: 'backdrop' }), el('div', { part: 'track' }), slot()],
+  template: ({ el, slot }): Node[] => [el('div', { 'data-shield': '' }), el('div', { part: 'track' }), slot()],
   // The component listens to the container from the start: its commands, toggles and close requests.
   activate: 'connect',
   component: () => import('./behavior'),

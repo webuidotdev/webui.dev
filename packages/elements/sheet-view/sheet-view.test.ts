@@ -21,9 +21,8 @@ testSheet.replaceSync(`
   .under { position: fixed; inset: 0 0 auto auto; }
   .list { block-size: 400px; overflow: auto; }
   .list > p { block-size: 1200px; margin: 0; }
-  /* What a skin does: the backdrop follows the sheet through the --sheet timeline. */
-  @keyframes test-backdrop { from { opacity: 0 } to { opacity: 1 } }
-  sheet-view::part(backdrop) { animation: test-backdrop linear both; animation-timeline: --sheet; }
+  /* What a skin does: the container's ::backdrop follows the sheet through --sheet-progress. */
+  :is(dialog, [popover])::backdrop { opacity: var(--sheet-progress); }
 `)
 document.adoptedStyleSheets = [...document.adoptedStyleSheets, testSheet]
 
@@ -717,16 +716,59 @@ describe('sheet-view', () => {
   })
 
   describe('effects', () => {
-    test('the backdrop follows the sheet through the --sheet timeline', async () => {
+    test("the container's ::backdrop follows the sheet through --sheet-progress", async () => {
       const { container } = render(markup())
-      const { sheet } = await openWithButton(container)
-      const backdrop = sheet.shadowRoot!.querySelector('[part~="backdrop"]') as HTMLElement
+      const { dialog } = await openWithButton(container)
+      const backdrop = () => Number(getComputedStyle(dialog, '::backdrop').opacity)
 
-      // Medium rests at 360 of the 600px range. Firefox scrubs the same keyframes from script.
-      await expect.poll(() => Number(getComputedStyle(backdrop).opacity), { timeout: 3000 }).toBeCloseTo(0.6, 1)
+      // Medium rests at 360 of the 600px range. Firefox before 159 scrubs the progress from script.
+      await expect.poll(backdrop, { timeout: 3000 }).toBeCloseTo(0.6, 1)
 
       await userEvent.click(page.getByRole('button', { name: 'Expand' }))
-      await expect.poll(() => Number(getComputedStyle(backdrop).opacity), { timeout: 3000 }).toBeCloseTo(1, 1)
+      await expect.poll(backdrop, { timeout: 3000 }).toBeCloseTo(1, 1)
+    })
+
+    test('each nested sheet has its own progress, and --sheet stays in the document scope', async () => {
+      const { container } = render(`
+        <div>
+          <button type="button" commandfor="outer" command="show-modal">Settings</button>
+          <dialog id="outer" aria-label="Settings">
+            <sheet-view>
+              <article class="panel">
+                <button type="button" commandfor="inner" command="show-modal">Account</button>
+                <dialog id="inner" aria-label="Account">
+                  <sheet-view detents="large"><article class="short">Account</article></sheet-view>
+                </dialog>
+              </article>
+            </sheet-view>
+          </dialog>
+          <div class="page-effect"></div>
+        </div>
+      `)
+      const progress = (selector: string) => Number(getComputedStyle(container.querySelector(selector)!, '::backdrop').opacity)
+      const effect = container.querySelector('.page-effect') as HTMLElement
+      const sheet = new CSSStyleSheet()
+      sheet.replaceSync(`
+        body { timeline-scope: --sheet; }
+        @keyframes test-page { from { opacity: 0 } to { opacity: 1 } }
+        .page-effect { animation: test-page linear both; animation-timeline: --sheet; }
+      `)
+      document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]
+      try {
+        await userEvent.click(page.getByRole('button', { name: 'Settings' }))
+        await expect.poll(() => progress('#outer'), { timeout: 3000 }).toBeCloseTo(0.6, 1)
+        if (CSS.supports('animation-timeline: scroll()')) {
+          // Where scroll timelines exist, the page binds to the open sheet's --sheet.
+          await expect.poll(() => Number(getComputedStyle(effect).opacity), { timeout: 3000 }).toBeCloseTo(0.6, 1)
+        }
+
+        await userEvent.click(page.getByRole('button', { name: 'Account' }))
+        // The 240px inner panel rests at its end: the whole of its travel.
+        await expect.poll(() => progress('#inner'), { timeout: 3000 }).toBeCloseTo(1, 1)
+        expect(progress('#outer')).toBeCloseTo(0.6, 1)
+      } finally {
+        document.adoptedStyleSheets = document.adoptedStyleSheets.filter((each) => each !== sheet)
+      }
     })
 
     test('morph opens out of the invoker with a view transition', async () => {
@@ -747,6 +789,19 @@ describe('sheet-view', () => {
   })
 
   describe('wheel and inner scrolling', () => {
+    test('the wheel over the dimmed page moves neither the sheet nor the page', async () => {
+      const { container } = render(markup())
+      const { sheet } = await openWithButton(container)
+
+      // Above the panel (medium shows its top 360px): the shield is hit, under the scrim.
+      await wheel(sheet, { dy: 400, steps: 4, at: { x: 200, y: 60 } })
+      await nextFrame()
+
+      expect(openBy(sheet)).toBeCloseTo(VIEWPORT / 2, 0)
+      expect(sheet.detent).toBe('medium')
+      expect(document.scrollingElement!.scrollTop).toBe(0)
+    })
+
     test('the wheel moves the sheet between detents', async () => {
       const { container } = render(markup())
       const { sheet, panel } = await openWithButton(container)

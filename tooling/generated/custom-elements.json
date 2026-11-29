@@ -4305,9 +4305,6 @@
           ],
           "cssParts": [
             {
-              "name": "backdrop"
-            },
-            {
               "name": "track"
             }
           ],
@@ -4343,6 +4340,9 @@
             },
             {
               "name": "--nested-count"
+            },
+            {
+              "name": "--sheet-progress"
             }
           ],
           "commands": [

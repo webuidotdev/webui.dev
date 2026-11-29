@@ -84,7 +84,7 @@ export default function behavior() {
 
   function setup(container: HTMLElement) {
     const dialog = container instanceof HTMLDialogElement ? container : null
-    const backdrop = part('backdrop')
+    const shield = host.shadowRoot!.querySelector('[data-shield]') as HTMLElement
     const track = part('track')
     const reduced = useReducedMotion()
     const keyboard = useKeyboardInset()
@@ -842,9 +842,9 @@ export default function behavior() {
       },
       { passive: true, signal },
     )
-    // The backdrop is fixed, so a wheel over it would scroll the page behind a modal sheet. Touch
-    // can't (touch-action: none in the mechanics). Non-modal sheets let events through to the page.
-    backdrop.addEventListener('wheel', (event) => event.preventDefault(), { passive: false, signal })
+    // The shield is fixed, so a wheel over the dimmed page would scroll the page behind a modal
+    // sheet. Touch can't (touch-action: none in the mechanics). Non-modal sheets let events through.
+    shield.addEventListener('wheel', (event) => event.preventDefault(), { passive: false, signal })
 
     // The keyboard covers the bottom of the viewport: the host shrinks above it (mechanics).
     watch(
@@ -1241,8 +1241,9 @@ export default function behavior() {
 
     /* ------------------------------------------ scroll-driven effects fallback */
 
-    // Where scroll timelines are missing (Firefox), the skin's --sheet keyframes are scrubbed from
-    // the scroll position instead. The module (and Motion's scroll()) loads only there.
+    // Where scroll timelines are missing (Firefox before 159), the container's --sheet-progress and
+    // the skin's --sheet keyframes are scrubbed from the scroll position instead. The module (and
+    // Motion's scroll()) loads only there.
     if (typeof CSS !== 'undefined' && !CSS.supports('animation-timeline: scroll()')) {
       const scope = effectScope()
       let alive = true
@@ -1252,7 +1253,7 @@ export default function behavior() {
       })
       void import('./scroll-fallback').then(({ useSheetScrub }) => {
         if (!alive) return
-        fallback = scope.run(() => useSheetScrub({ host, backdrop, inline, panel, covering }))
+        fallback = scope.run(() => useSheetScrub({ host, container, inline, panel, covering }))
         if (opened.value) fallback?.refresh()
       })
     }

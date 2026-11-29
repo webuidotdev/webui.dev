@@ -227,7 +227,7 @@ Decisions each element's README states in full; recorded here so reviews don't r
 
 | Topic | Decision | Rationale |
 |---|---|---|
-| Backdrop | `sheet-view` and `pop-over` (in its sheet presentation) draw the dimmed layer as a `backdrop` part; the native `::backdrop` of the dialog or popover is transparent | the dimming follows the drag on a named scroll timeline (`--sheet`, `--pop-over-sheet`). Tested 2026-11-13: `::backdrop` resolves a named timeline through `timeline-scope` in Chromium only; WebKit and Firefox keep it fully dimmed, and Safari is where sheets matter most. Both elements name the part `backdrop` (and `track`) |
+| Backdrop | `sheet-view`'s scrim is the container's native `::backdrop`: the container animates a registered, non-inheriting `--sheet-progress` on its sheet's scroll timeline, and `::backdrop` takes it (`--sheet-progress: inherit`) as its opacity. `pop-over` (in its sheet presentation) still draws a `backdrop` part | the dimming follows the drag. Tested 2026-11-13: `::backdrop` resolves a named timeline through `timeline-scope` in Chromium only; WebKit and Firefox keep it fully dimmed, and Safari is where sheets matter most. A custom property animated on the container avoids that lookup (2026-11-29). Non-inheriting, so the panel doesn't restyle every frame |
 
 ### Defaults checked against prior research
 

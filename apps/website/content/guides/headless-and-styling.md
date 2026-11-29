@@ -109,8 +109,10 @@ The parts of your own markup carry ARIA states first (`aria-selected`, `aria-cur
 Your panels, buttons and lists are always your own light DOM elements. A few elements add mechanics nodes inside their shadow root, such as a backdrop or a track, and expose them as parts:
 
 ```css
-sheet-view::part(backdrop) { background: var(--color-bg-overlay); }
+pop-over::part(backdrop) { background: var(--color-bg-overlay); }
 ```
+
+Where the platform has the node, there is no part: a sheet's scrim is its dialog's own `::backdrop`.
 
 ## Timelines and variables
 
@@ -122,7 +124,7 @@ Continuous values, like how far a sheet has been dragged, never go through a var
   to { opacity: 1; }
 }
 
-sheet-view::part(backdrop) {
+main {
   animation: dim linear both;
   animation-timeline: --sheet;
 }
