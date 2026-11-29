@@ -83,6 +83,7 @@ export default function behavior() {
   } else warn('needs a parent <dialog> or [popover]: <dialog><sheet-view><article>…</article></sheet-view></dialog>')
 
   function setup(container: HTMLElement) {
+    registerProgress()
     const dialog = container instanceof HTMLDialogElement ? container : null
     const shield = host.shadowRoot!.querySelector('[data-shield]') as HTMLElement
     const track = part('track')
@@ -1262,5 +1263,20 @@ export default function behavior() {
 
     // Opened before this component mounted (a lazy load, a move, open at load): no enter motion.
     if (isShown()) onShown(true)
+  }
+}
+
+/**
+ * `--sheet-progress`, the travel the container hands its ::backdrop (see the document mechanics),
+ * must be a registered number to animate smoothly. Registered from script, as scroll-scene does:
+ * `@property` in an adopted sheet is ignored inside shadow roots, and in WebKit the mechanics'
+ * `@property` didn't take (CI, 29 Nov 2026: the backdrop stuck at 1, a discrete flip).
+ */
+function registerProgress() {
+  if (typeof CSS === 'undefined' || typeof CSS.registerProperty !== 'function') return
+  try {
+    CSS.registerProperty({ name: '--sheet-progress', syntax: '<number>', inherits: false, initialValue: '0' })
+  } catch {
+    // Already registered, by another sheet or by the author's own @property.
   }
 }
