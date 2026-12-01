@@ -3,564 +3,668 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
 <meta property="og:title" content="webui.dev">
-<meta property="og:description" content="A complete web-native UI library in plain HTML: design system, layouts, components, elements, patterns, forms and gestures. No framework, no build step.">
-<meta name="theme-color" content="#f6f6f8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)">
+<meta property="og:description" content="A complete web-native UI library in plain HTML: design system, layouts, components, elements, patterns, forms and gestures.">
+<meta name="theme-color" content="#eceef3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0e" media="(prefers-color-scheme: dark)">
 <title>webui.dev</title>
-<meta name="description" content="Web-native UI: a complete UI library in plain HTML. No framework, no build step, native feel on every screen.">
+<meta name="description" content="Web-native UI: a complete UI library in plain HTML. Hover, hold, drag, swipe, slide and scroll, with the platform's own commands, popovers and transitions.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cstyle%3E.tile%7Bfill%3A%235b45e6%7D.box%7Bfill%3A%23ffffff%7D.shade%7Bfill%3A%23170876%7D.shade-stop%7Bstop-color%3A%23170876%7D%40media%20(prefers-color-scheme%3Adark)%7B.tile%7Bfill%3A%236b57f5%7D.box%7Bfill%3A%23f6f5ff%7D.shade%7Bfill%3A%2312008b%7D.shade-stop%7Bstop-color%3A%2312008b%7D%7D%3C%2Fstyle%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22it%22%20x1%3D%220.54%22%20y1%3D%220%22%20x2%3D%220.46%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.14%22%2F%3E%3Cstop%20offset%3D%220.5%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%220.5%22%20class%3D%22shade-stop%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%221%22%20class%3D%22shade-stop%22%20stop-opacity%3D%220.13%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22ir%22%20x1%3D%220.54%22%20y1%3D%220%22%20x2%3D%220.46%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.26%22%2F%3E%3Cstop%20offset%3D%22.45%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3C%2FlinearGradient%3E%3Cfilter%20id%3D%22ia%22%20x%3D%22-50%25%22%20y%3D%22-50%25%22%20width%3D%22200%25%22%20height%3D%22200%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%221.6%22%2F%3E%3C%2Ffilter%3E%3Cfilter%20id%3D%22ic%22%20x%3D%22-50%25%22%20y%3D%22-50%25%22%20width%3D%22200%25%22%20height%3D%22200%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%220.4%22%2F%3E%3C%2Ffilter%3E%3ClinearGradient%20id%3D%22ib%22%20x1%3D%220.54%22%20y1%3D%220%22%20x2%3D%220.46%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.2%22%2F%3E%3Cstop%20offset%3D%220.5%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%220.5%22%20class%3D%22shade-stop%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%221%22%20class%3D%22shade-stop%22%20stop-opacity%3D%220.18%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D%220%22%20y%3D%223.5%22%20width%3D%2232%22%20height%3D%2228.5%22%20rx%3D%2213%22%20class%3D%22tile%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%223.5%22%20width%3D%2232%22%20height%3D%2228.5%22%20rx%3D%2213%22%20class%3D%22shade%22%20fill-opacity%3D%220.62%22%2F%3E%3Cg%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%2232%22%20height%3D%2228.5%22%20rx%3D%2213%22%20class%3D%22tile%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%2232%22%20height%3D%2228.5%22%20rx%3D%2213%22%20fill%3D%22url(%23it)%22%2F%3E%3Crect%20x%3D%220.5%22%20y%3D%220.5%22%20width%3D%2231%22%20height%3D%2227.5%22%20rx%3D%2212.5%22%20fill%3D%22none%22%20stroke%3D%22url(%23ir)%22%2F%3E%3Crect%20x%3D%228.65%22%20y%3D%228.97%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20rx%3D%225%22%20class%3D%22shade%22%20fill-opacity%3D%220.38%22%20filter%3D%22url(%23ia)%22%2F%3E%3Crect%20x%3D%228.73%22%20y%3D%228.15%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20rx%3D%225%22%20class%3D%22shade%22%20fill-opacity%3D%220.3%22%20filter%3D%22url(%23ic)%22%2F%3E%3Crect%20x%3D%228.75%22%20y%3D%227.88%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20rx%3D%225%22%20class%3D%22box%22%2F%3E%3Crect%20x%3D%228.75%22%20y%3D%227.88%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20rx%3D%225%22%20class%3D%22shade%22%20fill-opacity%3D%22.22%22%2F%3E%3Crect%20x%3D%228.75%22%20y%3D%226.63%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20rx%3D%225%22%20class%3D%22box%22%2F%3E%3Crect%20x%3D%228.75%22%20y%3D%226.63%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20rx%3D%225%22%20fill%3D%22url(%23ib)%22%2F%3E%3Crect%20x%3D%229.05%22%20y%3D%226.93%22%20width%3D%2213.9%22%20height%3D%2213.9%22%20rx%3D%224.7%22%20fill%3D%22none%22%20stroke%3D%22url(%23ir)%22%20stroke-width%3D%22.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@300..800&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="webui/index.css">
 <script>
   // The theme chosen on this device, before the first paint.
   try {
     const theme = localStorage.getItem('webui-theme')
-    if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
+    if (theme === 'light' || theme === 'dark') document.documentElement.dataset.colorScheme = theme
   } catch {}
 </script>
-<style>:root {
-  --bg: #f6f6f8;
-  --surface: #ffffff;
-  --surface-2: #f3f3f6;
-  --dot: rgb(0 0 0 / 0.11);
-  --fg: #18181b;
-  --fg-2: #5f5f68;
-  --fg-3: #8a8a93;
-  --line: rgb(0 0 0 / 0.08);
-  --chip: rgb(0 0 0 / 0.05);
-  --raised: #ffffff;
-  --grip: #c9c9d1;
-  /* The mark's own colours: the violet key, its lip, the white box. */
-  --tile: #5b45e6;
-  --tile-shade: #170876;
-  --tape: #ebe8fd;
-  --key: #ffffff;
-  --key-lip: #dedee5;
-  --key-hi: rgb(255 255 255 / 0.9);
-  --accent: oklch(0.545 0.2 266);
-  --accent-text: oklch(0.5 0.2 266);
-  --hit: oklch(0.545 0.2 266 / 0.08);
-  --hover: rgb(0 0 0 / 0.045);
-  --live: #16a34a;
-  --live-bg: rgb(22 163 74 / 0.1);
-  --code-punct: #8a8a93;
-  --code-tag: #0b5cad;
-  --code-attr: #8a5a00;
-  --code-str: #b42318;
-  --win-shadow: 0 0 0 1px rgb(0 0 0 / 0.09), 0 28px 56px -20px rgb(30 24 80 / 0.3), 0 10px 20px -10px rgb(30 24 80 / 0.16);
+<style>/* The page runs on the library itself: its tokens, its depth layers (concave, plane, convex,
+   floating), its elements. This lays it out and gives each gesture its own scene. */
+:root {
+  --font-sans: "Geologica", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --page: light-dark(#eceef3, #0b0b0e);
+  --page-light: light-dark(#ffffff, oklch(0.27 0.025 266 / 0.75));
+  --ink: var(--color-text-primary, light-dark(#18181b, #f4f4f5));
+  --ink-2: var(--color-text-secondary, light-dark(#55555e, #a1a1aa));
+  --ink-3: light-dark(#80808a, #7a7a84);
+  --tile: light-dark(#5b45e6, #6b57f5);
+  --tile-shade: light-dark(#170876, #12008b);
   --mark-tile: light-dark(#5b45e6, #6b57f5);
   --mark-box: light-dark(#ffffff, #f6f5ff);
   --mark-shade: light-dark(#170876, #12008b);
-  --scheme: light dark;
-  --font: "Geologica", system-ui, sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  color-scheme: light;
+  /* Construction tape: the warning yellow and its black. */
+  --hazard: #f7c600;
+  --hazard-ink: #17150a;
+  --code-punct: light-dark(#8a8a93, #6e6e78);
+  --code-tag: light-dark(#0b5cad, #7cc7ff);
+  --code-attr: light-dark(#8a5a00, #e3c27a);
+  --code-str: light-dark(#b42318, #ff9a85);
+  --sunken: var(--color-bg-sunken);
+  --raised: var(--color-bg-raised);
+  --convex: var(--depth-convex), var(--shadow-1), var(--shadow-border);
+  --concave: var(--depth-concave);
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0b0b0d; --surface: #141417; --surface-2: #1b1b1f; --dot: rgb(255 255 255 / 0.08);
-    --fg: #f4f4f5; --fg-2: #a1a1aa; --fg-3: #74747d; --line: rgb(255 255 255 / 0.09); --chip: rgb(255 255 255 / 0.07); --raised: #2a2a30; --grip: #4a4a53;
-    --tile: #6b57f5; --tile-shade: #12008b; --tape: #221f3a; --key: #1a1a1f; --key-lip: #050506; --key-hi: rgb(255 255 255 / 0.07);
-    --accent: oklch(0.62 0.2 268); --accent-text: oklch(0.72 0.16 268); --hit: oklch(0.62 0.2 268 / 0.13); --hover: rgb(255 255 255 / 0.05);
-    --live: #30d158; --live-bg: rgb(48 209 88 / 0.12);
-    --code-punct: #6e6e78; --code-tag: #7cc7ff; --code-attr: #e3c27a; --code-str: #ff9a85;
-    --win-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 28px 56px -20px rgb(0 0 0 / 0.75), 0 10px 20px -10px rgb(0 0 0 / 0.5);
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0b0b0d; --surface: #141417; --surface-2: #1b1b1f; --dot: rgb(255 255 255 / 0.08);
-  --fg: #f4f4f5; --fg-2: #a1a1aa; --fg-3: #74747d; --line: rgb(255 255 255 / 0.09); --chip: rgb(255 255 255 / 0.07); --raised: #2a2a30; --grip: #4a4a53;
-  --tile: #6b57f5; --tile-shade: #12008b; --tape: #221f3a; --key: #1a1a1f; --key-lip: #050506; --key-hi: rgb(255 255 255 / 0.07);
-  --accent: oklch(0.62 0.2 268); --accent-text: oklch(0.72 0.16 268); --hit: oklch(0.62 0.2 268 / 0.13); --hover: rgb(255 255 255 / 0.05);
-  --live: #30d158; --live-bg: rgb(48 209 88 / 0.12);
-  --code-punct: #6e6e78; --code-tag: #7cc7ff; --code-attr: #e3c27a; --code-str: #ff9a85;
-  --win-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 28px 56px -20px rgb(0 0 0 / 0.75), 0 10px 20px -10px rgb(0 0 0 / 0.5);
-  --scheme: dark;
-  color-scheme: dark;
-}
-:root[data-theme="light"] { --scheme: light; }
+:root { color-scheme: light dark; }
+:root[data-color-scheme="dark"] { color-scheme: dark; }
+:root[data-color-scheme="light"] { color-scheme: light; }
 
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 400 16px/1.5 var(--font); letter-spacing: -0.011em; -webkit-font-smoothing: antialiased; }
-a { color: inherit; }
-button { font: inherit; color: inherit; }
+/* The page is a plane lit from above. */
+body {
+  margin: 0;
+  background: radial-gradient(110% 60% at 50% -12%, var(--page-light), transparent 62%) no-repeat, var(--page);
+  color: var(--ink);
+  font: 400 16px/1.5 var(--font-sans);
+  letter-spacing: -0.006em;
+  -webkit-font-smoothing: antialiased;
+}
 
 .wrap {
   inline-size: 100%;
-  max-inline-size: 1440px;
+  max-inline-size: 1480px;
   margin-inline: auto;
-  padding-left: max(28px, env(safe-area-inset-left, 0px));
-  padding-right: max(28px, env(safe-area-inset-right, 0px));
+  padding-left: max(24px, env(safe-area-inset-left, 0px));
+  padding-right: max(24px, env(safe-area-inset-right, 0px));
+}
+.page { display: flex; flex-direction: column; gap: 16px; min-block-size: 100dvh; padding-block: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-bottom, 0px)); }
+@media (min-width: 1100px) and (min-height: 800px) {
+  .page { block-size: 100dvh; }
+  .board { grid-template-rows: minmax(0, 1fr); }
+  .board .lane { grid-template-rows: auto minmax(0, var(--r1, 1fr)) minmax(0, var(--r2, 1fr)); }
 }
 
-/* ---------------------------------------------------------------- top */
-.top { display: flex; align-items: center; justify-content: space-between; padding-block: calc(18px + env(safe-area-inset-top, 0px)) 0; }
-.brand { display: inline-flex; align-items: center; gap: 9px; font-size: 18px; font-weight: 650; letter-spacing: -0.02em; text-decoration: none; }
-.mark { display: block; flex: none; overflow: visible; }
-.brand .mark { inline-size: 28px; block-size: 28px; }
+/* ---------------------------------------------------------------- top: the mark, one line, the install behind tape */
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding-block: 18px 2px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: inherit; font-size: 20px; font-weight: 650; letter-spacing: -0.02em; text-decoration: none; }
+.mark { display: block; flex: none; overflow: visible; inline-size: 30px; block-size: 30px; }
 .mark-top { transform: translateY(calc(var(--press, 0) * var(--lip))); transition: transform 0.09s; }
 .brand:active { --press: 1; }
-.top nav { display: flex; align-items: center; gap: 14px; font-size: 14px; }
-.top nav a { color: var(--fg-2); text-decoration: none; }
-.top nav a:hover { color: var(--fg); }
-.theme { display: grid; place-items: center; inline-size: 34px; block-size: 34px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--fg-2); cursor: pointer; }
-.theme:hover { color: var(--fg); background: var(--chip); }
-.theme svg { inline-size: 18px; block-size: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.line { flex: 1; margin: 0; color: var(--ink-2); font-size: 18px; text-wrap: balance; }
+.line b { color: var(--ink); font-weight: 600; }
+
+.uc { position: relative; display: flex; align-items: center; gap: 12px; padding: 7px 14px 7px 8px; border: 5px solid transparent; border-radius: 16px; background: linear-gradient(var(--raised), var(--raised)) padding-box, repeating-linear-gradient(-45deg, var(--hazard) 0 8px, var(--hazard-ink) 8px 16px) border-box; box-shadow: 0 0 0 1.5px var(--hazard), var(--shadow-2); }
+.uc-tag { position: absolute; top: -15px; left: 10px; padding: 1px 9px 2px; border-radius: 6px; background: var(--hazard); color: var(--hazard-ink); font-size: 13px; font-weight: 650; line-height: 1.4; box-shadow: 0 0 0 2px var(--hazard-ink); }
+.uc code { padding: 5px 10px; border-radius: 9px; color: var(--ink); font: 15px/1.4 var(--font-mono); }
+.uc code span { color: var(--ink-3); }
+.uc-note { color: var(--ink-3); font-size: 14px; white-space: nowrap; }
+
+.theme { all: unset; display: grid; place-items: center; inline-size: 40px; block-size: 40px; border-radius: 50%; color: var(--ink-2); background-color: var(--raised); background-image: var(--depth-convex-sheen); box-shadow: var(--convex); cursor: pointer; transition: color 0.15s, scale 0.15s; }
+.theme:hover { color: var(--ink); }
+.theme:active { scale: 0.94; }
+.theme:focus-visible { outline: 2px solid var(--tile); outline-offset: 2px; }
+.theme svg { inline-size: 20px; block-size: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .theme .moon { display: none; }
-:root[data-theme="dark"] .theme .sun { display: none; }
-:root[data-theme="dark"] .theme .moon { display: inline; }
+:root[data-color-scheme="dark"] .theme .sun { display: none; }
+:root[data-color-scheme="dark"] .theme .moon { display: inline; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .theme .sun { display: none; }
-  :root:not([data-theme="light"]) .theme .moon { display: inline; }
+  :root:not([data-color-scheme="light"]) .theme .sun { display: none; }
+  :root:not([data-color-scheme="light"]) .theme .moon { display: inline; }
 }
 
-/* ---------------------------------------------------------------- one screen: what it is on the left, the thing itself on the right */
-.first { display: flex; flex-direction: column; min-block-size: 100dvh; }
-main { flex: 1; display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: clamp(32px, 4.5vw, 72px); min-block-size: 0; padding-block: clamp(16px, 3vh, 32px); }
-@media (min-width: 1100px) and (min-height: 640px) {
-  .first { block-size: 100dvh; }
+/* ---------------------------------------------------------------- the board: a lane per input, each in its own hue */
+.board { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; min-block-size: 0; }
+.lane { display: grid; grid-template-rows: auto; grid-auto-rows: minmax(340px, auto); gap: 14px; min-inline-size: 0; min-block-size: 0; }
+/* Two numbers recolor a region: every accent, focus ring and pressed state in the lane follows. */
+[data-lane="cursor"] { --accent-hue: 266; --accent-chroma: 0.2; --r1: 0.97fr; --r2: 1.03fr; }
+[data-lane="touch"] { --accent-hue: 38; --accent-chroma: 0.16; --r1: 0.9fr; --r2: 1.1fr; }
+[data-lane="swipe"] { --accent-hue: 172; --accent-chroma: 0.12; --r1: 1.03fr; --r2: 0.97fr; }
+[data-lane="slide"] { --accent-hue: 228; --accent-chroma: 0.14; --r1: 1.04fr; --r2: 0.96fr; }
+.lane-head { display: flex; align-items: center; gap: 10px; margin: 0; padding-inline: 2px; color: var(--ink); font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+.lane-icon { display: grid; place-items: center; inline-size: 30px; block-size: 30px; border-radius: 10px; background-color: var(--accent-3); background-image: var(--depth-convex-specular), var(--depth-convex-sheen); box-shadow: var(--depth-convex), var(--shadow-1), 0 0 0 1px color-mix(in oklab, var(--accent-9) 22%, transparent); }
+.lane-icon svg { inline-size: 18px; block-size: 18px; fill: none; stroke: var(--accent-11); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+/* A tile is convex: it rises from the page, catches light on its top edge and lifts when you reach for it. */
+.tile {
+  position: relative;
+  inset-block-start: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: hidden;
+  border-radius: 22px;
+  /* Each lane's tiles carry a breath of its hue, strongest under the top edge. */
+  background-color: color-mix(in oklab, var(--color-bg-surface) 97%, var(--accent-9));
+  background-image: var(--depth-convex-specular), linear-gradient(color-mix(in oklab, var(--accent-9) 6%, transparent), transparent 120px), var(--depth-convex-sheen);
+  box-shadow: var(--depth-convex), var(--material-edge), var(--shadow-2), var(--shadow-border);
+  transition: inset-block-start 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out);
 }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tile:hover { inset-block-start: -3px; box-shadow: var(--depth-convex), var(--material-edge), var(--shadow-4), var(--shadow-border-hover); }
+}
+.tile:focus-within { box-shadow: var(--depth-convex), var(--material-edge), var(--shadow-3), 0 0 0 1px color-mix(in oklab, var(--accent-9) 40%, transparent); }
+.tile > header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 14px 18px 0; }
+.tile h3 { margin: 0; font-size: 19px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.2; }
+.tile > header p { margin: 0; color: var(--accent-11); font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stage { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: safe center; justify-items: center; gap: 10px; min-block-size: 0; padding: 10px 16px; }
+.stage-flush { align-content: stretch; justify-items: stretch; padding: 10px 10px 0; contain: size; overflow: hidden; }
+.try { margin: 0; color: var(--ink-3); font-size: 14px; text-align: center; }
 
-.say { display: grid; gap: clamp(16px, 2.6vh, 24px); align-content: center; min-inline-size: 0; }
-h1 { margin: 0; font-size: 30px; font-weight: 650; line-height: 1.15; letter-spacing: -0.03em; }
-.lede { margin: calc(-1 * clamp(8px, 1.4vh, 14px)) 0 0; color: var(--fg-2); font-size: 16.5px; line-height: 1.5; text-wrap: pretty; }
-
-/* How it is written: the app's own markup, lit by what the app does. */
-.card { margin: 0; border-radius: 14px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 10px 24px -18px rgb(0 0 0 / 0.35); }
-.code { padding: 12px 0; font: 11.5px/1.75 var(--mono); outline: none; }
-.code .l { position: relative; display: block; padding: 0 64px 0 calc(14px + (var(--i, 0) + 4) * 1ch); border-inline-start: 2px solid transparent; text-indent: -4ch; white-space: pre-wrap; overflow-wrap: break-word; transition: background-color 0.25s, opacity 0.25s, border-color 0.25s; }
-.code .l:not(:has(.when)) { padding-inline-end: 14px; }
-.code .nw { white-space: nowrap; }
-.code .when { position: absolute; top: 0; right: 12px; color: var(--fg-3); font-size: 10.5px; text-indent: 0; transition: color 0.25s; }
-.code .l.off { opacity: 0.32; }
-.code .l.hit { border-inline-start-color: var(--accent); background: var(--hit); }
-.code .l.hit .when { color: var(--accent-text); }
-.code .l.live { border-inline-start-color: var(--live); background: var(--live-bg); }
-.code .l.live .when { color: var(--live); }
-.code .l.hover { background: var(--hover); }
-.code .l.hit.hover { background: color-mix(in srgb, var(--hit), var(--fg) 5%); }
-.code .l[data-click]:not(.off) { cursor: pointer; }
-.code .l[data-click]:not(.off)::before { content: ""; position: absolute; top: 0.875em; left: 3px; translate: 0 -50%; border-block: 4px solid transparent; border-inline-start: 6px solid var(--accent); opacity: 0.75; }
-.code .l[data-click]:not(.off).hover::before { opacity: 1; }
-.open-attr { display: none; }
-.l.live .open-attr { display: inline; animation: appear 0.5s; }
-@keyframes appear { from { background: var(--live); color: #fff; } }
+/* The markup that makes it sits in a well under the scene: concave, the working part marked. */
+.code { margin: 0 8px 8px; padding: 10px 0 12px; border-radius: 15px; background-color: var(--sunken); background-image: var(--depth-concave-sheen); box-shadow: var(--concave); font: 13.5px/1.6 var(--font-mono); white-space: normal; }
+.code code { font: inherit; }
+.code .l { display: block; padding-inline: calc(12px + (var(--i, 0) + 2) * 1ch) 12px; text-indent: -2ch; white-space: pre-wrap; overflow-wrap: break-word; }
+.code .nw, .code .hljs-string { white-space: nowrap; }
+.code mark { border-radius: 4px; background: color-mix(in oklab, var(--accent-9) 15%, transparent); color: inherit; box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent-9) 15%, transparent); }
 .hljs-tag { color: var(--code-punct); }
 .hljs-name { color: var(--code-tag); }
 .hljs-attr { color: var(--code-attr); }
 .hljs-string { color: var(--code-str); }
 
-/* How it plugs in: one command, behind construction tape in the mark's violet. */
-.uc { position: relative; padding: 16px 15px 12px; border: 5px solid transparent; border-radius: 15px; background: linear-gradient(var(--surface), var(--surface)) padding-box, repeating-linear-gradient(-45deg, var(--tile) 0 7px, var(--tape) 7px 14px) border-box; }
-.uc-tag { position: absolute; top: -14px; left: 12px; padding: 2px 10px 3px; border-radius: 7px; background: var(--tile); color: #fff; font-size: 12px; font-weight: 600; line-height: 1.35; box-shadow: 0 2px 0 var(--tile-shade), inset 0 1px 0 rgb(255 255 255 / 0.25); }
-.uc-line { display: flex; align-items: center; gap: 10px; margin: 0; font: 14px/1.4 var(--mono); }
-.prompt { color: var(--fg-3); }
-.uc-line input { all: unset; flex: 1; min-inline-size: 0; color: var(--fg-2); cursor: not-allowed; }
-.uc-note { color: var(--fg-3); font: 12.5px/1.3 var(--font); white-space: nowrap; }
+svg { stroke-linecap: round; stroke-linejoin: round; }
 
-/* What it weighs and how it is checked: keys like the mark's. */
-.keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; }
-.keys div { min-inline-size: 0; padding: 10px 12px 9px; border-radius: 12px; background: var(--key); box-shadow: inset 0 1px 0 var(--key-hi), 0 0 0 1px var(--line), 0 3px 0 -0.5px var(--key-lip), 0 10px 18px -12px rgb(0 0 0 / 0.4); }
-.keys dd { margin: 0; font-size: 21px; font-weight: 650; line-height: 1.1; letter-spacing: -0.03em; white-space: nowrap; }
-.keys dd small { margin-inline-start: 2px; color: var(--fg-3); font-size: 12px; font-weight: 500; letter-spacing: 0; }
-.keys dt { margin-block-start: 3px; color: var(--fg-3); font-size: 12px; line-height: 1.3; }
+/* ---------------------------------------------------------------- hover: a page with a toolbar floating over its edge */
+.stage-doc { background: repeating-linear-gradient(transparent 0 23px, color-mix(in oklab, var(--accent-9) 5%, transparent) 23px 24px); }
+.doc { position: relative; inline-size: min(100%, 300px); margin-block-start: 22px; padding: 34px 18px 16px; border-radius: 16px; background-color: var(--raised); background-image: var(--depth-convex-sheen); box-shadow: var(--convex); }
+.toolbar { position: absolute; inset-block-start: -24px; inset-inline: 0; display: flex; gap: 2px; inline-size: fit-content; margin-inline: auto; padding: 5px; border-radius: 15px; }
+.toolbar svg, .shots-nav svg { inline-size: 20px; block-size: 20px; fill: none; stroke: currentColor; stroke-width: 2; }
+.doc-text { margin: 0; font-size: 17px; line-height: 1.5; text-align: center; text-wrap: balance; }
+.pick { padding: 0 2px; border-radius: 4px; transition: background-color 0.2s, color 0.2s; }
+.pick[data-bold] { font-weight: 700; }
+.pick[data-italic] { font-style: italic; }
+.pick[data-underline] { text-decoration: underline 2px var(--accent-9); text-underline-offset: 3px; }
+.pick[data-mark] { background: color-mix(in oklab, var(--accent-9) 22%, transparent); color: var(--accent-12); }
 
-/* ---------------------------------------------------------------- the thing itself: one window to resize */
-.try { display: grid; min-inline-size: 0; min-block-size: 0; }
-.canvas { --s: 1; position: relative; min-block-size: 520px; }
-.canvas::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(var(--dot) 1px, transparent 1.3px); background-size: 16px 16px; background-position: 50% 50%; -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent); mask-image: radial-gradient(closest-side, #000 55%, transparent); pointer-events: none; }
-.ruler { position: absolute; inset-inline: 0; pointer-events: none; }
-.guide { position: absolute; inset-block: 0; inline-size: 0; border-inline-start: 1px dashed color-mix(in srgb, var(--fg-3) 45%, transparent); transition: border-color 0.2s; }
-.guide b { position: absolute; top: 0; translate: -50% 0; color: var(--fg-3); font: 500 10.5px/1.4 var(--mono); white-space: nowrap; transition: color 0.2s; }
-.guide[data-met] { border-inline-start-color: color-mix(in srgb, var(--accent) 50%, transparent); }
-.guide[data-met] b { color: var(--accent-text); }
+/* ---------------------------------------------------------------- press: a button that grows into its panel, over a tray */
+.stage-press { align-content: safe center; background: radial-gradient(70% 55% at 50% 22%, color-mix(in oklab, var(--accent-9) 13%, transparent), transparent 72%); }
+.new { box-shadow: var(--depth-convex), var(--shadow-2), 0 6px 20px -6px color-mix(in oklab, var(--accent-9) 60%, transparent); }
+.new svg { inline-size: 18px; block-size: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; }
+.morph-panel { display: grid; gap: 12px; inline-size: 270px; padding: 14px; border-radius: 20px; background-color: var(--material-overlay); background-image: var(--depth-convex-sheen); box-shadow: var(--material-edge), var(--shadow-4), var(--shadow-border); }
+.morph-panel .segmented-control { inline-size: 100%; }
+.morph-panel legend { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+.tray { display: grid; gap: 5px; inline-size: min(100%, 300px); margin: 0; padding: 6px; list-style: none; border-radius: 16px; background-color: var(--sunken); background-image: var(--depth-concave-sheen); box-shadow: var(--concave); }
+.tray li { animation: drop-in 0.4s var(--ease-out) both; }
+.tray label { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 11px; background-color: var(--raised); background-image: var(--depth-convex-sheen); box-shadow: var(--convex); font-size: 15px; cursor: pointer; }
+.tray label span { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tray small { color: var(--ink-3); font-size: 13px; }
+.tray input:checked + span { color: var(--ink-3); text-decoration: line-through; }
+@keyframes drop-in { from { opacity: 0; translate: 0 -8px; } }
 
-.window { position: absolute; left: 50%; z-index: 1; translate: -50% 0; border-radius: 12px; background: var(--surface); box-shadow: var(--win-shadow); }
-.window-bar { display: grid; grid-template-columns: repeat(3, 9px) 1fr; align-items: center; gap: 6px; block-size: 30px; padding: 0 12px; border-bottom: 1px solid var(--line); border-radius: 12px 12px 0 0; background: var(--surface-2); }
-.window-bar i { block-size: 9px; border-radius: 50%; background: var(--fg-3); opacity: 0.35; }
-.window-bar span { justify-self: center; margin-inline-end: 45px; padding: 2px 12px; border-radius: 6px; background: var(--chip); color: var(--fg-3); font: 11px/1.4 var(--mono); }
-.viewport { position: relative; overflow: hidden; inline-size: calc(var(--w) * var(--s) * 1px); block-size: calc(var(--h) * var(--s) * 1px); border-radius: 0 0 12px 12px; }
-.viewport iframe { position: absolute; top: 0; left: 0; display: block; inline-size: calc(var(--w) * 1px); block-size: calc(var(--h) * 1px); border: 0; transform: scale(var(--s)); transform-origin: 0 0; color-scheme: var(--scheme); }
+/* ---------------------------------------------------------------- hold: messages over a dotted wallpaper */
+.stage-chat { background: radial-gradient(circle at 1px 1px, color-mix(in oklab, var(--accent-9) 22%, transparent) 1px, transparent 1.6px) 0 0 / 16px 16px; }
+.thread { display: grid; gap: 10px; inline-size: min(100%, 320px); margin: 0; padding: 0; list-style: none; }
+.thread li { position: relative; max-inline-size: 86%; padding: 9px 13px; border-radius: 18px 18px 18px 6px; background-color: var(--raised); background-image: var(--depth-convex-sheen); box-shadow: var(--convex); font-size: 15px; line-height: 1.35; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: context-menu; outline-offset: 2px; transition: opacity 0.25s, scale 0.25s; }
+.thread li[data-from="me"] { justify-self: end; border-radius: 18px 18px 6px 18px; background-color: var(--color-accent-solid); color: var(--color-text-on-accent); box-shadow: var(--depth-convex), var(--shadow-2); }
+.thread li[data-pinned] { box-shadow: var(--depth-convex), var(--shadow-2), 0 0 0 2px var(--accent-9); }
+.thread li[data-pinned]::before { content: "Pinned"; position: absolute; inset-block-start: -9px; inset-inline-start: 10px; padding: 0 7px; border-radius: 6px; background: var(--accent-9); color: var(--color-text-on-accent); font-size: 11.5px; font-weight: 600; line-height: 1.5; }
+.thread li[data-liked]::after { content: "♥"; position: absolute; inset-block-start: -10px; inset-inline-end: -8px; display: grid; place-items: center; inline-size: 24px; block-size: 24px; border-radius: 50%; background-color: var(--raised); box-shadow: var(--shadow-2), var(--shadow-border); color: oklch(0.62 0.22 22); font-size: 13px; animation: pop 0.35s var(--ease-out); }
+.thread li[hidden] { display: none; }
+@keyframes pop { from { scale: 0.3; opacity: 0; } }
+.status { display: flex; align-items: center; justify-content: center; gap: 6px; min-block-size: 28px; margin: 0; color: var(--ink-3); font-size: 14px; }
+.status button { all: unset; color: var(--accent-11); font-weight: 600; cursor: pointer; }
+.status button:focus-visible { outline: 2px solid var(--accent-9); outline-offset: 2px; border-radius: 4px; }
+.bubble-menu svg { inline-size: 18px; block-size: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 
-.grip { position: absolute; top: 50%; display: grid; place-items: center; inline-size: 26px; block-size: 72px; translate: 0 -50%; cursor: ew-resize; touch-action: none; outline: none; }
-.grip[data-side="-1"] { right: 100%; }
-.grip[data-side="1"] { left: 100%; }
-.grip::before { content: ""; inline-size: 6px; block-size: 48px; border-radius: 3px; background: var(--grip); box-shadow: 0 0 0 1px var(--line); transition: background-color 0.15s, block-size 0.2s; }
-.grip:hover::before, .grip:focus-visible::before, .dragging .grip::before { background: var(--tile); block-size: 60px; }
-.grip:focus-visible::before { box-shadow: 0 0 0 3px color-mix(in srgb, var(--tile) 35%, transparent); }
-.grip em { position: absolute; bottom: calc(100% + 4px); left: 50%; translate: -50% 0; padding: 3px 9px 4px; border-radius: 7px; background: var(--tile); color: #fff; font: 600 12px/1.2 var(--font); font-style: normal; white-space: nowrap; pointer-events: none; opacity: 0; box-shadow: 0 2px 0 var(--tile-shade); transition: opacity 0.3s; }
-.canvas[data-hint] .grip em { opacity: 1; animation: nudge 1.4s ease-in-out infinite; }
-@keyframes nudge { 50% { translate: calc(-50% - 5px) 0; } }
-.dragging, .dragging * { cursor: ew-resize !important; user-select: none; }
-.dragging iframe { pointer-events: none; }
-.canvas[data-fit] .ruler, .canvas[data-fit] .grip { display: none; }
+/* ---------------------------------------------------------------- drag: raised cards in a sunken track, ranked */
+.sort { inline-size: min(100%, 300px); }
+.sort ol { display: grid; gap: 6px; margin: 0; padding: 6px; list-style: none; counter-reset: rank; border-radius: 17px; background-color: var(--sunken); background-image: var(--depth-concave-sheen); box-shadow: var(--concave); }
+.sort li { counter-increment: rank; display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 12px; background-color: var(--raised); background-image: var(--depth-convex-sheen); box-shadow: var(--convex); font-size: 15px; font-weight: 500; }
+.sort [data-part="handle"] { min-block-size: 32px; block-size: 32px; }
+.sort li > span::before { content: counter(rank); display: inline-grid; place-items: center; inline-size: 22px; block-size: 22px; margin-inline-end: 10px; border-radius: 7px; background: var(--accent-3); color: var(--accent-11); font: 600 13px/1 var(--font-sans); vertical-align: 1px; }
+.value { color: var(--ink-3); font: 13.5px/1.4 var(--font-mono); }
+.value b { color: var(--accent-11); font-weight: 500; }
 
-/* The size switch: each device drawn with the layout it gets, a key that slides to the one in use. */
-.switch { position: absolute; left: 0; right: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; }
-.presets { position: relative; display: inline-flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--chip); }
-.presets .thumb { position: absolute; top: 3px; bottom: 3px; left: 0; inline-size: var(--tw, 0px); translate: var(--tx, 0px) 0; border-radius: 9px; background: var(--key); box-shadow: inset 0 1px 0 var(--key-hi), 0 0 0 1px var(--line), 0 2px 0 -0.5px var(--key-lip); }
-.presets[data-ready] .thumb { transition: translate 0.42s cubic-bezier(0.3, 1.35, 0.5, 1), inline-size 0.42s cubic-bezier(0.3, 1.35, 0.5, 1); }
-.presets button { position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 5px 13px 5px 9px; border: 0; border-radius: 9px; background: none; color: var(--fg-2); font-size: 13.5px; font-weight: 500; cursor: pointer; transition: color 0.2s; }
-.presets button:hover, .presets button[aria-pressed="true"] { color: var(--fg); }
-.presets button:focus-visible { outline: 2px solid var(--tile); outline-offset: 1px; }
-.dev { flex: none; inline-size: 30px; block-size: 22px; overflow: visible; }
-.dev .body { fill: none; stroke: currentColor; stroke-width: 1.5; transition: fill 0.25s; }
-.dev .line { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
-.dev .part { fill: currentColor; opacity: 0.4; transition: fill 0.25s, opacity 0.25s; }
-.dev .part.dim { opacity: 0.2; }
-.presets button[aria-pressed="true"] .dev .body { fill: color-mix(in srgb, var(--tile) 14%, transparent); }
-.presets button[aria-pressed="true"] .dev .part { fill: var(--tile); opacity: 1; }
-.presets button[aria-pressed="true"] .dev .part.dim { opacity: 0.45; }
-.presets button[aria-pressed="true"] .dev { animation: pop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1); }
-@keyframes pop { 40% { scale: 1.12; } }
-.readout { margin: 0; color: var(--fg-3); font: 12.5px/1 var(--mono); white-space: nowrap; }
-.readout b { display: inline-block; min-inline-size: 4ch; color: var(--fg); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: end; }
-.readout span { margin-inline-start: 8px; color: var(--fg-2); }
+/* ---------------------------------------------------------------- swipe: an inbox well, rows that slide over their actions */
+.mail { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; inline-size: min(100%, 320px); margin: 0; padding: 6px; list-style: none; border-radius: 17px; background-color: var(--sunken); background-image: var(--depth-concave-sheen); box-shadow: var(--concave); }
+.mail swipe-actions { border-radius: 12px; box-shadow: var(--shadow-1), var(--shadow-border); }
+.mail-row { box-sizing: border-box; inline-size: 100%; display: grid; grid-template-columns: 1fr auto; gap: 0 8px; padding: 8px 14px; background-color: var(--raised); background-image: var(--depth-convex-sheen); font-size: 15px; line-height: 1.35; outline-offset: -2px; }
+.mail-row b { display: flex; align-items: center; gap: 7px; font-weight: 600; }
+.mail-row[data-unread] b::before { content: ""; inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--accent-9); box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent-9) 20%, transparent); }
+.mail-row time { color: var(--ink-3); font-size: 13px; }
+.mail-row span { grid-column: 1 / -1; color: var(--ink-2); }
+.undo { display: flex; align-items: center; justify-content: space-between; min-block-size: 58px; margin: 0; padding: 0 8px 0 14px; border-radius: 12px; border: 1.5px dashed color-mix(in oklab, var(--ink-3) 40%, transparent); color: var(--ink-2); font-size: 14px; animation: drop-in 0.3s var(--ease-out); }
+.undo[hidden] { display: none; }
 
-/* ---------------------------------------------------------------- narrower screens: the words, then the window */
-@media (max-width: 1099px) {
-  /* The app comes right after the words that name it; the markup, the install and the numbers follow. */
-  main { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .say { display: contents; }
-  .say > * { inline-size: 100%; max-inline-size: 640px; justify-self: center; }
-  h1 { order: 1; }
-  .lede { order: 2; margin: -12px 0 0; }
-  .try { order: 3; }
-  .code-card { order: 4; }
-  .uc { order: 5; margin-block-start: 6px; }
-  .keys { order: 6; }
-  .canvas { min-block-size: 0; block-size: clamp(480px, 72svh, 760px); }
+/* ---------------------------------------------------------------- open: albums as piles of prints, a stack of views */
+.albums { block-size: 100%; border-radius: 16px 16px 0 0; overflow: hidden; background-color: var(--sunken); background-image: var(--depth-concave-sheen); box-shadow: var(--concave); }
+/* The base gives every [tabindex] touch-action: manipulation, which beats the stack's own pan-y on its views and lets the browser take the edge swipe. */
+.albums [data-view] { padding-block-end: 12px; background-color: var(--sunken); touch-action: pan-y pinch-zoom; }
+.album-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 14px 14px 10px; list-style: none; }
+.pile { position: relative; isolation: isolate; }
+.pile::before, .pile::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 14px; background: linear-gradient(160deg, var(--tone-subtle-hover), var(--tone-subtle-active)); box-shadow: var(--shadow-1), var(--shadow-border); transition: rotate 0.35s var(--ease-out), translate 0.35s var(--ease-out); }
+.pile::before { rotate: -7deg; translate: -3px 3px; }
+.pile::after { rotate: 5deg; translate: 3px 1px; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .pile:hover::before { rotate: -11deg; translate: -6px 2px; }
+  .pile:hover::after { rotate: 9deg; translate: 6px 0; }
 }
-@media (max-width: 560px) {
+.album { position: relative; display: grid; align-content: end; justify-items: start; gap: 2px; inline-size: 100%; aspect-ratio: 0.82; padding: 10px; border: 0; border-radius: 14px; background-color: var(--tone-subtle); background-image: var(--depth-convex-specular), linear-gradient(160deg, var(--tone-subtle), var(--tone-subtle-active)); box-shadow: var(--depth-convex), var(--shadow-2), var(--shadow-border); color: var(--tone-text); text-align: start; white-space: normal; }
+.album span { font-size: 15px; font-weight: 600; }
+.album small { color: var(--ink-2); font-size: 12.5px; }
+.photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0; padding: 4px 12px; list-style: none; }
+.photos li { aspect-ratio: 1; border-radius: 8px; background-image: var(--depth-convex-specular), linear-gradient(135deg, var(--tone-subtle-hover), var(--tone-solid)); box-shadow: var(--depth-convex), var(--shadow-1); }
+
+/* ---------------------------------------------------------------- slide: centered prints that shrink as they leave the middle */
+.stage-slide { padding-inline: 0; }
+.shots-wrap { position: relative; inline-size: 100%; --slide-size: 62%; }
+.shots { block-size: 168px; }
+.shots figure { display: grid; align-items: end; block-size: 100%; margin: 0; padding: 12px 14px; border-radius: 18px; background-image: var(--depth-convex-specular), radial-gradient(circle at 30% 25%, color-mix(in oklch, var(--a), white 30%), transparent 60%), linear-gradient(150deg, var(--a), var(--b)); box-shadow: var(--depth-convex); color: #fff; }
+.shots figcaption { color: #fff; font-size: 16px; font-weight: 650; text-shadow: 0 1px 6px rgb(0 0 0 / 0.3); }
+.shots-nav button { position: absolute; inset-block-start: 50%; translate: 0 -50%; z-index: 1; inline-size: 40px; block-size: 40px; border-radius: 50%; background-color: var(--material-glass); background-image: var(--depth-convex-sheen); box-shadow: var(--material-edge), var(--shadow-3), var(--shadow-border); color: var(--ink); backdrop-filter: blur(12px) saturate(1.6); }
+.shots-nav button:first-child { inset-inline-start: 12px; }
+.shots-nav button:last-child { inset-inline-end: 12px; }
+
+/* ---------------------------------------------------------------- scroll: a sunken screen, posts that rise into it */
+.feed { block-size: 100%; padding: 0 8px 12px; border-radius: 16px 16px 0 0; background-color: var(--sunken); background-image: var(--depth-concave-sheen); box-shadow: var(--concave); }
+.feed-hint { margin: 0; padding: 10px 6px 6px; color: var(--ink-3); font-size: 14px; text-align: center; }
+.feed scroll-scene { display: block; padding: 5px 0; }
+.post { display: grid; gap: 2px; min-block-size: 76px; align-content: end; padding: 12px 14px; border-radius: 15px; background: var(--depth-convex-specular), radial-gradient(circle at 80% 20%, oklch(0.85 0.12 var(--hue) / 0.9), transparent 55%), linear-gradient(150deg, oklch(0.7 0.14 var(--hue)), oklch(0.45 0.15 calc(var(--hue) + 30))); box-shadow: var(--depth-convex), var(--shadow-2); color: #fff; }
+.post b { font-size: 16px; }
+.post span { font-size: 13.5px; opacity: 0.88; }
+
+/* ---------------------------------------------------------------- facts: weight on a sunken scale, tests, what comes next */
+.facts { display: grid; grid-template-columns: minmax(0, 1.6fr) auto auto; align-items: center; gap: 12px 32px; color: var(--ink-2); font-size: 15px; }
+.facts b { color: var(--ink); font-weight: 650; }
+.scale { display: grid; gap: 8px; min-inline-size: 0; }
+.scale-line { margin: 0; }
+.bar-row { display: flex; align-items: center; gap: 14px; }
+.readout { flex: none; inline-size: 30ch; overflow: hidden; text-overflow: ellipsis; color: var(--tile); font: 500 13.5px/1 var(--font-mono); white-space: nowrap; }
+.bar { position: relative; flex: 1; min-inline-size: min(100%, 360px); display: flex; gap: 3px; block-size: 18px; padding: 3px; border-radius: 9px; }
+.bar i { position: relative; flex: var(--w) 1 0; min-inline-size: 4px; border-radius: 5px; background-color: var(--raised); background-image: var(--depth-convex-sheen); box-shadow: var(--depth-convex), var(--shadow-border); transition: background-color 0.2s, translate 0.2s; }
+.bar i.start, .bar i.on { background-color: var(--tile); }
+.bar i.on { translate: 0 -2px; box-shadow: var(--depth-convex), var(--shadow-2); }
+.fact { margin: 0; white-space: nowrap; }
+.engines { display: inline-flex; gap: 5px; }
+.engines i { padding: 1px 9px; border-radius: 999px; background-color: var(--raised); background-image: var(--depth-convex-sheen); box-shadow: var(--convex); color: var(--ink); font-style: normal; font-size: 14px; }
+.next { padding: 6px 12px; border: 1.5px dashed color-mix(in srgb, var(--tile) 55%, transparent); border-radius: 12px; }
+
+/* ---------------------------------------------------------------- narrower screens */
+@media (max-width: 1099px) {
+  .board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; }
+  .facts { grid-template-columns: 1fr; }
+  .fact { white-space: normal; }
+}
+@media (max-width: 700px) {
   .wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-  h1 { font-size: 26px; }
-  .keys { gap: 8px; }
-  .keys div { padding: 9px 9px 8px; }
-  .keys dd { font-size: 18px; }
-  .keys dd small { font-size: 11px; }
-  .keys dt { font-size: 11.5px; }
-  .uc-line { flex-wrap: wrap; }
-  .presets button { gap: 5px; padding-inline: 7px 9px; font-size: 12.5px; }
-  .dev { inline-size: 24px; block-size: 18px; }
-  .readout span { display: none; }
+  .board { grid-template-columns: minmax(0, 1fr); }
+  .lane { grid-auto-rows: minmax(360px, auto); }
+  .line { flex-basis: 100%; order: 3; font-size: 17px; }
+  .uc { order: 4; flex-wrap: wrap; }
+  .top { padding-block-start: 14px; }
+  .top .theme { margin-inline-start: auto; }
+  .readout { inline-size: auto; flex: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .canvas[data-hint] .grip em, .presets button[aria-pressed="true"] .dev { animation: none; }
+  .tray li, .undo, .thread li[data-liked]::after { animation: none; }
 }
 </style>
 </head>
 <body>
-<div class="first">
+<div class="page">
 <header class="top wrap">
   <a class="brand" href="#" aria-label="webui.dev"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true" overflow="visible"><defs><linearGradient id="mk-h-t" x1="0.54" y1="0" x2="0.46" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.14"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" style="stop-color:var(--mark-shade)" stop-opacity="0"/><stop offset="1" style="stop-color:var(--mark-shade)" stop-opacity="0.13"/></linearGradient><linearGradient id="mk-h-r" x1="0.54" y1="0" x2="0.46" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.26"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient><filter id="mk-h-a" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter><filter id="mk-h-c" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="0.4"/></filter><linearGradient id="mk-h-b" x1="0.54" y1="0" x2="0.46" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.2"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" style="stop-color:var(--mark-shade)" stop-opacity="0"/><stop offset="1" style="stop-color:var(--mark-shade)" stop-opacity="0.18"/></linearGradient></defs><rect x="0" y="3.5" width="32" height="28.5" rx="13" style="fill:var(--mark-tile)"/><rect x="0" y="3.5" width="32" height="28.5" rx="13" style="fill:var(--mark-shade)" fill-opacity="0.62"/><g class="mark-top" style="--lip:3.5px"><rect x="0" y="0" width="32" height="28.5" rx="13" style="fill:var(--mark-tile)"/><rect x="0" y="0" width="32" height="28.5" rx="13" fill="url(#mk-h-t)"/><rect x="0.5" y="0.5" width="31" height="27.5" rx="12.5" fill="none" stroke="url(#mk-h-r)"/><rect x="8.65" y="8.97" width="14.5" height="14.5" rx="5" style="fill:var(--mark-shade)" fill-opacity="0.38" filter="url(#mk-h-a)"/><rect x="8.73" y="8.15" width="14.5" height="14.5" rx="5" style="fill:var(--mark-shade)" fill-opacity="0.3" filter="url(#mk-h-c)"/><rect x="8.75" y="7.88" width="14.5" height="14.5" rx="5" style="fill:var(--mark-box)"/><rect x="8.75" y="7.88" width="14.5" height="14.5" rx="5" style="fill:var(--mark-shade)" fill-opacity=".22"/><rect x="8.75" y="6.63" width="14.5" height="14.5" rx="5" style="fill:var(--mark-box)"/><rect x="8.75" y="6.63" width="14.5" height="14.5" rx="5" fill="url(#mk-h-b)"/><rect x="9.05" y="6.93" width="13.9" height="13.9" rx="4.7" fill="none" stroke="url(#mk-h-r)" stroke-width=".6"/></g></svg><span>webui</span></a>
-  <nav aria-label="Links">
-    <button type="button" class="theme" id="theme" aria-label="Switch to dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="sun" d="M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/><path class="moon" d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></button>
-  </nav>
+  <p class="line"><b>Web-native UI.</b> Every gesture, in plain HTML.</p>
+  <div class="uc">
+    <span class="uc-tag">under construction</span>
+    <code data-depth="concave"><span aria-hidden="true">$ </span>npm i webui.dev</code>
+    <span class="uc-note">not published yet</span>
+  </div>
+  <button type="button" class="theme" id="theme" aria-label="Switch to dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="sun" d="M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/><path class="moon" d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></button>
 </header>
 
-<main class="wrap">
-  <section class="say">
-    <h1>Web-native UI.</h1>
-    <p class="lede">A complete UI library in plain HTML. No framework, no build step, native feel on every screen.</p>
+<main class="board wrap">
 
-    <figure class="card code-card">
-      <div class="code" id="code" tabindex="0" aria-label="The markup of the app on the right"><span class="l" data-g="load"><span class="hljs-tag">&lt;<span class="hljs-name">script</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;module&quot;</span> <span class="hljs-attr">src</span>=<span class="hljs-string">&quot;webui/autoloader.js&quot;</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span></span><span class="l" data-g="sidebar" data-sel=".app-sidebar" data-on="desktop"><span class="hljs-tag">&lt;<span class="hljs-name">nav</span> <span class="hljs-attr">class</span>=<span class="hljs-string"><span class="nw">&quot;app-sidebar</span>&quot;</span>&gt;</span>…<span class="hljs-tag">&lt;/<span class="hljs-name">nav</span>&gt;</span><span class="when">≥ 64rem</span></span><span class="l" data-g="tabs" data-sel=".tab-bar" data-on="phone" data-when="tucked"><span class="hljs-tag">&lt;<span class="hljs-name">nav</span> <span class="hljs-attr">class</span>=<span class="hljs-string"><span class="nw">&quot;tab-bar</span>&quot;</span>&gt;</span>…<span class="hljs-tag">&lt;/<span class="hljs-name">nav</span>&gt;</span><span class="when">&lt; 40rem</span></span><span class="l" data-g="drawer" data-sel="#drawer sheet-view" data-on="tablet phone" data-open="drawer" data-click=".nav-toggle"><span class="hljs-tag">&lt;<span class="hljs-name">dialog</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;drawer&quot;</span> <span class="hljs-attr">closedby</span>=<span class="hljs-string">&quot;any&quot;</span><span class="open-attr"> <span class="hljs-attr">open</span></span>&gt;</span><span class="when">&lt; 64rem</span></span><span class="l" data-g="drawer" data-sel="#drawer sheet-view" data-on="tablet phone" data-open="drawer" style="--i: 2"><span class="hljs-tag">&lt;<span class="hljs-name"><span class="nw">sheet-view</span></span> <span class="hljs-attr">side</span>=<span class="hljs-string">&quot;start&quot;</span> <span class="hljs-attr">detents</span>=<span class="hljs-string">&quot;content&quot;</span>&gt;</span>…</span><span class="l" data-g="drawer" data-sel="#drawer sheet-view" data-on="tablet phone" data-open="drawer"><span class="hljs-tag">&lt;/<span class="hljs-name">dialog</span>&gt;</span></span><span class="l" data-g="open-player" data-sel=".player-open" data-click=".player-open"><span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">commandfor</span>=<span class="hljs-string"><span class="nw">&quot;now-playing</span>&quot;</span> <span class="hljs-attr">command</span>=<span class="hljs-string"><span class="nw">&quot;show-modal</span>&quot;</span>&gt;</span></span><span class="l" data-g="np" data-sel="#now-playing sheet-view" data-open="player"><span class="hljs-tag">&lt;<span class="hljs-name">dialog</span> <span class="hljs-attr">id</span>=<span class="hljs-string"><span class="nw">&quot;now-playing</span>&quot;</span> <span class="hljs-attr">closedby</span>=<span class="hljs-string">&quot;any&quot;</span><span class="open-attr"> <span class="hljs-attr">open</span></span>&gt;</span></span><span class="l" data-g="np" data-sel="#now-playing sheet-view" data-open="player" style="--i: 2"><span class="hljs-tag">&lt;<span class="hljs-name"><span class="nw">sheet-view</span></span> <span class="hljs-attr">detents</span>=<span class="hljs-string">&quot;large&quot;</span> <span class="hljs-attr">morph</span>&gt;</span>…</span><span class="l" data-g="np" data-sel="#now-playing sheet-view" data-open="player"><span class="hljs-tag">&lt;/<span class="hljs-name">dialog</span>&gt;</span></span></div>
-    </figure>
+  <!-- ============================================================ cursor: violet -->
+  <section class="lane" data-lane="cursor" data-theme="cursor" aria-labelledby="lane-cursor">
+    <h2 class="lane-head" id="lane-cursor"><span class="lane-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5 18.5 10l-6 1.6-2.7 6z"/></svg></span>Cursor</h2>
 
-    <div class="uc">
-      <span class="uc-tag">under construction</span>
-      <p class="uc-line"><span class="prompt" aria-hidden="true">$</span><input type="text" value="npm i webui.dev" disabled aria-label="Install command"><span class="uc-note">not published yet</span></p>
-    </div>
+    <article class="tile" data-el="hint-popover" aria-labelledby="t-hover">
+      <header><h3 id="t-hover">Hover</h3><p>interest invokers</p></header>
+      <div class="stage stage-doc">
+        <div class="doc">
+          <div class="toolbar" data-depth="floating" aria-label="Format" focusgroup="toolbar">
+            <button type="button" data-variant="ghost" data-icon-only data-format="bold" aria-pressed="false" aria-label="Bold" aria-keyshortcuts="Meta+B" interestfor="hint-bold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z"/></svg></button>
+            <button type="button" data-variant="ghost" data-icon-only data-format="italic" aria-pressed="false" aria-label="Italic" aria-keyshortcuts="Meta+I" interestfor="hint-italic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5h8M6 19h8M14 5l-4 14"/></svg></button>
+            <button type="button" data-variant="ghost" data-icon-only data-format="underline" aria-pressed="false" aria-label="Underline" aria-keyshortcuts="Meta+U" interestfor="hint-underline"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v7a5 5 0 0 0 10 0V4M5 20h14"/></svg></button>
+            <button type="button" data-variant="ghost" data-icon-only data-format="mark" aria-pressed="true" aria-label="Highlight" aria-keyshortcuts="Meta+Shift+H" interestfor="hint-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 4.5 5 5L11 18H6v-5zM4 21h16"/></svg></button>
+          </div>
+          <p class="doc-text">Launch the <span class="pick" id="pick" data-mark>new beta</span> on Friday.</p>
+        </div>
+        <hint-popover id="hint-bold">Bold</hint-popover>
+        <hint-popover id="hint-italic">Italic</hint-popover>
+        <hint-popover id="hint-underline">Underline</hint-popover>
+        <hint-popover id="hint-mark">Highlight</hint-popover>
+      </div>
+      <pre class="code"><code><span class="l"><span class="hljs-tag">&lt;<span class="hljs-name">div</span> <mark class="hljs-attr">focusgroup</mark>=<span class="hljs-string">&quot;toolbar&quot;</span>&gt;</span></span><span class="l" style="--i: 2"><span class="hljs-tag">&lt;<span class="hljs-name">button</span> <mark class="hljs-attr">interestfor</mark>=<span class="hljs-string">&quot;bold&quot;</span>&gt;</span></span><span class="l"><span class="hljs-tag">&lt;<span class="hljs-name"><span class="nw">hint-popover</span></span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;bold&quot;</span>&gt;</span>Bold<span class="hljs-tag">&lt;/<span class="hljs-name"><span class="nw">hint-popover</span></span>&gt;</span></span></code></pre>
+    </article>
 
-    <dl class="keys">
-      <div title="gzip: the autoloader, the one script tag a page needs"><dd>0.8<small>kB</small></dd><dt>to start</dt></div>
-      <div title="gzip: every script this demo app loads, 20 files"><dd>41<small>kB</small></dd><dt>this app</dt></div>
-      <div title="Browser tests of the elements and the core"><dd>800+</dd><dt>tests</dt></div>
-      <div title="Every test runs in Chromium, Firefox and WebKit"><dd>3</dd><dt>engines</dt></div>
-    </dl>
+    <article class="tile" data-el="pop-over" aria-labelledby="t-press">
+      <header><h3 id="t-press">Press</h3><p>commands, morph</p></header>
+      <div class="stage stage-press">
+        <button type="button" class="new" data-variant="solid" commandfor="new-reminder" command="toggle-popover"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New reminder</button>
+        <pop-over id="new-reminder" class="morph" popover morph placement="block-end">
+          <form class="morph-panel" id="reminder-form" role="dialog" aria-label="New reminder">
+            <input name="title" placeholder="Call the venue" aria-label="Reminder" autocomplete="off" autofocus>
+            <fieldset class="segmented-control" data-size="sm">
+              <legend>When</legend>
+              <label><input type="radio" name="when" value="Today" checked> Today</label>
+              <label><input type="radio" name="when" value="Tomorrow"> Tomorrow</label>
+            </fieldset>
+            <button type="submit" data-variant="solid">Add</button>
+          </form>
+        </pop-over>
+        <ul class="tray" id="reminders" role="list" aria-label="Reminders">
+          <li><label><input type="checkbox"><span>Book the terrace</span><small>Today</small></label></li>
+        </ul>
+      </div>
+      <pre class="code"><code><span class="l"><span class="hljs-tag">&lt;<span class="hljs-name">button</span> <mark class="hljs-attr">commandfor</mark>=<span class="hljs-string">&quot;new&quot;</span> <mark class="hljs-attr">command</mark>=<span class="hljs-string"><span class="nw">&quot;toggle-popover</span>&quot;</span>&gt;</span></span><span class="l"><span class="hljs-tag">&lt;<span class="hljs-name"><span class="nw">pop-over</span></span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;new&quot;</span> <span class="hljs-attr">popover</span> <mark class="hljs-attr">morph</mark>&gt;</span>…<span class="hljs-tag">&lt;/<span class="hljs-name"><span class="nw">pop-over</span></span>&gt;</span></span></code></pre>
+    </article>
   </section>
 
-  <section class="try" aria-label="Try it">
-    <div class="canvas" id="canvas">
-      <div class="ruler" id="ruler" aria-hidden="true"></div>
-      <div class="window" id="window">
-        <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span>listen.app</span></div>
-        <div class="viewport"><iframe data-src="screens/app.html" title="Listen, a demo app built with webui. Its width follows the window."></iframe></div>
-        <span class="grip" data-side="-1" aria-hidden="true"></span>
-        <span class="grip" data-side="1" role="slider" tabindex="0" aria-label="Window width" aria-valuemin="320" aria-valuemax="1200" aria-valuenow="1200"><em>drag</em></span>
+  <!-- ============================================================ touch: coral -->
+  <section class="lane" data-lane="touch" data-theme="touch" aria-labelledby="lane-touch">
+    <h2 class="lane-head" id="lane-touch"><span class="lane-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V11m0-1a1.5 1.5 0 0 1 3 0v4.5a6.5 6.5 0 0 1-6.5 6.5h-.6a5 5 0 0 1-4.2-2.3L4.5 15a1.6 1.6 0 0 1 2.6-1.9L9 15"/></svg></span>Touch</h2>
+
+    <article class="tile" data-el="context-menu" aria-labelledby="t-hold">
+      <header><h3 id="t-hold">Hold</h3><p>or right-click</p></header>
+      <div class="stage stage-chat">
+        <ol id="thread" class="thread" aria-label="Messages">
+          <li data-context-item tabindex="0" data-from="them"><span>The terrace is free on Friday. Book it?</span></li>
+          <li data-context-item tabindex="0" data-from="me"><span>Yes, book it. Perfect for the kickoff.</span></li>
+        </ol>
+        <p class="status" id="thread-status" aria-live="polite"></p>
+        <context-menu class="bubble-menu" id="bubble-menu" for="thread" popover>
+          <div data-part="preview"></div>
+          <button type="button" value="like"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg><span>Like</span></button>
+          <button type="button" value="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h11v12H8zM5 16V4h11"/></svg><span>Copy</span></button>
+          <button type="button" value="pin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17v5M8 3h8l-1 7 3 3H6l3-3z"/></svg><span>Pin</span></button>
+          <hr>
+          <button type="button" value="delete" data-tone="danger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Delete</span></button>
+        </context-menu>
       </div>
-      <div class="switch">
-        <div class="presets" role="group" aria-label="Screen size">
-          <span class="thumb" aria-hidden="true"></span>
-          <button type="button" data-w="390" data-layout="phone"><svg class="dev" viewBox="0 0 30 22" aria-hidden="true"><rect class="body" x="10.5" y="1.5" width="9" height="19" rx="2.4"/><rect class="part" x="12.3" y="16.6" width="5.4" height="2" rx="1"/><rect class="part dim" x="12.3" y="13.2" width="5.4" height="2" rx="1"/></svg><span>Phone</span></button>
-          <button type="button" data-w="820" data-layout="tablet"><svg class="dev" viewBox="0 0 30 22" aria-hidden="true"><rect class="body" x="6.5" y="1.5" width="17" height="19" rx="2.4"/><path class="line" d="M9 5h2.4M9 6.6h2.4"/><rect class="part" x="6.5" y="16.4" width="17" height="4.1" rx="0"/></svg><span>Tablet</span></button>
-          <button type="button" data-w="1200" data-layout="desktop"><svg class="dev" viewBox="0 0 30 22" aria-hidden="true"><rect class="body" x="1.5" y="1.5" width="27" height="16" rx="2.2"/><rect class="part dim" x="1.5" y="1.5" width="7" height="12.5"/><rect class="part" x="1.5" y="14" width="27" height="3.5"/><path class="line" d="M11 20.5h8"/></svg><span>Desktop</span></button>
+      <pre class="code"><code><span class="l"><span class="hljs-tag">&lt;<span class="hljs-name">ol</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;thread&quot;</span>&gt;</span>…<span class="hljs-tag">&lt;/<span class="hljs-name">ol</span>&gt;</span></span><span class="l"><span class="hljs-tag">&lt;<span class="hljs-name"><mark><span class="nw">context-menu</span></mark></span> <span class="hljs-attr">for</span>=<span class="hljs-string">&quot;thread&quot;</span> <span class="hljs-attr">popover</span>&gt;</span></span><span class="l" style="--i: 2"><span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr"><span class="nw">data-part</span></span>=<span class="hljs-string">&quot;preview&quot;</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span></span></code></pre>
+    </article>
+
+    <article class="tile" data-el="sortable-list" aria-labelledby="t-drag">
+      <header><h3 id="t-drag">Drag</h3><p>to reorder</p></header>
+      <div class="stage stage-drag">
+        <sortable-list class="sort" name="priority" id="priority">
+          <ol aria-label="Priorities">
+            <li data-value="search"><button type="button" data-part="handle"></button><span>Faster search</span></li>
+            <li data-value="offline"><button type="button" data-part="handle"></button><span>Offline mode</span></li>
+            <li data-value="links"><button type="button" data-part="handle"></button><span>Share links</span></li>
+          </ol>
+        </sortable-list>
+        <output class="value" for="priority" id="priority-value">priority = search, offline, links</output>
+      </div>
+      <pre class="code"><code><span class="l"><span class="hljs-tag">&lt;<span class="hljs-name"><mark><span class="nw">sortable-list</span></mark></span> <span class="hljs-attr">name</span>=<span class="hljs-string">&quot;priority&quot;</span>&gt;</span></span><span class="l" style="--i: 2"><span class="hljs-tag">&lt;<span class="hljs-name">ol</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">li</span> <span class="hljs-attr"><span class="nw">data-value</span></span>=<span class="hljs-string">&quot;search&quot;</span>&gt;</span>…<span class="hljs-tag">&lt;/<span class="hljs-name">li</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">ol</span>&gt;</span></span><span class="l"><span class="hljs-tag">&lt;/<span class="hljs-name"><mark><span class="nw">sortable-list</span></mark></span>&gt;</span></span></code></pre>
+    </article>
+  </section>
+
+  <!-- ============================================================ swipe: teal -->
+  <section class="lane" data-lane="swipe" data-theme="swipe" aria-labelledby="lane-swipe">
+    <h2 class="lane-head" id="lane-swipe"><span class="lane-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h13M12 3l4 4-4 4M21 17H8M12 13l-4 4 4 4"/></svg></span>Swipe</h2>
+
+    <article class="tile" data-el="swipe-actions" aria-labelledby="t-swipe">
+      <header><h3 id="t-swipe">Swipe</h3><p>row actions</p></header>
+      <div class="stage stage-mail">
+        <ul class="mail" id="inbox" role="list" aria-label="Inbox">
+          <li><swipe-actions name="inbox">
+            <div slot="leading"><button type="button" data-action="read" data-tone="info" data-primary>Read</button></div>
+            <div class="mail-row" tabindex="0" data-unread><b>Maya Chen</b><time>9:24</time><span>Lunch on Friday?</span></div>
+            <div slot="trailing"><button type="button" data-action="archive" data-tone="accent">Archive</button><button type="button" data-action="delete" data-tone="danger" data-primary>Delete</button></div>
+          </swipe-actions><p class="undo" hidden><span></span><button type="button" data-variant="ghost" data-size="sm">Undo</button></p></li>
+          <li><swipe-actions name="inbox">
+            <div slot="leading"><button type="button" data-action="read" data-tone="info" data-primary>Read</button></div>
+            <div class="mail-row" tabindex="0"><b>Leo Park</b><time>8:02</time><span>Slides for Monday</span></div>
+            <div slot="trailing"><button type="button" data-action="archive" data-tone="accent">Archive</button><button type="button" data-action="delete" data-tone="danger" data-primary>Delete</button></div>
+          </swipe-actions><p class="undo" hidden><span></span><button type="button" data-variant="ghost" data-size="sm">Undo</button></p></li>
+        </ul>
+        <p class="try">Swipe a row, or drag it with the mouse.</p>
+      </div>
+      <pre class="code"><code><span class="l"><span class="hljs-tag">&lt;<span class="hljs-name"><mark><span class="nw">swipe-actions</span></mark></span>&gt;</span></span><span class="l" style="--i: 2"><span class="hljs-tag">&lt;<span class="hljs-name">div</span> <mark class="hljs-attr">slot</mark>=<span class="hljs-string">&quot;leading&quot;</span>&gt;</span>…<span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>  <span class="hljs-tag">&lt;<span class="hljs-name">a</span> <span class="hljs-attr">href</span>=<span class="hljs-string">&quot;…&quot;</span>&gt;</span>…<span class="hljs-tag">&lt;/<span class="hljs-name">a</span>&gt;</span></span><span class="l" style="--i: 2"><span class="hljs-tag">&lt;<span class="hljs-name">div</span> <mark class="hljs-attr">slot</mark>=<span class="hljs-string">&quot;trailing&quot;</span>&gt;</span>…<span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span></span></code></pre>
+    </article>
+
+    <article class="tile" data-el="view-stack" aria-labelledby="t-push">
+      <header><h3 id="t-push">Open</h3><p>view transitions, swipe back</p></header>
+      <div class="stage stage-flush">
+        <view-stack id="albums" class="albums">
+          <section data-view="grid">
+            <ul class="album-grid" role="list">
+              <li class="pile" data-tone="info"><button type="button" class="album" data-tone="info" commandfor="albums" command="--push" data-view="coast" data-transition="zoom"><span>Coast</span><small>42 photos</small></button></li>
+              <li class="pile" data-tone="success"><button type="button" class="album" data-tone="success" commandfor="albums" command="--push" data-view="forest" data-transition="zoom"><span>Forest</span><small>18 photos</small></button></li>
+              <li class="pile" data-tone="warning"><button type="button" class="album" data-tone="warning" commandfor="albums" command="--push" data-view="desert" data-transition="zoom"><span>Desert</span><small>27 photos</small></button></li>
+            </ul>
+          </section>
+          <section data-view="coast" hidden>
+            <div data-part="header"><button type="button" commandfor="albums" command="--back">Albums</button><span data-part="title">Coast</span></div>
+            <ul class="photos" role="list" aria-label="Photos"><li data-tone="info"></li><li data-tone="info"></li><li data-tone="success"></li><li data-tone="info"></li><li data-tone="info"></li><li data-tone="success"></li></ul>
+          </section>
+          <section data-view="forest" hidden>
+            <div data-part="header"><button type="button" commandfor="albums" command="--back">Albums</button><span data-part="title">Forest</span></div>
+            <ul class="photos" role="list" aria-label="Photos"><li data-tone="success"></li><li data-tone="info"></li><li data-tone="success"></li><li data-tone="success"></li></ul>
+          </section>
+          <section data-view="desert" hidden>
+            <div data-part="header"><button type="button" commandfor="albums" command="--back">Albums</button><span data-part="title">Desert</span></div>
+            <ul class="photos" role="list" aria-label="Photos"><li data-tone="warning"></li><li data-tone="danger"></li><li data-tone="warning"></li><li data-tone="warning"></li><li data-tone="danger"></li></ul>
+          </section>
+        </view-stack>
+      </div>
+      <pre class="code"><code><span class="l"><span class="hljs-tag">&lt;<span class="hljs-name"><span class="nw">view-stack</span></span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;albums&quot;</span>&gt;</span></span><span class="l" style="--i: 2"><span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">commandfor</span>=<span class="hljs-string">&quot;albums&quot;</span> <span class="hljs-attr">command</span>=<mark class="hljs-string">&quot;--push&quot;</mark></span></span><span class="l" style="--i: 4"><span class="nw">data-view</span>=&quot;coast&quot; <span class="nw">data-transition</span>=&quot;zoom&quot;&gt;</span></code></pre>
+    </article>
+  </section>
+
+  <!-- ============================================================ slide and scroll: amber -->
+  <section class="lane" data-lane="slide" data-theme="slide" aria-labelledby="lane-slide">
+    <h2 class="lane-head" id="lane-slide"><span class="lane-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="5"/><path d="M12 7v3"/></svg></span>Slide and scroll</h2>
+
+    <article class="tile" data-el="scroll-carousel" aria-labelledby="t-slide">
+      <header><h3 id="t-slide">Slide</h3><p>scroll snap</p></header>
+      <div class="stage stage-slide">
+        <div class="shots-wrap">
+          <scroll-carousel id="shots" class="shots" aria-label="Photos" loop snap-align="center" data-effect="scale">
+            <figure style="--a: oklch(0.8 0.13 60); --b: oklch(0.58 0.2 25)"><figcaption>Golden hour</figcaption></figure>
+            <figure style="--a: oklch(0.78 0.11 200); --b: oklch(0.45 0.14 250)"><figcaption>Low tide</figcaption></figure>
+            <figure style="--a: oklch(0.82 0.12 140); --b: oklch(0.5 0.13 165)"><figcaption>Fern valley</figcaption></figure>
+            <figure style="--a: oklch(0.74 0.15 320); --b: oklch(0.42 0.16 285)"><figcaption>Neon bloom</figcaption></figure>
+          </scroll-carousel>
+          <div class="shots-nav">
+            <button type="button" data-icon-only commandfor="shots" command="--prev" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+            <button type="button" data-icon-only commandfor="shots" command="--next" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+          </div>
         </div>
-        <p class="readout" aria-live="polite"><b id="width">1200</b> px <span id="layout">sidebar</span></p>
       </div>
-    </div>
+      <pre class="code"><code><span class="l"><span class="hljs-tag">&lt;<span class="hljs-name"><span class="nw">scroll-carousel</span></span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;shots&quot;</span> <span class="hljs-attr">loop</span> <span class="hljs-attr"><span class="nw">data-effect</span></span>=<span class="hljs-string">&quot;scale&quot;</span>&gt;</span></span><span class="l"><span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">commandfor</span>=<span class="hljs-string">&quot;shots&quot;</span> <span class="hljs-attr">command</span>=<mark class="hljs-string">&quot;--next&quot;</mark>&gt;</span></span></code></pre>
+    </article>
+
+    <article class="tile" data-el="scroll-scene" aria-labelledby="t-scroll">
+      <header><h3 id="t-scroll">Scroll</h3><p>scroll-driven animations</p></header>
+      <div class="stage stage-flush">
+        <scroll-area class="feed" aria-label="Updates" axis="y">
+          <p class="feed-hint">Scroll this</p>
+          <scroll-scene range="entry 0% cover 35%"><article class="post" data-scene="rise" style="--hue: 60"><b>Golden hour</b><span>12 new photos</span></article></scroll-scene>
+          <scroll-scene range="entry 0% cover 35%"><article class="post" data-scene="scale" style="--hue: 200"><b>Low tide</b><span>Shared by Maya</span></article></scroll-scene>
+          <scroll-scene range="entry 0% cover 35%"><article class="post" data-scene="rise" style="--hue: 140"><b>Fern valley</b><span>3 comments</span></article></scroll-scene>
+          <scroll-scene range="entry 0% cover 35%"><article class="post" data-scene="scale" style="--hue: 320"><b>Neon bloom</b><span>Added to Favourites</span></article></scroll-scene>
+          <scroll-scene range="entry 0% cover 35%"><article class="post" data-scene="rise" style="--hue: 20"><b>Sunburst</b><span>New album</span></article></scroll-scene>
+        </scroll-area>
+      </div>
+      <pre class="code"><code><span class="l"><span class="hljs-tag">&lt;<span class="hljs-name"><mark><span class="nw">scroll-scene</span></mark></span> <span class="hljs-attr">range</span>=<span class="hljs-string">&quot;entry 0% cover 35%&quot;</span>&gt;</span></span><span class="l" style="--i: 2"><span class="hljs-tag">&lt;<span class="hljs-name">article</span> <span class="hljs-attr"><span class="nw">data-scene</span></span>=<span class="hljs-string">&quot;rise&quot;</span>&gt;</span>…<span class="hljs-tag">&lt;/<span class="hljs-name">article</span>&gt;</span></span><span class="l"><span class="hljs-tag">&lt;/<span class="hljs-name"><mark><span class="nw">scroll-scene</span></mark></span>&gt;</span></span></code></pre>
+    </article>
   </section>
 </main>
+
+<footer class="facts wrap">
+  <div class="scale" aria-label="Weight, gzip">
+    <p class="scale-line" title="gzip, measured in Chromium"><b>0.8 kB</b> to start. Each element loads when it appears: these 9, <b>137 kB</b> of JS.</p>
+    <div class="bar-row"><div class="bar" id="bar" data-depth="concave" data-weights='{"core":37982,"hint-popover":8842,"pop-over":4211,"context-menu":14393,"sortable-list":43276,"swipe-actions":6014,"view-stack":6726,"scroll-carousel":6740,"scroll-area":4319,"scroll-scene":3978}' data-start="764" aria-hidden="true"></div><span class="readout" id="readout" aria-live="polite"></span></div>
+  </div>
+  <p class="fact"><b>800+</b> tests in <span class="engines"><i>Chromium</i><i>Firefox</i><i>WebKit</i></span></p>
+  <p class="fact next"><b>WebMCP</b> next: forms and actions declared for AI agents</p>
+</footer>
 </div>
 
+<script type="module">
+// The platform features the elements build on, polyfilled only where an engine lacks them; then the elements.
+import { ready } from './webui/polyfills.js'
+await ready
+await import('./webui/autoloader.js')
+</script>
 <script type="module">const root = document.documentElement
-const canvas = document.getElementById('canvas')
-const ruler = document.getElementById('ruler')
-const win = document.getElementById('window')
-const frame = win.querySelector('iframe')
-const grips = [...win.querySelectorAll('.grip')]
-const slider = grips.find((grip) => grip.getAttribute('role') === 'slider')
-const presets = [...document.querySelectorAll('.presets button')]
-const widthOut = document.getElementById('width')
-const layoutOut = document.getElementById('layout')
-const code = document.getElementById('code')
-const lines = [...code.querySelectorAll('.l')]
+const $ = (selector, scope = document) => scope.querySelector(selector)
 
-// ---------------------------------------------------------------- one window, its width in the app's own pixels
-// The window keeps one scale while it is dragged, so the phone is as small next to the desktop as it
-// really is. On a phone-sized page there is no room for that: each width is fitted instead.
-// The ruler, the window and the switch under it sit together in the middle of the canvas.
-const MIN = 320
-const RULER = 20
-const GAP = 10
-const BAR = 30
-const UNDER = 16
-const PAD = 40
-const MAXW = 860
-const MAXH = 780
-const breakpoints = [640, 1024]
-const names = { desktop: 'sidebar', tablet: 'drawer', phone: 'tab bar' }
-const layoutOf = (w) => (w >= 1024 ? 'desktop' : w >= 640 ? 'tablet' : 'phone')
-const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
-const bar = document.querySelector('.switch')
-const stacked = matchMedia('(max-width: 1099px)')
-
-let W = 1200
-let Wmax = 1200
-let s = 1
-let fit = false
-let box = { width: 0, height: 0 }
-let guides = []
-let shownLayout = ''
-
-function measure() {
-  box = canvas.getBoundingClientRect()
-  fit = box.width < 700
-  canvas.toggleAttribute('data-fit', fit)
-  Wmax = 1200
-  if (!fit) {
-    s = Math.min(1, (box.width - 2 * PAD) / Wmax, MAXW / Wmax)
-    drawRuler()
-  }
-  // Under the words, the canvas is as tall as the window it holds.
-  const tall = stacked.matches && !fit ? `${Math.ceil(RULER + GAP + BAR + MAXH * s + UNDER + bar.offsetHeight)}px` : ''
-  if (canvas.style.blockSize !== tall) {
-    canvas.style.blockSize = tall
-    box = canvas.getBoundingClientRect()
-  }
-  slider.setAttribute('aria-valuemax', String(Wmax))
-  // On a phone the phone preset is the real width of the screen, at its real size.
-  presets[0].dataset.w = String(fit ? Math.min(390, Math.floor(box.width - 24)) : 390)
-  render()
+// ---------------------------------------------------------------- the scale: what each gesture weighs
+// One segment for the autoloader, one for the core the elements share, one per element on the page,
+// as wide as its gzip bytes. Pointing at a tile (or focusing into it) lifts its element's segment
+// and names its weight.
+const bar = $('#bar')
+const weights = JSON.parse(bar.dataset.weights)
+const kb = (bytes) => `${bytes < 10000 ? (bytes / 1000).toFixed(1) : Math.round(bytes / 1000)} kB`
+const readout = $('#readout')
+const segment = (bytes, label, start = false) => {
+  const i = document.createElement('i')
+  i.style.setProperty('--w', String(bytes))
+  if (start) i.className = 'start'
+  i.dataset.label = `${label} ${kb(bytes)}`
+  bar.append(i)
+  return i
+}
+segment(Number(bar.dataset.start), 'autoloader', true)
+const segments = Object.fromEntries(Object.entries(weights).map(([tag, bytes]) => [tag, segment(bytes, tag === 'core' ? 'shared core' : `<${tag}>`)]))
+// The scroll tile uses two elements: the scroller and the scenes in it.
+const extra = { 'scroll-scene': ['scroll-area'] }
+let lit = []
+const light = (tag) => {
+  for (const i of lit) i.classList.remove('on')
+  lit = tag ? [tag, ...(extra[tag] ?? [])].map((t) => segments[t]).filter(Boolean) : []
+  for (const i of lit) i.classList.add('on')
+  readout.textContent = lit.map((i) => i.dataset.label).join(' + ')
+}
+for (const tile of document.querySelectorAll('.tile[data-el]')) {
+  tile.addEventListener('pointerenter', () => light(tile.dataset.el))
+  tile.addEventListener('pointerleave', () => light(null))
+  tile.addEventListener('focusin', () => light(tile.dataset.el))
+  tile.addEventListener('focusout', (event) => { if (!tile.contains(event.relatedTarget)) light(null) })
 }
 
-function drawRuler() {
-  const x = (w, side) => `${(box.width / 2 + (side * w * s) / 2).toFixed(1)}px`
-  let html = ''
-  for (const bp of breakpoints) for (const side of [-1, 1]) html += `<span class="guide" data-bp="${bp}" style="left:${x(bp, side)}">${side > 0 ? `<b>${bp / 16}rem</b>` : ''}</span>`
-  ruler.innerHTML = html
-  guides = [...ruler.querySelectorAll('.guide')]
+// ---------------------------------------------------------------- hover: the toolbar formats the picked words
+const pick = $('#pick')
+const toolbar = $('.toolbar')
+const toggle = (button) => {
+  const on = button.getAttribute('aria-pressed') !== 'true'
+  button.setAttribute('aria-pressed', String(on))
+  pick.toggleAttribute(`data-${button.dataset.format}`, on)
 }
-
-function render() {
-  W = clamp(W, MIN, Wmax)
-  const head = fit ? 0 : RULER + GAP
-  const tail = UNDER + bar.offsetHeight
-  const room = box.height - head - BAR - tail
-  if (fit) s = Math.min(1, (box.width - 24) / W)
-  const H = fit ? Math.min(room / s, W < 640 ? 844 : W < 1024 ? 1180 : 800) : Math.min(room / s, MAXH)
-  const top = Math.max(0, (box.height - head - BAR - H * s - tail) / 2)
-  canvas.style.setProperty('--s', String(s))
-  win.style.setProperty('--w', String(W))
-  win.style.setProperty('--h', String(H))
-  win.style.top = `${top + head}px`
-  ruler.style.top = `${top}px`
-  ruler.style.height = `${head + BAR + H * s}px`
-  bar.style.top = `${top + head + BAR + H * s + UNDER}px`
-  const w = Math.round(W)
-  const layout = layoutOf(W)
-  widthOut.textContent = String(w)
-  slider.setAttribute('aria-valuenow', String(w))
-  slider.setAttribute('aria-valuetext', `${w} pixels, ${names[layout]}`)
-  for (const guide of guides) guide.toggleAttribute('data-met', W >= Number(guide.dataset.bp))
-  if (layout !== shownLayout) {
-    shownLayout = layout
-    layoutOut.textContent = names[layout]
-    for (const button of presets) button.setAttribute('aria-pressed', String(button.dataset.layout === layout))
-    slide()
-    paint()
-  }
-}
-
-// The switch's thumb sits under the pressed button and slides when the layout changes.
-const group = document.querySelector('.presets')
-function slide() {
-  const on = presets.find((button) => button.getAttribute('aria-pressed') === 'true')
-  if (!on) return
-  group.style.setProperty('--tx', `${on.offsetLeft}px`)
-  group.style.setProperty('--tw', `${on.offsetWidth}px`)
-}
-
-// ---------------------------------------------------------------- moving it: the grips, the keyboard, the presets
-let anim = 0
-const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2)
-function tween(to, ms = 750) {
-  cancelAnimationFrame(anim)
-  const from = W
-  const start = performance.now()
-  return new Promise((resolve) => {
-    const tick = (now) => {
-      const k = Math.min(1, (now - start) / ms)
-      W = from + (clamp(to, MIN, Wmax) - from) * ease(k)
-      render()
-      if (k < 1 && !cancelled) anim = requestAnimationFrame(tick)
-      else resolve()
-    }
-    let cancelled = false
-    anim = requestAnimationFrame(tick)
-    tween.cancel = () => { cancelled = true; cancelAnimationFrame(anim); resolve() }
-  })
-}
-
-let drag = null
-for (const grip of grips) {
-  grip.addEventListener('pointerdown', (event) => {
-    if (fit || event.button !== 0) return
-    event.preventDefault()
-    stopTour()
-    tween.cancel?.()
-    grip.setPointerCapture(event.pointerId)
-    drag = { id: event.pointerId, x: event.clientX, w: W, side: Number(grip.dataset.side) }
-    root.classList.add('dragging')
-    canvas.removeAttribute('data-hint')
-  })
-  grip.addEventListener('pointermove', (event) => {
-    if (!drag || event.pointerId !== drag.id) return
-    W = drag.w + (drag.side * 2 * (event.clientX - drag.x)) / s
-    render()
-  })
-  const end = (event) => {
-    if (!drag || event.pointerId !== drag.id) return
-    drag = null
-    root.classList.remove('dragging')
-  }
-  grip.addEventListener('pointerup', end)
-  grip.addEventListener('pointercancel', end)
-  grip.addEventListener('lostpointercapture', end)
-}
-
-slider.addEventListener('keydown', (event) => {
-  const step = event.shiftKey ? 50 : 10
-  const to = { ArrowLeft: W - step, ArrowDown: W - step, ArrowRight: W + step, ArrowUp: W + step, PageDown: W - 100, PageUp: W + 100, Home: MIN, End: Wmax }[event.key]
-  if (to === undefined) return
+toolbar.addEventListener('click', (event) => {
+  const button = event.target.closest('button[data-format]')
+  if (button) toggle(button)
+})
+// The shortcuts the hints show work while you are in the tile.
+const shortcuts = { b: 'bold', i: 'italic', u: 'underline', h: 'mark' }
+document.addEventListener('keydown', (event) => {
+  const format = shortcuts[event.key.toLowerCase()]
+  if (!format || !(event.metaKey || event.ctrlKey) || event.altKey) return
+  if (format === 'mark' ? !event.shiftKey : event.shiftKey) return
+  if (!toolbar.closest('.tile').matches(':hover, :focus-within')) return
   event.preventDefault()
-  stopTour()
-  tween.cancel?.()
-  canvas.removeAttribute('data-hint')
-  W = to
-  render()
+  toggle(toolbar.querySelector(`[data-format="${format}"]`))
 })
 
-for (const button of presets) {
-  button.addEventListener('click', () => {
-    stopTour()
-    tween(Number(button.dataset.w))
-  })
-}
+// ---------------------------------------------------------------- press: the panel adds a reminder to the tray
+const form = $('#reminder-form')
+const tray = $('#reminders')
+form.addEventListener('submit', (event) => {
+  event.preventDefault()
+  const data = new FormData(form)
+  const title = String(data.get('title') ?? '').trim() || form.elements.title.placeholder
+  const item = document.createElement('li')
+  item.innerHTML = '<label><input type="checkbox"><span></span><small></small></label>'
+  item.querySelector('span').textContent = title
+  item.querySelector('small').textContent = data.get('when')
+  tray.prepend(item)
+  while (tray.children.length > 3) tray.lastElementChild.remove()
+  form.reset()
+  $('#new-reminder').hidePopover()
+})
 
-// ---------------------------------------------------------------- the markup, lit by the width and by what the app tells
-let app = { drawer: false, player: false, tucked: false }
-function paint() {
-  const layout = layoutOf(W)
-  for (const line of lines) {
-    const only = line.dataset.on?.split(' ')
-    const on = !only || only.includes(layout)
-    line.classList.toggle('off', !on)
-    line.classList.toggle('hit', on && !!only)
-    const live = (line.dataset.open && app[line.dataset.open]) || (line.dataset.when && on && app[line.dataset.when])
-    line.classList.toggle('live', Boolean(live))
+// ---------------------------------------------------------------- hold: the menu acts on the message it was opened on
+const thread = $('#thread')
+const status = $('#thread-status')
+let hold
+const say = (text, undo) => {
+  clearTimeout(hold)
+  status.replaceChildren(text)
+  if (undo) {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.textContent = 'Undo'
+    button.addEventListener('click', () => { undo(); say('') })
+    status.append(button)
   }
+  if (text && !undo) hold = setTimeout(() => say(''), 2200)
 }
-addEventListener('message', (event) => {
-  if (event.source !== frame.contentWindow) return
-  const state = event.data?.webuiApp
-  if (!state) return
-  app = state
-  paint()
+$('#bubble-menu').addEventListener('select', async (event) => {
+  const message = event.detail.target ?? $('#bubble-menu').target
+  if (!message) return
+  const text = message.textContent.trim()
+  switch (event.detail.value) {
+    case 'like':
+      message.toggleAttribute('data-liked')
+      break
+    case 'copy':
+      try { await navigator.clipboard.writeText(text); say('Copied') } catch { say('Copy is blocked here') }
+      break
+    case 'pin':
+      for (const other of thread.querySelectorAll('[data-pinned]')) if (other !== message) other.removeAttribute('data-pinned')
+      message.toggleAttribute('data-pinned')
+      break
+    case 'delete':
+      message.hidden = true
+      say('Message deleted', () => { message.hidden = false; message.focus() })
+      break
+  }
 })
 
-const tell = (message) => frame.contentWindow?.postMessage({ webui: message }, '*')
-let pointed = null
-const point = (line) => {
-  const group = line?.dataset.g ?? null
-  if (group === pointed) return
-  pointed = group
-  for (const each of lines) each.classList.toggle('hover', group !== null && each.dataset.g === group)
-  tell({ inspect: line?.dataset.sel ?? null })
+// ---------------------------------------------------------------- drag: the list is a form value
+const priority = $('#priority')
+const showOrder = () => {
+  const order = [...priority.querySelectorAll('li')].map((li) => li.dataset.value)
+  $('#priority-value').innerHTML = `priority = <b>${order.join(', ')}</b>`
 }
-code.addEventListener('pointerover', (event) => point(event.target.closest('.l[data-g]')))
-code.addEventListener('pointerleave', () => point(null))
-code.addEventListener('click', (event) => {
-  const line = event.target.closest('.l[data-click]')
-  if (!line || line.classList.contains('off')) return
-  stopTour()
-  tell({ click: line.dataset.click })
-})
+priority.addEventListener('change', showOrder)
 
-// ---------------------------------------------------------------- once, when the app has loaded: a slow pass through all three widths
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches || location.hash === '#still'
-let stopped = false
-function stopTour() {
-  stopped = true
-}
-addEventListener('pointerdown', stopTour, { once: true, capture: true })
-addEventListener('blur', stopTour, { once: true })
-
-frame.addEventListener('load', async () => {
-  if (still || fit) {
-    if (!fit) canvas.setAttribute('data-hint', '')
+// ---------------------------------------------------------------- swipe: read marks, archive and delete leave an undo
+$('#inbox').addEventListener('action', (event) => {
+  const swipe = event.target
+  const item = swipe.closest('li')
+  const row = $('.mail-row', swipe)
+  const { action } = event.detail
+  if (action === 'read') {
+    row.toggleAttribute('data-unread')
     return
   }
-  await wait(900)
-  for (const [to, pause] of [[820, 900], [390, 1300], [Wmax, 0]]) {
-    if (stopped) break
-    await tween(to, 1000)
-    if (stopped) break
-    await wait(pause)
+  // Keep the row swiped away, then fold it into an undo line.
+  event.preventDefault()
+  const undo = $('.undo', item)
+  $('span', undo).textContent = action === 'archive' ? 'Archived' : 'Deleted'
+  setTimeout(() => {
+    swipe.hidden = true
+    undo.hidden = false
+    $('button', undo).focus({ preventScroll: true })
+  }, 180)
+  $('button', undo).onclick = () => {
+    undo.hidden = true
+    swipe.hidden = false
+    // Once the row has a box again, close it: it comes back over its actions.
+    requestAnimationFrame(() => {
+      swipe.removeAttribute('open')
+      row.focus({ preventScroll: true })
+    })
   }
-  if (!drag) canvas.setAttribute('data-hint', '')
-}, { once: true })
-
-new ResizeObserver(measure).observe(canvas)
-new ResizeObserver(slide).observe(group)
-requestAnimationFrame(() => requestAnimationFrame(() => group.setAttribute('data-ready', '')))
-measure()
-if (fit) W = Number(presets[0].dataset.w)
-render()
-frame.src = frame.dataset.src
+})
 
 // ---------------------------------------------------------------- the theme button: a choice made here is remembered on this device
-const button = document.getElementById('theme')
-const dark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches)
+const button = $('#theme')
+const dark = () => (root.dataset.colorScheme ? root.dataset.colorScheme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches)
 const label = () => button.setAttribute('aria-label', dark() ? 'Switch to light theme' : 'Switch to dark theme')
 label()
 button.addEventListener('click', () => {
-  root.dataset.theme = dark() ? 'light' : 'dark'
-  try { localStorage.setItem('webui-theme', root.dataset.theme) } catch {}
+  root.dataset.colorScheme = dark() ? 'light' : 'dark'
+  try { localStorage.setItem('webui-theme', root.dataset.colorScheme) } catch {}
   label()
 })
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', label)
