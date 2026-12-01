@@ -1,41 +1,15 @@
 /*
   Listen: one document for every screen. The app shell lays it out (shell.css, the registry's
-  app-shell pattern); this file adds the music parts and the three looks. Breakpoints:
+  app-shell pattern); this file adds the music parts. Breakpoints:
     < 40rem   phone: drawer, floating player pill, tab bar, Now Playing as a full sheet
     40–64rem  tablet: drawer, player bar, Now Playing as a centered card
     ≥ 64rem   desktop: sidebar, player bar with volume, Now Playing card in two columns
 */
 
-/* ---------------------------------------------------------------- looks: the brand inputs of the design system */
+/* ---------------------------------------------------------------- type: the brand fonts of the design system */
 :root {
   --font-sans: "Geologica", system-ui, sans-serif;
   --font-mono: "Martian Mono", ui-monospace, monospace;
-}
-:root[data-look="ember"] {
-  --accent-hue: 32;
-  --accent-chroma: 0.17;
-  --gray-hue: 60;
-  --gray-chroma: 0.012;
-  --font-sans: "Geist", system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, monospace;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 1rem;
-  --radius-2xl: 1.25rem;
-  --radius-3xl: 1.75rem;
-}
-:root[data-look="graphite"] {
-  --accent-hue: 152;
-  --accent-chroma: 0.15;
-  --gray-hue: 250;
-  --gray-chroma: 0;
-  --font-sans: "Inter", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
-  --radius-md: 0.25rem;
-  --radius-lg: 0.375rem;
-  --radius-xl: 0.5rem;
-  --radius-2xl: 0.625rem;
-  --radius-3xl: 0.875rem;
 }
 body { font-family: var(--font-sans); }
 .icon { fill: none; }
@@ -199,3 +173,9 @@ progress { inline-size: 100%; block-size: 0.3125rem; accent-color: var(--color-a
   .np-art { align-self: start; max-inline-size: none; }
   .np-art::after { font-size: 2.5rem; }
 }
+
+/* ---------------------------------------------------------------- the page's inspector: an outline over the element its code points at */
+.inspect-box { position: fixed; inset: auto; margin: 0; padding: 0; border: 0; overflow: visible; border-radius: 3px; background: oklch(0.6 0.2 275 / 0.16); outline: 1.5px solid oklch(0.62 0.2 275); outline-offset: -1px; pointer-events: none; }
+.inspect-box[data-off] { visibility: hidden; }
+.inspect-box span { position: absolute; inset: auto auto 100% -1px; margin-block-end: 4px; padding: 2px 7px; border-radius: 5px; background: oklch(0.55 0.2 275); color: #fff; font: 500 11px/1.45 var(--font-mono); white-space: pre; }
+.inspect-box[data-below] span { inset: 100% auto auto -1px; margin: 4px 0 0; }
