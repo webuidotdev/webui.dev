@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Feels native. It's just HTML.</b><br>
-  Custom elements on the latest web platform, with tools for AI agents.
+  The web-native UI library: design system, CSS framework, elements and patterns on the latest web platform, with tools for AI agents.
 </p>
 
 <p align="center">
@@ -32,8 +32,9 @@
 
 No build step, no framework. The button opens the dialog with native invoker commands; `<sheet-view>` adds the drag, the detents and the gestures. Each element loads when its tag first appears.
 
+- **The whole UI.** Design tokens, a CSS framework (reset, base, components, layouts, skins, themes), elements, a registry of patterns, starters and a CLI. One library instead of a UI kit plus a CSS framework.
 - **Native first.** Popover, `<dialog>`, invoker and interest commands, anchor positioning, focusgroup, view transitions, customizable select. Conditional polyfills where engines lag.
-- **Headless.** Elements ship behavior, accessibility and gestures. The CSS is optional and replaceable.
+- **Behavior, accessibility and gestures built in.** Elements and patterns bring them to the HTML you write; the look comes from the design system and is yours to change.
 - **For agents too.** `webui.dev/tools` turns your controls and forms into [WebMCP](https://github.com/webmachinelearning/webmcp) tools, so an AI agent can use the page the way a person does.
 - **Small.** One autoloader script, shared chunks loaded only when an element needs them. Size budgets run in CI.
 
