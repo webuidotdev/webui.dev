@@ -233,11 +233,29 @@ Decisions each element's README states in full; recorded here so reviews don't r
 
 Base UI, Apple's Human Interface Guidelines and Vercel's Web Interface Guidelines were compared with our timings, keyboards, targets and copy rules on 2026-11-12. The table, the differences we keep and why, and what we adopted are in `docs/decisions/interface-defaults.md`.
 
+## Agents (WebMCP)
+Tools for AI agents through `document.modelContext`. The API is a Community Group draft in a Chrome origin trial (limited availability), so all of it is progressive enhancement. Checked against the draft of 23 November 2026 and Chromium 158 with the `WebMCP` feature switched on; the test browser (Chromium 153) has the registry too, with two differences the tests allow for: it reports `consequentialHint` only from 154, and its page-side `executeTool()` takes the input as JSON text.
+
+| Topic | Decision | Rationale |
+|---|---|---|
+| Registry | `document.modelContext` only, found by feature detection. No polyfill and no `navigator.modelContext` fallback. | the draft exposes it on `Document`; `navigator.modelContext` is deprecated and already absent in Chromium 158. Without the API there is nobody to offer tools to, so `webui.dev/tools` does nothing: no observer, no listeners |
+| Forms | native `<form toolname tooldescription>`; no script of ours | the browser builds the schema from the controls and fills the form in |
+| Other controls | `data-tool-name`, `data-tool-description` and `data-tool-hints` on any element, registered by `webui.dev/tools` | `toolname` is specified for forms only: `data-*` stays valid HTML and can't collide with what the platform gives buttons later |
+| What a tool does | it clicks the control, under the checks hotkeys use (`controllers/activatable.ts`): not disabled, hidden, inert or behind the open modal | an agent can do what the person could do right now, through the same code path, and the person sees it happen |
+| A refused call | resolves with `{ error }`, never throws | the agent can read why and try something else |
+| Shared names | one tool per name; the first control in document order describes it, the first usable one is clicked | a toolbar button and its menu item are one action |
+| Hints | `readonly` → `readOnlyHint`, `consequential` → `consequentialHint`; no attribute for the others | the two that say something about a button. Hints inform the agent and enforce nothing, so the confirmation a person gets stays |
+| Elements | no element registers a tool on its own | the page decides what agents may do; a library that adds tools silently would surprise its author |
+| `registerTool()` | returns the unregister function, never throws, reports a refusal in development builds | the platform has no `unregisterTool()`: unregistering is an aborted signal, which is easy to get wrong |
+| Agent states | the form an agent fills in (`:tool-form-active`) wears a dashed ring in the focus color; the submit button it waits on (`:tool-submit-active`) wears the focus ring. Each rule stands alone inside `:where()`. | dashed tells agent activity from keyboard focus; the button is where the person acts next, so it reads as focus. A browser without the pseudo-class drops only that rule, and specificity stays zero |
+| Tests | the core project runs Chromium with `--enable-features=WebMCP`; the tests for the browser's own registry skip themselves elsewhere | the stand-in registry follows the draft, the real one catches the draft moving |
+
 ## Known gaps
 
 | Gap | Where it stands |
 |---|---|
 | Localized live-region messages | text an element writes itself is English only in places (`combo-box`'s result counts, `sheet-view`'s filled-in handle label, `sortable-list`'s default announcements, the default toast's "Dismiss"). Numbers are localized; `form-field` and `sortable-list` take translated strings. v1 closes it with the string packs module (`tooling/roadmap.ts`, `string-packs`): en, fr, es, zh, ja, ru, uk and ar, picked from the nearest `lang`. |
+| Form tools and elements that hold a value | Chromium 158 builds a form tool's parameters from native controls only: form-associated custom elements (`combo-box`, `sortable-list`) are left out, while wrapped native controls (`select-picker`, `form-field`) are included. Such forms register a tool with `registerTool()` for now; raise it with the WebMCP group. |
 | Firefox mixed-direction anchoring | anchored boxes whose anchor's direction differs from the page's land in the wrong place; worked around per element, to be filed upstream (contract §4.2). |
 
 ## Palette and themes
@@ -321,7 +339,7 @@ The v1 engine (`docs/plan.md` §3.4, `docs/decisions/engine.md`) dropped Vue's r
 | On demand | ≤ 3 kB per feature | chunks that load only when a page uses a feature (a shortcut hint, picture-in-picture) |
 | On demand, `pop-over` sheet | ≤ 12 kB | the sheet presentation is the whole gesture engine (snap engine, pointer drag, springs, motion); it loads only when `adaptive` matches |
 | Engine-conditional chunks | capped separately | fallbacks that load only where the platform lacks a feature, like the polyfills |
-| Shared chunks (`.size-limit.json`) | reactivity (`@vue/reactivity`, no renderer) ≤ 7 kB; element runtime ≤ 8 kB; autoloader ≤ 1 kB; polyfill loader ≤ 2 kB before any polyfill loads; `webui.dev/transitions` ≤ 2 kB; `webui.dev/hotkeys` ≤ 3 kB; motion ≤ 20 kB; drag and drop ≤ 40 kB | each module pays only for itself; an element that needs `motion` or `@dnd-kit/dom` loads them lazily |
+| Shared chunks (`.size-limit.json`) | reactivity (`@vue/reactivity`, no renderer) ≤ 7 kB; element runtime ≤ 8 kB; autoloader ≤ 1 kB; polyfill loader ≤ 2 kB before any polyfill loads; `webui.dev/transitions` ≤ 2 kB; `webui.dev/hotkeys` ≤ 3 kB; `webui.dev/tools` ≤ 1.5 kB; motion ≤ 20 kB; drag and drop ≤ 40 kB | each module pays only for itself; an element that needs `motion` or `@dnd-kit/dom` loads them lazily |
 | Element code | ≤ 5 kB, or ≤ 12 kB for complex elements (listed in `tooling/scripts/size.mjs`) | most behavior is the platform's; complex elements are the gesture engines |
 | First element, all-in | ≤ 35 kB (`sortable-list`: 75 kB with its drag and drop chunk) | the eager path plus the first interaction |
 | Dormant elements | 1,000 dormant `interest` elements connect in ≤ 50 ms at 4× CPU throttle | lazy activation must keep pages with many hints cheap |

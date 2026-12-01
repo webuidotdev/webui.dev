@@ -4,6 +4,8 @@ import type { ControllerId, ModuleId } from './generated/ids.ts'
 
 export const internal = {
   controller: [
+    // what hotkeys and tools check before they activate a control
+    'activatable',
     'authored',
     'document-rules',
     // the controller protocol itself (ControllerHost, ScopeController): what authors build on

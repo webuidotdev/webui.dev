@@ -37,18 +37,24 @@ export interface BrowserOptions {
   engines?: Engine[]
   /** Engines whose test files run one at a time. Default: `serialEngines`. */
   serial?: readonly Engine[]
+  /** Extra Chromium switches, for example to turn on an API that is still behind a feature flag. */
+  chromiumArgs?: string[]
 }
 
 /** The `test.browser` block: Playwright, headless, one instance per engine, gesture commands. */
 export function browser(options: BrowserOptions = {}) {
-  const { engines: selected = selectedEngines(), serial = serialEngines } = options
+  const { engines: selected = selectedEngines(), serial = serialEngines, chromiumArgs = [] } = options
   return {
     enabled: true,
     provider: playwright(),
     headless: true,
     // Same size as Playwright's page, so the test iframe isn't scaled and gesture maths stay 1:1.
     viewport: { width: 1280, height: 720 },
-    instances: selected.map((engine) => (serial.includes(engine) ? { browser: engine, fileParallelism: false } : { browser: engine })),
+    instances: selected.map((engine) => ({
+      browser: engine,
+      ...(serial.includes(engine) && { fileParallelism: false }),
+      ...(engine === 'chromium' && chromiumArgs.length > 0 && { provider: playwright({ launchOptions: { args: chromiumArgs } }) }),
+    })),
     commands,
     screenshotFailures: false,
   }

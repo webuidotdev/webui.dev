@@ -6,7 +6,7 @@
 //     elements/<tag>.js         one class module per element (side-effect free)
 //     elements/<tag>.define.js  `webui.dev/<tag>`: defines the element
 //     all.js, autoloader.js     define everything / lazily as tags appear
-//     transitions.js, hotkeys.js, polyfills.js   @ui/core modules
+//     transitions.js, hotkeys.js, tools.js, polyfills.js   @ui/core modules
 //     chunks/                   shared code and lazily loaded element behavior
 //     *.d.ts                    types (elements generated from the manifest)
 //   dist/development/         the same entries with development checks, for the `development` condition

@@ -309,6 +309,23 @@ describe('focus', () => {
   })
 })
 
+describe('agent states', () => {
+  // :tool-form-active and :tool-submit-active (WebMCP) exist in few browsers. Inside :where() an
+  // unknown pseudo-class empties the selector instead of dropping a whole list of them.
+  test('each state keeps a rule of its own in every build', () => {
+    for (const file of ['../dist/index.css', '../dist/index.min.css', '../dist/base.css']) {
+      expect(outputs[file], file).toMatch(/:where\(form:tool-form-active\)\s*\{/)
+      expect(outputs[file], file).toMatch(/:where\(:tool-submit-active\)\s*\{/)
+    }
+  })
+
+  test('a form nobody is filling in has no ring', () => {
+    const { element } = render('<form><button>Send</button></form>')
+    expect(css(element, 'outline-style')).toBe('none')
+    expect(css(element.querySelector('button')!, 'outline-style')).toBe('none')
+  })
+})
+
 describe('reduced motion', () => {
   const fixture = () =>
     render(`

@@ -15,4 +15,5 @@ toc: false
 :link-card{title="Accessibility" to="/guides/accessibility" icon="info" description="What webui.dev commits to, how it's tested and what isn't there yet."}
 :link-card{title="Support policy" to="/guides/support-policy" icon="book" description="Supported browsers, the six support tiers and how polyfills load."}
 :link-card{title="Soon lab" to="/guides/soon-lab" icon="sparkle" description="Experiments on APIs that only some browsers have, each with a fallback."}
+:link-card{title="Agents" to="/guides/agents" icon="code" description="Forms and buttons as tools for the AI agent working for a person, where the browser has WebMCP."}
 ::

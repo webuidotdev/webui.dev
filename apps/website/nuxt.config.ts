@@ -87,11 +87,12 @@ export default defineNuxtConfig({
   // Adds the view transition plugin; app.viewTransition below turns it on for every route.
   experimental: { viewTransition: true },
 
-  // The webui.dev module: exact custom element tags, polyfills, the autoloader, hotkeys and
-  // types. The site reads the CSS from source so edits show up live.
+  // The webui.dev module: exact custom element tags, polyfills, the autoloader, hotkeys, tools
+  // for AI agents and types. The site reads the CSS from source so edits show up live.
   elements: {
     css: '@ui/css/src/index.css',
     hotkeys: true,
+    tools: true,
   },
 
   // Element and pattern pages are generated from these at startup (content.config.ts): restart the

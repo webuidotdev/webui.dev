@@ -40,7 +40,7 @@ The base, in `@layer ui.base`, is the classless look.
 - **Type.** Six roles: display for `h1`, title for `h2`, heading for `h3`, then body, caption and control. `text-wrap: balance` on headings and `pretty` on paragraphs, optical sizing, and tabular numbers where values change.
 - **Flow.** Space appears only between adjacent blocks of text, never before the first or after the last, so a lone paragraph in a card adds nothing.
 - **Links.** Underlines offset from the text and skipping descenders.
-- **Interaction.** A visible `:focus-visible` ring everywhere, pointer cursors on buttons, summaries and labels, and a not-allowed cursor on disabled controls.
+- **Interaction.** A visible `:focus-visible` ring everywhere, pointer cursors on buttons, summaries and labels, and a not-allowed cursor on disabled controls. A form an [AI agent](/guides/agents) is filling in wears a dashed ring, and the button it waits on wears the focus ring.
 - **Forms.** Fields with a 3:1 border, a placeholder at half the text color, text areas that grow with their content, checkboxes, radios and switches drawn in CSS, the customizable select on fine pointers, and progress and meter.
 - **Overlays.** Dialogs are centered surfaces with a scrim, and bottom sheets on phones. Popovers grow out of their invoker; `popover="hint"` looks like a tooltip. Both enter with `@starting-style`.
 - **Details.** Disclosures animate their height where `interpolate-size` exists, and open instantly elsewhere.

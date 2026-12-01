@@ -11,6 +11,7 @@ export const situation = [
       { id: 'keyboard', label: 'Keyboard only' },
       { id: 'dpad', label: 'D-pad or remote' },
       { id: 'assistive', label: 'Assistive technology' },
+      { id: 'agent', label: 'An AI agent acting for them' },
     ],
   },
   {

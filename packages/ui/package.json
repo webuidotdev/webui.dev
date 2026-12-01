@@ -21,7 +21,8 @@
     "dialog",
     "invoker-commands",
     "anchor-positioning",
-    "view-transitions"
+    "view-transitions",
+    "webmcp"
   ],
   "exports": {
     ".": {
@@ -78,6 +79,11 @@
       "types": "./dist/hotkeys.d.ts",
       "development": "./dist/development/hotkeys.js",
       "default": "./dist/hotkeys.js"
+    },
+    "./tools": {
+      "types": "./dist/tools.d.ts",
+      "development": "./dist/development/tools.js",
+      "default": "./dist/tools.js"
     },
     "./css": "./dist/css/index.css",
     "./css/*": "./dist/css/*",

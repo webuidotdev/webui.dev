@@ -64,6 +64,7 @@ import 'webui.dev/autoloader'  // defines elements as their tags appear
 | `webui.dev/polyfills` | Invoker commands, interest invokers, `<dialog closedby>` and `CloseWatcher`, where missing |
 | `webui.dev/transitions` | `transition()` and `morph()` on view transitions, with fallbacks |
 | `webui.dev/hotkeys` | Activates any element with `aria-keyshortcuts` on its shortcut |
+| `webui.dev/tools` | Offers controls with `data-tool-name` to [AI agents](/guides/agents) as tools, and `registerTool()` |
 | `webui.dev/nuxt` | The [Nuxt module](/frameworks/vue) |
 | `webui.dev/jsx`, `webui.dev/vue`, `webui.dev/svelte` | Types for JSX, Vue and Svelte templates. [Frameworks](/frameworks) shows each setup |
 | `webui.dev/custom-elements.json` | The Custom Elements Manifest, plus `web-types.json` and VS Code data |

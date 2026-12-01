@@ -17,3 +17,4 @@ The first public release, 1.0 Core, is on its way. It contains:
 - **Patterns and starters:** recipes in the registry at `/r`, the annotated boilerplate, and blank, site and app starters in plain HTML, Vite and Nuxt.
 - **The CLI:** `new`, `init`, `add`, `eject`, `diff` and `update`.
 - **Framework guides** and the Nuxt module, plus types for JSX, Vue and Svelte.
+- **Agents:** forms and buttons are tools for AI agents where the browser has WebMCP, with `webui.dev/tools`. See the [guide](/guides/agents).

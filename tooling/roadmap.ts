@@ -119,6 +119,5 @@ export const roadmap = [
   { id: 'scoped-registries', title: 'Scoped custom element registries', summary: 'Renaming our tags per subtree instead of globally.', status: 'watching', area: 'platform', platform: ['scoped-custom-element-registries'] },
   { id: 'reference-target', title: 'Shadow-root referenceTarget', summary: 'IDREFs that reach into a shadow root, so a shadow-owned dialog can take native commands.', status: 'watching', area: 'platform', link: 'https://github.com/WICG/webcomponents/blob/gh-pages/proposals/reference-target-explainer.md' },
   { id: 'overscroll-actions', title: 'Open UI overscroll actions', summary: 'A native pull-to-refresh and swipe area; pull-refresh follows its shape.', status: 'watching', area: 'platform', link: 'https://open-ui.org/components/overscroll-actions.explainer/' },
-  { id: 'webmcp', title: 'WebMCP form attributes', summary: 'Declaring forms and actions for AI agents.', status: 'watching', area: 'platform', link: 'https://github.com/webmachinelearning/webmcp' },
   { id: 'tc39-signals', title: 'TC39 Signals', summary: 'A standard reactive primitive; our engine would move to it when it is stable.', status: 'watching', area: 'platform', link: 'https://github.com/tc39/proposal-signals' },
 ] as const satisfies readonly RoadmapItem[]

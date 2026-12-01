@@ -10,7 +10,7 @@ The only published package is [`webui.dev`](packages/ui). The plan is in [docs/p
 packages/
   tokens/     design tokens (DTCG source → CSS variables)
   css/        reset, base, components, skins, layouts
-  core/       defineElement(), shared controllers, transitions, hotkeys, polyfills
+  core/       defineElement(), shared controllers, transitions, hotkeys, tools, polyfills
   elements/   one folder per element (schema, behavior, mechanics CSS, tests); _template to start one
   nuxt/       Nuxt module
   cli/        the `ui` command
