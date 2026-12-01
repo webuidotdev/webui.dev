@@ -28,6 +28,8 @@
     "coverage/**",
     "playwright-report/**",
     "test-results/**",
+    // The built teaser page: a vendored copy of the CDN build, deployed as it is.
+    "apps/home/public/**",
     // A template with %placeholders%, rendered into each starter by starters/scripts/build.mjs.
     "starters/src/vite.config.js"
   ],

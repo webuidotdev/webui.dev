@@ -1,0 +1,1 @@
+function e(){let e=globalThis.scheduler;return typeof e?.yield==`function`?e.yield():new Promise(e=>setTimeout(e,0))}async function t(t,n,{budget:r=50,signal:i}={}){let a=performance.now()+r,o=0;for(let s of t)i?.throwIfAborted(),n(s,o++),performance.now()>=a&&(await e(),a=performance.now()+r)}export{t as eachInChunks,e as yieldToMain};

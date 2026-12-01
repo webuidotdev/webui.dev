@@ -1,0 +1,1 @@
+var e={carousel:`캐러셀`,slide:`슬라이드`,slideLabel:`{count}개 중 {index}번째`};export{e as default};

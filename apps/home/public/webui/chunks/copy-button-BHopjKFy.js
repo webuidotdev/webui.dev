@@ -1,0 +1,1 @@
+var e=`Copy`,t=`Copied`,n=`Couldn't copy`;export{e as n,n as r,t};

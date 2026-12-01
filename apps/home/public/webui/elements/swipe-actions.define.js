@@ -1,0 +1,1 @@
+import{n as e,t}from"../chunks/swipe-actions-CjbZUDzn.js";e.define();export{e as SwipeActions,t as default};

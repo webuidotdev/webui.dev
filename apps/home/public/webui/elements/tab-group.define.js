@@ -1,0 +1,1 @@
+import{n as e,t}from"../chunks/tab-group-a3JmEXRM.js";e.define();export{e as TabGroup,t as default};

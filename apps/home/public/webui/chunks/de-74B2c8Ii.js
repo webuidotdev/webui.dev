@@ -1,0 +1,1 @@
+var e={carousel:`Karussell`,slide:`Folie`,slideLabel:`{index} von {count}`};export{e as default};

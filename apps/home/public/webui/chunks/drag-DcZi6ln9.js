@@ -1,0 +1,1 @@
+import{i as e,s as t}from"./gesture-QtTrTY-I.js";import{n,t as r}from"./springs-CRcPzHMz.js";import{n as i}from"./scrub-DWMm_t8j.js";function a(t){let a=i(t);return{get offset(){return a.offset},get releasing(){return a.releasing},set:(e,t)=>a.set(e,t),release:t=>a.release(t,{spring:e(Math.hypot(t.x,t.y))?n:r}),cancel:()=>a.cancel()}}export{a as createTrack,t as resist};

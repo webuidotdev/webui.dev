@@ -1,0 +1,1 @@
+import{n as e,t}from"../chunks/scroll-scene-Bx_0sRso.js";e.define();export{e as ScrollScene,t as default};

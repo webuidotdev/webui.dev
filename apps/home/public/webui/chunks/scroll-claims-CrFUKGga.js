@@ -1,0 +1,1 @@
+var e=new WeakMap;function t(t,n,r){let i=e.get(t);return i&&i.owner!==n?!1:i?(r&&(i.release=r),!0):(e.set(t,{owner:n,release:r}),!0)}function n(t,n){let r=e.get(t);r&&r.owner===n&&(e.delete(t),r.release?.())}export{n,t};

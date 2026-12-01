@@ -1,0 +1,1 @@
+var e={carousel:`carosello`,slide:`diapositiva`,slideLabel:`{index} di {count}`};export{e as default};

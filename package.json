@@ -42,7 +42,7 @@
     "commit-msg": "pnpm exec commitlint --edit \"$1\""
   },
   "lint-staged": {
-    "*.{js,mjs,cjs,ts,mts,vue}": "oxlint --fix"
+    "*.{js,mjs,cjs,ts,mts,vue}": "oxlint --fix --no-error-on-unmatched-pattern"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.5",

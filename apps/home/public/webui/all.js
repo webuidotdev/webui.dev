@@ -1,0 +1,1 @@
+import{define as e}from"./elements.js";e();

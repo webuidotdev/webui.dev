@@ -1,0 +1,1 @@
+import{n as e,t}from"../chunks/scroll-area-DZePZzVS.js";e.define();export{e as ScrollArea,t as default};

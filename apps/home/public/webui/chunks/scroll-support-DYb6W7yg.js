@@ -1,0 +1,1 @@
+function e(){return typeof CSS<`u`&&CSS.supports(`(animation-timeline: view()) and (animation-range: entry)`)}export{e as t};

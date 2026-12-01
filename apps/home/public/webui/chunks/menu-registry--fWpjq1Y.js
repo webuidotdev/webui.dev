@@ -1,0 +1,1 @@
+var e=new WeakSet,t=new WeakMap,n=new WeakMap,r=t=>t instanceof HTMLElement&&e.has(t);export{t as i,r as n,e as r,n as t};

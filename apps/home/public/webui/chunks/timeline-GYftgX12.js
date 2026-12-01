@@ -1,0 +1,1 @@
+import{c as e}from"./runtime-DBWHkYaK.js";import{n as t}from"./reactivity-Cqm02bq1.js";import{t as n}from"./scroll-scrub-BJoZ0BTb.js";function r(r,i){e(i,(e,i,a)=>{let o=t();o.run(()=>{for(let t of e)t&&n(t,{source:r,axis:`inline`,timeline:`scroll`,subtree:!0})}),a(()=>o.stop())},{immediate:!0})}export{r as scrubGroups};

@@ -1,0 +1,1 @@
+import{c as e,i as t,r as n}from"./reactivity-Cqm02bq1.js";import{transition as r}from"../transitions.js";function i(){let i=e(!1),a;function o(e,t={}){let n=r(e,t);a=n,i.value=!0;let o=()=>{a===n&&(a=void 0,i.value=!1)};return n.finished.then(o,o),n}return n()&&t(()=>a?.skipTransition()),{run:o,running:i}}export{i as t};

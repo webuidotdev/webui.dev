@@ -1,0 +1,1 @@
+import{n as e,t}from"../chunks/copy-button-B6cc3tlG.js";e.define();export{e as CopyButton,t as default};

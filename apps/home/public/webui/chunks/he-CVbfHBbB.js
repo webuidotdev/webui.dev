@@ -1,0 +1,1 @@
+var e={carousel:`קרוסלה`,slide:`שקופית`,slideLabel:`{index} מתוך {count}`};export{e as default};

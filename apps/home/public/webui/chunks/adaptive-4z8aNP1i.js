@@ -1,0 +1,1 @@
+import{l as e}from"./runtime-DBWHkYaK.js";import{a as t,o as n,u as r}from"./reactivity-Cqm02bq1.js";function i(i){let a=n(!1);return e(e=>{let t=r(i)?.trim();if(!t||typeof matchMedia>`u`){a.value=!1;return}let n=matchMedia(t),o=()=>a.value=n.matches;o(),n.addEventListener(`change`,o),e(()=>n.removeEventListener(`change`,o))}),t(a)}export{i as t};

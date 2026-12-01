@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en" data-look="violet">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Listen</title>
+<script>
+  // The look is chosen by the page around the frame; read it before the first paint.
+  const look = /^#(violet|ember|graphite)$/.exec(location.hash)
+  if (look) document.documentElement.dataset.look = look[1]
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@300..800&family=Martian+Mono:wdth,wght@87.5,400..600&family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&family=Inter:opsz,wght@14..32,300..800&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../webui/index.css">
+<link rel="stylesheet" href="shell.css">
+<link rel="stylesheet" href="app.css">
+<script type="module" src="../webui/autoloader.js"></script>
+<script type="module" src="frame.js"></script>
+</head>
+<body>
+<svg hidden>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-browse" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-radio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></symbol>
+  <symbol id="i-library" viewBox="0 0 24 24"><path d="M5 4v16M9.5 4v16M14 5l4.5 14.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></symbol>
+  <symbol id="i-disc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="4" width="6" height="10" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v3"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5.5v13M16 5.5v13" stroke-width="3.2"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M18 6v12l-8.5-6zM6 6v12" fill="currentColor"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M6 6v12l8.5-6zM18 6v12" fill="currentColor"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M4 7h3.5c4.5 0 4.5 10 9 10H20M4 17h3.5c1.6 0 2.6-1.3 3.4-3M13.1 10c.8-1.7 1.8-3 3.4-3H20M17.5 4.5 20 7l-2.5 2.5M17.5 14.5 20 17l-2.5 2.5"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M5 11V9a2 2 0 0 1 2-2h12M16.5 4.5 19 7l-2.5 2.5M19 13v2a2 2 0 0 1-2 2H5M7.5 19.5 5 17l2.5-2.5"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M5 9.5h3l4-3.5v12l-4-3.5H5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 19s-7-4.4-7-9.5A3.8 3.8 0 0 1 12 7.6a3.8 3.8 0 0 1 7 1.9C19 14.6 12 19 12 19z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="18" cy="12" r="1.2" fill="currentColor"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m15.5 15.5 4 4"/></symbol>
+  <symbol id="i-queue" viewBox="0 0 24 24"><path d="M4 7h11M4 12h11M4 17h7M17 14v6l4-3z"/></symbol>
+</svg>
+
+<div class="app-shell">
+  <header class="app-header">
+    <button type="button" class="icon-button nav-toggle" commandfor="drawer" command="show-modal" aria-label="Open library"><svg class="icon"><use href="#i-menu"/></svg></button>
+    <a class="app-name" href="#"><span class="glyph" aria-hidden="true"></span>Listen</a>
+    <search class="app-search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input type="search" placeholder="Artists, songs, podcasts" aria-label="Search music"></search>
+    <span class="avatar" data-size="sm" role="img" aria-label="Alex Rivera">AR</span>
+  </header>
+
+  <!-- From 64rem the library is a sidebar; below it, the same links live in the drawer. -->
+  <nav class="app-sidebar" aria-label="Library">
+    <a class="side-name" href="#"><span class="glyph" aria-hidden="true"></span>Listen</a>
+    <ul class="nav-list" role="list">
+      <li><a href="#" aria-current="page"><svg class="icon"><use href="#i-home"/></svg> Listen now</a></li>
+      <li><a href="#"><svg class="icon"><use href="#i-browse"/></svg> Browse</a></li>
+      <li><a href="#"><svg class="icon"><use href="#i-radio"/></svg> Radio</a></li>
+    </ul>
+    <p class="nav-heading">Library</p>
+    <ul class="nav-list" role="list">
+      <li><a href="#"><svg class="icon"><use href="#i-clock"/></svg> Recently added</a></li>
+      <li><a href="#"><svg class="icon"><use href="#i-disc"/></svg> Albums</a></li>
+      <li><a href="#"><svg class="icon"><use href="#i-mic"/></svg> Artists</a></li>
+    </ul>
+    <p class="nav-heading">Playlists</p>
+    <ul class="nav-list playlists" role="list">
+      <li><a href="#"><span class="art a4"></span> Deep focus</a></li>
+      <li><a href="#"><span class="art a6"></span> Late drive</a></li>
+      <li><a href="#"><span class="art a8"></span> Sunday slow</a></li>
+    </ul>
+  </nav>
+
+  <!-- The page scrolls here; its direction tucks the phone tab bar into its icons. -->
+  <scroll-area class="app-content" data-fade="none">
+    <main id="main" class="app-main" tabindex="-1">
+      <div class="page-header">
+        <h1>Listen now</h1>
+        <fieldset class="segmented-control" data-size="sm">
+          <legend>Show</legend>
+          <label><input type="radio" name="kind" value="all" checked> All</label>
+          <label><input type="radio" name="kind" value="music"> Music</label>
+          <label><input type="radio" name="kind" value="podcasts"> Podcasts</label>
+        </fieldset>
+      </div>
+
+      <article class="feature card" data-variant="floating">
+        <span class="art a1" data-word="Golden Hour"></span>
+        <div class="feature-text">
+          <p class="eyebrow">New album</p>
+          <h2>Golden Hour</h2>
+          <p class="muted">Lumen · 11 songs · 38 min</p>
+          <div class="feature-actions">
+            <button type="button" data-variant="solid" commandfor="now-playing" command="show-modal"><svg class="icon"><use href="#i-play"/></svg> Play</button>
+            <button type="button" data-variant="soft"><svg class="icon"><use href="#i-shuffle"/></svg> Shuffle</button>
+          </div>
+        </div>
+      </article>
+
+      <section class="shelf">
+        <h2>Recently played</h2>
+        <ul class="covers" role="list">
+          <li><a href="#"><span class="art a2" data-word="Late Night"></span><strong>Late Night</strong><small>Neon Coast</small></a></li>
+          <li><a href="#"><span class="art a3" data-word="Paper Moons"></span><strong>Paper Moons</strong><small>Ida Vale</small></a></li>
+          <li><a href="#"><span class="art a5" data-word="Neon Bloom"></span><strong>Neon Bloom</strong><small>Kite Club</small></a></li>
+          <li><a href="#"><span class="art a7" data-word="Sunburst"></span><strong>Sunburst</strong><small>The Fair</small></a></li>
+          <li><a href="#"><span class="art a4" data-word="Low Tide"></span><strong>Low Tide</strong><small>Mareo</small></a></li>
+          <li><a href="#"><span class="art a6" data-word="Harbor"></span><strong>Harbor</strong><small>North Ash</small></a></li>
+        </ul>
+      </section>
+
+      <section class="shelf">
+        <h2>Made for you</h2>
+        <ul class="list" data-variant="inset" role="list">
+          <li><a href="#" data-part="row"><span class="art a8" data-part="icon"></span><span data-part="label">Sunday slow <small>Soft songs for a quiet morning</small></span><span data-part="value">42 min</span></a></li>
+          <li><a href="#" data-part="row"><span class="art a4" data-part="icon"></span><span data-part="label">Deep focus <small>No words, steady beats</small></span><span data-part="value">1 h 10 min</span></a></li>
+          <li><a href="#" data-part="row"><span class="art a6" data-part="icon"></span><span data-part="label">Late drive <small>Synths for an empty road</small></span><span data-part="value">55 min</span></a></li>
+          <li><a href="#" data-part="row"><span class="art a2" data-part="icon"></span><span data-part="label">New this week <small>Fresh from the artists you play</small></span><span data-part="value">36 min</span></a></li>
+        </ul>
+      </section>
+    </main>
+  </scroll-area>
+
+  <!-- A bar across the bottom from 40rem; a floating pill above the tab bar on phones. -->
+  <section class="player" aria-label="Player">
+    <button type="button" class="player-open" commandfor="now-playing" command="show-modal" aria-label="Open Now Playing">
+      <span class="art a1"></span>
+      <span class="player-meta"><strong>Golden Hour</strong><small>Lumen</small></span>
+    </button>
+    <div class="player-controls">
+      <button type="button" class="wide-only" data-variant="ghost" data-icon-only aria-label="Previous"><svg class="icon"><use href="#i-prev"/></svg></button>
+      <button type="button" class="play" data-variant="solid" data-icon-only aria-label="Pause"><svg class="icon"><use href="#i-pause"/></svg></button>
+      <button type="button" data-variant="ghost" data-icon-only aria-label="Next"><svg class="icon"><use href="#i-next"/></svg></button>
+    </div>
+    <div class="player-progress wide-only"><span>1:07</span><progress max="214" value="67" aria-label="Played"></progress><span>3:34</span></div>
+    <label class="player-volume desk-only"><svg class="icon" aria-hidden="true"><use href="#i-volume"/></svg><input type="range" value="70" aria-label="Volume"></label>
+  </section>
+
+  <!-- Phones only: tucks into its icons while the page scrolls down. -->
+  <nav class="tab-bar" aria-label="Tabs">
+    <a class="tab-bar-item" href="#" aria-current="page"><svg class="icon"><use href="#i-home"/></svg><span>Home</span></a>
+    <a class="tab-bar-item" href="#"><svg class="icon"><use href="#i-browse"/></svg><span>Browse</span></a>
+    <a class="tab-bar-item" href="#"><svg class="icon"><use href="#i-radio"/></svg><span>Radio</span></a>
+    <a class="tab-bar-item" href="#"><svg class="icon"><use href="#i-library"/></svg><span>Library</span></a>
+  </nav>
+</div>
+
+<!-- Below 64rem: the library slides in from the start edge and swipes back to close. -->
+<dialog id="drawer" class="app-drawer" closedby="any" aria-label="Library">
+  <sheet-view side="start" detents="content">
+    <nav class="app-drawer-panel" aria-label="Library">
+      <div class="app-drawer-header">
+        <span class="app-drawer-name">Library</span>
+        <button type="button" class="icon-button" commandfor="drawer" command="close" aria-label="Close library"><svg class="icon"><use href="#i-close"/></svg></button>
+      </div>
+      <ul class="nav-list" role="list">
+        <li><a href="#" aria-current="page"><svg class="icon"><use href="#i-home"/></svg> Listen now</a></li>
+        <li><a href="#"><svg class="icon"><use href="#i-browse"/></svg> Browse</a></li>
+        <li><a href="#"><svg class="icon"><use href="#i-radio"/></svg> Radio</a></li>
+        <li><a href="#"><svg class="icon"><use href="#i-clock"/></svg> Recently added</a></li>
+        <li><a href="#"><svg class="icon"><use href="#i-disc"/></svg> Albums</a></li>
+        <li><a href="#"><svg class="icon"><use href="#i-mic"/></svg> Artists</a></li>
+      </ul>
+      <p class="nav-heading">Playlists</p>
+      <ul class="nav-list playlists" role="list">
+        <li><a href="#"><span class="art a4"></span> Deep focus</a></li>
+        <li><a href="#"><span class="art a6"></span> Late drive</a></li>
+        <li><a href="#"><span class="art a8"></span> Sunday slow</a></li>
+      </ul>
+    </nav>
+  </sheet-view>
+</dialog>
+
+<!-- Now Playing: a full sheet on phones, a card from 40rem, two columns from 64rem. -->
+<dialog id="now-playing" class="now-playing" closedby="any" aria-label="Now Playing">
+  <sheet-view detents="large" morph>
+    <article class="np">
+      <button type="button" data-part="handle" aria-label="Resize Now Playing"></button>
+      <header class="np-head">
+        <button type="button" data-variant="ghost" data-icon-only commandfor="now-playing" command="close" aria-label="Close"><svg class="icon"><use href="#i-down"/></svg></button>
+        <p>Playing from <strong>Golden Hour</strong></p>
+        <button type="button" data-variant="ghost" data-icon-only aria-label="More"><svg class="icon"><use href="#i-more"/></svg></button>
+      </header>
+      <span class="art a1 np-art" data-word="Golden Hour"></span>
+      <div class="np-body">
+        <div class="np-title">
+          <div><h2>Golden Hour</h2><p class="muted">Lumen</p></div>
+          <button type="button" data-variant="soft" data-icon-only aria-label="Love" aria-pressed="true"><svg class="icon"><use href="#i-heart"/></svg></button>
+        </div>
+        <div class="np-progress"><progress max="214" value="67" aria-label="Played"></progress><span>1:07</span><span>−2:27</span></div>
+        <div class="np-controls">
+          <button type="button" data-variant="ghost" data-icon-only aria-label="Shuffle"><svg class="icon"><use href="#i-shuffle"/></svg></button>
+          <button type="button" data-variant="ghost" data-icon-only data-size="lg" aria-label="Previous"><svg class="icon"><use href="#i-prev"/></svg></button>
+          <button type="button" class="np-play" data-variant="solid" data-icon-only data-size="lg" aria-label="Pause"><svg class="icon"><use href="#i-pause"/></svg></button>
+          <button type="button" data-variant="ghost" data-icon-only data-size="lg" aria-label="Next"><svg class="icon"><use href="#i-next"/></svg></button>
+          <button type="button" data-variant="ghost" data-icon-only aria-label="Repeat"><svg class="icon"><use href="#i-repeat"/></svg></button>
+        </div>
+        <section class="np-next">
+          <h3>Up next</h3>
+          <ul class="list" role="list">
+            <li><span class="art a2" data-part="icon"></span><span data-part="label">Afterglow <small>Lumen</small></span><span data-part="value">3:58</span></li>
+            <li><span class="art a7" data-part="icon"></span><span data-part="label">Orange Sky <small>Lumen</small></span><span data-part="value">4:12</span></li>
+            <li><span class="art a3" data-part="icon"></span><span data-part="label">Slow Light <small>Lumen</small></span><span data-part="value">3:21</span></li>
+          </ul>
+        </section>
+      </div>
+    </article>
+  </sheet-view>
+</dialog>
+</body>
+</html>

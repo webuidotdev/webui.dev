@@ -1,0 +1,1 @@
+import{c as e}from"./runtime-DBWHkYaK.js";import{n as t}from"./reactivity-Cqm02bq1.js";import{t as n}from"./scroll-scrub-BJoZ0BTb.js";function r(r,i,a,o){e(i,(e,i,s)=>{let c=t();c.run(()=>{for(let t of e)n(t,{source:r,axis:`inline`,subtree:!0,filter:a,owner:o})}),s(()=>c.stop())},{immediate:!0})}export{r as scrubSlides};

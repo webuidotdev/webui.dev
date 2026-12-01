@@ -1,0 +1,1 @@
+var e={carousel:`carrousel`,slide:`dia`,slideLabel:`{index} van {count}`};export{e as default};
