@@ -1,6 +1,6 @@
 # webui.dev
 
-Headless native custom elements and a CSS design system built on the latest web platform. Elements add behavior, accessibility and gestures to the HTML you write; the CSS is optional and replaceable. Docs: https://webui.dev
+A complete web-native UI library: design system, layouts, components, elements, patterns, forms, gestures and WebMCP, in plain HTML. Built on the latest web platform; elements and patterns add behavior, accessibility and gestures to the HTML you write, and the look is yours to change. Docs: https://webui.dev
 
 ## Use it from a CDN
 
