@@ -83,8 +83,9 @@ export default function behavior() {
   } else warn('needs a parent <dialog> or [popover]: <dialog><sheet-view><article>…</article></sheet-view></dialog>')
 
   function setup(container: HTMLElement) {
+    registerProgress()
     const dialog = container instanceof HTMLDialogElement ? container : null
-    const backdrop = part('backdrop')
+    const shield = host.shadowRoot!.querySelector('[data-shield]') as HTMLElement
     const track = part('track')
     const reduced = useReducedMotion()
     const keyboard = useKeyboardInset()
@@ -135,6 +136,27 @@ export default function behavior() {
       (value) => {
         for (const name of SIDES) state(`side-${name}`, name === value)
         snapping(!animating && !pointerDragging)
+      },
+      { immediate: true },
+    )
+
+    /* -------------------------------------------------------------- progress */
+
+    // The container's --sheet-progress, which its ::backdrop follows: a Web Animation on a
+    // ScrollTimeline of this host. Not a CSS animation on a named timeline: WebKit left the
+    // container's `animation-timeline` unresolved through `timeline-scope` (CI, 29 Nov 2026), and a
+    // timeline object can't be confused with a nested sheet's. Without ScrollTimeline (Firefox
+    // before 159) it stays paused and the fallback sets its time from the scroll position.
+    const progress = shallowRef<Animation>()
+    watch(
+      side,
+      (value, _, onCleanup) => {
+        const from = value === 'top' || value === 'start' ? 1 : 0
+        const timeline = typeof ScrollTimeline === 'function' ? new ScrollTimeline({ source: host, axis: inline.value ? 'inline' : 'block' }) : undefined
+        const animation = container.animate({ '--sheet-progress': [from, 1 - from] }, { id: 'sheet-progress', timeline, duration: timeline ? 'auto' : PROGRESS_SPAN, fill: 'both' })
+        if (!timeline) animation.pause()
+        progress.value = animation
+        onCleanup(() => animation.cancel())
       },
       { immediate: true },
     )
@@ -842,9 +864,9 @@ export default function behavior() {
       },
       { passive: true, signal },
     )
-    // The backdrop is fixed, so a wheel over it would scroll the page behind a modal sheet. Touch
-    // can't (touch-action: none in the mechanics). Non-modal sheets let events through to the page.
-    backdrop.addEventListener('wheel', (event) => event.preventDefault(), { passive: false, signal })
+    // The shield is fixed, so a wheel over the dimmed page would scroll the page behind a modal
+    // sheet. Touch can't (touch-action: none in the mechanics). Non-modal sheets let events through.
+    shield.addEventListener('wheel', (event) => event.preventDefault(), { passive: false, signal })
 
     // The keyboard covers the bottom of the viewport: the host shrinks above it (mechanics).
     watch(
@@ -1241,8 +1263,9 @@ export default function behavior() {
 
     /* ------------------------------------------ scroll-driven effects fallback */
 
-    // Where scroll timelines are missing (Firefox), the skin's --sheet keyframes are scrubbed from
-    // the scroll position instead. The module (and Motion's scroll()) loads only there.
+    // Where scroll timelines are missing (Firefox before 159), the container's --sheet-progress and
+    // the skin's --sheet keyframes follow the scroll position from script instead. The module (and
+    // Motion's scroll()) loads only there.
     if (typeof CSS !== 'undefined' && !CSS.supports('animation-timeline: scroll()')) {
       const scope = effectScope()
       let alive = true
@@ -1252,7 +1275,7 @@ export default function behavior() {
       })
       void import('./scroll-fallback').then(({ useSheetScrub }) => {
         if (!alive) return
-        fallback = scope.run(() => useSheetScrub({ host, backdrop, inline, panel, covering }))
+        fallback = scope.run(() => useSheetScrub({ host, progress, inline, panel, covering }))
         if (opened.value) fallback?.refresh()
       })
     }
@@ -1261,5 +1284,21 @@ export default function behavior() {
 
     // Opened before this component mounted (a lazy load, a move, open at load): no enter motion.
     if (isShown()) onShown(true)
+  }
+}
+
+/** Effect time of the paused --sheet-progress animation where there is no ScrollTimeline. */
+const PROGRESS_SPAN = 1000
+
+/**
+ * `--sheet-progress`, the travel the container hands its ::backdrop (see the document mechanics),
+ * must be a registered number to animate smoothly. Registered from script, as scroll-scene does:
+ * the document mechanics are also adopted into shadow roots, where `@property` is ignored.
+ */
+function registerProgress() {
+  try {
+    CSS.registerProperty({ name: '--sheet-progress', syntax: '<number>', inherits: false, initialValue: '0' })
+  } catch {
+    // Already registered, by another sheet or by the author's own @property (or no CSS object).
   }
 }

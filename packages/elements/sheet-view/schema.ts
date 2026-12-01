@@ -17,9 +17,13 @@ export interface DetentChangeDetail {
   index: number
 }
 
-// The container becomes a transparent, full-viewport layer; the element draws its own backdrop,
-// so the native ::backdrop is transparent. `!important` only on the geometry the gesture needs.
-// The base styles' modal and popover transitions would move or blur the whole layer: reset here.
+// The container becomes a transparent, full-viewport layer. `!important` only on the geometry the
+// gesture needs. The base styles' modal and popover transitions would move or blur the whole
+// layer: reset here. The scrim is the container's own ::backdrop: the behavior animates the
+// container's --sheet-progress (0 closed, 1 at the end of the travel) on a ScrollTimeline of the
+// sheet, its ::backdrop inherits it, and the skin (or your CSS) writes
+// `opacity: var(--sheet-progress)` there. The property doesn't inherit, so the sheet's content
+// doesn't restyle every frame; only ::backdrop takes it, explicitly.
 // The --sheet timeline is declared in the document scope, so skins (also document scope) can
 // bind to it, and only on open sheets, so `timeline-scope` finds one sheet, not every closed one.
 const documentMechanics = `
@@ -45,7 +49,7 @@ const documentMechanics = `
   transition: none;
 }
 :where(dialog, [popover]):has(> sheet-view)::backdrop {
-  background: transparent;
+  --sheet-progress: inherit;
 }
 :where([popover="manual" i], dialog:not(:modal)):has(> sheet-view) {
   pointer-events: none;
@@ -101,14 +105,15 @@ export const SheetView = defineElement({
   },
   commands: ['--detent', '--expand', '--collapse'],
   states: ['open', 'ending', 'dragging', 'snapped', 'covered', 'instant', 'side-*'],
-  parts: ['backdrop', 'track'],
+  parts: ['track'],
   timelines: ['--sheet'],
-  cssVars: ['--detent-height', '--keyboard-inset', '--nested-count'],
+  cssVars: ['--detent-height', '--keyboard-inset', '--nested-count', '--sheet-progress'],
   mechanics,
   documentMechanics,
-  // The backdrop, then the track (one snap marker per detent plus the closed one), then the panel.
+  // The shield (an unpainted layer that keeps the wheel and touch over the dimmed page from moving
+  // anything), then the track (one snap marker per detent plus the closed one), then the panel.
   // explicit: el() resolves through HTMLElementTagNameMap, which names this class: annotating breaks the cycle
-  template: ({ el, slot }): Node[] => [el('div', { part: 'backdrop' }), el('div', { part: 'track' }), slot()],
+  template: ({ el, slot }): Node[] => [el('div', { 'data-shield': '' }), el('div', { part: 'track' }), slot()],
   // The component listens to the container from the start: its commands, toggles and close requests.
   activate: 'connect',
   component: () => import('./behavior'),

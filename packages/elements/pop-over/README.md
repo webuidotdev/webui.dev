@@ -16,7 +16,7 @@ An anchored popover that grows out of its invoker: click or hover triggers, flip
 </pop-over>
 ```
 
-Shadow template: `part="backdrop"`, `part="track"` (both `display: none` outside the sheet presentation), then the default slot. The sheet draws its own `backdrop` part instead of using the native `::backdrop`: the dimming follows the drag on the `--pop-over-sheet` scroll timeline, and `::backdrop` resolves a named timeline only in Chromium (WebKit and Firefox keep it fully dimmed). `sheet-view` does the same.
+Shadow template: `part="backdrop"`, `part="track"` (both `display: none` outside the sheet presentation), then the default slot. The sheet draws its own `backdrop` part instead of using the native `::backdrop`: the dimming follows the drag on the `--pop-over-sheet` scroll timeline, and `::backdrop` resolves a named timeline only in Chromium (WebKit and Firefox keep it fully dimmed). `sheet-view` now uses the native `::backdrop` through an animated custom property on its container (see its README); the same could apply here.
 
 ## Files
 

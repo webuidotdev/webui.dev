@@ -83,7 +83,7 @@ sheet-view:not([detent="large"]) .comment-list { overflow: hidden; }
 ```
 ::
 
-- **The container stays native.** A modal sheet is a `<dialog>` opened with `show-modal`. A non-modal one is a `<dialog popover="manual">` (or any `[popover]`) opened with `toggle-popover`. The element turns the container into a transparent layer that covers the viewport and draws its own backdrop.
+- **The container stays native.** A modal sheet is a `<dialog>` opened with `show-modal`. A non-modal one is a `<dialog popover="manual">` (or any `[popover]`) opened with `toggle-popover`. The element turns the container into a transparent layer that covers the viewport, and the container's own `::backdrop` is the scrim: style it as for any dialog.
 - **`<sheet-view>` is the scroller.** It is a scroll-snap viewport: a closed position, then one snap point per detent. Touch, trackpads and the wheel move the sheet by scrolling it, so they feel native everywhere; the element adds mouse drags, the enter and exit motion, and the keyboard.
 - **The panel is yours.** Style it any way you like. The skin gives it a material surface, a radius on its free edge, safe-area padding and a grabber style for `[data-part="handle"]`.
 
@@ -471,12 +471,12 @@ The element draws nothing: it publishes states, a timeline and variables, and th
 
 | Part | What it is |
 | --- | --- |
-| `::part(backdrop)` | The scrim behind the panel, fixed to the viewport. |
 | `::part(track)` | The scroll content behind the panel, which holds the snap points. It has no look. |
 
 | Timeline or variable | Value |
 | --- | --- |
 | `--sheet` | A scroll timeline on open sheets: 0 when closed, 1 at the end of the travel. The skin sets `timeline-scope: --sheet` on `body`, so anything on the page can follow the sheet. |
+| `--sheet-progress` | The same travel as a number on the container, from 0 to 1, for its `::backdrop`: `dialog::backdrop { opacity: var(--sheet-progress) }`. It doesn't inherit into the sheet; bind content to `--sheet` instead. |
 | `--detent-height` | How much of the sheet shows at its current detent, in pixels. |
 | `--keyboard-inset` | The height of the on-screen keyboard, while it is open. |
 | `--nested-count` | How many sheets are open above this one: `0` when none. |
@@ -495,7 +495,7 @@ The element draws nothing: it publishes states, a timeline and variables, and th
 | `--sheet-floating-margin`, `--sheet-floating-radius` | `var(--space-2)`, `var(--radius-4xl)` | `--sheet-floating-margin-override`, `--sheet-floating-radius-override` |
 | `--sheet-covered-scale`, `--sheet-covered-dim` | `0.94`, `0.86` | `--sheet-covered-scale-override`, `--sheet-covered-dim-override` |
 
-The panel is a child of a size container, so `100cqb` is the height above the keyboard and `100cqi` the viewport's width. Bind your own keyframes to the sheet's travel with the `--sheet` timeline. Your own animations need scroll-driven animations, so guard them with `@supports`: the element's Firefox fallback only drives the scrim and a covered sheet.
+The panel is a child of a size container, so `100cqb` is the height above the keyboard and `100cqi` the viewport's width. Bind your own keyframes to the sheet's travel with the `--sheet` timeline. Your own animations need scroll-driven animations, so guard them with `@supports`: the element's Firefox fallback only drives `--sheet-progress` and a covered sheet.
 
 ```css
 /* The header's shadow appears as the sheet reaches full height. */
@@ -507,6 +507,9 @@ The panel is a child of a size container, so `100cqb` is the height above the ke
     animation-range: 80% 100%;
   }
 }
+
+/* A darker scrim. The skin already follows the sheet with opacity: var(--sheet-progress). */
+#player::backdrop { background-color: rgb(0 0 0 / 0.6); }
 
 /* A sheet that is always dark. */
 #player > sheet-view > .panel { color-scheme: dark; }
@@ -551,7 +554,7 @@ See the [ARIA Authoring Practices modal dialog pattern](https://www.w3.org/WAI/A
 ::
 
 - **Scroll snap** moves the sheet with native physics everywhere. The element reads where it came to rest from `scrollsnapchange` where it exists, and from the geometry after `scrollend` (or a short pause) elsewhere.
-- **Without scroll-driven animations** (Firefox), the element scrubs the skin's `--sheet` animations from script, so the scrim and a covered sheet still follow the drag.
+- **Without scroll-driven animations** (Firefox before 159), the element scrubs `--sheet-progress` and the skin's `--sheet` animations from script, so the scrim and a covered sheet still follow the drag.
 - **Without `closedby`** (Safari), the element closes on a tap outside the panel itself when the dialog has `closedby="any"`; load `webui.dev/polyfills` for dialogs without a sheet.
 - **Without invoker commands**, load `webui.dev/polyfills`. The sheet also opens from `showModal()` and `showPopover()` in your own code.
 - **Without view transitions**, `morph` falls back to the regular rise from the edge and the slide back down.
