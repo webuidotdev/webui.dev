@@ -49,7 +49,7 @@ body { font-family: var(--font-sans); }
 .app-search input { inline-size: 100%; padding-inline-start: calc(var(--space-3) + 1.75rem); }
 @media (width >= 40rem) { .app-search { display: flex; } .app-header .app-name { margin-inline-end: 0; } }
 
-.nav-heading { margin: var(--space-5) var(--space-3) var(--space-1); color: var(--color-text-secondary); font-size: var(--text-xs); font-weight: var(--weight-semibold); letter-spacing: 0.04em; text-transform: uppercase; }
+.nav-heading { margin: var(--space-5) var(--space-3) var(--space-1); color: var(--color-text-secondary); font-size: var(--text-xs); font-weight: var(--weight-semibold); }
 .playlists .art { inline-size: 1.25rem; border-radius: var(--radius-sm); }
 .playlists .art::after { content: none; }
 
@@ -61,7 +61,7 @@ body { font-family: var(--font-sans); }
 .feature-text { display: grid; gap: var(--space-1); min-inline-size: 0; }
 .feature-text h2 { margin: 0; font-size: var(--text-title); line-height: 1.1; letter-spacing: -0.025em; }
 .feature-text p { margin: 0; }
-.eyebrow { color: var(--color-accent-text); font-size: var(--text-xs); font-weight: var(--weight-semibold); letter-spacing: 0.05em; text-transform: uppercase; }
+.eyebrow { color: var(--color-accent-text); font-size: var(--text-xs); font-weight: var(--weight-semibold); }
 .muted { color: var(--color-text-secondary); }
 .feature-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
 @media (width < 40rem) {
@@ -154,7 +154,7 @@ progress { inline-size: 100%; block-size: 0.3125rem; accent-color: var(--color-a
 .np-controls { display: flex; align-items: center; justify-content: space-between; }
 .np-play { --button-height-override: 4rem; border-radius: var(--radius-full); }
 .np-play .icon { inline-size: 1.75rem; block-size: 1.75rem; }
-.np-next h3 { margin: 0 0 var(--space-1); color: var(--color-text-secondary); font-size: var(--text-xs); font-weight: var(--weight-semibold); letter-spacing: 0.04em; text-transform: uppercase; }
+.np-next h3 { margin: 0 0 var(--space-1); color: var(--color-text-secondary); font-size: var(--text-xs); font-weight: var(--weight-semibold); }
 
 /* From 40rem the same sheet is a card in the middle; from 64rem it spreads into two columns. */
 @media (width >= 40rem) {
