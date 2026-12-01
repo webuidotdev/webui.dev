@@ -1,6 +1,6 @@
 {
   "name": "webui.dev",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "type": "module",
   "description": "A complete web-native UI library: design system, layouts, components, elements, patterns, forms, gestures and WebMCP, in plain HTML.",
   "license": "MIT",
