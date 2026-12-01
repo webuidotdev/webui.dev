@@ -1,6 +1,41 @@
-# webui.dev
+<p align="center">
+  <a href="https://webui.dev"><img src=".github/assets/logo.svg" width="80" height="80" alt=""></a>
+</p>
 
-Headless native custom elements and a CSS design system, built on the latest web platform: popover, dialog, invoker commands, interest invokers, anchor positioning, scroll snap, view transitions and customizable select, with conditional polyfills where engines lag. Elements ship behavior, accessibility and gestures; the look comes from optional CSS you can replace.
+<h1 align="center">webui.dev</h1>
+
+<p align="center">
+  <b>Feels native. It's just HTML.</b><br>
+  Custom elements on the latest web platform, with tools for AI agents.
+</p>
+
+<p align="center">
+  <a href="https://webui.dev">Website</a> ·
+  <a href="packages/ui">Package</a> ·
+  <a href="docs/plan.md">Plan</a> ·
+  <a href="DESIGN.md">Design</a> ·
+  <a href="LICENSE">MIT</a>
+</p>
+
+---
+
+```html
+<script type="module" src="https://cdn.jsdelivr.net/npm/webui.dev/dist/cdn/autoloader.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/webui.dev/dist/css/index.css">
+
+<button commandfor="settings" command="show-modal">Settings</button>
+
+<dialog id="settings" closedby="any">
+  <sheet-view detents="medium large">…</sheet-view>
+</dialog>
+```
+
+No build step, no framework. The button opens the dialog with native invoker commands; `<sheet-view>` adds the drag, the detents and the gestures. Each element loads when its tag first appears.
+
+- **Native first.** Popover, `<dialog>`, invoker and interest commands, anchor positioning, focusgroup, view transitions, customizable select. Conditional polyfills where engines lag.
+- **Headless.** Elements ship behavior, accessibility and gestures. The CSS is optional and replaceable.
+- **For agents too.** `webui.dev/tools` turns your controls and forms into [WebMCP](https://github.com/webmachinelearning/webmcp) tools, so an AI agent can use the page the way a person does.
+- **Small.** One autoloader script, shared chunks loaded only when an element needs them. Size budgets run in CI.
 
 The only published package is [`webui.dev`](packages/ui). The plan is in [docs/plan.md](docs/plan.md), the element contract in [docs/contracts/element-api.md](docs/contracts/element-api.md) and design decisions in [DESIGN.md](DESIGN.md). Conventions for contributors and agents are in [AGENTS.md](AGENTS.md).
 
