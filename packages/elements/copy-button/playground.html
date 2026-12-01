@@ -1,0 +1,38 @@
+<!--
+  Playground page for <copy-button>: an HTML fragment wrapped by apps/playground.
+-->
+<h1>Copy button</h1>
+
+<section aria-labelledby="code-heading">
+  <h2 id="code-heading">Copy a command</h2>
+  <div data-layout="cluster">
+    <pre><code id="install">npx webui.dev init</code></pre>
+    <copy-button for="install">
+      <button type="button" aria-label="Copy the install command">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 10V4a1 1 0 0 1 1-1h6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+      <span data-part="status"></span>
+    </copy-button>
+  </div>
+</section>
+
+<section aria-labelledby="value-heading">
+  <h2 id="value-heading">Copy a value or a field</h2>
+  <copy-button value="ORDER-2048"><button type="button">Copy order number</button><span data-part="status"></span></copy-button>
+  <label>Invite link <input id="invite" value="https://example.com/join/7f3a" readonly></label>
+  <copy-button for="invite"><button type="button">Copy link</button><span data-part="status"></span></copy-button>
+</section>
+
+<section aria-labelledby="events-heading">
+  <h2 id="events-heading">Events</h2>
+  <ol data-log aria-live="polite"></ol>
+</section>
+
+<script type="module">
+  const log = document.querySelector('[data-log]')
+  document.addEventListener('copyresult', (event) => {
+    const item = document.createElement('li')
+    item.textContent = `copyresult: ${event.detail.outcome} "${event.detail.text}"`
+    log.append(item)
+  })
+</script>

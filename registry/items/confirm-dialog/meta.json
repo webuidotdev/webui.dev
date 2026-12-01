@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "confirm-dialog",
+  "type": "registry:pattern",
+  "version": "1.0.0",
+  "title": "Confirm dialog",
+  "description": "A promise-based confirm() on one reusable modal dialog: await confirmAction({ title, message, confirm }) and get true or false, with Escape and Cancel as no.",
+  "files": [
+    { "path": "confirm-dialog.html", "target": "confirm-dialog/confirm-dialog.html" },
+    { "path": "confirm-dialog.css", "target": "confirm-dialog/confirm-dialog.css" },
+    { "path": "confirm-dialog.js", "target": "confirm-dialog/confirm-dialog.js" }
+  ],
+  "categories": ["overlays"],
+  "docs": "Put the dialog in the page once and import the script where you need it:\n\n```js\nimport { confirmAction } from '/ui/confirm-dialog/confirm-dialog.js'\n\nif (await confirmAction({ title: 'Delete this project?', message: 'Its 12 files go too.', confirm: 'Delete project', tone: 'danger' })) deleteProject()\n```\n\nIt resolves `true` only for the confirm button; Cancel, Escape and the back gesture resolve `false`. Focus starts on Cancel and returns to the button that asked. Use it only when the action can't be undone: offer Undo instead where you can.",
+  "meta": {
+    "platform": ["dialog", "requestclose", "dialog-closedby", "starting-style", "transition-behavior", "overlay"],
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/",
+    "wave": "W1",
+    "status": "experimental",
+    "demo": "confirm-dialog.html"
+  }
+}

@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "kanban",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Kanban",
   "description": "A board of columns whose cards move within and between columns by dragging, with the keyboard or with the arrow buttons on each card, built on sortable-list groups.",
   "files": [

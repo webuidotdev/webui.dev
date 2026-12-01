@@ -1,0 +1,81 @@
+/*
+  Skin for <copy-button>: the result shows as a small bubble above the button, and the button
+  turns to the success or danger text color while it does (the bubble's words are the cue that
+  doesn't rest on color). The bubble fades and rises 2px; under reduced motion it only fades.
+*/
+@layer ui.skins {
+  :where(copy-button) {
+    --copy-button-bubble-radius: var(--copy-button-bubble-radius-override, var(--radius-md));
+    display: inline-flex;
+    position: relative;
+    align-items: center;
+    vertical-align: middle;
+  }
+
+  :where(copy-button:not(:defined)) {
+    display: inline-flex;
+  }
+
+  :where(copy-button) > :where([data-part="status"]) {
+    position: absolute;
+    inset-block-end: calc(100% + var(--space-1));
+    inset-inline-start: 50%;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--copy-button-bubble-radius);
+    background-color: var(--color-bg-inverse);
+    box-shadow: var(--shadow-2);
+    color: var(--color-text-inverse);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-caption);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    translate: -50% 2px;
+    transition:
+      opacity calc(var(--duration-menu) * var(--duration-exit-factor)) var(--ease-out),
+      translate calc(var(--duration-menu) * var(--duration-exit-factor)) var(--ease-out);
+  }
+
+  :where(copy-button):dir(rtl) > :where([data-part="status"]) {
+    translate: 50% 2px;
+  }
+
+  :where(copy-button:is(:state(copied), :state(failed))) > :where([data-part="status"]) {
+    opacity: 1;
+    translate: -50% 0;
+    transition-duration: var(--duration-menu);
+  }
+
+  :where(copy-button:is(:state(copied), :state(failed))):dir(rtl) > :where([data-part="status"]) {
+    translate: 50% 0;
+  }
+
+  :where(copy-button:state(copied)) > :where(button) {
+    color: var(--color-success-text);
+  }
+
+  :where(copy-button:state(failed)) > :where(button) {
+    color: var(--color-danger-text);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(copy-button) > :where([data-part="status"]),
+    :where(copy-button:is(:state(copied), :state(failed))) > :where([data-part="status"]) {
+      translate: -50% 0;
+    }
+
+    :where(copy-button):dir(rtl) > :where([data-part="status"]),
+    :where(copy-button:is(:state(copied), :state(failed))):dir(rtl) > :where([data-part="status"]) {
+      translate: 50% 0;
+    }
+  }
+
+  @media (forced-colors: active) {
+    :where(copy-button) > :where([data-part="status"]) {
+      border: 1px solid CanvasText;
+      background-color: Canvas;
+      color: CanvasText;
+    }
+  }
+}

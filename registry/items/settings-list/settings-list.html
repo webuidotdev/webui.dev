@@ -1,0 +1,37 @@
+<div class="settings-list">
+  <section aria-labelledby="settings-notifications">
+    <h2 id="settings-notifications" class="settings-list-heading">Notifications</h2>
+    <ul class="list" data-variant="inset" role="list">
+      <li>
+        <label data-part="row">
+          <span data-part="label">Messages <small>Direct messages and mentions</small></span>
+          <input type="checkbox" switch role="switch" name="notify-messages" checked>
+        </label>
+      </li>
+      <li>
+        <label data-part="row">
+          <span data-part="label">Weekly summary <small>Sent on Monday mornings</small></span>
+          <input type="checkbox" switch role="switch" name="notify-summary">
+        </label>
+      </li>
+    </ul>
+  </section>
+  <section aria-labelledby="settings-general">
+    <h2 id="settings-general" class="settings-list-heading">General</h2>
+    <ul class="list" data-variant="inset" role="list">
+      <li>
+        <a href="#language" data-part="row">
+          <span data-part="label">Language</span>
+          <span data-part="value">English</span>
+          <svg data-part="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+        </a>
+      </li>
+      <li>
+        <label data-part="row">
+          <span data-part="label">Sounds</span>
+          <input type="checkbox" switch role="switch" name="sounds">
+        </label>
+      </li>
+    </ul>
+  </section>
+</div>

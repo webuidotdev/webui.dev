@@ -39,10 +39,13 @@ async function travel(steps: number, duration: number, move: (progress: number) 
   }
 }
 
+// Touch input without touch emulation: Input.dispatchTouchEvent delivers touch and pointer events
+// (pointerType "touch") on its own. Turning emulation on and off would change the whole page's
+// pointer media, and turning it off restores the machine's own, which on a CI runner without a
+// mouse is (pointer: none) and (hover: none) for every later test.
 async function withTouch<T>(ctx: BrowserCommandContext, run: (touch: (type: 'touchStart' | 'touchMove' | 'touchEnd', x?: number, y?: number) => Promise<unknown>) => Promise<T>) {
   const session = await ctx.context.newCDPSession(ctx.page)
   try {
-    await session.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 })
     return await run((type, x = 0, y = 0) =>
       session.send('Input.dispatchTouchEvent', {
         type,
@@ -50,7 +53,6 @@ async function withTouch<T>(ctx: BrowserCommandContext, run: (touch: (type: 'tou
       }),
     )
   } finally {
-    await session.send('Emulation.setTouchEmulationEnabled', { enabled: false }).catch(() => {})
     await session.detach().catch(() => {})
   }
 }

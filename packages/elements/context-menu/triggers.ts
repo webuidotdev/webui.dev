@@ -5,7 +5,7 @@
 // target outwards, so the innermost region wins and regions rendered late (or replaced by a
 // framework) need no observer. The long press is the core's (createLongPress), one per document.
 // Nothing here touches the DOM on import, so the schema still loads in Node for the manifest.
-import { capturePress, createLongPress, internalsOf, modality, type LongPress } from '@ui/core'
+import { capturePress, createLongPress, internalsOf, isEditableTarget, modality, type LongPress } from '@ui/core'
 
 /** How the menu was asked to open. */
 export type OpenMode = 'pointer' | 'keyboard' | 'touch'
@@ -153,6 +153,16 @@ function open(host: HTMLElement, request: OpenRequest) {
 /** The element the event really started on, inside open shadow roots. */
 const origin = (event: Event) => event.composedPath()[0] ?? event.target
 
+/**
+ * A text field inside the region keeps the browser's own menu and long press: they hold paste,
+ * spelling and autofill. A region that is itself editable (an editor) keeps the context menu.
+ */
+function inTextField(node: EventTarget | null, region: Element) {
+  if (!(node instanceof Element) || !isEditableTarget(node)) return false
+  const field = node.closest('textarea, select, input, [contenteditable]:not([contenteditable="false"])') ?? node
+  return field !== region && region.contains(field) && !field.contains(region)
+}
+
 /* ------------------------------------------------------------------ right-click */
 
 function onContextMenu(event: Event) {
@@ -164,6 +174,9 @@ function onContextMenu(event: Event) {
   }
   // An inner handler took it (a nested region, or the author's own handler).
   if (!hit || event.defaultPrevented) return
+  // The browser's own menu stays one step away: Shift with a right-click (the escape Firefox
+  // already reserves), and text fields inside the region.
+  if (((event as MouseEvent).shiftKey && modality() !== 'keyboard') || inTextField(origin(event), hit.region)) return
   event.preventDefault()
   const { host, region } = hit
   // A touch long-press that fires the native menu (Android) opens through the long-press path.
@@ -203,7 +216,7 @@ function onKeyDown(event: KeyboardEvent) {
   const shiftF10 = event.key === 'F10' && event.shiftKey
   if (!menuKey && !shiftF10) return
   const hit = hitOf(event)
-  if (!hit || hit === 'menu') return
+  if (!hit || hit === 'menu' || inTextField(origin(event), hit.region)) return
   event.preventDefault()
   openFromKeyboard(hit.host, hit.region, origin(event))
 }
@@ -239,7 +252,7 @@ const longPressOptions = {
   // Mouse users have right-click, and extra fingers mean a pinch or a scroll: the core skips both.
   filter: (event: PointerEvent) => {
     const hit = hitOf(event)
-    if (!hit || hit === 'menu') return false
+    if (!hit || hit === 'menu' || inTextField(origin(event), hit.region)) return false
     press = { ...hit, target: targetOf(origin(event), hit.region, hit.host) }
     return true
   },

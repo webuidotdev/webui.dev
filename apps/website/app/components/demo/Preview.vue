@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // A still preview of a pattern: its /demos page in an inert, scaled-down frame that follows the
-// site's color scheme and theme. Decorative: the card around it carries the name and the link.
+// site's color scheme. Decorative: the card around it carries the name and the link.
 import { applyDemoState } from '#shared/demo'
 
 const props = defineProps<{ name: string }>()
@@ -13,7 +13,6 @@ let observer: IntersectionObserver | undefined
 
 const state = computed(() => ({
   scheme: appearance.ready.value ? appearance.scheme.value : undefined,
-  theme: appearance.theme.value,
   dir: 'ltr' as const,
   reducedMotion: true,
 }))

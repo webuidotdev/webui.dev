@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "dropdown-menu",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Dropdown menu",
   "description": "An actions menu behind a “More actions” button, with icons, shortcuts, a submenu and a destructive action, built from dropdown-menu.",
   "files": [

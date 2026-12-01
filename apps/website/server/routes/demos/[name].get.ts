@@ -30,7 +30,6 @@ export default defineEventHandler(async (event) => {
     files: { html: code('html'), css: code('css') || undefined, js: code('js') || undefined },
     fit: 'viewport',
     center: true,
-    theme: 'default',
     dir: 'ltr',
     reducedMotion: false,
   })

@@ -10,6 +10,6 @@
       "@ui/test/*": ["../../tooling/test/*"]
     }
   },
-  "include": ["env.d.ts", "../../tooling/test/env.d.ts", "*/**/*.ts", "*/**/*.vue"],
+  "include": ["env.d.ts", "../../tooling/test/env.d.ts", "*/**/*.ts"],
   "exclude": ["node_modules", "vitest.config.ts"]
 }

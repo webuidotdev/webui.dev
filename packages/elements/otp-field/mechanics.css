@@ -1,0 +1,4 @@
+/* The input is the whole control; the skin draws its cells. */
+:host {
+  display: inline-block;
+}

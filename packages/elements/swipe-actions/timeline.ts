@@ -2,7 +2,7 @@
 // inside the action groups are scrubbed from the row's scroll progress, the progress
 // `animation-timeline: --swipe` would give them. Loaded lazily by the component, because
 // `useScrollScrub` runs on Motion's `scroll()`.
-import { effectScope, watch, type Ref } from 'vue'
+import { effectScope, watch, type Ref } from '@ui/core'
 import { useScrollScrub } from '@ui/core'
 
 export function scrubGroups(host: HTMLElement, groups: readonly Readonly<Ref<HTMLElement | null>>[]) {

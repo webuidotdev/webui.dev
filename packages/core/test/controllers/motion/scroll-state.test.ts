@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { shallowRef } from 'vue'
+import { shallowRef } from '../../../src/reactivity'
 import { useScrollState, type ScrollStateOptions } from '../../../src/controllers/scroll-state'
 import { cleanup, css, frame, h, inScope } from './harness'
 

@@ -33,14 +33,14 @@ export function useTokens() {
 }
 
 /**
- * The resolved value of a color token for the page's current theme and scheme. Only after the
+ * The resolved value of a color token for the page's current scheme. Only after the
  * calling component has mounted, so hydration always matches the server.
  */
 export function useResolvedColor() {
-  const { theme, scheme, ready } = useAppearance()
+  const { scheme, ready } = useAppearance()
   const mounted = useMounted()
   return (token: Token | undefined) => {
     if (!mounted.value || !ready.value || !token?.resolved) return undefined
-    return token.resolved[theme.value]?.[scheme.value] ?? token.resolved.default?.[scheme.value]
+    return token.resolved.default?.[scheme.value]
   }
 }

@@ -16,18 +16,16 @@ import {
   htmlFiles,
   readConfig,
   readPackageJson,
-  themes,
   writeConfig,
 } from '../lib/project'
 import { DEFAULT_REGISTRY } from '../lib/registry'
 
 export const init = defineCommand({
   name: 'init',
-  summary: 'Add the CSS, a theme and the element autoloader (or the Nuxt module) to a project and write ui.json.',
-  usage: 'init [--framework nuxt|vite|html] [--theme default|glass|mono]',
+  summary: 'Add the CSS and the element autoloader (or the Nuxt module) to a project and write ui.json.',
+  usage: 'init [--framework nuxt|vite|html]',
   help: [
     '    --framework <name>   nuxt, vite or html (detected when omitted)',
-    '    --theme <name>       default, glass or mono (default: default)',
     '    --path <dir>         Where `add` writes recipes, a folder or a tsconfig alias (default: ui/)',
     '    --registry <source>  Registry URL or directory to record in ui.json',
     '    --no-install         Do not install the package (print the command instead)',
@@ -37,7 +35,6 @@ export const init = defineCommand({
   ],
   options: {
     framework: { type: 'string' },
-    theme: { type: 'string' },
     path: { type: 'string' },
     registry: { type: 'string' },
     install: { type: 'boolean', default: true },
@@ -58,9 +55,6 @@ export const init = defineCommand({
       framework = await prompts.select('Project type', frameworks.map(value => ({ value, label: value })), framework)
     }
 
-    const theme = values.theme ?? existing?.theme ?? 'default'
-    if (!themes.includes(theme as (typeof themes)[number])) throw new UserError(`Unknown theme "${theme}". Use ${themes.join(', ')}.`)
-
     log.step(`Setting up a ${framework} project in ${relative(io.cwd, root) || '.'}${dryRun ? ' (dry run)' : ''}`)
     const write = async (file: string, content: string) => {
       if (!dryRun) await writeFile(file, content)
@@ -73,7 +67,6 @@ export const init = defineCommand({
       const version = ownPackage()?.version ?? DEFAULT_RANGE
       const tags = [
         `<link rel="stylesheet" href="${cdnUrl(cdnFiles.css, version)}">`,
-        ...(theme === 'default' ? [] : [`<link rel="stylesheet" href="${cdnUrl(cdnFiles.theme(theme), version)}">`]),
         `<link rel="modulepreload" href="${cdnUrl(cdnFiles.autoloader, version)}">`,
         `<script type="module" src="${cdnUrl(cdnFiles.autoloader, version)}"></script>`,
       ]
@@ -96,8 +89,7 @@ export const init = defineCommand({
         const file = findConfigFile(root, 'nuxt')
         if (!file) throw new UserError('No nuxt.config found. Create one or pass --framework.')
         const source = await readFile(file, 'utf8')
-        let updated = addToArray(source, 'modules', '\'webui.dev/nuxt\'')
-        if (updated !== undefined && theme !== 'default') updated = addToArray(updated, 'css', `'webui.dev/css/themes/${theme}.css'`)
+        const updated = addToArray(source, 'modules', '\'webui.dev/nuxt\'')
         if (updated === undefined) {
           log.warn(`Could not edit ${relative(root, file)}. Add 'webui.dev/nuxt' to its modules yourself.`)
         } else if (updated === source) {
@@ -113,7 +105,6 @@ export const init = defineCommand({
           const source = await readFile(entry, 'utf8')
           const imports = [
             'import \'webui.dev/css\'',
-            ...(theme === 'default' ? [] : [`import 'webui.dev/css/themes/${theme}.css'`]),
             'import \'webui.dev/autoloader\'',
           ].filter(line => !source.includes(line.slice(8, -1)))
           if (imports.length === 0) log.skip(`${relative(root, entry)} already imports the package`)
@@ -126,7 +117,6 @@ export const init = defineCommand({
       ...defaultConfig(framework),
       ...existing,
       framework,
-      theme,
       registry: values.registry ? projectRelative(root, io.cwd, values.registry) : existing?.registry ?? DEFAULT_REGISTRY,
       paths: { ...existing?.paths, ui: values.path ?? existing?.paths?.ui ?? 'ui/' },
     }
@@ -155,7 +145,7 @@ async function ensurePackage({ root, framework, install, dryRun, log }: {
   const pkg = readPackageJson(root)
   if (!pkg) throw new UserError(`A ${framework} project needs a package.json in ${root}.`)
   if (hasDependency(pkg, 'webui.dev')) return
-  const command = addCommand(detectPackageManager(root), ['webui.dev'])
+  const command = addCommand(await detectPackageManager(root), ['webui.dev'])
   if (!install || dryRun) {
     log.step(`Install the package: ${log.code(formatCommand(command))}`)
     return

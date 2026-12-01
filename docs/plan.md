@@ -1,11 +1,28 @@
-# webui.dev — product & engineering plan (headless primitives + CSS design system)
+# webui.dev — product & engineering plan (v1 Core + roadmap)
 
 ## Context
-- **Why:** the Notion hub "webui.dev" defines the product.
-  - What it is: the most modern **native custom-elements library + CSS design-system framework**.
-  - What it builds on: Baseline Newly-available features, polyfilled limited APIs, and a marked "Soon" set.
-  - This plan turns that into a first public release we can iterate on, then a 1.0. It is run like a big product: API contract, design system, patterns, quality gates, docs, distribution.
-- **Decisions (2026-09-29, two rounds of answers):**
+- **What it is:** the most modern **native custom-elements library + CSS design-system framework**, built on Baseline Newly-available features, polyfilled limited APIs and a marked "Soon" set. It is run like a big product: API contract, design system, patterns, quality gates, docs, distribution.
+- **v1 is the Core (decided 2026-11-10, after a full rethink).** The first release ships:
+  - the **principles** and a **first-principles method** for choosing and composing UI (`docs/method/`);
+  - the **architecture** (`docs/contracts/architecture.md`): which entity a piece becomes, and how entities compose through roles and one document-wide arbiter;
+  - great **basic primitives** (tokens, CSS foundation and components, controllers, elements, modules) and a complete **CSS framework**;
+  - **distribution** (npm, CDN, versioned registry, CLI, starters) and the **docs** to use all of it.
+
+  Together they must let people build any modern UI from modern HTML, CSS and JavaScript, replacing a UI library and a CSS framework. Everything large that only composes or extends the core is on the **roadmap** (`tooling/roadmap.ts`, rendered as `docs/roadmap.md`, statuses v1 / next / later / watching), and the docs show it as *Planned* next to what to use today. Nothing discussed is dropped.
+- **The v1 boundary.** A thing is v1 when it is a principle, a primitive, or the docs, tools and distribution needed to use primitives. It moves to the roadmap when it is large and only assembles or extends primitives. That covers the eight showcase apps, site translations, heavy widgets (color picker, date picker, rich-text editor, data grid), the email package, PWA patterns and the business plan.
+- **Decisions of 2026-11-10** (they replace older ones where they disagree):
+  - **Engine.** Elements keep our own `defineElement` class. Vue's renderer leaves the elements (no element renders a template), `@vue/reactivity` stays, and behaviors become `.ts` modules made of controller classes on Lit's `ReactiveController` protocol, so they also work in authors' own custom elements and in Lit apps (§3.4). Vue stays for the website.
+  - **Method first.** Every element, pattern and CSS page carries "When to use / Not when / Alternatives", generated from the typed decision data in `tooling/method/`.
+  - **Docs are a learning path:** fundamentals → gestures → elements (v1), then composites and apps (roadmap); the playground merges into the site as live labs.
+  - **Styles.** flat / depth / mono plus an accent picker are site showcases and copyable theme recipes; the library stays style-agnostic with one neutral default, and `glass` becomes a material.
+  - **Color** is OKLCH with chroma caps per gamut (sRGB → P3 → Rec2020).
+  - **Feedback** includes synthesized UI sounds (off by default) and haptics.
+  - **Element strings** come in built-in packs for en, fr, es, zh, ja, ru, uk and ar.
+  - **UnJS first** in the CLI (bundled, so `npx` still installs nothing); **portless** for dev servers.
+  - **Hosting** on Vercel.
+  - **No htmx** anywhere: server-driven pages are documented without naming a library.
+  - **Tiers** come from web-features per-key data plus a small editorial notes file; the Notion hub and radar are archived.
+- **Decisions of 2026-09-29, two rounds of answers** (still valid unless replaced above):
   - **Native only for end users.** Users get HTML custom elements, CSS and copy-paste HTML/CSS recipes. There are no Vue/React component packages. Vue, Motion and dnd kit are the *internal* authoring toolkit, compiled into the elements.
   - **Headless primitives.** Elements give behavior, accessibility, state and gesture mechanics. They never impose visual design or layout.
     - The design system is a separate, optional layer.
@@ -25,13 +42,14 @@
     - Where a namespace is unavoidable we use `ui`, e.g. `@layer ui.base` and `ui.json`.
     - Patterns are named for what they are ("stacked toasts", "command palette"). Inspirations are credited once, on an acknowledgements page.
     - The brand lives only in the npm package name and the domain.
-  - **Quality bar from two skill families**, applied to every skin, pattern and interaction:
+  - **Quality bar from the design skill families**, applied to every skin, pattern and interaction:
     - Emil Kowalski's design-engineering skills: `emil-design-eng`, `animate`, `apple-design`, `mobile-native`, `review-animations`.
-    - The interface.dev `better-*` skills: `better-interface`, `better-ui`, `better-layout`, `better-typography`, `better-colors`, `better-accessibility`, `better-writing`, plus `interface-review`, `variant`, `break` and `explain-interface`.
+    - Jakub Krehel's `better-*` skills: `better-interface`, `better-ui`, `better-layout`, `better-typography`, `better-colors`, `better-accessibility`, `better-writing`, plus `interface-review`, `variant`, `break` and `explain-interface`.
+    - `design-taste-frontend` for the website's own pages, and `modern-web-guidance` before building any web feature.
 - **Facts:**
   - You own the npm package `webui.dev` (0.0.1) and the domain. npm `webui`, the `@webui` scope and GitHub `webui` belong to others.
   - `qruto/webui` (private) holds a 2025 prototype: Vue CEs, a Nuxt module starter, a CLI and a Nuxt Content site. It is a *reference*, not a base; what we reuse is listed in §8.
-  - This directory has only `.mcp.json` (Notion, Craft, MDN, Motion), the `motion` and `modern-web-guidance` skills, and the `motion-reviewer` agent.
+  - On 2026-09-29 this directory had only `.mcp.json` (Notion, Craft, MDN, Motion), the `motion` and `modern-web-guidance` skills, and the `motion-reviewer` agent.
 - **Inputs to this revision:**
   - A review of the old prototype repo.
   - A survey of the latest library and iOS patterns (Base UI, Vaul/Sonner/cmdk, Silk, Zag/Ark, shadcn, M3 Expressive, Apple HIG for iOS 26/27).
@@ -39,14 +57,16 @@
   - A digest of both skill families, turned into concrete values: type roles, color system, surfaces, focus, targets, motion recipes, gesture maths, process. Their 14 conflicts are resolved in `DESIGN.md` (§4.4).
   - A survey of nine current reset and default stylesheets (§4.1).
   - HTML boilerplate research: HTML5 Boilerplate 9, Manuel Matuzović's Aug 2026 boilerplate, capo.js, the 2026 favicon set, manifest and security headers (§7.1).
-- **Outcome:**
-  - **v0.1** (end of M1): the CSS design system and the `blank`/`site` starters, released alone for early feedback.
-  - **v0.2 "elements preview"** (end of M2), the first element release:
-    - 7 primitives: sheet, popover, tooltip, select, form field, carousel, scroll area;
-    - the transitions and hotkeys modules;
-    - ~15 patterns;
-    - the docs site and the CLI.
-  - **v1.0** (end of M5): 15 primitives, the Soon lab, ~35 patterns, complete docs, and an API freeze.
+- **Outcome:** **v1.0 Core** on `latest`, reached through previews on `next` after each phase of §9. It contains:
+  - the method and the architecture contract;
+  - the migrated 17 elements and 5 new ones;
+  - the public controllers and modules;
+  - the CSS framework with three theme recipes;
+  - the 45 patterns, versioned, plus confirm-dialog, switch and stepper;
+  - the starters;
+  - a website that teaches L0–L3 with live labs.
+
+  There is no date: each phase ships when its definition of done holds.
 
 ## 1. Product principles
 1. **Extended HTML.**
@@ -70,6 +90,9 @@
    - The defaults must be beautiful and correct out of the box, and edge cases are handled invisibly: timers pause on hidden tabs, pointers are captured mid-drag, stacked items keep their hover gaps.
    - An option is added only when a real use case can't be met with CSS.
 9. **Plain UI names.** No brand in identifiers, files, tokens, layers or pattern ids. Everything is named for what it is.
+10. **Teach the method.** Every piece has one job, a surface and a weight (`docs/method/`). The docs explain when to use something, when not to, and what to use instead, from the same data that names the pieces, and they prefer interactive demos to prose.
+11. **Infer before you ask.** If the library can derive something, it does: anatomy from semantics, language from `lang`, sheet or popover from the pointer, the package manager from the project. Configuration is the exception.
+12. **Everything that moves, moves lightly.** State changes get 100–200 ms of motion. Actions people repeat from the keyboard stay instant, and reduced motion means crossfades only.
 
 ## 2. Product shape
 | Surface | What it is | Delivered as |
@@ -87,6 +110,7 @@
 - `webui.dev/polyfills` loads the 🧩 polyfills conditionally.
 - `webui.dev/transitions` provides `transition()`/`morph()`.
 - `webui.dev/hotkeys` makes any element with the standard `aria-keyshortcuts` attribute (e.g. `aria-keyshortcuts="Meta+K"`) activate on that shortcut, with platform-aware display. Used by command palette, sidebar and toast recipes.
+- `webui.dev/tools` offers any control with `data-tool-name` and `data-tool-description` to AI agents as a tool that clicks it, through `document.modelContext` (WebMCP, 🔮), and exports `registerTool()` for tools with input. Forms are tools natively (`<form toolname>`); the base CSS styles their agent states.
 - `webui.dev/nuxt` is the Nuxt module. Its options sit under a neutral key (`elements`) to avoid clashing with other UI modules.
 - `bin: ui` runs `npx webui.dev new | init | add | eject | diff` and writes `ui.json`.
 
@@ -94,17 +118,18 @@
 - **npm build:** `vue`, `motion` and `@dnd-kit/dom` are regular dependencies kept external, so app bundlers can dedupe them.
 - **CDN build:** bundles them into shared lazy chunks. `<link href=".../webui.dev/css">` plus `<script type="module" src=".../webui.dev/autoloader">` works on any site.
 
-**Docs:** every element and pattern page shows its platform features with tier badges and fallbacks. That data is generated from `web-features`/MDN at build time; the Notion **platform radar** database is the editorial source.
+**Docs:** every element and pattern page shows its platform features with tier badges and fallbacks. The badges are generated at build time from `web-features` per-compat-key status and drawn with the official Baseline icons. A small editorial notes file in the repo holds our own calls (fallback notes, the Soon/Enhancement/Avoid tiers). The Notion platform radar is archived.
 
 ## 3. Architecture
 
 ### 3.1 Layers
-Each layer builds on the one before it:
+`docs/contracts/architecture.md` is the binding version: the layers, the ladder that decides which entity a piece becomes, the roles every piece is composed from, and the arbiter. In short, each layer builds on the one before it:
 1. **Tokens.**
-2. **CSS framework:** `@layer ui.reset, ui.tokens, ui.base, ui.layouts, ui.skins, ui.utilities, ui.mechanics`, declared once at the top.
-3. **Element runtime:** core controllers, `defineElement()` and the polyfill loader.
-4. **Elements.**
-5. **Delivery:** build, CDN, registry, CLI and website.
+2. **CSS framework:** `@layer ui.reset, ui.tokens, ui.base, ui.layouts, ui.components, ui.skins, ui.utilities, ui.mechanics`, declared once at the top.
+3. **Element runtime:** `defineElement()`, the public controllers (on the `ReactiveController` protocol), the modules and the polyfill loader.
+4. **Elements**, including capability elements.
+5. **Patterns, theme recipes and starters.**
+6. **Delivery:** build, CDN, registry, CLI and website.
 
 ### 3.2 Headless element model — one model, three patterns
 - **Shadow root.** Every element has an open shadow root that is just a pass-through `<slot>`, plus mechanics nodes only where the pattern needs them.
@@ -152,9 +177,27 @@ Each layer builds on the one before it:
   - `--anchor-width`, `--transform-origin`, `--available-height` (computed on open);
   - `--detent-height`, `--nested-count`, `--keyboard-inset`;
   - `--toast-index`, `--toast-count`, `--toast-offset`, `--list-height`.
-- **Parts** exist only on mechanics nodes, e.g. `sheet-view::part(backdrop)`. Your panel is always your own light-DOM element.
+- **Parts** exist only on mechanics nodes, e.g. `sheet-view::part(track)`. Your panel is always your own light-DOM element.
 
-### 3.4 Authoring: Vue SFCs inside our own element class
+### 3.4 Authoring: behaviors on our own element class
+**Decision of 2026-11-10.** No element renders a template: all 18 `*.ce.vue` files are `<script setup>` only. Vue supplies reactivity, `inject`, `useId` and `nextTick`, while its 21.7 kB renderer sits on the eager path because `define-element.ts` imports `createApp`. So:
+- `defineElement()` keeps owning the class. That covers property capture across upgrade, form association, lazy activation and call replay, none of which Lit's `ReactiveElement` offers.
+- A ~1 kB setup runner replaces `createApp`:
+  - `effectScope().run()`;
+  - a module-level host context instead of `provide`/`inject`;
+  - an id counter;
+  - `watch` scheduled on microtasks;
+  - Promise-based `nextTick`.
+- Reactivity comes from `@vue/reactivity` (6.5 kB, the alien-signals algorithm). The Phase 0 spike measures alien-signals (1.7 kB plus a `watch` shim) against it.
+- Budget: core runtime ≤ 10 kB gz; the eager path falls from ~30 kB to ~9 kB.
+- `.ce.vue` becomes `behavior.ts`, built from controller classes that implement Lit's `ReactiveController` protocol.
+  - `UIElement` implements the host members.
+  - A ~0.5 kB `ControllerHost` mixin makes authors' own custom elements hosts.
+  - Lit elements are hosts already.
+- Vapor and building on `LitElement` are rejected. `docs/decisions/engine.md` records the measurements.
+
+The rest of this section is the reasoning behind owning the class, which still holds.
+
 **Why not Vue's `defineCustomElement` class.** The stress test (Vue 3.5.43 / 3.6.0-rc.9 source) found it breaks the native-like contract:
 - Prop accessors appear per instance only at connect, so React 19 misses properties set before that.
 - `emit` fires non-bubbling `CustomEvent`s with array `detail`s.
@@ -191,9 +234,8 @@ export const SheetView = defineElement({
   - As a result, 1,000 dormant hint popovers cost almost nothing.
   - Unmounting waits one tick, so moves survive. A no-op `connectedMoveCallback` keeps state across `moveBefore()`.
   - Cross-element coordination (nested sheets, menus) goes through the DOM (closest ancestor host), never Vue `provide`/`inject` across elements.
-- **Libraries:** vanilla `motion` (`animate`, `spring`, `press`, `hover`, `inView`, `scroll`) and `@dnd-kit/dom`. `motion-v` and `@dnd-kit/vue` are avoided: they are VDOM-bound, `motion-v` is 66.6 kB, and they would erase Vapor's savings.
-- **Vue version:** start on Vue 3.5 with Vapor-safe code. M0 measures 3.6 Vapor: `defineVaporCustomElement` is 17.1 kB versus 25.9 kB. Adopt it only after 3.6 is stable and its raw-`innerHTML` template path works under enforced Trusted Types (the Trusted Types API has been Baseline since Feb 2026). The Trusted Types policy name we use is documented.
-- **M0 bake-off:** our own base class (the default) versus subclass-and-patch of Vue's `VueElement`. A contract suite decides; the list is in §9.
+- **Libraries:** vanilla `motion` for `spring()`, `scroll()` and its generator helpers (`calcGeneratorDuration`, `generateLinearEasing`); nothing else from it is imported. `@dnd-kit/dom` for sorting. `motion-v` and `@dnd-kit/vue` stay banned: they are VDOM-bound and `motion-v` is 66.6 kB.
+- **Vue version:** superseded by the decision above. Vapor brings no saving for renderless code, and its `getCurrentInstance()` returns null.
 
 ### 3.5 Element API contract (RFC, frozen at the end of M0)
 - **Names:** two meaningful words, checked in M0 against known un-prefixed elements.
@@ -255,7 +297,7 @@ export const SheetView = defineElement({
   - Submenus use safe-triangle hover intent.
   - Toasts and carousels pause on hover and focus.
 - **Press:**
-  - Native buttons, `:active` feedback, and optional Motion `press()` scale.
+  - Native buttons and `:active` feedback (a CSS scale on the spring tokens). The press controller (v1) unifies pointer, keyboard and touch presses with cancel on leave for custom elements.
   - Targets are at least 24px, and 44px on coarse pointers via hit-area expansion (from the prototype's TouchTarget).
 - **One-axis swipe/drag → native scroll snap:**
   - Used for sheets, drawers, carousels, swipe actions, swipeable tabs and swipe-back.
@@ -274,7 +316,8 @@ export const SheetView = defineElement({
   - Resize and orientation changes re-snap sheets and carousels (Safari resets snap on resize).
   - The virtual keyboard sets `--keyboard-inset` (VirtualKeyboard API in Chromium, `visualViewport` elsewhere).
 
-### 3.7 Shared controllers (Vue composables in `packages/core`)
+### 3.7 Shared controllers (`packages/core`)
+Today these are composables; v1 turns the public ones into controller classes on the `ReactiveController` protocol (§3.4), and makes the layer stack public as the **arbiter** (`docs/contracts/architecture.md` §4). New in v1: press, the `focusgroup` polyfill, highlight (Custom Highlight API), live-region on `ariaNotify`, and selection models in listbox. `tooling/method/entities.ts` lists the internal ones.
 - **Host and state:** `useHost` · `useInternals` (role, states, form value) · `useStateAttrs` · `useCssVars` (writes the `:host` rule) · `useCommands` · `usePresence` · `useDismiss` (light dismiss, Esc, CloseWatcher) · `useContainer` (the parent `<dialog>`/`[popover]` for pattern C).
 - **Positioning and layout:** `useAnchor` (placement → `position-area` + `position-try-fallbacks`, arrow, implicit or explicit anchors; `--available-height` computed only on open) · `useAdaptive` (presentation by media query) · `useKeyboardInset` · `useHotkeys` (`aria-keyshortcuts`).
 - **Focus and keyboard:** `useRovingFocus` · `useTypeahead` · `useListbox` (active descendant, selection, filtering).
@@ -306,7 +349,7 @@ export const SheetView = defineElement({
 - **Frameworks without wrappers:**
   - Vue `v-model`, React 19 properties and lowercase `on<event>` props, Svelte 5 bindings and Angular work through the native-like properties and events.
   - Properties set before upgrade are honored.
-- **Server-driven DOM:** htmx swaps, Turbo snapshots and morphing libraries can strip JS-set attributes or clone elements. Elements re-derive their state on (re)connect, and a guide plus tests cover these cases.
+- **Server-driven DOM:** partial page updates, page-snapshot caches and morphing libraries can strip JS-set attributes or clone elements. Elements re-derive their state on (re)connect, and a guide ("Server-rendered pages and partial updates") plus tests cover these cases without naming a library.
 - **Nuxt module:**
   - Sets an **exact** `isCustomElement` list from the exported `tags`. The prototype used `tag.includes('-')`, which also swallowed kebab-case Vue components.
   - Adds CSS and the autoloader plugin, and generates per-tag `GlobalComponents` types.
@@ -426,7 +469,10 @@ export const SheetView = defineElement({
   - Brand themes via `data-theme`: accent hue, neutrals, radius, font.
   - `--density`.
   - Variants for `prefers-contrast`, `forced-colors` and `prefers-reduced-transparency`.
-  - v1 ships three themes: **default** (calm neutrals, one expressive accent), **glass** (translucent layered materials) and **mono** (high contrast).
+  - v1 ships **one neutral default** (calm neutrals, one expressive accent) and stays style-agnostic. **glass** stops being a theme: translucent layered surfaces are a material any theme uses. **flat**, **depth** and **mono** are token-only theme recipes in the registry; the website uses them, with an accent picker, to show the range.
+    - **mono:** monochrome neutrals, color only in the accent.
+    - **depth:** convex and concave surfaces from paired 1 px insets (≤ 2 px blur), one-hue vertical gradients, overlaps and perspective. A convex surface takes the light inset at `+1px` and the dark one at `-1px`; the reverse draws a well. A real 1 px border keeps the edge in forced colors.
+  - **Color gamut tiers:** OKLCH is the source, with chroma capped per gamut. Values are sRGB-safe by default and raised under `@media (color-gamut: p3)` and `(color-gamut: rec2020)`, because browsers clip out-of-gamut colors instead of mapping them. Caps for the runtime accent inputs are computed when they change.
 - **Surfaces, materials and shape** (`better-ui` surfaces, `apple-design` materials):
   - Depth comes from a shadow used as a border.
     - Light: `0 0 0 1px oklch(0 0 0/.06), 0 1px 2px -1px oklch(0 0 0/.06), 0 2px 4px oklch(0 0 0/.04)`; on hover .08/.08/.06.
@@ -436,7 +482,7 @@ export const SheetView = defineElement({
   - `--material-glass`: `backdrop-filter: blur(20px) saturate(180%)` plus a bright top edge.
     - Larger surfaces blur more and cast deeper shadows.
     - Never stack translucent on translucent; go opaque under `prefers-reduced-transparency`.
-    - Glass bars get a "scroll edge" fade in the glass theme; the default theme keeps structural borders.
+    - Glass bars get a "scroll edge" fade; surfaces that aren't glass keep structural borders.
     - Real refraction (SVG displacement) exists only in Chromium; everywhere else it is plain blur.
   - Scrims are only for modal tasks; stacked sheets dim their parents.
   - Concentric radii: outer = inner + padding (20 = 12 + 8). Past 24px padding, each radius is chosen on its own merits.
@@ -543,7 +589,7 @@ export const SheetView = defineElement({
   | Reduced motion | motion authored under `no-preference`, gentler alternatives under `reduce` |
   | Theme switch | transitions suppressed; `theme-reveal` is opt-in |
   | Tab indicator | animated 250 ms by default; the `app` starter sets `--duration-tab: 0ms` for work tools |
-  | Sticky chrome | scroll-edge fade in the glass theme; structural borders in default and mono |
+  | Sticky chrome | scroll-edge fade on glass material; structural borders elsewhere |
   | `will-change` | only while a gesture is active or after measured stutter |
   | Input zoom | 16px on coarse pointers, never scaling tricks |
 | `text-size-adjust` | `none` with prefixes (`mobile-native` suggests `100%`; equivalent in WebKit, and Firefox Android accepts keywords only) |
@@ -592,8 +638,9 @@ Release wave: **W1** = 0.2 elements preview (M2), **W2** = 0.3 (M3), **W3** = 0.
 **Views transitions** are cross-cutting rather than one element:
 - `webui.dev/transitions`: `transition(update, { scope, types })` picks element-scoped `el.startViewTransition()` (🔮 Chrome 147), then document-scoped (🆕), then an instant update. `morph(from, to)` handles the rest, and both handle focus and reduced motion.
 - The `morph` attribute on `pop-over`, `sheet-view`, `dropdown-menu` and `context-menu` morphs the overlay out of its invoker, iOS 26 style.
-  - It uses a view transition where one is available, otherwise Motion `animateView`/FLIP.
-  - M0 checks whether an element-scoped transition captures top-layer content; if not, the morph uses a document transition.
+  - It uses an element-scoped view transition where it captures the top layer, a document transition otherwise, and a Web Animations FLIP + crossfade where view transitions are missing or abort.
+  - Open and close use the same names and classes, so the reverse mirrors the forward. A press or a key finishes it, coarse pointers morph to the sheet edge, and reduced motion crossfades.
+  - v1 reworks it after reproducing today's glitches and broken reverse in all three engines on `morph-popover`, with visual regression across engines.
 - `tab-group` and `sortable-list` use transitions internally.
 - Theme presets and patterns: lightbox, card → detail zoom, list filtering, theme reveal, page transitions.
 
@@ -646,21 +693,34 @@ Pattern ids are plain UI names and become the file and registry names. The "Lear
 | W2 | `sidebar` — collapsible/icon/floating on desktop ↔ drawer on phone, ⌘B, remembers its state | `sheet-view` + CSS + `hotkeys` | shadcn sidebar |
 | W2 | `navigation-menu` — a mega menu whose viewport resizes and follows direction | `pop-over` + `interestfor` + `morph` | Base UI, Stripe |
 | W3 | ★ `swipe-list` — row swipe actions, full-swipe delete | `swipe-actions` | iOS Mail |
-| W3 | ★ `kanban` / `sortable` — drag with drop springs | `sortable-list group` | dnd kit examples |
+| W3 | ★ `kanban` / `sortable` — drag between lists, with a 250 ms ease-out drop (no spring, `DESIGN.md` Motion behavior) | `sortable-list group` | dnd kit examples |
 | W3 | `scroll-reveal`, `parallax-hero`, `reading-progress` | `scroll-scene` (+ `[data-reveal]`) | scroll-driven animation demos |
 | W3 | `story-viewer` — tap zones, progress bars, swipe between people | `scroll-carousel` + `scroll-scene` | social apps |
 | W3 | `chat-scroller` — anchored turns, streaming, jump to latest | `scroll-area` stick-to-bottom | shadcn chat (June 2026) |
 | W1–W3 | **`app-shell`** — header, sidebar ↔ drawer, minimizing tab bar on phones, main, toasts, command palette (§7.1) | starters + the patterns above | — |
 | Lab | ★ `navigation-stack` — zoom push and swipe-back; `mini-player` | `view-stack`; `mini-player` | iOS navigation, Document PiP |
 
-### 5.4 Backlog after v1.0, in priority order
-1. `number-field` (stepper + pointer-lock scrub area), `pin-input` (OTP: `one-time-code`, paste spreading), `range-slider` (two thumbs), `tag-input` (search tokens), `file-drop`, `date-field` and wheel pickers (Temporal 🔮).
-2. `navigation-menu`, `menu-bar`, `tool-bar` (focusgroup), `tree-view`, `split-view` (resizable panes), floating panel, `pull-refresh` (overscroll reveal, morphing indicator), `zoom-pan` (pinch-zoom), `image-compare`.
-3. `virtual-list`, `data-table`, `media-player`, `color-picker`, `signature-pad`, `app-tour` (spotlight cut-out), `animated-number`, marquee.
-4. Paid-pack candidates: advanced combobox, date/range picker, data grid, charts, blocks/templates, Figma kit.
+### 5.4 New in v1, and everything after it
+**New in v1** (the not-yet-built ones are `status: 'v1'` items in `tooling/roadmap.ts`):
+- **Elements:** `range-slider` (multi-thumb, vertical, form-associated, RTL), `number-field` (stepper, scrub, `Intl` parsing), `otp-field` (`one-time-code`, paste spreading, WebOTP).
+- **Capability elements:** `copy-button` (Clipboard API, then select the text) and `share-button` (Web Share, then copy the link). They prove the capability contract in `docs/contracts/architecture.md` §6.
+- **Controllers:** press, the `focusgroup` polyfill (toolbars, menubars, radio groups), highlight, the public arbiter.
+- **Modules:** element string packs, feedback (sounds and haptics), clipboard, a `scheduler.yield()` helper.
+- **CSS components:** toggle button, chips and filter chips, list rows and grouped lists, selection bar, steps indicator, presence dot.
+- **Patterns:** confirm-dialog, switch and stepper.
+- **Theme recipes:** flat, depth and mono.
 
-Known gaps carried into the backlog:
-- **Localized live-region messages and filled-in names.** Some text the elements write themselves is English only: `combo-box`'s result counts ("5 results", "No results"), `sheet-view`'s filled-in handle label, `sortable-list`'s default announcements when the author gives no `announcements`, and the default toast's "Dismiss" label. Numbers are already localized (`Intl.NumberFormat`, `Intl.PluralRules`, the nearest `lang`), and `form-field` and `sortable-list` take translated strings through attributes. The gap: one shared way to supply strings per language (an attribute or a document-level catalog read by `useLiveRegion` callers), used by every element that speaks. Until then, apps pass their own text where an element accepts it.
+**After v1** everything lives in `tooling/roadmap.ts`, under three statuses, and the docs show each item as *Planned*:
+- **next:** builds directly on v1;
+- **later:** large widgets and business;
+- **watching:** waiting for the platform.
+
+The old backlog is merged there, including the paid-pack candidates. `navigation-menu` stays a pattern.
+
+The known gap of English-only element strings is closed in v1 by the string packs module. It covers `combo-box` result counts, `sheet-view`'s filled-in handle label, `sortable-list`'s default announcements and the toast's "Dismiss":
+- one pack per language (en, fr, es, zh, ja, ru, uk, ar), picked from the nearest `lang`;
+- attributes still override;
+- numbers keep going through `Intl`.
 
 ### 5.5 Interaction & external-state matrix
 | Element | Hover / interest | Press / keyboard | Drag / swipe / scroll | Dismiss | External state (in → out, commands) | Motion / VT |
@@ -703,7 +763,7 @@ Before building each element, retrieve its modern-web-guidance guides (named per
   - Native commands, modality, initial focus, labelling, Android back and `closedby` all keep working.
   - A document-level mechanics rule turns the container into a transparent full-viewport layer: `:where(dialog, [popover]):has(> sheet-view)`, in `@layer ui.mechanics`, with `!important` only on the few properties the gesture needs.
 - **Anatomy:**
-  - The host is the snap viewport. Its shadow root holds `part="backdrop"` + `part="track"` (a closed spacer + detent markers) + `<slot>`.
+  - The host is the snap viewport. Its shadow root holds an unpainted shield + `part="track"` (a closed spacer + detent markers) + `<slot>`. The scrim is the container's native `::backdrop`.
   - Your single child is the panel.
   - An optional `[data-part=handle]` button steps through detents; it is the WCAG 2.5.7 alternative to dragging.
 - **API:**
@@ -890,12 +950,49 @@ Before building each element, retrieve its modern-web-guidance guides (named per
   - Guides: validate-input-after-interaction, required-field-feedback, accessible-error-announcement, style-parent-with-has, form-fields-automatically-fit-contents.
 
 ## 7. Website, registry & distribution — Nuxt only
-- **`apps/website` (webui.dev):** Nuxt 4 + Nuxt Content 3. It builds on the prototype's `website/` setup and dogfoods webui.dev: the site UI uses our CSS and elements, and Vue only for the site's own chrome.
-  - **MDC components:**
-    - `::demo`: renders the HTML source live, with code tabs, **phone/tablet/desktop frames** and light/dark/RTL/reduced-motion toggles.
-    - `::api` (from the manifest), `::anatomy`, `::keyboard`, `::tiers` (web-features + MDN links).
+- **`apps/website` (webui.dev):** Nuxt 4 + Nuxt Content 3. It dogfoods webui.dev: the site UI uses our CSS and elements, and Vue only for the site's own chrome.
+  - **Information architecture (v1):**
+    - **Method:** the flow, the ten jobs, the surface ladder, the arbiter, anti-patterns, and the worked example as a live demo.
+    - **Learn**, as a path:
+      - L0 How web UI works: documents, boxes, focus, scroll, input events, top layer, forms, history;
+      - L1 Input basics;
+      - L2 Gestures;
+      - L3 Elements.
+
+      Each lesson is an interactive explanation plus labs, and lists its platform features with Baseline badges and MDN links. L4 Composites and L5 Apps follow on the roadmap, with the showcases.
+    - **Reference:** elements, capability elements, controllers, modules, CSS components, layouts, tokens, CLI, Nuxt module, manifest.
+    - **Design system:** color with a gamut tool that copies `oklch()`, `color(display-p3)`, `color(rec2020)` or mapped hex; type; space; motion and springs; depth; sound; preferences.
+    - **Guides:** one per framework (HTML/CDN, Vite, Vue + Nuxt, React + Next, Svelte, Angular, Solid, Astro, server templates), server-rendered pages and partial updates, accessibility, i18n and RTL, performance budgets.
+    - **Platform:** every feature we use, with its tier, date and fallback; it replaces the radar.
+    - **Bundle:** a treemap per element (eager, first interaction, on demand), from `tooling/generated/cdn-graph.json`.
+    - **Roadmap:** `/roadmap`, from `tooling/roadmap.ts`.
+    - Changelog, Acknowledgements (Adam Argyle and GUI Challenges by name, plus the HTML5 logo credit).
+  - **Every reference page** opens with "When to use / Not when / Alternatives", generated from `tooling/method/`. Planned alternatives show a *Planned* chip and the fallback to use today.
+  - **Labs replace the playground.**
+    - Each element's playground page becomes a `/labs/<kind>/<name>` route on `::demo`'s frame runtime. It gets knobs and an event log generated from the manifest.
+    - **Toggles:**
+      - devices, free resize and rotation;
+      - dark mode and RTL (Arabic);
+      - reduced motion, forced colors, more contrast, reduced transparency;
+      - 200/400 % zoom and text scale;
+      - no-JS, no-CSS and polyfill-only;
+      - a keyboard-focus overlay.
+    - Playwright and axe run on these routes. Editable code and more panels are on the roadmap.
+  - **Code blocks:**
+    - one global picker for the package manager (npm, pnpm, yarn, bun, deno, CDN) and for line numbers, rendered at build time and restored before paint;
+    - the total line count in the header;
+    - HTML5, CSS and JS logos;
+    - MDN links.
+  - **Looks:**
+    - the "tactile instrument" design: precise, physical, springs, optional sound;
+    - a self-hosted variable sans + mono pair;
+    - the flat, depth and mono looks with an accent picker;
+    - the "webui.dev" wordmark;
+    - favicons generated with `@realfavicongenerator/generate-favicon` (ICO 16/32/48, SVG with dark mode, 96 px PNG, touch icon, 192/512 `any` + maskable).
+    - Scroll-driven scenes and view transitions are used where they teach something, always behind preferences.
+  - **i18n-ready:** content under `content/en/`, `@nuxtjs/i18n`, `lang` and `dir` per route. Translations are on the roadmap.
   - **Collections:** docs, elements (manifest + markdown), patterns (from `registry/`), changelog.
-  - Search via Nuxt Content search sections; `nuxt-og-image`; docs are prerendered.
+  - Search via Nuxt Content search sections, with matches marked by the Custom Highlight API. A static Open Graph image for now; generated ones come later. Docs are prerendered.
 - **Every element page:**
   - overview, demos, anatomy;
   - generated API: attributes, properties, methods, events, commands, states, parts, CSS variables;
@@ -904,21 +1001,24 @@ Before building each element, retrieve its modern-web-guidance guides (named per
   - skin tokens;
   - patterns that use it.
 - **Guides:**
-  - getting started (CDN, npm, Vue/Nuxt, React 19, Svelte 5, Angular, plain server-rendered HTML);
+  - getting started (CDN, npm, Vue/Nuxt, React 19, Svelte 5, Angular, Solid, Astro, plain server-rendered HTML);
   - headless and styling (cascade layers, states, parts, timelines);
   - adaptive design;
   - forms;
   - motion and transitions;
-  - server-driven DOM (htmx/Turbo/morphing);
+  - server-rendered pages and partial updates;
   - accessibility statement;
   - support policy;
   - the Soon lab.
-- **Analytics:** cookieless site analytics plus jsDelivr per-file stats to see per-element adoption. The library has no telemetry.
+- **Analytics:** cookieless site analytics, Vercel Speed Insights for field Core Web Vitals (p75 LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1), and jsDelivr per-file stats to see per-element adoption. The library has no telemetry.
 - **Registry:**
   - `registry/` sources build into `/r/index.json` and `/r/<item>.json`, served by Nitro and shadcn-schema compatible.
   - Item types: pattern, skin, theme, template (the starters).
+  - **Versioned (v1):** items carry a semver `version` and the library range they need. `ui.json` records what is installed, `diff` compares against the installed version, and a new `update` applies newer versions with a three-way merge prompt.
 - **"Boilerplate" page:** the annotated `index.html` from §7.1, line by line, each with its purpose, tier badge and source. It is re-verified every release, because head best practices change.
-- **CLI (`packages/cli`, Node built-ins only):**
+- **CLI (`packages/cli`, UnJS first, bundled so `npx` installs nothing):**
+  - It uses nypm (package-manager detection and commands), citty, consola, std-env (non-interactive defaults under CI and agents), confbox, pathe and defu, bundled by tsdown into `dist`.
+  - Its own code stays for what UnJS doesn't cover: the HTML head parser, the CSS tag rewriter, CSP hashing, diffs and tsconfig paths.
   - `new <dir> --template blank|site|app --flavor html|vite|nuxt` scaffolds a starter from §7.1.
   - `init` detects Nuxt/Vite/plain HTML in an existing project and adds the CSS, theme and autoloader (or the Nuxt module), writing `ui.json`. Recipes go to `ui/` by default.
   - `add <pattern>` writes the HTML/CSS into the configured paths.
@@ -929,7 +1029,7 @@ Before building each element, retrieve its modern-web-guidance guides (named per
 - **After v1, the paid pack on the same Nuxt app:**
   - Nitro API, `nuxt-auth-utils`, Drizzle + a managed database, and payment webhooks (Polar/Stripe).
   - License keys, CLI device-code login, and a private registry namespace (the shadcn registry supports auth headers).
-- **Hosting:** decided in M1: Cloudflare via NuxtHub, or Vercel. Docs are prerendered; Nitro serves the registry and, later, the paid API.
+- **Hosting: Vercel** (decided 2026-11-10). Docs are prerendered and Vercel functions serve the registry (later also the paid API). A strict CSP is set by hash. Elements need no SSR: their content is the server's HTML in light DOM, and framework SSR (Nuxt, Next) must produce no hydration warnings.
 
 ### 7.1 Starters & the HTML boilerplate
 - **Templates** (`npx webui.dev new <dir> --template …`), each one a superset of the one before:
@@ -958,7 +1058,7 @@ Before building each element, retrieve its modern-web-guidance guides (named per
   8. The stylesheet (`@layer` order statement first, `:not(:defined)` placeholders, `@view-transition { navigation: auto }` under `no-preference`).
   9. Preload of at most 1–2 fonts (`crossorigin`), plus `modulepreload` for the elements chunk.
   10. `<script type="module">`, which is deferred by default.
-  11. `<script type="speculationrules">` (moderate prerender, Chromium only). CSP needs `'inline-speculation-rules'`.
+  11. `<script type="speculationrules">` (moderate prerender, Chromium only). The CSP allows it by its hash, never by `'inline-speculation-rules'`, which browsers ignore once a policy has hashes (`DESIGN.md`, Starters, patterns and CSP).
   12. Everything else: description, canonical, icons, manifest, OG/Twitter tags, a `media="print"` stylesheet.
      - Icons: `favicon.ico` with `sizes="32x32"`, `icon.svg`, `apple-touch-icon.png`.
      - `theme-color` per `prefers-color-scheme`. Chromium-only: Safari 26 tints from the page background, so `html`/`body` and sticky headers share one opaque background. The script rewrites these tags when a scheme is pinned.
@@ -1006,7 +1106,7 @@ starters/     blank · site · app templates (html · vite · nuxt flavors), bui
 registry/     patterns, skins, themes (HTML + CSS + meta) → /r/*.json
 apps/
   website/    webui.dev — Nuxt 4 + Nuxt Content 3
-  playground/ plain HTML + Vite pages per element and pattern (QA, visual and interaction test targets)
+  playground/ plain HTML + Vite pages per element (QA, visual and interaction test targets); retires into the website's /labs routes in v1
 tooling/      tsconfig, lint, test utils (polyfill mode, gesture helpers), scripts (web-features sync, manifest, sizes)
 AGENTS.md     conventions carried over from the prototype, plus the skill workflow (§4.4)
 DESIGN.md     design decision record: defaults, tokens, motion values, resolved skill conflicts
@@ -1026,25 +1126,18 @@ DESIGN.md     design decision record: defaults, tokens, motion values, resolved 
 
 **Quality:**
 - **TypeScript:** pin `typescript@6.0.x` for `vue-tsc` and anything that uses the compiler API. `typescript@7` (tsgo) exposes no JS API yet; use it only to type-check plain-TS packages.
-- oxlint (with a rule banning Vue `emit` in elements), lint-staged, commitlint + husky (from the prototype).
+- oxlint (with a rule banning Vue `emit` in elements), lint-staged, commitlint + simple-git-hooks.
+- `pnpm method:check`: the method's decision data and the roadmap (`tooling/method/`, `tooling/roadmap.ts`).
+- portless for dev servers (`pnpm dev`, names in `portless.json`).
 
-**Budgets (gzip, enforced by size-limit; M0 confirms them):**
-
-| Item | Budget |
-|---|---|
-| Vue runtime chunk | ≤ 27 kB (VDOM); ≤ 18 kB if Vapor is adopted |
-| Element code | ≤ 5 kB simple, ≤ 12 kB complex |
-| Motion chunk (animate, spring, scroll, inView) | ≤ 20 kB |
-| `sortable-list` extra (`@dnd-kit/dom` + sortable ≈ 35 kB) | ≤ 40 kB |
-| First element on a page, all-in | ≤ 35 kB |
-| 1,000 dormant `hint-popover`s | ≤ 50 ms to connect at 4× CPU throttle |
+**Budgets:** one table, in `DESIGN.md` (Size budgets), enforced by size-limit and `tooling/scripts/size.mjs`. The v1 engine targets a core runtime with reactivity of at most 10 kB gz and an eager path of about 9 kB. 1,000 dormant `hint-popover`s must connect in at most 50 ms at 4× CPU throttle.
 
 **Tests:**
 - Vitest 5 browser mode (`@vitest/browser-playwright`: Chromium, Firefox, WebKit) plus the polyfill-mode project.
 - axe-core 4.13 matcher.
 - `toMatchScreenshot` in a pinned Playwright Docker image.
 - Gesture helpers: `page.mouse` with steps, `hasTouch`, CDP touch on Chromium. Snap assertions await `scrollend` via `expect.poll`.
-- Playwright e2e against `apps/playground` and the website.
+- Playwright e2e against the website's `/labs` routes (until they land, `apps/playground`) and the website.
 - **Element contract suite** (`tooling/test/contract.spec.ts`), run against every element:
   - properties set before upgrade and before connect;
   - complex properties on first render from React 19 and Vue;
@@ -1055,7 +1148,7 @@ DESIGN.md     design decision record: defaults, tokens, motion values, resolved 
   - one `change` per interaction;
   - native-event semantics.
 - **Headless check:** every element's behavior and a11y suites also run with no CSS loaded.
-- **Interop fixtures:** React 19, Vue 3.5, Nuxt 4, Svelte 5, Angular, htmx, Turbo, a morphing library.
+- **Interop fixtures:** React 19 / Next, Vue 3.5 / Nuxt 4, Svelte 5 / SvelteKit, Angular, Solid, Astro, a Lit host for the controllers, partial-page updates and a morphing library.
 
 **CI (GitHub Actions):**
 - Pipeline: lint → typecheck → contract + browser tests (3 engines + polyfill mode) → a11y → visual → manifest validation + semver guard → size → website build → e2e.
@@ -1084,6 +1177,35 @@ DESIGN.md     design decision record: defaults, tokens, motion values, resolved 
 - The Nuxt module starter, `validate.yml`, and the competing release scripts.
 
 ## 9. Roadmap & milestones
+
+### 9.1 v1 Core phases (decided 2026-11-10; they replace the milestones in §9.2)
+There are no dates; each phase ships when its definition of done holds. That means:
+- tests on three engines, native and polyfill;
+- axe clean;
+- budgets met;
+- docs, labs and method data written;
+- string packs complete;
+- `DESIGN.md` updated.
+
+The sequence is records, then foundations, then vertical slices by hierarchy level, then hardening.
+
+| Phase | Scope |
+|---|---|
+| **0 · Records and decisions** | Fix the contradictions and remove htmx; archive Notion; update the skills; add portless. Write `docs/method/`, `docs/contracts/architecture.md`, `tooling/method/` and `tooling/roadmap.ts`; rewrite this plan, `AGENTS.md` and `DESIGN.md`. **Engine spike:** port `hint-popover` and `sheet-view`, measure `@vue/reactivity` against alien-signals, build the `ControllerHost` mixin. Freeze the API RFC. |
+| **1 · Foundations** | **Library:** migrate all 17 elements to the new engine; make the arbiter public. Tokens: color gamut tiers, springs, shadow and inset scales, depth, sound and haptic. CSS foundation diffs and the new CSS components; string packs; feedback; the morph rework. **Distribution:** versioned registry and `update`; the UnJS CLI; manifest types for Svelte and Solid. **Site shell:** IA, design, looks and accent, fonts, logo and favicons, code blocks, labs, the tiers pipeline, i18n-ready structure, Vercel, the CI suite. **Method:** its pages and the worked example. |
+| **2 · L1 Input basics** | Press, the `focusgroup` polyfill, scroll lock, clipboard, highlight, `scheduler.yield()`, live region on `ariaNotify`. L0 and L1 lessons and labs. Method data for Present and Inform. |
+| **3 · L2 Gestures** | Long press, interest, drag, swipe, fling and snap, scrub, reorder, re-documented through the method. L2 lessons and labs. Method data for Manipulate. |
+| **4 · L3 Elements** | `range-slider`, `number-field`, `otp-field`, `copy-button`, `share-button`. Every overlay, form and navigation element re-documented through the method. Patterns versioned, plus confirm-dialog, switch and stepper. Theme recipes. Method data for Ask, Offer, Orient, Focus, Reveal, Wait and Permit. |
+| **5 · Hardening and release** | Accessibility pass (VoiceOver, NVDA, TalkBack); the device and engine matrix; Unlighthouse ≥ 95 and Core Web Vitals; bundle optimization; API freeze; **`1.0.0` Core on `latest`**. |
+
+Phase 0's engine spike stands in for the M0 bake-off and the Vapor measurement in §9.2. The other M0 spikes (support matrix, pattern A/B/C checks, manifest, packaging, name collisions) still apply as Phase 0 and Phase 1 exit checks.
+
+**After v1:** everything planned lives in `tooling/roadmap.ts` (rendered as `docs/roadmap.md` and `/roadmap`), under three statuses:
+- **next:** chooser wizards and exercises, L4/L5 lessons, translations, more lab panels, generated framework tabs, offline docs, the next elements and capability elements, capability modules, about 30 new patterns, PWA patterns, the eight showcase apps as starters, and the email package;
+- **later:** the color picker, date picker, rich-text editor, data grid, charts, the business plan;
+- **watching:** platform features we wait for.
+
+### 9.2 The original milestones (2026-09-29, superseded by §9.1)
 Durations assume one developer with AI assistance. Each milestone ends with an exit review.
 
 | Milestone | Scope | Exit criteria |
@@ -1097,13 +1219,13 @@ Durations assume one developer with AI assistance. Each milestone ends with an e
 | **After v1** | backlog (§5.4), paid pack (Nuxt/Nitro), Figma kit, community | — |
 
 **M0 spike list, in order** (each step has an exit check):
-1. **Support policy + interop matrix document**: React 19, Vue 3.5, Nuxt 4, Svelte 5, Angular, htmx/Turbo/morphing, iOS 18 behavior.
+1. **Support policy + interop matrix document**: React 19, Vue 3.5, Nuxt 4, Svelte 5, Angular, partial-page updates and morphing, iOS 18 behavior.
 2. **Scaffold**: pnpm, Vite 8, TS 6 pin, Vitest 5 on 3 engines. Exit: a hello-world element is green in CI.
 3. **`defineElement` bake-off** (own base class vs. patching `VueElement`). Exit: the contract suite (§8) passes.
 4. **Measure** VDOM vs Vapor: size, 1,000 instances, enforced Trusted Types. Exit: budgets committed; Vapor go/no-go recorded.
 5. **Pattern A: `hint-popover`.** Covers `hint` → `manual`, `interestfor` native + polyfill, and anchor fallback. Exit: 3 engines + older WebKit pass; axe clean.
 6. **Pattern C: `sheet-view` in a native dialog vs. a shadow-owned `<sheet-dialog>`**, on a real iPhone, Android and desktop trackpad+mouse. Exit: a decision record.
-7. **Pattern B: `select-picker`** with the fallback picker. Exit: one form value and one `change`; it survives React re-renders and htmx/Turbo swaps.
+7. **Pattern B: `select-picker`** with the fallback picker. Exit: one form value and one `change`; it survives React re-renders and partial-page swaps.
 8. **Schema → manifest → types → VS Code/Volar autocomplete**, with the manifest-diff gate.
 9. **Packaging**: guarded autoloader, `sideEffects`, publint/attw. Exit: the packed tarball works in Vite, Nuxt and a CDN page.
 10. **Name collision check, then freeze the API RFC.**
@@ -1129,7 +1251,7 @@ Durations assume one developer with AI assistance. Each milestone ends with an e
 ## 11. Verification (end to end)
 - **Local commands:**
   - `pnpm test`: browser suites on 3 engines + polyfill mode + the no-CSS headless run, with axe checks.
-  - `pnpm test:e2e`: Playwright interaction and visual tests against `apps/playground` and the website.
+  - `pnpm test:e2e`: Playwright interaction and visual tests against the website's `/labs` routes (until they land, `apps/playground`) and the website.
   - `pnpm size`: size budgets per entry.
   - `pnpm build && pnpm --filter website generate`: every demo renders the built package, and `/r/*.json` validates against the shadcn registry schema.
 - **Consumer smoke tests:** install the packed tarball into plain HTML (CDN build), Vite vanilla, Vue 3.5, Nuxt 4 (module), React 19 and Svelte 5. Check that:
@@ -1138,7 +1260,7 @@ Durations assume one developer with AI assistance. Each milestone ends with an e
   - `commandfor` drives `pop-over` and `scroll-carousel`;
   - v-model, React props and lowercase `on<event>` props work;
   - Nuxt SSR produces no hydration warnings;
-  - htmx/Turbo swaps keep elements working;
+  - partial-page swaps and morphing keep elements working;
   - `npx webui.dev init && npx webui.dev add <pattern>` works in Nuxt, Vite and plain HTML.
 - **Starters:** `npx webui.dev new` for each template × flavor, then:
   - HTML validation (Nu validator), plus a check that the head follows capo.js order;
@@ -1159,16 +1281,18 @@ Durations assume one developer with AI assistance. Each milestone ends with an e
 ## 12. Risks & mitigations
 | Risk | Mitigation |
 |---|---|
-| Vue's custom-element internals break the native contract | our own element class driven by a schema; Vue SFCs mounted lazily; contract suite in CI; M0 bake-off |
-| Vue runtime weight / per-instance cost | lazy activation (dormant elements don't mount Vue), shared chunks, externals for bundlers, containers own items, budgets in CI, Vapor once stable and Trusted-Types-safe |
+| Vue's custom-element internals break the native contract | our own element class driven by a schema; behaviors mounted lazily; contract suite in CI |
+| Runtime weight / per-instance cost | the renderer leaves the elements (§3.4): reactivity only, lazy activation (dormant elements run no behavior), shared chunks, externals for bundlers, budgets in CI |
+| The engine migration touches every element | Phase 0 spike on two elements and the contract suite before Phase 1 migrates the rest |
+| v1 scope creeps back toward the whole roadmap | the v1 boundary rule (Context); new ideas go to `tooling/roadmap.ts` first; `range-slider`, `number-field` and `otp-field` are the first to move to *next* if Phase 4 runs long |
 | Scroll-snap sheet quirks (Safari re-snaps on resize, gesture hand-off decided at gesture start, keyboard) | M0 device spike; `usePointerDrag` + Motion spring as a fallback engine behind the same API |
 | `select-picker` fallback grows into a full custom select | keep it thin (single select, same markup); delete it when Firefox ships base-select; route advanced needs to `combo-box` |
-| Framework-owned or server-driven DOM vs elements writing ARIA or moving nodes | strict write rules (§3.2), re-deriving state on connect, `sortable-list` `mode="event"`, interop fixtures (React/Vue/Svelte/Angular/htmx/Turbo) |
+| Framework-owned or server-driven DOM vs elements writing ARIA or moving nodes | strict write rules (§3.2), re-deriving state on connect, `sortable-list` `mode="event"`, interop fixtures (React/Vue/Svelte/Angular/Solid/Astro, partial-page swaps, morphing) |
 | Polyfill mode passes where real engines fail | legacy-engine job + iOS 18 device pass; the contract uses only natively dispatched commands |
 | Names without a prefix collide | M0 collision check; `define(tag)` + `eject --as`; scoped registries when Baseline |
 | 🔮 APIs change or stall | Soon lab isolated behind feature detection; fallbacks mandatory; lab never blocks 1.0 |
 | dnd kit (pre-1.0) / Vue 3.6 / TS 7 churn | pin versions (TS 6 for Vue tooling), wrap behind `core`, upgrade in dedicated PRs |
-| Headless ≠ pretty out of the box | skins + 3 themes + patterns + starters ship with every element; the website is the showcase |
+| Headless ≠ pretty out of the box | skins + a neutral default + three theme recipes + patterns + starters ship with every element; the website is the showcase |
 | Design quality drifts as scope grows | the same two skill families gate every skin, pattern and starter (§4.4, §10); slow-motion and real-device reviews |
 | Boilerplate and defaults go stale | both are re-verified against MDN/web-features every release; the decision records list each rule's source |
 | Scope vs one developer | CSS-only 0.1 first; 7 primitives in the first element preview; DoD gates; lab can slip; backlog strictly after v1.0 |

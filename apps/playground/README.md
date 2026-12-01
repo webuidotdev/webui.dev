@@ -13,7 +13,6 @@ pnpm test:e2e                  # Playwright against it (starts the server)
 | Parameter | Effect |
 |---|---|
 | `?scheme=light` / `dark` | color scheme (default: the system's) |
-| `?theme=glass` / `mono` | design-system theme |
 | `?dir=rtl` | right to left |
 | `?bare` | no CSS at all: behavior must still work |
 | `?polyfills` | polyfill mode: native APIs removed, `webui.dev/polyfills` loaded |

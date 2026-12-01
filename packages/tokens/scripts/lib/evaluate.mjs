@@ -96,6 +96,8 @@ function match(selector, theme) {
 
 const CONDITIONS = {
   '@media (pointer: coarse)': 'pointer-coarse',
+  '@media (color-gamut: p3)': 'gamut-p3',
+  '@media (color-gamut: rec2020)': 'gamut-rec2020',
   '@supports (color: contrast-color(red))': 'contrast-color',
   '@media (prefers-reduced-motion: reduce)': 'reduced-motion',
   '@media (prefers-contrast: more)': 'contrast-more',

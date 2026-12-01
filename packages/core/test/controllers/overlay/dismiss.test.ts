@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { nextTick, ref } from 'vue'
+import { nextTick, ref } from '../../../src/reactivity'
 import { useDismiss } from '../../../src/controllers/dismiss'
 import { openLayers } from '../../../src/controllers/layers'
 import type { DismissOptions } from '../../../src/controllers/dismiss'

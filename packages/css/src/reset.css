@@ -15,6 +15,16 @@
     box-sizing: border-box;
   }
 
+  /* Newer boxes get their own rules: a selector list with a pseudo-element a browser doesn't
+     know is dropped whole, which would take the rule above with it. */
+  :where(details)::details-content {
+    box-sizing: border-box;
+  }
+
+  :where(select)::picker(select) {
+    box-sizing: border-box;
+  }
+
   /* The UA centers dialogs and popovers with `margin: auto`, so they keep it. */
   :where(:not(dialog, [popover])) {
     margin: 0;

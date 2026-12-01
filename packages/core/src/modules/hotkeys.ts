@@ -22,6 +22,7 @@
  *   on the next key press after a change.
  * - `formatShortcut('Meta+K')` gives the label to show (`⌘K` or `Ctrl+K`), for tooltips and menus.
  */
+import { isActivatable, topModal } from '../controllers/activatable'
 import {
   eventShortcutIds,
   hasCommandModifier,
@@ -126,16 +127,4 @@ export function destroy(): void {
 function activate(element: HTMLElement) {
   if (isEditableTarget(element)) element.focus()
   else element.click()
-}
-
-function isActivatable(element: Element, modal: Element | null): element is HTMLElement {
-  if (!(element instanceof HTMLElement) || !element.isConnected) return false
-  if (element.matches(':disabled') || element.getAttribute('aria-disabled') === 'true') return false
-  if (element.closest('[inert]') || (modal && !modal.contains(element))) return false
-  return element.checkVisibility?.() ?? element.getClientRects().length > 0
-}
-
-/** The modal dialog everything else is inert behind: the one with focus, else the last one open. */
-function topModal(doc: Document) {
-  return doc.activeElement?.closest('dialog:modal') ?? [...doc.querySelectorAll('dialog:modal')].at(-1) ?? null
 }

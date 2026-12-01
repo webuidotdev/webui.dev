@@ -42,7 +42,7 @@
       border-color var(--duration-hover) ease,
       box-shadow var(--duration-hover) ease;
 
-    /* Scroll edge: content fades out under the bar (glass theme; 0px elsewhere). */
+    /* Scroll edge: content fades out under the bar (0px unless a theme sets --scroll-edge-size). */
     &::after {
       content: "";
       position: absolute;
@@ -77,7 +77,7 @@
     padding-inline: var(--space-1) var(--space-2);
     border-radius: var(--radius-md);
     /* Primary text: over glass only primary text keeps 4.5:1 whatever scrolls under the bar
-       (DESIGN.md, glass theme). The chevron marks it as the way back. */
+       (DESIGN.md, glass material). The chevron marks it as the way back. */
     color: var(--color-text-primary);
     font-size: var(--text-control);
     font-weight: var(--weight-medium);

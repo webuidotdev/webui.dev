@@ -1,5 +1,4 @@
-import { onScopeDispose, readonly, ref, toValue, watch, type MaybeRefOrGetter } from 'vue'
-
+import { onScopeDispose, readonly, ref, toValue, watch, type MaybeRefOrGetter } from '../reactivity'
 export interface LongPressOptions {
   /** Milliseconds the finger or pen must rest. Default `500`. */
   delay?: MaybeRefOrGetter<number | undefined>

@@ -1,0 +1,30 @@
+<!--
+  Playground page for <range-slider>: an HTML fragment wrapped by apps/playground.
+-->
+<h1>Range slider</h1>
+
+<form id="filters" data-layout="stack">
+  <fieldset data-layout="stack">
+    <legend>Price</legend>
+    <range-slider min="0" max="500" step="10" gap="20">
+      <input type="range" name="price-min" value="100" aria-label="Minimum price">
+      <input type="range" name="price-max" value="400" aria-label="Maximum price">
+    </range-slider>
+  </fieldset>
+  <label for="volume">Volume</label>
+  <range-slider><input id="volume" type="range" name="volume" value="60"></range-slider>
+  <div dir="rtl" lang="ar">
+    <range-slider min="0" max="10"><input type="range" name="a" value="2"><input type="range" name="b" value="8"></range-slider>
+  </div>
+  <range-slider orientation="vertical" style="block-size: 10rem"><input type="range" name="level" value="30" aria-label="Level"></range-slider>
+  <button type="submit">Apply</button>
+  <output data-log></output>
+</form>
+
+<script type="module">
+  const form = document.querySelector('#filters')
+  form.addEventListener('submit', (event) => {
+    event.preventDefault()
+    form.querySelector('[data-log]').textContent = new URLSearchParams(new FormData(form)).toString()
+  })
+</script>

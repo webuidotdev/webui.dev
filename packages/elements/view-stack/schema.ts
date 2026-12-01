@@ -105,7 +105,7 @@ export const ViewStack = defineElement({
   documentMechanics,
   template: ({ el, slot }): Node[] => [slot(), el('div', { part: 'scrim', 'aria-hidden': 'true' })],
   activate: 'connect',
-  component: () => import('./ViewStack.ce.vue'),
+  component: () => import('./behavior'),
   platform: [
     'autonomous-custom-elements',
     'invoker-commands',

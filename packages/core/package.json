@@ -8,7 +8,14 @@
     ".": "./src/index.ts",
     "./transitions": "./src/modules/transitions.ts",
     "./hotkeys": "./src/modules/hotkeys.ts",
-    "./polyfills": "./src/modules/polyfills.ts"
+    "./tools": "./src/modules/tools.ts",
+    "./polyfills": "./src/modules/polyfills.ts",
+    "./feedback": "./src/modules/feedback.ts",
+    "./clipboard": "./src/modules/clipboard.ts",
+    "./scheduling": "./src/modules/scheduling.ts",
+    "./strings": "./src/strings/index.ts",
+    "./strings/en": "./src/strings/en/index.ts",
+    "./strings/en/*": "./src/strings/en/*.ts"
   },
   "sideEffects": [
     "./src/modules/polyfills.ts",
@@ -17,15 +24,18 @@
   "scripts": {
     "test": "vitest run",
     "test:runtime": "vitest run test/runtime",
-    "typecheck": "vue-tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "vue": "3.5.43",
-    "motion": "13.4.6",
-    "@dnd-kit/dom": "0.5.0",
     "@dnd-kit/abstract": "0.5.0",
-    "interestfor": "1.0.8",
+    "@dnd-kit/dom": "0.5.0",
+    "@vue/reactivity": "3.5.43",
     "dialog-closedby-polyfill": "1.3.0",
-    "invokers-polyfill": "1.0.4"
+    "interestfor": "1.0.8",
+    "invokers-polyfill": "1.0.4",
+    "motion": "13.4.6"
+  },
+  "devDependencies": {
+    "lit": "3.3.3"
   }
 }

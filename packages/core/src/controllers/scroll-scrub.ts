@@ -1,5 +1,5 @@
 import { scroll } from 'motion'
-import { getCurrentScope, onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter } from 'vue'
+import { getCurrentScope, onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter } from '../reactivity'
 import { claimScrub, releaseScrub } from './scroll-claims'
 import { supportsScrollTimelines } from './scroll-support'
 import { COVER_RANGE, describePort, parseRange, rangeProgress, measureView, type ViewRange } from './view-progress'

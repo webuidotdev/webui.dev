@@ -307,6 +307,17 @@ describe('combo-box', () => {
       expect(listbox.querySelector<HTMLElement>('[data-part="separator"]')!.hidden).toBe(false)
     })
 
+    test('paints the matched characters with ::highlight(match), and clears them when closed', async () => {
+      const { input, focus, isOpen } = setup()
+      await ready(input)
+      await focus()
+      await type('kiv')
+      await expect.poll(isOpen).toBe(true)
+      await expect.poll(() => [...(CSS.highlights.get('match') ?? [])].map((range) => range.toString())).toEqual(['kiv'])
+      await userEvent.keyboard('{Escape}')
+      await expect.poll(() => CSS.highlights.has('match')).toBe(false)
+    })
+
     test('ranking: an exact or prefix match is highlighted before earlier partial matches', async () => {
       const { input, focus, highlighted, visible } = setup()
       await ready(input)
@@ -549,10 +560,12 @@ describe('combo-box', () => {
     })
 
     test('the input’s own change and select events stay inside; the host’s change bubbles', async () => {
-      const { input, focus, container } = setup()
+      const { input, focus, container, combo } = setup()
       const seen: string[] = []
       container.addEventListener('change', (event) => seen.push(`change:${(event.target as Element).localName}`))
-      container.addEventListener('select', (event) => seen.push(`select:${(event.target as Element).localName}`))
+      // Only the combo-box's own events: on Linux, Tab into the next field selects its text, which
+      // fires that field's own select event.
+      container.addEventListener('select', (event) => combo.contains(event.target as Node) && seen.push(`select:${(event.target as Element).localName}`))
       await ready(input)
       await focus()
       await type('lviv')
@@ -702,7 +715,8 @@ describe('combo-box', () => {
     test('reads the options from the datalist and commits a pick', async () => {
       const { input, combo, container } = setup(fruits)
       const events: string[] = []
-      combo.addEventListener('select', (event) => events.push(`select:${(event as CustomEvent).detail.value}`))
+      // Only the element's own event: the input also fires the native `select` when its text is selected.
+      combo.addEventListener('select', (event) => event instanceof CustomEvent && events.push(`select:${event.detail.value}`))
       combo.addEventListener('change', () => events.push(`change:${combo.value}`))
       // Mounted: the element has given the form its (empty) value.
       await expect.poll(() => new FormData(container.querySelector('form')!).has('fruit')).toBe(true)

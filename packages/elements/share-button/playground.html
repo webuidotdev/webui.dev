@@ -1,0 +1,36 @@
+<!--
+  Playground page for <share-button>: an HTML fragment wrapped by apps/playground.
+-->
+<h1>Share button</h1>
+
+<section aria-labelledby="page-heading">
+  <h2 id="page-heading">Share this page</h2>
+  <share-button>
+    <button type="button">Share</button>
+    <span data-part="status"></span>
+  </share-button>
+</section>
+
+<section aria-labelledby="url-heading">
+  <h2 id="url-heading">Share a link with text</h2>
+  <share-button url="/elements/copy-button/" share-title="Copy button" text="A copy button with a fallback">
+    <button type="button" aria-label="Share the copy button page">
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 2v8M5 5l3-3 3 3M3 9v4h10V9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+    </button>
+    <span data-part="status"></span>
+  </share-button>
+</section>
+
+<section aria-labelledby="events-heading">
+  <h2 id="events-heading">Events</h2>
+  <ol data-log aria-live="polite"></ol>
+</section>
+
+<script type="module">
+  const log = document.querySelector('[data-log]')
+  document.addEventListener('shareresult', (event) => {
+    const item = document.createElement('li')
+    item.textContent = `shareresult: ${event.detail.outcome} ${event.detail.url}`
+    log.append(item)
+  })
+</script>

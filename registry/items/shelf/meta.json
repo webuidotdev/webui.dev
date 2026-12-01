@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "shelf",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Shelf",
   "description": "A titled row of cards that scrolls sideways, snaps card by card and lets the next card peek past the edge, built on scroll-area with scroll snap and container query units.",
   "files": [

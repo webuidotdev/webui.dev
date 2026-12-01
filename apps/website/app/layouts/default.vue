@@ -14,5 +14,6 @@
     </div>
     <SiteFooter />
     <SiteSearch />
+    <SiteLinkPreview />
   </div>
 </template>

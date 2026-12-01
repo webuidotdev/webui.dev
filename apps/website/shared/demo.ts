@@ -5,7 +5,6 @@
 
 export type DemoDevice = 'desktop' | 'tablet' | 'phone'
 export type DemoScheme = 'light' | 'dark'
-export type DemoTheme = 'default' | 'glass' | 'mono'
 export type DemoDirection = 'ltr' | 'rtl'
 export type DemoFit = 'content' | 'viewport'
 
@@ -18,7 +17,6 @@ export interface DemoFiles {
 /** What the preview toolbar changes. A missing scheme follows the system. */
 export interface DemoState {
   scheme?: DemoScheme
-  theme: DemoTheme
   dir: DemoDirection
   reducedMotion: boolean
 }
@@ -44,17 +42,8 @@ export const devices: Record<DemoDevice, { label: string; width?: number; height
   phone: { label: 'Phone', width: 390, height: 844 },
 }
 
-export const demoThemes: { value: DemoTheme; label: string }[] = [
-  { value: 'default', label: 'Default' },
-  { value: 'glass', label: 'Glass' },
-  { value: 'mono', label: 'Mono' },
-]
-
 /** Where the built package is served (Nitro public assets). */
 export const assetBase = '/ui'
-
-/** Theme files in load order: default last, so a document without data-theme gets it. */
-const themeFiles: DemoTheme[] = ['glass', 'mono', 'default']
 
 /**
  * Runs first in every demo. `data-reduced-motion` on <html> emulates the preference: media
@@ -215,7 +204,6 @@ export function demoDocument(options: DemoDocumentOptions) {
   const rootAttributes = [
     'lang="en"',
     `dir="${options.dir}"`,
-    options.theme === 'default' ? '' : `data-theme="${options.theme}"`,
     options.reducedMotion ? 'data-reduced-motion' : '',
     `data-fit="${options.fit}"`,
   ].filter(Boolean)
@@ -235,7 +223,6 @@ export function demoDocument(options: DemoDocumentOptions) {
     `<title>${escapeText(options.title)}</title>`,
     `<script>${demoRuntime}</script>`,
     `<link rel="stylesheet" href="${base}/css/index.css">`,
-    ...themeFiles.map((theme) => `<link rel="stylesheet" href="${base}/css/themes/${theme}.css">`),
     `<style>${frameStyle}${variables ? `:root { ${variables} }` : ''}</style>`,
     options.files.css ? `<style>\n${within(options.files.css, 'style')}\n</style>` : '',
     `<script type="module" src="${base}/cdn/polyfills.js"></script>`,
@@ -271,11 +258,62 @@ export function applyDemoState(doc: DemoDocument, state: DemoState) {
   // Suspend transitions while everything recolors at once (the CSS honors data-transitions).
   root.setAttribute('data-transitions', 'none')
   root.dir = state.dir
-  if (state.theme === 'default') root.removeAttribute('data-theme')
-  else root.setAttribute('data-theme', state.theme)
   doc.querySelector('meta[name="color-scheme"]')?.setAttribute('content', state.scheme ?? 'light dark')
   root.toggleAttribute('data-reduced-motion', state.reducedMotion)
   const resume = () => root.removeAttribute('data-transitions')
   if (view) view.requestAnimationFrame(() => view.requestAnimationFrame(resume))
   else resume()
+}
+
+/**
+ * A demo as a standalone project for an online editor: the page loads the design system and the
+ * elements from the site (`/ui`, served with CORS), and the author's HTML, CSS and JS are files
+ * of their own. For CodePen's prefill API and StackBlitz's POST API, which take a form post, so
+ * no SDK and no script run on the site.
+ */
+export function playgroundProject(title: string, files: DemoFiles, site: string) {
+  const assets = `${site}${assetBase}`
+  const head = [
+    '<meta name="color-scheme" content="light dark">',
+    `<link rel="stylesheet" href="${assets}/css/index.css">`,
+    `<script type="module" src="${assets}/cdn/polyfills.js"></script>`,
+    `<script type="module" src="${assets}/cdn/autoloader.js"></script>`,
+  ].join('\n')
+  const codepen = JSON.stringify({
+    title,
+    description: `From ${site}`,
+    head,
+    html: files.html.trim(),
+    css: files.css ?? '',
+    js: files.js ?? '',
+    editors: files.js ? '111' : files.css ? '110' : '100',
+  })
+  const index = [
+    '<!doctype html>',
+    '<html lang="en">',
+    '<head>',
+    '<meta charset="utf-8">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    `<title>${escapeText(title)}</title>`,
+    head,
+    files.css ? '<link rel="stylesheet" href="style.css">' : '',
+    '</head>',
+    '<body>',
+    files.html.trim(),
+    files.js ? '<script type="module" src="script.js"></script>' : '',
+    '</body>',
+    '</html>',
+    '',
+  ]
+    .filter((line) => line !== '')
+    .join('\n')
+  const stackblitz: Record<string, string> = {
+    'project[title]': title,
+    'project[description]': `From ${site}`,
+    'project[template]': 'html',
+    'project[files][index.html]': index,
+    ...(files.css ? { 'project[files][style.css]': files.css } : {}),
+    ...(files.js ? { 'project[files][script.js]': files.js } : {}),
+  }
+  return { codepen, stackblitz }
 }

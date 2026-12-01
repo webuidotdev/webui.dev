@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schema/item.json",
+  "name": "quantity-stepper",
+  "type": "registry:pattern",
+  "version": "1.0.0",
+  "title": "Quantity stepper",
+  "description": "A compact quantity control for a cart line: minus and plus around the number, typed or held to repeat, built on number-field.",
+  "files": [
+    { "path": "quantity-stepper.html", "target": "quantity-stepper/quantity-stepper.html" },
+    { "path": "quantity-stepper.css", "target": "quantity-stepper/quantity-stepper.css" }
+  ],
+  "dependencies": ["number-field"],
+  "categories": ["forms"],
+  "docs": "The number stays a real field: people type a quantity, use the arrow keys, or hold a button to repeat. `min` and `max` disable the buttons at the limits, and the form submits the quantity under the element's `name`. Name the field for its line (`Quantity of Oat milk`), because every line has one. To remove a line, offer a separate Remove button rather than stepping to zero.",
+  "meta": {
+    "platform": ["input-event", "intl-number-format"],
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/",
+    "wave": "W1",
+    "status": "experimental",
+    "demo": "quantity-stepper.html"
+  }
+}

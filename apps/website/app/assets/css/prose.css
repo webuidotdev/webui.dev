@@ -35,11 +35,11 @@
   }
 
   /* Framed blocks get more room than text around them. */
-  & > * + :is(.demo, .code-block, .tabs, .prose-callout, .table-scroll, .tiers, .anatomy, .card-grid, .pattern-grid, .steps, .annotated, .theme-previews, .token-ramps, .token-colors, .token-type, .token-scale, .token-curves, .token-durations, .tier-legend, .api) {
+  & > * + :is(.demo, .code-block, .tabs, .prose-callout, .table-scroll, .tiers, .anatomy, .card-grid, .pattern-grid, .steps, .annotated, .token-ramps, .token-colors, .token-type, .token-scale, .token-curves, .token-durations, .tier-legend, .api) {
     margin-block-start: var(--space-5);
   }
 
-  & > :is(.demo, .code-block, .tabs, .prose-callout, .table-scroll, .tiers, .anatomy, .card-grid, .pattern-grid, .steps, .annotated, .theme-previews, .token-type, .token-scale, .token-curves, .token-durations, .tier-legend, .api) + :not(h2, h3, h4) {
+  & > :is(.demo, .code-block, .tabs, .prose-callout, .table-scroll, .tiers, .anatomy, .card-grid, .pattern-grid, .steps, .annotated, .token-type, .token-scale, .token-curves, .token-durations, .tier-legend, .api) + :not(h2, h3, h4) {
     margin-block-start: var(--space-5);
   }
 

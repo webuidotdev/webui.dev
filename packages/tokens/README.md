@@ -9,7 +9,7 @@ Internal workspace package. Users get the files through the published package as
 ```css
 @layer ui.reset, ui.tokens, ui.base, ui.layouts, ui.components, ui.skins, ui.utilities, ui.mechanics;
 @import "@ui/tokens/tokens.css";        /* all tokens, default theme values, media variants */
-@import "@ui/tokens/themes/glass.css";  /* optional: switch the whole page to glass */
+@import "@ui/tokens/themes/depth.css";  /* optional: switch the whole page to the depth recipe */
 ```
 
 ```css
@@ -23,7 +23,7 @@ Internal workspace package. Users get the files through the published package as
 ```
 
 - **Color schemes.** Light and dark values come from `light-dark()`, which follows the used `color-scheme`. Set `color-scheme: light dark` on `:root` (the base layer does) or use the `color-scheme` meta. `color-scheme: dark` on any element switches that subtree. Tokens are unregistered custom properties on purpose, so `light-dark()` resolves where each token is used.
-- **Themes.** `tokens.css` holds the default theme. A theme file used alone applies to the page. To switch at runtime, import every theme and set `data-theme="default|glass|mono"` on `<html>` or on any element; themes nest.
+- **Themes.** `tokens.css` holds the default theme. A theme file used alone applies to the page. To switch at runtime, import every theme and set `data-theme="default|flat|depth|mono"` on `<html>` or on any element; themes nest.
 - **Skins use system tokens only** (`--color-*`, `--material-*`, `--shadow-*`, sizes, motion). The reference ramps (`--gray-7`, `--red-9`, …) exist for the system tier and for themes.
 
 ## Tiers
@@ -99,11 +99,11 @@ In forced colors the fills stop carrying meaning: `-solid` and `-solid-hover` be
 |---|---|
 | `--shadow-border`, `--shadow-border-hover` | shadow used as a border for cards, buttons, containers (a ring plus lift in light mode, a light ring in dark mode) |
 | `--shadow-1…5` | overlay elevation, from `--shadow-color` × `--shadow-strength` (stronger in dark mode) |
-| `--material-surface`, `-raised`, `-overlay` | what surfaces are made of: opaque by default, translucent in the glass theme |
+| `--material-surface`, `-raised`, `-overlay` | what surfaces are made of: opaque by default; a theme can make them translucent with the glass values |
 | `--material-blur`, `--material-saturate`, `--material-edge` | backdrop filter and top highlight for those materials (`0px` / `100%` / transparent unless the theme is translucent) |
 | `--material-glass`, `--glass-blur`, `--glass-saturate`, `--glass-edge` | glass bars in every theme |
 | `--blur-sm…2xl` | 8, 12, 16, 24, 40px |
-| `--scroll-edge-size`, `--scroll-edge-color`, `--bar-border-width` | sticky bars: a scroll-edge fade in glass, a structural border elsewhere |
+| `--scroll-edge-size`, `--scroll-edge-color`, `--bar-border-width` | sticky bars: a structural border by default, or a scroll-edge fade when a theme sets `--scroll-edge-size` |
 | `--focus-ring-width`, `-offset`, `-color` | 2px, 2px, `--color-border-focus` |
 
 ```css
@@ -147,8 +147,11 @@ Springs come from Motion's spring generator with the perceptual duration as the 
 | Theme | Inputs | Changes |
 |---|---|---|
 | `default` | accent 266° / 0.2, gray 262° / 0.012 | calm, slightly cool neutrals; one expressive blue-violet accent |
-| `glass` | accent 257° / 0.18, gray 250° / 0.016 | translucent materials with backdrop blur and saturation, a bright top edge, larger radii (`--radius-lg` 8 → 14px), deeper shadows, a scroll-edge fade instead of bar borders |
-| `mono` | chroma 0 | pure neutrals; near-black fills in light mode and near-white fills with dark text in dark mode; darker secondary text; crisper borders; flatter shadows; tighter radii |
+| `flat` | default inputs | no elevation in the page: a plain 1px ring instead of the lifted shadow border, and `--shadow-strength` 0.35, so only floating layers keep a faint shadow |
+| `depth` | default inputs | convex controls and cards, concave fields, tracks and pressed states (`--depth-convex`, `--depth-concave` and their sheens), and a convex top edge on raised layers |
+| `mono` | gray chroma 0 | pure neutrals, so color appears only in the accent and the status fills; darker secondary text; crisper borders; flatter shadows; tighter radii |
+
+The library ships one neutral look. `flat`, `depth` and `mono` are recipes: token-only files you load, switch with `data-theme`, or copy into a project with `npx webui.dev add <name>-theme`. Glass is a material, not a theme: `--material-glass`, `--glass-blur`, `--glass-saturate` and `--glass-edge` work in every theme.
 
 Each theme file declares every token any theme sets, under `:is(:root:not([data-theme]), [data-theme="<name>"])`. Its specificity beats the base `:root` whatever the import order, a theme used alone applies to the page, and a nested `data-theme` fully resets its subtree. Tokens derived from the inputs are recomputed on every `[data-theme]` element, so ramps follow the subtree's theme. With several theme files imported, set `data-theme` explicitly: without it the last imported theme applies.
 
@@ -208,7 +211,7 @@ node packages/tokens/scripts/build.mjs --check   # CI: fail if src/ generated se
 | Output | Contents |
 |---|---|
 | `dist/tokens.css` | `@layer ui.tokens { :root { … } }`; tokens that depend on something a theme sets (ramps, most system colors, shadows, materials) also on `:where([data-theme])`, so they re-derive inside a nested theme; then the variant blocks |
-| `dist/themes/default.css`, `glass.css`, `mono.css` | one theme each, standalone or via `data-theme` |
+| `dist/themes/default.css`, `flat.css`, `depth.css`, `mono.css` | one theme each, standalone or via `data-theme` |
 | `dist/tokens.json` | flat `{ "--name": "css value" }` of `tokens.css` |
 | `dist/tokens.meta.json` | for docs: tier, type, description, DTCG value, CSS value, variant values, per-theme values, and resolved colors (oklch and hex) per theme and scheme |
 
@@ -219,7 +222,7 @@ node packages/tokens/scripts/build.mjs --check   # CI: fail if src/ generated se
 | `src/reference.tokens.json` | ramp recipe (`$extensions.ui.ramps`) with the generated ramp steps; text, leading and tracking scales |
 | `src/system.tokens.json` | colors by role, type, space, radius, shadows, materials, focus, layout |
 | `src/motion.tokens.json` | easings, durations, springs (`$extensions.ui.spring`, curve generated), stagger, scales |
-| `src/themes/{default,glass,mono}.tokens.json` | theme inputs and overrides |
+| `src/themes/{default,flat,depth,mono}.tokens.json` | theme inputs and overrides |
 
 Values are standard DTCG: colors are `oklch` color objects with a `hex` fallback, and sizes are `dimension` in px or rem. What CSS needs beyond that sits in `$extensions.ui`:
 

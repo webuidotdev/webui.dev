@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "fab-menu",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "FAB menu",
   "description": "A floating action button that opens a speed dial of labelled actions rising above it: dropdown-menu without a surface, with a staggered entrance.",
   "files": [

@@ -15,6 +15,12 @@
     [data-reveal]            fade in while entering the viewport (scroll-driven, progressive
                              only): data-reveal, data-reveal="fade", data-reveal="scale"
     [data-transitions="none"] on <html> while switching themes: suspends every transition
+    .lazy-render             skips rendering until near the viewport (content-visibility: auto);
+                             --lazy-render-size is the estimated block size, 30rem by default
+    [data-depth]             puts any surface on a depth layer, lit from above:
+                             "concave" (sunk into the page: darker, inner shadow on top),
+                             "convex" (rises from it: lighter, bright top edge, glint) or
+                             "floating" (detached above it: convex edge and a cast shadow)
 */
 @property --scroll-fade-start {
   syntax: "<length>";
@@ -29,6 +35,33 @@
 }
 
 @layer ui.utilities {
+  /* Depth layers. The page is the plane between concave and convex. */
+  :where([data-depth="concave"]) {
+    background-color: var(--color-bg-sunken);
+    background-image: var(--depth-concave-sheen);
+    box-shadow: var(--depth-concave);
+  }
+
+  :where([data-depth="convex"]) {
+    background-color: var(--color-bg-raised);
+    background-image: var(--depth-convex-specular), var(--depth-convex-sheen);
+    box-shadow: var(--depth-convex), var(--shadow-1), var(--shadow-border);
+  }
+
+  :where([data-depth="floating"]) {
+    background-color: var(--material-overlay);
+    background-image: var(--depth-convex-sheen);
+    box-shadow: var(--material-edge), var(--shadow-4), var(--shadow-border);
+  }
+
+  /* Forced colors drop shadows and gradients: an outline keeps the edge without moving anything. */
+  @media (forced-colors: active) {
+    :where([data-depth]) {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+  }
+
   :where(.visually-hidden:not(:focus-within, :active)) {
     position: absolute;
     inline-size: 1px;
@@ -171,5 +204,13 @@
   from {
     opacity: 0;
     scale: var(--enter-scale);
+  }
+
+  /* Long pages: sections far from the viewport skip layout and paint. The size estimate keeps
+     the scrollbar steady; `auto` remembers the real size once the section has rendered. Find in
+     page, anchors and focus still reach the content. */
+  :where(.lazy-render) {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto var(--lazy-render-size, 30rem);
   }
 }

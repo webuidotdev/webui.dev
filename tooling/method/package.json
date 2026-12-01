@@ -1,0 +1,13 @@
+{
+  "name": "@ui/method",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The decision data behind docs/method/ and the roadmap: jobs, rules, entity ids and checks.",
+  "exports": {
+    "./*": "./*"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}

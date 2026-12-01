@@ -54,7 +54,7 @@ function setup(options: Options = {}) {
   return { ...rendered, carousel }
 }
 
-/** Resolves once behavior has mounted: the element activates when it nears the viewport. */
+/** Resolves once behavior has mounted: the element activates at the next idle moment. */
 async function mounted(element: Element) {
   await expect
     .poll(() => element.matches(':state(overflow)') || element.matches(':state(at-start)') || element.matches(':state(at-end)'), { timeout: 4000 })
@@ -257,6 +257,10 @@ describe('scroll-carousel', () => {
       await expect.element(slideAt(german, 1)).toHaveAccessibleName('2 von 3')
       expect(internalsOf.get(german)?.ariaRoleDescription).toBe('Karussell')
       await expect.element(slideAt(german, 1)).toHaveAttribute('aria-roledescription', 'Folie')
+      // A lang change anywhere above relabels the slides, once that language's pack has loaded.
+      german.parentElement!.lang = 'uk'
+      await expect.element(slideAt(german, 1)).toHaveAccessibleName('2 з 3')
+      expect(internalsOf.get(german)?.ariaRoleDescription).toBe('карусель')
 
       const { carousel } = setup({ count: 3, attributes: 'label-slide="Photo {index} of {count}"' })
       await mounted(carousel)

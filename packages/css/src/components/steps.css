@@ -1,0 +1,146 @@
+/*
+  Steps: where someone is in a sequence (checkout, onboarding, a setup flow).
+    <ol class="steps">
+      <li data-state="complete"><a href="/cart">Cart <span class="visually-hidden">(done)</span></a></li>
+      <li aria-current="step">Shipping</li>
+      <li>Payment</li>
+    </ol>
+    data-state="complete"          a finished step: a check instead of its number
+    aria-current="step"            the current step
+    data-orientation="vertical"    stacked, with the connector running down
+  The markers are numbered by the list itself. Say "done" in text for screen readers: the check
+  is drawn, not announced.
+*/
+@layer ui.components {
+  :where(.steps) {
+    --steps-marker: var(--steps-marker-override, 1.75rem);
+    --steps-gap: var(--space-2);
+    display: flex;
+    gap: var(--steps-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+
+    & > :where(li) {
+      position: relative;
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-2);
+      min-inline-size: 0;
+      margin: 0;
+      color: var(--color-text-secondary);
+      font-size: var(--text-caption);
+      line-height: var(--leading-caption);
+      text-align: center;
+      counter-increment: step;
+      transition: color var(--duration-hover) ease;
+    }
+
+    & > :where(li)::before {
+      content: counter(step) / "";
+      position: relative;
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      flex: none;
+      inline-size: var(--steps-marker);
+      block-size: var(--steps-marker);
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-full);
+      background-color: var(--color-bg-surface);
+      color: var(--color-text-secondary);
+      font-size: var(--text-caption);
+      font-weight: var(--weight-medium);
+      font-variant-numeric: tabular-nums;
+      transition:
+        background-color var(--duration-hover) ease,
+        border-color var(--duration-hover) ease,
+        color var(--duration-hover) ease;
+    }
+
+    /* The connector from the previous marker to this one. */
+    & > :where(li + li)::after {
+      content: "";
+      position: absolute;
+      inset-block-start: calc(var(--steps-marker) / 2 - 1px);
+      inset-inline: calc(-50% - var(--steps-gap) + var(--steps-marker) / 2 + var(--space-1)) calc(50% + var(--steps-marker) / 2 + var(--space-1));
+      border-block-start: 2px solid var(--color-border-default);
+      transition: border-color var(--duration-hover) ease;
+    }
+
+    & > :where(li[data-state="complete"] + li)::after {
+      border-color: var(--color-accent-solid);
+    }
+
+    & > :where(li[data-state="complete"])::before {
+      content: "\2713" / "";
+      border-color: var(--color-accent-solid);
+      background-color: var(--color-accent-solid);
+      color: var(--color-text-on-accent);
+    }
+
+    & > :where(li[aria-current="step"]) {
+      color: var(--color-text-primary);
+      font-weight: var(--weight-medium);
+    }
+
+    & > :where(li[aria-current="step"])::before {
+      border-color: var(--color-accent-solid);
+      box-shadow: 0 0 0 3px var(--color-accent-subtle-bg);
+      color: var(--color-accent-text);
+    }
+
+    & :where(a) {
+      color: inherit;
+      text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+    }
+
+    &:where([data-orientation="vertical"]) {
+      flex-direction: column;
+      gap: var(--space-5);
+
+      & > :where(li) {
+        flex-direction: row;
+        align-items: center;
+        text-align: start;
+      }
+
+      & > :where(li + li)::after {
+        /* Rows of equal height: the previous marker's center sits 50% + the gap above this one's. */
+        inset-block: calc(-50% - var(--space-5) + var(--steps-marker) / 2 + var(--space-1)) calc(50% + var(--steps-marker) / 2 + var(--space-1));
+        inset-inline: calc(var(--steps-marker) / 2 - 1px) auto;
+        border-block-start: 0;
+        border-inline-start: 2px solid var(--color-border-default);
+      }
+
+      & > :where(li[data-state="complete"] + li)::after {
+        border-color: var(--color-accent-solid);
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    :where(.steps) > :where(li)::before {
+      border-color: CanvasText;
+    }
+
+    :where(.steps) > :where(li[data-state="complete"])::before {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+
+    :where(.steps) > :where(li[aria-current="step"])::before {
+      border-width: 2px;
+      border-color: Highlight;
+    }
+
+    :where(.steps) > :where(li + li)::after {
+      border-color: CanvasText;
+    }
+  }
+}

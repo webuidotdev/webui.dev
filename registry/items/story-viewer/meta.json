@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "story-viewer",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Story viewer",
   "description": "Full-screen stories with tap zones, progress bars that pause while you hold, and a swipe between people, built from a native dialog, scroll-carousel and scroll-scene.",
   "files": [

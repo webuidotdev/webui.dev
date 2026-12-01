@@ -2,7 +2,7 @@
   "name": "webui.dev",
   "version": "0.0.1",
   "type": "module",
-  "description": "Headless native custom elements and a CSS design system built on the latest web platform.",
+  "description": "A complete web-native UI library: design system, layouts, components, elements, patterns, forms, gestures and WebMCP, in plain HTML.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -21,7 +21,8 @@
     "dialog",
     "invoker-commands",
     "anchor-positioning",
-    "view-transitions"
+    "view-transitions",
+    "webmcp"
   ],
   "exports": {
     ".": {
@@ -59,10 +60,30 @@
       "development": "./dist/development/transitions.js",
       "default": "./dist/transitions.js"
     },
+    "./feedback": {
+      "types": "./dist/feedback.d.ts",
+      "development": "./dist/development/feedback.js",
+      "default": "./dist/feedback.js"
+    },
+    "./clipboard": {
+      "types": "./dist/clipboard.d.ts",
+      "development": "./dist/development/clipboard.js",
+      "default": "./dist/clipboard.js"
+    },
+    "./scheduling": {
+      "types": "./dist/scheduling.d.ts",
+      "development": "./dist/development/scheduling.js",
+      "default": "./dist/scheduling.js"
+    },
     "./hotkeys": {
       "types": "./dist/hotkeys.d.ts",
       "development": "./dist/development/hotkeys.js",
       "default": "./dist/hotkeys.js"
+    },
+    "./tools": {
+      "types": "./dist/tools.d.ts",
+      "development": "./dist/development/tools.js",
+      "default": "./dist/tools.js"
     },
     "./css": "./dist/css/index.css",
     "./css/*": "./dist/css/*",
@@ -75,6 +96,9 @@
     },
     "./vue": {
       "types": "./dist/vue.d.ts"
+    },
+    "./svelte": {
+      "types": "./dist/svelte.d.ts"
     },
     "./custom-elements.json": "./dist/custom-elements.json",
     "./tags.json": "./dist/tags.json",
@@ -121,7 +145,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "vue": "3.5.43",
+    "@vue/reactivity": "3.5.43",
     "motion": "13.4.6",
     "@dnd-kit/dom": "0.5.0",
     "@dnd-kit/abstract": "0.5.0",
@@ -137,5 +161,13 @@
     "@ui/elements": "workspace:*",
     "@ui/cli": "workspace:*",
     "@ui/nuxt": "workspace:*"
+  },
+  "peerDependencies": {
+    "vue": ">=3.5"
+  },
+  "peerDependenciesMeta": {
+    "vue": {
+      "optional": true
+    }
   }
 }

@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "tabs",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Tabs",
   "description": "A product details card whose sections switch through tabs with a sliding underline, built on tab-group with find-in-page panels and directional transitions.",
   "files": [

@@ -15,7 +15,7 @@ Two tags load the design system and every element. The autoloader defines each e
 ```
 
 - `@0` follows the latest 0.x release. Pin an exact version, such as `webui.dev@0.1.0`, for production.
-- The CDN build bundles Vue, Motion and drag and drop into shared chunks. A chunk loads only when an element on the page needs it.
+- Shared code (reactivity, Motion, drag and drop) sits in chunks that load only when an element on the page needs them.
 - The `color-scheme` meta lets the page follow the system's light or dark setting from the first paint.
 
 For older browsers, add the polyfills. They load only what the browser lacks: invoker commands, interest invokers, `<dialog closedby>` and `CloseWatcher`.
@@ -49,14 +49,14 @@ import 'webui.dev/polyfills'   // only what the browser lacks
 import 'webui.dev/autoloader'  // defines elements as their tags appear
 ```
 
-`vue`, `motion` and `@dnd-kit/dom` are regular dependencies of the package, so your bundler shares them with your app instead of shipping them twice.
+`@vue/reactivity`, `motion` and `@dnd-kit/dom` are regular dependencies, so your bundler shares them with your app instead of shipping them twice.
 
 ### Entry points
 
 | Import | What it is |
 | --- | --- |
 | `webui.dev/css` | The design system in one file |
-| `webui.dev/css/*` | Single files: `reset.css`, `tokens.css`, `base.css`, `layouts.css`, `components/<name>.css`, `skins/<tag>.css`, `utilities.css`, `themes/<name>.css` |
+| `webui.dev/css/*` | Single files: `reset.css`, `tokens.css`, `base.css`, `layouts.css`, `components/<name>.css`, `skins/<tag>.css`, `utilities.css` |
 | `webui.dev/autoloader` | Defines elements lazily, as their tags appear |
 | `webui.dev/all` | Defines every element now |
 | `webui.dev/<tag>` | Defines one element, for example `webui.dev/sheet-view` |
@@ -64,8 +64,9 @@ import 'webui.dev/autoloader'  // defines elements as their tags appear
 | `webui.dev/polyfills` | Invoker commands, interest invokers, `<dialog closedby>` and `CloseWatcher`, where missing |
 | `webui.dev/transitions` | `transition()` and `morph()` on view transitions, with fallbacks |
 | `webui.dev/hotkeys` | Activates any element with `aria-keyshortcuts` on its shortcut |
-| `webui.dev/nuxt` | The [Nuxt module](/getting-started/nuxt) |
-| `webui.dev/jsx`, `webui.dev/vue` | Types for JSX and Vue templates |
+| `webui.dev/tools` | Offers controls with `data-tool-name` to [AI agents](/guides/agents) as tools, and `registerTool()` |
+| `webui.dev/nuxt` | The [Nuxt module](/frameworks/vue) |
+| `webui.dev/jsx`, `webui.dev/vue`, `webui.dev/svelte` | Types for JSX, Vue and Svelte templates. [Frameworks](/frameworks) shows each setup |
 | `webui.dev/custom-elements.json` | The Custom Elements Manifest, plus `web-types.json` and VS Code data |
 
 ## With Vite
@@ -113,34 +114,16 @@ A site that only wants the reset and the tokens:
 
 Elements work without any of the CSS. Import only `webui.dev/autoloader` (or single elements) to get their behavior and accessibility, then style them yourself. [Headless and styling](/guides/headless-and-styling) covers the hooks elements expose.
 
-## Themes
+## Your brand
 
-The design system comes with three themes: default, glass and mono. The CSS already includes default.
+The design system has one look, built on [depth](/design-system/depth). Recolor it with two numbers:
 
-::tabs{label="Themes"}
-:::tab{label="One theme"}
-Load it after the CSS, and it styles the whole page:
-
-```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/webui.dev@0/dist/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/webui.dev@0/dist/css/themes/glass.css">
+```css
+:root {
+  --accent-hue: 150;
+  --accent-chroma: 0.16;
+}
 ```
-:::
-
-:::tab{label="Switch at runtime"}
-Load every theme you offer, default last, and pick one with `data-theme` on `<html>` or on any element. A page without `data-theme` gets the theme loaded last.
-
-```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/webui.dev@0/dist/css/themes/glass.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/webui.dev@0/dist/css/themes/mono.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/webui.dev@0/dist/css/themes/default.css">
-
-<html lang="en" data-theme="glass">
-```
-:::
-::
-
-[Themes](/design-system/themes) shows each one, and how to make your own.
 
 ## Browsers
 

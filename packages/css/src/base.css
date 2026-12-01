@@ -139,10 +139,17 @@
     background-color: var(--color-bg-page);
     color: var(--color-text-primary);
     accent-color: var(--color-accent-solid);
+    /* The track is transparent, as overlay scrollbars on macOS draw it, so the thumb carries the
+       contrast: --color-border-strong is gated at 3:1 against --color-bg-page (WCAG 1.4.11).
+       scrollbar-width stays auto (the platform width); scrollers that want thin set it. */
     scrollbar-color: var(--color-border-strong) transparent;
     scrollbar-gutter: var(--scrollbar-gutter, auto);
     font-family: var(--font-sans);
     font-optical-sizing: auto;
+    /* A fallback font is scaled to the x-height of the first available one, so text keeps its
+       size while a web font loads or when it fails. Newly available; elsewhere fonts keep their
+       own scale. */
+    font-size-adjust: from-font;
     line-height: var(--leading-body);
     tab-size: 4;
     -webkit-tap-highlight-color: transparent;
@@ -184,6 +191,20 @@
     --density: 1.25;
   }
 
+  /* ---------------------------------------------------------------- selection and highlights */
+
+  /* Selected text keeps its color over a tint of the accent; forced colors use the system pair. */
+  :where(*)::selection {
+    background-color: color-mix(in oklab, var(--color-accent-solid) 28%, transparent);
+  }
+
+  /* Custom highlights the elements paint (CSS Custom Highlight API, no extra DOM): `match` marks
+     the characters a search matched, like <mark>. */
+  ::highlight(match) {
+    background-color: color-mix(in oklab, var(--color-warning-solid) 28%, transparent);
+    color: inherit;
+  }
+
   /* ---------------------------------------------------------------- type */
 
   :where(body) {
@@ -193,6 +214,8 @@
   :where(h1, h2, h3, h4, h5, h6) {
     color: var(--color-text-primary);
     font-weight: var(--weight-semibold);
+    /* Old-style figures dip below the baseline in some fonts; headings keep cap-height numbers. */
+    font-variant-numeric: lining-nums;
     text-wrap: balance;
   }
 
@@ -232,9 +255,14 @@
 
   :where(p, li, dd, figcaption, blockquote, caption) {
     text-wrap: pretty;
+    /* Long words break at syllables in narrow columns, in the language of the nearest lang.
+       Only words of 10 letters or more, where the limit is supported. */
+    hyphens: auto;
+    hyphenate-limit-chars: 10 4 4;
   }
 
-  :where(p, blockquote, li, dd) {
+  /* Quotes inside these blocks hang with them (Safari; elsewhere punctuation stays inside). */
+  :where(p, blockquote, li, dd, figcaption) {
     hanging-punctuation: first allow-end last;
   }
 
@@ -285,6 +313,9 @@
 
   :where(code, kbd, samp, pre) {
     font-family: var(--font-mono);
+    /* A slashed zero tells 0 from O; code never breaks at syllables. */
+    font-variant-numeric: slashed-zero;
+    hyphens: manual;
   }
 
   :where(code, samp) {
@@ -305,7 +336,8 @@
     border: 1px solid transparent;
     border-radius: var(--radius-sm);
     background-color: var(--color-bg-surface);
-    box-shadow: var(--shadow-border), inset 0 -1px 0 var(--color-border-separator);
+    background-image: var(--depth-convex-sheen);
+    box-shadow: var(--depth-convex), var(--shadow-border), inset 0 -1px 0 var(--color-border-separator);
     color: var(--color-text-secondary);
     font-size: 0.8125em;
     font-weight: var(--weight-medium);
@@ -466,6 +498,19 @@
     cursor: progress;
   }
 
+  /* A form an agent is filling in (a declarative tool, `<form toolname>`) wears a dashed ring, so
+     the person sees where the agent works; the submit button it then waits on wears the focus
+     ring. Each rule stands alone: a browser without the pseudo-class drops only that rule. */
+  :where(form:tool-form-active) {
+    outline: var(--focus-ring-width) dashed var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  :where(:tool-submit-active) {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
   /* ---------------------------------------------------------------- buttons
      The classless button is the neutral one: a surface with a shadow border. Variants, tones,
      sizes and groups live in components/button.css. */
@@ -487,7 +532,8 @@
     border: 1px solid transparent;
     border-radius: var(--button-radius);
     background-color: var(--color-bg-surface);
-    box-shadow: var(--shadow-border);
+    background-image: var(--depth-convex-specular), var(--depth-convex-sheen);
+    box-shadow: var(--depth-convex), var(--shadow-border);
     color: var(--color-text-primary);
     font-size: var(--text-control);
     font-weight: var(--weight-medium);
@@ -522,12 +568,15 @@
     :where(button:not(select > *), input:is([type="button"], [type="submit"], [type="reset"])):where(:hover:not(:disabled, [aria-disabled="true"])),
     :where(input[type="file"]:not(:disabled):hover)::file-selector-button {
       background-color: color-mix(in oklab, var(--color-bg-surface), var(--color-text-primary) 4%);
-      box-shadow: var(--shadow-border-hover);
+      box-shadow: var(--depth-convex), var(--shadow-border-hover);
     }
   }
 
+  /* Pressed controls turn concave (visible when a theme sets the depth tokens). */
   :where(button:not(select > *), input:is([type="button"], [type="submit"], [type="reset"])):where(:active:not(:disabled, [aria-disabled="true"])) {
     background-color: color-mix(in oklab, var(--color-bg-surface), var(--color-text-primary) 7%);
+    background-image: var(--depth-concave-sheen);
+    box-shadow: var(--depth-concave), var(--shadow-border);
   }
 
   /* Press feedback stays under reduced motion: it is feedback, not movement across the screen. */
@@ -580,7 +629,9 @@
     border: 1px solid var(--color-border-strong);
     border-radius: var(--field-radius);
     background-color: var(--color-bg-surface);
+    box-shadow: var(--depth-concave);
     color: var(--color-text-primary);
+    caret-color: var(--color-accent-text);
     font-size: var(--text-control);
     font-weight: var(--weight-regular);
     line-height: var(--leading-body);
@@ -878,6 +929,7 @@
     border: 1px solid var(--color-border-strong);
     border-radius: min(var(--radius-sm), 30%);
     background-color: var(--color-bg-surface);
+    box-shadow: var(--depth-concave);
     color: var(--tone-on-solid, var(--color-text-on-accent));
     vertical-align: -0.1875em;
     cursor: pointer;
@@ -981,6 +1033,7 @@
     border-color: transparent;
     border-radius: var(--radius-full);
     background-color: var(--color-border-strong);
+    box-shadow: var(--depth-concave);
   }
 
   /* The thumb takes the input's color (the tone's text-on-solid), which pseudo-elements inherit. */
@@ -989,7 +1042,7 @@
     block-size: var(--switch-thumb);
     border-radius: var(--radius-full);
     background-color: currentColor;
-    box-shadow: var(--shadow-1);
+    box-shadow: var(--depth-convex), var(--shadow-1);
     clip-path: none;
     opacity: 1;
     scale: 1;
@@ -1323,7 +1376,15 @@
     }
   }
 
+  /* Scroll lock behind a modal, in CSS only: the backdrop becomes a (non-scrollable) scroll
+     container that contains its overscroll, so wheel and touch over it don't scroll the page.
+     Locking the root with overflow: hidden is avoided on purpose: it removes the page scrollbar
+     (layout shift), can jump the scroll position and breaks position: sticky underneath. Engines
+     that don't yet honor overscroll-behavior on non-scrollable containers (Safari) still get
+     focus trapping and inert from showModal(). */
   :where(dialog)::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
     background-color: var(--color-bg-overlay);
     opacity: 0;
     transition: opacity calc(var(--duration-modal) * var(--duration-exit-factor)) var(--ease-out);

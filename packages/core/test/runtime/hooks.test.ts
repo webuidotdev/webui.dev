@@ -3,7 +3,6 @@
 // reconnects and invoker defaults.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { defineComponent } from 'vue'
 import { defineElement, internalsOf, useElement, type ElementContext, type ReconnectKind } from '../../src/index'
 import { frame, tick, uniqueTag } from './fixtures/probe'
 
@@ -12,14 +11,9 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-/** A component that runs `setup(context)` and renders nothing. */
+/** A behavior that runs `setup(context)`. */
 function component(setup: (context: ElementContext) => void) {
-  return defineComponent({
-    setup() {
-      setup(useElement())
-      return () => null
-    },
-  })
+  return { setup: () => setup(useElement()) }
 }
 
 describe('named lists', () => {

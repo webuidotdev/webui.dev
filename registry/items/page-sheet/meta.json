@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "page-sheet",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Page sheet",
   "description": "A form that covers the page on phones and floats centered on wider screens, built from a native dialog and sheet-view with one large detent.",
   "files": [

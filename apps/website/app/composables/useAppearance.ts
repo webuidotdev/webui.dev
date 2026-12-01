@@ -1,25 +1,14 @@
-// The site's color scheme and theme. The inline script in <head> applies stored choices before
+// The site's color scheme. The inline script in <head> applies stored choices before
 // the first paint (plugins/head.server.ts); this composable changes them afterwards. State is read
 // from the DOM after hydration (plugins/appearance.client.ts), so server and client render alike.
 
 export type Scheme = 'light' | 'dark'
-export type SiteTheme = 'default' | 'glass' | 'mono'
-
-export const siteThemes: { value: SiteTheme; label: string }[] = [
-  { value: 'default', label: 'Default' },
-  { value: 'glass', label: 'Glass' },
-  { value: 'mono', label: 'Mono' },
-]
 
 /** localStorage keys, shared with the inline script and the starters. */
-export const storageKeys = { scheme: 'color-scheme', theme: 'theme' } as const
+export const storageKeys = { scheme: 'color-scheme' } as const
 
 export function isScheme(value: unknown): value is Scheme {
   return value === 'light' || value === 'dark'
-}
-
-export function isSiteTheme(value: unknown): value is SiteTheme {
-  return value === 'default' || value === 'glass' || value === 'mono'
 }
 
 function store(key: string, value: string | null) {
@@ -41,12 +30,6 @@ export function applyScheme(pinned: Scheme | null) {
   }
 }
 
-export function applyTheme(theme: SiteTheme) {
-  const root = document.documentElement
-  if (theme === 'default') delete root.dataset.theme
-  else root.dataset.theme = theme
-}
-
 /** Everything recolors at once; transitions would smear it (the CSS honors data-transitions). */
 export function withoutTransitions(update: () => void) {
   const root = document.documentElement
@@ -58,7 +41,6 @@ export function withoutTransitions(update: () => void) {
 export function useAppearance() {
   const pinned = useState<Scheme | null>('appearance-scheme', () => null)
   const systemDark = useState('appearance-system-dark', () => false)
-  const theme = useState<SiteTheme>('appearance-theme', () => 'default')
   const ready = useState('appearance-ready', () => false)
 
   const system = computed<Scheme>(() => (systemDark.value ? 'dark' : 'light'))
@@ -75,11 +57,5 @@ export function useAppearance() {
     store(storageKeys.scheme, pinned.value)
   }
 
-  function setTheme(next: SiteTheme) {
-    theme.value = next
-    withoutTransitions(() => applyTheme(next))
-    store(storageKeys.theme, next === 'default' ? null : next)
-  }
-
-  return { scheme, pinned, system, systemDark, theme, ready, toggleScheme, setTheme }
+  return { scheme, pinned, system, systemDark, ready, toggleScheme }
 }

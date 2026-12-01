@@ -1,8 +1,7 @@
 <script setup lang="ts">
 // Every pattern in the registry, then what ships next.
-const { data: patterns } = await useAsyncData('patterns-index', () => queryCollection('patterns').select('pattern').all(), { default: () => [] })
-const existing = computed(() => new Set(patterns.value.map((entry) => entry.pattern)))
-const upcoming = computed(() => plannedPatterns.filter((pattern) => !existing.value.has(pattern.name)))
+// Planned patterns from the one roadmap (tooling/roadmap.ts).
+const upcoming = computed(() => roadmap.filter((item) => item.kind === 'pattern' && (item.status === 'next' || item.status === 'later')))
 
 useSeoMeta({
   title: 'Patterns',
@@ -31,9 +30,9 @@ useSeoMeta({
         <h2 id="patterns-next">Coming next</h2>
         <p class="index-section-lead">These build on the first elements.</p>
         <ul role="list" class="roadmap-list">
-          <li v-for="pattern in upcoming" :key="pattern.name">
-            <strong>{{ pattern.title }}</strong>
-            <p>{{ pattern.description }}</p>
+          <li v-for="pattern in upcoming" :key="pattern.id">
+            <NuxtLink :to="`/roadmap#${pattern.id}`"><strong>{{ pattern.title }}</strong></NuxtLink>
+            <p>{{ pattern.summary }}</p>
           </li>
         </ul>
       </section>

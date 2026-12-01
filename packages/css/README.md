@@ -5,8 +5,8 @@ The CSS design system: a reset, a classless base that makes every native element
 ```html
 <meta name="color-scheme" content="light dark">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/webui.dev/dist/css/index.css">
-<!-- optional theme: glass or mono -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/webui.dev/dist/css/themes/glass.css">
+<!-- optional theme recipe: flat, depth or mono -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/webui.dev/dist/css/themes/depth.css">
 ```
 
 ## Files
@@ -15,7 +15,7 @@ The CSS design system: a reset, a classless base that makes every native element
 |---|---|
 | `webui.dev/css` (`index.css`, `index.min.css`) | everything below except themes |
 | `css/tokens.css` | the tokens (default theme values) |
-| `css/themes/{default,glass,mono}.css` | a theme; standalone, or switch with `data-theme` on any element |
+| `css/themes/{default,flat,depth,mono}.css` | a theme; standalone, or switch with `data-theme` on any element |
 | `css/reset.css` | platform fixes, zero specificity |
 | `css/base.css` | the classless look, plus tones, scheme islands and density |
 | `css/layouts.css` | `data-layout` primitives |
@@ -34,7 +34,7 @@ Your own unlayered CSS always wins over every layer. Every selector is wrapped i
 ## Page setup
 
 - **Color scheme.** The page follows the system (`color-scheme: light dark`). Pin it with the meta tag (`<meta name="color-scheme" content="dark">`); the CSS honors it. Pin a subtree with `data-color-scheme="light|dark"` (it resets text color and background so nothing mixes schemes).
-- **Themes.** `data-theme="glass|mono"` on `<html>` or any element, with the theme files loaded.
+- **Themes.** `data-theme="flat|depth|mono"` on `<html>` or any element, with the theme files loaded.
 - **Density.** `data-density="compact|comfortable"` multiplies control paddings.
 - **Prose rhythm.** `--flow-space` (a token, `--space-4` by default) is the space between adjacent blocks of text; set it on any container to tighten or loosen its prose.
 - **Scrollbar gutter.** Set `--scrollbar-gutter: stable` on `:root` to reserve it.
@@ -71,16 +71,21 @@ Invalid fields (`:user-invalid` or `aria-invalid="true"`) get a danger border. F
 | Progress ring | `<progress class="progress-ring" value max aria-label>` | `data-size`, `data-tone`, `--value` (0–100) as a fallback |
 | Divider | `<div class="divider" role="separator">label</div>` | `aria-orientation="vertical"` |
 | Empty state | `<section class="empty-state">` | `data-variant="outline"` |
-| Navbar | `<header class="navbar">` | `data-sticky` (a glass bar; scroll-edge fade in the glass theme) |
+| Navbar | `<header class="navbar">` | `data-sticky` (a glass bar; a scroll-edge fade when a theme sets `--scroll-edge-size`) |
 | Breadcrumbs | `<nav class="breadcrumbs" aria-label="Breadcrumb"><ol>` | current page: `aria-current="page"` |
 | Pagination | `<nav class="pagination" aria-label="Pagination"><ul>` | `aria-current="page"`, `aria-disabled="true"` |
 | Segmented control | `<fieldset class="segmented-control"><legend>` + labelled radios | `data-size`; the thumb slides with anchor positioning |
 | Switch row | `<label class="switch-row">Text <input type="checkbox" role="switch"></label>` | `data-size` on the switch |
 | Field | `<div class="field">` label, control, `[data-part="hint"]`, `[data-part="error"]`, `[data-part="counter"]` | the error shows when the control is invalid |
 | Keys | `<kbd><kbd>⌘</kbd><kbd>K</kbd></kbd>` | `data-size="sm"` |
+| Chips | `<fieldset class="chips">` + `<label class="chip">` around a checkbox or radio; `<span class="chip">` with a remove `<button>` | a check marks the selected chips |
+| List | `<ul class="list" role="list">`; `li` rows or one `[data-part="row"]` link, button or label per `li` | `data-variant="inset"`; parts `icon`, `label` (+ `small`), `value`, `chevron` |
+| Selection bar | `<div class="selection-bar" role="toolbar" aria-label hidden>` | `[data-part="count"]` on an `<output>`, `[data-part="clear"]`; toggle `hidden` |
+| Steps | `<ol class="steps">` | `data-state="complete"`, `aria-current="step"`, `data-orientation="vertical"` |
+| Presence | `<span class="presence" role="img" aria-label>` | `data-status="online\|away\|busy\|offline"`; on an `.avatar` it sits at the corner |
 | Table | `<table>` | `data-variant="striped\|grid"`, `data-size="sm\|lg"`, `data-numeric` on cells; `.table-scroll` wrapper keeps the header in view |
 
-Component tokens follow the contract: `--card-radius: var(--card-radius-override, var(--radius-xl))`. Set the `-override` hook on any ancestor, e.g. `:root { --button-radius-override: 999px }`. Hooks: `--button-{height,padding,radius}`, `--field-{height,padding,radius}`, `--dialog-{radius,padding}`, `--popover-{radius,padding}`, `--card-{radius,padding,gap}`, `--callout-{radius,padding}`, `--badge-{height,radius}`, `--avatar-{size,ring}`, `--spinner-{size,duration}`, `--progress-ring-{size,thickness}`, `--segmented-{height,padding,radius}`, `--switch-{width,height}`, `--navbar-height`, `--pagination-size`, `--table-header-bg`, `--bar-height`, `--scroll-fade-size`.
+Component tokens follow the contract: `--card-radius: var(--card-radius-override, var(--radius-xl))`. Set the `-override` hook on any ancestor, e.g. `:root { --button-radius-override: 999px }`. Hooks: `--button-{height,padding,radius}`, `--field-{height,padding,radius}`, `--dialog-{radius,padding}`, `--popover-{radius,padding}`, `--card-{radius,padding,gap}`, `--callout-{radius,padding}`, `--badge-{height,radius}`, `--avatar-{size,ring}`, `--spinner-{size,duration}`, `--progress-ring-{size,thickness}`, `--segmented-{height,padding,radius}`, `--switch-{width,height}`, `--navbar-height`, `--pagination-size`, `--table-header-bg`, `--bar-height`, `--scroll-fade-size`, `--chip-height`, `--list-{row-height,inset,radius,icon-size}`, `--selection-bar-radius`, `--steps-marker`, `--presence-size`.
 
 ## Layouts
 

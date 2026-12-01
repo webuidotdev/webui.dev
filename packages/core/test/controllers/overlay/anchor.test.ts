@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { nextTick, ref } from 'vue'
+import { nextTick, ref } from '../../../src/reactivity'
 import { useAnchor, type AnchorAlign, type AnchorSide } from '../../../src/controllers/anchor'
 import { cleanup, css, h, inScope, styleWriter } from './harness'
 

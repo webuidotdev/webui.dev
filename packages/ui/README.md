@@ -1,6 +1,6 @@
 # webui.dev
 
-Headless native custom elements and a CSS design system built on the latest web platform. Elements add behavior, accessibility and gestures to the HTML you write; the CSS is optional and replaceable. Docs: https://webui.dev
+A complete web-native UI library: design system, layouts, components, elements, patterns, forms, gestures and WebMCP, in plain HTML. Built on the latest web platform; elements and patterns add behavior, accessibility and gestures to the HTML you write, and the look is yours to change. Docs: https://webui.dev
 
 ## Use it from a CDN
 
@@ -44,9 +44,10 @@ define()                               // every element, skipping tags already d
 | `webui.dev/elements` | element classes, `elements`, `tags`, `define()` |
 | `webui.dev/elements/<tag>` | one element class, without defining it |
 | `webui.dev/autoloader` · `webui.dev/all` | lazy definition · everything at once |
-| `webui.dev/css`, `webui.dev/css/*` | the design system and its files (reset, tokens, base, skins, themes, layouts) |
+| `webui.dev/css`, `webui.dev/css/*` | the design system and its files (reset, tokens, base, skins, layouts, `themes/default.css`) |
 | `webui.dev/transitions` | `transition()` and `morph()` on view transitions, with fallbacks |
 | `webui.dev/hotkeys` | activates elements with `aria-keyshortcuts` |
+| `webui.dev/tools` | offers controls with `data-tool-name` to AI agents as tools (WebMCP) |
 | `webui.dev/polyfills` | invoker commands, interest invokers, `<dialog closedby>`, CloseWatcher, loaded only when missing |
 | `webui.dev/nuxt` | Nuxt module |
 | `webui.dev/custom-elements.json` | Custom Elements Manifest (also `tags.json`, `web-types.json`, `vscode.*-custom-data.json`) |

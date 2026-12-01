@@ -5,16 +5,15 @@ const options = (overrides: Partial<DemoDocumentOptions> = {}): DemoDocumentOpti
   title: 'Buttons',
   files: { html: '<button>Save</button>' },
   fit: 'content',
-  theme: 'default',
   dir: 'ltr',
   reducedMotion: false,
   ...overrides,
 })
 
 describe('demoDocument', () => {
-  it('loads the design system, then every theme with default last, then the elements', () => {
+  it('loads the design system, then the elements', () => {
     const html = demoDocument(options())
-    const order = ['/ui/css/index.css', '/ui/css/themes/glass.css', '/ui/css/themes/mono.css', '/ui/css/themes/default.css', '/ui/cdn/polyfills.js', '/ui/cdn/autoloader.js']
+    const order = ['/ui/css/index.css', '/ui/cdn/polyfills.js', '/ui/cdn/autoloader.js']
     const positions = order.map((url) => html.indexOf(url))
     expect(positions.every((position) => position > 0)).toBe(true)
     expect(positions).toEqual(positions.toSorted((a, b) => a - b))
@@ -39,8 +38,8 @@ describe('demoDocument', () => {
   })
 
   it('writes the preview state on the root and in the color-scheme meta', () => {
-    const html = demoDocument(options({ theme: 'glass', dir: 'rtl', scheme: 'dark', reducedMotion: true, center: true }))
-    expect(html).toMatch(/<html lang="en" dir="rtl" data-theme="glass" data-reduced-motion data-fit="content">/)
+    const html = demoDocument(options({ dir: 'rtl', scheme: 'dark', reducedMotion: true, center: true }))
+    expect(html).toMatch(/<html lang="en" dir="rtl" data-reduced-motion data-fit="content">/)
     expect(html).toContain('<meta name="color-scheme" content="dark">')
     expect(html).toContain('<body data-center>')
     expect(demoDocument(options())).toContain('<meta name="color-scheme" content="light dark">')
@@ -82,7 +81,7 @@ describe('demoRuntime', () => {
 
 describe('applyDemoState', () => {
   function fakeDocument() {
-    const attributes = new Map<string, string>([['data-theme', 'mono']])
+    const attributes = new Map<string, string>()
     const meta = new Map<string, string>()
     const frames: (() => void)[] = []
     const doc = {
@@ -102,11 +101,10 @@ describe('applyDemoState', () => {
     return { doc, attributes, meta, frames }
   }
 
-  it('applies the theme, direction, scheme and motion, and pauses transitions for two frames', () => {
+  it('applies the direction, scheme and motion, and pauses transitions for two frames', () => {
     const { doc, attributes, meta, frames } = fakeDocument()
-    applyDemoState(doc, { theme: 'default', dir: 'rtl', scheme: 'dark', reducedMotion: true })
+    applyDemoState(doc, { dir: 'rtl', scheme: 'dark', reducedMotion: true })
     expect(doc.documentElement.dir).toBe('rtl')
-    expect(attributes.has('data-theme')).toBe(false)
     expect(meta.get('content')).toBe('dark')
     expect(attributes.has('data-reduced-motion')).toBe(true)
     expect(attributes.get('data-transitions')).toBe('none')
@@ -117,9 +115,23 @@ describe('applyDemoState', () => {
   })
 
   it('follows the system scheme when none is picked', () => {
-    const { doc, meta, attributes } = fakeDocument()
-    applyDemoState(doc, { theme: 'glass', dir: 'ltr', reducedMotion: false })
+    const { doc, meta } = fakeDocument()
+    applyDemoState(doc, { dir: 'ltr', reducedMotion: false })
     expect(meta.get('content')).toBe('light dark')
-    expect(attributes.get('data-theme')).toBe('glass')
+  })
+})
+
+describe('playgroundProject', () => {
+  it('posts the files with the site assets, for CodePen and StackBlitz', async () => {
+    const { playgroundProject } = await import('#shared/demo')
+    const project = playgroundProject('Tones', { html: '<button>Save</button>\n', css: 'button { color: red }' }, 'https://webui.dev')
+    const codepen = JSON.parse(project.codepen)
+    expect(codepen).toMatchObject({ title: 'Tones', html: '<button>Save</button>', css: 'button { color: red }', js: '', editors: '110' })
+    expect(codepen.head).toContain('<link rel="stylesheet" href="https://webui.dev/ui/css/index.css">')
+    expect(codepen.head).toContain('<script type="module" src="https://webui.dev/ui/cdn/autoloader.js"></script>')
+    expect(project.stackblitz['project[template]']).toBe('html')
+    expect(project.stackblitz['project[files][index.html]']).toContain('<link rel="stylesheet" href="style.css">')
+    expect(project.stackblitz['project[files][style.css]']).toBe('button { color: red }')
+    expect(project.stackblitz).not.toHaveProperty('project[files][script.js]')
   })
 })

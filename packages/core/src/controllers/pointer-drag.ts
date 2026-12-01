@@ -1,4 +1,4 @@
-import { getCurrentScope, onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter } from 'vue'
+import { getCurrentScope, onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter } from '../reactivity'
 import { directionLock, LOCK_THRESHOLD, project, VelocityTracker, type DragAxis, type Point } from './gesture'
 
 // Pointer drags with the details that make them feel direct: the drag waits for a 10 px

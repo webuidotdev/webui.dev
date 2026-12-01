@@ -28,7 +28,7 @@ export const SheetView = defineElement({
   mechanics,
   template: ({ el, slot }) => [el('div', { part: 'backdrop' }), el('div', { part: 'track' }, slot())],
   activate: 'open',
-  component: () => import('./SheetView.ce.vue'),
+  component: () => import('./behavior'),
 })
 
 declare global {
@@ -38,19 +38,19 @@ declare global {
 }
 ```
 
-```vue
-<!-- SheetView.ce.vue: renderless, no <template> needed -->
-<script setup lang="ts">
+```ts
+// behavior.ts: the setup the element runs when it activates
 import { useElement } from '@ui/core'
 import type { SheetView } from './schema'
 
-const { host, props, state, setVar, dispatch, onCommand } = useElement<typeof SheetView>()
+export default function setup() {
+  const { props, dispatch, onCommand } = useElement<typeof SheetView>()
 
-onCommand('--expand', (event) => {
-  props.detent = 'large' // coerces and reflects, like a property write
-  dispatch('detentchange', { detail: { detent: 'large', index: 1 } })
-})
-</script>
+  onCommand('--expand', () => {
+    props.detent = 'large' // coerces and reflects, like a property write
+    dispatch('detentchange', { detail: { detent: 'large', index: 1 } })
+  })
+}
 ```
 
 ```ts
@@ -81,7 +81,7 @@ SheetView.define()
 | `role` | `string` | Default ARIA role through `ElementInternals`. |
 | `formAssociated` | `boolean` | Makes the element a form control. See [Forms](#forms). |
 | `activate` | `'connect' \| 'idle' \| 'visible' \| 'interest' \| 'open'` | When the component mounts. Defaults to `'connect'`. |
-| `component` | `Component \| () => import('./X.ce.vue')` | A function is always treated as a lazy loader. |
+| `component` | `() => import('./behavior')` (or a renderless SFC not yet migrated) | A function is always treated as a lazy loader. |
 | `platform` | `string[]` | web-features ids for the docs tier badges. |
 | `anatomy` | `{ part, selector, required?, multiple?, description? }[]` | Dev-only checks of the author's light DOM. |
 
@@ -125,14 +125,14 @@ props: {
 | constructor | `attachShadow({ mode: 'open' })`, `attachInternals()`, the schema `role`, the props store, pre-upgrade capture. |
 | first `connectedCallback` | Clones the static template, adopts the shared mechanics sheet, adds the host listeners that route and queue events. |
 | every `connectedCallback` | Adopts `documentMechanics` into the root node (once per root), then schedules activation. |
-| activation | `createApp(component)`, `app.config.idPrefix`, `app.config.errorHandler` (logs `[tag] info`), `app.provide(ELEMENT_KEY, context)`, `app.mount(shadowRoot)`. Queued work is replayed right after mount. |
-| `disconnectedCallback` | Cancels pending activation. On the next microtask, if still disconnected, unmounts the app and clears host states and host styles. Removing and inserting in the same task keeps the app. |
-| `connectedMoveCallback` | Keeps everything as is, so `moveBefore()` preserves state. |
+| activation | Runs the behavior's setup in a detached effect scope with the element context current (no Vue app, no renderer). Setup errors are logged as `[tag] setup function`. Queued work is replayed right after mount. |
+| `disconnectedCallback` | Cancels pending activation and calls `hostDisconnected` on controllers. On the next microtask, if still disconnected, stops the behavior's scope and clears host states and host styles. Removing and inserting in the same task keeps the behavior. |
+| `connectedMoveCallback` | Keeps the behavior, adopts the document mechanics in the new root and runs `onReconnect('move')`, so `moveBefore()` preserves state. |
 | `attributeChangedCallback` | Parses the attribute into the store. It never re-renders the host. |
 
-`useId()` inside a component returns `<tag>-<n>-<i>`: `n` is unique per instance and stable across remounts. (Vue inserts the `-` after `app.config.idPrefix`, so the prefix is set to `<tag>-<n>`.)
+`useId()` (from `@ui/core`) inside a setup returns `<tag>-<n>-<i>`: `n` is unique per instance and stable across remounts, and `i` restarts each mount.
 
-A renderless SFC without a `<template>` is mounted with a no-op render function, so Vue never compiles the shadow root's content as a template.
+A renderless SFC that isn't migrated yet runs the same way: its compiled `setup()` is called without a component instance. Vue's component APIs (`onMounted`, `inject`, Vue's own `useId`) are therefore unavailable; use `onScopeDispose`, `useElement()` and `useId()` from `@ui/core`.
 
 ## Activation
 

@@ -11,8 +11,9 @@ toc: false
 :link-card{title="Adaptive design" to="/guides/adaptive-design" icon="phone" description="Mouse, touch, pen and keyboard on every screen size, and overlays that change shape."}
 :link-card{title="Forms" to="/guides/forms" icon="check" description="Native validation, messages that appear at the right moment, and elements that hold a value."}
 :link-card{title="Motion and transitions" to="/guides/motion-and-transitions" icon="motion" description="When things move, on which curve and for how long, and view transitions with fallbacks."}
-:link-card{title="Server-driven DOM" to="/guides/server-driven-dom" icon="reload" description="htmx swaps, Turbo snapshots and morphing under running elements."}
+:link-card{title="Server-rendered pages" to="/guides/server-rendered-pages" icon="reload" description="Swapped fragments, cached snapshots and morphed markup under running elements."}
 :link-card{title="Accessibility" to="/guides/accessibility" icon="info" description="What webui.dev commits to, how it's tested and what isn't there yet."}
 :link-card{title="Support policy" to="/guides/support-policy" icon="book" description="Supported browsers, the six support tiers and how polyfills load."}
 :link-card{title="Soon lab" to="/guides/soon-lab" icon="sparkle" description="Experiments on APIs that only some browsers have, each with a fallback."}
+:link-card{title="Agents" to="/guides/agents" icon="code" description="Forms and buttons as tools for the AI agent working for a person, where the browser has WebMCP."}
 ::

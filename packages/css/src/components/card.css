@@ -2,7 +2,7 @@
   Card: a surface that groups related content.
     <article class="card">…</article>          any element
     <a class="card" href="…">…</a>              the whole card is a link
-    data-variant="raised|sunken"                 lifted with a shadow, or recessed
+    data-variant="floating|concave"              lifted off the page, or sunk into it
     data-size="sm|md|lg"                         padding and radius
   Children are spaced by the card's gap. Media inside keeps concentric corners
   (inner radius = card radius − padding).
@@ -20,7 +20,8 @@
     border-radius: var(--card-radius);
     background-color: var(--material-surface);
     backdrop-filter: blur(var(--material-blur)) saturate(var(--material-saturate));
-    box-shadow: var(--material-edge), var(--shadow-border);
+    background-image: var(--depth-convex-specular), var(--depth-convex-sheen);
+    box-shadow: var(--depth-convex), var(--material-edge), var(--shadow-border);
     color: var(--color-text-primary);
 
     & > :where(*) {
@@ -39,15 +40,16 @@
       border-radius: var(--card-radius) var(--card-radius) 0 0;
     }
 
-    &:where([data-variant="raised"]) {
+    &:where([data-variant="floating"]) {
       background-color: var(--material-raised);
-      box-shadow: var(--material-edge), var(--shadow-2), var(--shadow-border);
+      box-shadow: var(--depth-convex), var(--material-edge), var(--shadow-2), var(--shadow-border);
     }
 
-    &:where([data-variant="sunken"]) {
+    &:where([data-variant="concave"]) {
       background-color: var(--color-bg-sunken);
+      background-image: var(--depth-concave-sheen);
       backdrop-filter: none;
-      box-shadow: none;
+      box-shadow: var(--depth-concave);
     }
 
     &:where([data-size="sm"]) {
@@ -86,7 +88,7 @@
 
   @media (hover: hover) {
     :where(a.card[href]:hover) {
-      box-shadow: var(--material-edge), var(--shadow-1), var(--shadow-border-hover);
+      box-shadow: var(--depth-convex), var(--material-edge), var(--shadow-1), var(--shadow-border-hover);
     }
   }
 

@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "sortable",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Sortable",
   "description": "A ranked list people reorder by dragging, with the keyboard or with arrow buttons on each row, built on sortable-list, submitted with its form.",
   "files": [

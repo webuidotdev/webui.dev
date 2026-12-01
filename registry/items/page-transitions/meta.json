@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "page-transitions",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Page transitions",
   "description": "Navigations that slide forward into a page and back out of it while the header stays, between documents with @view-transition, pageswap and pagereveal, and inside one document with the Navigation API.",
   "files": [

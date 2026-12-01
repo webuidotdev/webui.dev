@@ -1,5 +1,4 @@
-import { computed, getCurrentScope, onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter } from 'vue'
-
+import { computed, getCurrentScope, onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter } from '../reactivity'
 // Edge and direction state for a scroller: the fallback for `scroll-state()` container queries.
 // Edges come from IntersectionObserver sentinels (zero-size nodes at the start and end of the
 // scrolled content, usually in the element's shadow root), or from geometry for scrollers that lay

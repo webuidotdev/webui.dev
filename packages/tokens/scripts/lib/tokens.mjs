@@ -12,6 +12,9 @@ export const TYPES = new Set([
 // Conditions a token can vary under, in cascade order: later blocks win.
 export const VARIANTS = {
   'pointer-coarse': '@media (pointer: coarse)',
+  // Wide-gamut displays: a Rec2020 display matches both queries, so its block comes later and wins.
+  'gamut-p3': '@media (color-gamut: p3)',
+  'gamut-rec2020': '@media (color-gamut: rec2020)',
   'contrast-color': '@supports (color: contrast-color(red))',
   'reduced-motion': '@media (prefers-reduced-motion: reduce)',
   'contrast-more': '@media (prefers-contrast: more)',
@@ -19,7 +22,7 @@ export const VARIANTS = {
   'forced-colors': '@media (forced-colors: active)',
 }
 
-export const THEMES = ['default', 'glass', 'mono']
+export const THEMES = ['default']
 
 export async function readJson(file) {
   return JSON.parse(await readFile(file, 'utf8'))
@@ -145,6 +148,13 @@ export function validate(token) {
       for (const layer of Array.isArray(value) ? value : [value]) {
         color(layer.color)
         for (const key of ['offsetX', 'offsetY', 'blur', 'spread']) dimension(layer[key])
+      }
+      return
+    case 'gradient':
+      if (!Array.isArray(value) || value.length < 2) fail('gradient needs two or more stops')
+      for (const stop of value) {
+        color(stop.color)
+        if (typeof stop.position !== 'number' || stop.position < 0 || stop.position > 1) fail('gradient stop position must be within 0–1')
       }
       return
     case 'typography':

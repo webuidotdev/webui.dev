@@ -7,11 +7,11 @@ import { afterEach, beforeAll, describe, expect, test } from 'vitest'
 import { commands } from 'vitest/browser'
 import tokensCss from '../dist/tokens.css?raw'
 import defaultCss from '../dist/themes/default.css?raw'
-import glassCss from '../dist/themes/glass.css?raw'
-import monoCss from '../dist/themes/mono.css?raw'
 import flat from '../dist/tokens.json'
 import meta from '../dist/tokens.meta.json'
 import type { MediaOptions } from './commands'
+
+const THEMES = ['default'] as const
 
 declare module 'vitest/browser' {
   interface BrowserCommands {
@@ -19,7 +19,6 @@ declare module 'vitest/browser' {
   }
 }
 
-const THEMES = ['default', 'glass', 'mono'] as const
 const SCHEMES = ['light', 'dark'] as const
 const tokens: Record<string, string> = flat // explicit: JSON import types keys as literals
 const toOklch = converter('oklch')
@@ -30,7 +29,7 @@ const sheet = (css: string) => {
   result.replaceSync(css)
   return result
 }
-const allSheets = [tokensCss, defaultCss, glassCss, monoCss].map(sheet)
+const allSheets = [tokensCss, defaultCss].map(sheet)
 
 beforeAll(() => {
   document.adoptedStyleSheets = allSheets
@@ -86,11 +85,13 @@ describe('contract', () => {
     ...['xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', 'full', 'conditional'].map((n) => `--radius-${n}`),
     '--shadow-border', '--shadow-border-hover', ...range('--shadow-', 5), '--shadow-color', '--shadow-strength',
     '--material-surface', '--material-raised', '--material-overlay', '--material-glass', '--glass-blur', '--glass-saturate',
+    '--depth-convex', '--depth-convex-sheen', '--depth-concave', '--depth-concave-sheen',
+    '--sound-volume', '--sound-pitch', '--haptic-tap', '--haptic-confirm', '--haptic-warning',
     ...['sm', 'md', 'lg', 'xl', '2xl'].map((n) => `--blur-${n}`),
     '--focus-ring-width', '--focus-ring-offset', '--focus-ring-color',
     '--ease-out', '--ease-in-out', '--ease-drawer',
     ...['instant', 'press', 'tooltip', 'menu', 'modal', 'sheet', 'toast', 'tab', 'exit-factor'].map((n) => `--duration-${n}`),
-    '--spring-default', '--spring-release', '--spring-default-duration', '--spring-release-duration', '--stagger-step',
+    '--spring-snappy', '--spring-default', '--spring-bounce', '--spring-release', '--spring-snappy-duration', '--spring-default-duration', '--spring-bounce-duration', '--spring-release-duration', '--stagger-step',
     '--press-scale', '--enter-scale', '--tooltip-scale', '--modal-scale',
     ...['sm', 'md', 'lg', 'xl', '2xl', 'prose', 'page'].map((n) => `--container-${n}`), '--z-sticky',
   ]
@@ -210,12 +211,15 @@ describe('colors', () => {
       test(`${theme} ${scheme}: every color resolves to its build-time value`, () => {
         const element = probe({ theme, scheme })
         const mismatches = []
+        // The display's gamut picks the tier the browser applies (tokens.meta.json records each).
+        const gamut = matchMedia('(color-gamut: rec2020)').matches ? 'rec2020' : matchMedia('(color-gamut: p3)').matches ? 'p3' : undefined
         for (const token of colors) {
-          const expected = parse(token.resolved![theme][scheme].oklch)!
+          const values = token.resolved![theme][scheme]
+          const expected = parse((gamut && values[gamut]) || values.oklch)!
           const actual = colorOf(element, token.name)
           const off = difference(actual, expected)
           const alpha = Math.abs((actual.alpha ?? 1) - (expected.alpha ?? 1))
-          if (off > 0.004 || alpha > 0.01) mismatches.push(`${token.name}: ${computed(element, 'color', `var(${token.name})`)} vs ${token.resolved![theme][scheme].oklch}`)
+          if (off > 0.004 || alpha > 0.01) mismatches.push(`${token.name}: ${computed(element, 'color', `var(${token.name})`)} vs ${(gamut && values[gamut]) || values.oklch}`)
         }
         expect(mismatches).toEqual([])
       })
@@ -303,28 +307,28 @@ describe('values', () => {
   })
 })
 
-describe('themes', () => {
-  const radius = (element: HTMLElement) => computed(element, 'width', 'var(--radius-lg)')
+describe('depth and themes', () => {
   const accent = (element: HTMLElement) => toOklch(colorOf(element, '--color-accent-solid'))
+  const shadow = (element: HTMLElement, value: string) => computed(element, 'box-shadow', value)
 
-  test('each theme applies to its subtree', () => {
-    expect(THEMES.map((theme) => radius(probe({ theme })))).toEqual(['8px', '14px', '6px'])
-    expect(Math.round(accent(probe({ theme: 'default', scheme: 'light' })).h!)).toBe(266)
-    expect(Math.round(accent(probe({ theme: 'glass', scheme: 'light' })).h!)).toBe(257)
-    expect(accent(probe({ theme: 'mono', scheme: 'light' })).l).toBeLessThan(0.3)
+  test('the base draws convex and concave edges, lighter on top for convex', () => {
+    const element = probe({ scheme: 'light' })
+    for (const name of ['--depth-convex', '--depth-concave', '--material-edge']) {
+      expect(shadow(element, `var(${name})`)).not.toBe('none')
+    }
+    // Convex: the first inset (top) is white; concave: the first inset (top) is a dark inner shadow.
+    expect(shadow(element, 'var(--depth-convex)')).toMatch(/^(rgba?|oklch|color)\(.*?(255|1 0 0|1\)).*inset/)
+    expect(custom(element, '--depth-convex-specular')).toContain('radial-gradient')
   })
 
-  test('themes nest without leaking into each other', () => {
-    const outer = probe({ theme: 'glass', scheme: 'light' }).parentElement!
+  test('data-theme re-scopes the base values under a rebranded ancestor', () => {
+    const outer = probe({ theme: 'default', scheme: 'light', style: '--accent-hue: 140' }).parentElement!
+    expect(Math.round(accent(outer.firstElementChild as HTMLElement).h!)).toBe(140)
     const inner = document.createElement('div')
-    inner.dataset.theme = 'mono'
+    inner.dataset.theme = 'default'
     const leaf = document.createElement('div')
     inner.append(leaf)
     outer.append(inner)
-    expect(radius(leaf)).toBe('6px')
-    expect(accent(leaf).c).toBeLessThan(0.01)
-    inner.dataset.theme = 'default'
-    expect(radius(leaf)).toBe('8px')
     expect(Math.round(accent(leaf).h!)).toBe(266)
   })
 
@@ -332,7 +336,10 @@ describe('themes', () => {
     const element = probe({ theme: 'default', scheme: 'light', style: '--accent-hue: 300; --accent-chroma: 0.15' })
     const solid = accent(element)
     expect(Math.round(solid.h!)).toBe(300)
-    expect(solid.c).toBeCloseTo(0.15, 2)
+    // Wide-gamut displays ask for up to the tier's boost (reference recipe: p3 1.2, rec2020 1.35).
+    const boost = matchMedia('(color-gamut: rec2020)').matches ? 1.35 : matchMedia('(color-gamut: p3)').matches ? 1.2 : 1
+    expect(solid.c).toBeGreaterThan(0.15 - 0.005)
+    expect(solid.c).toBeLessThan(0.15 * boost + 0.005)
     expect(Math.round(toOklch(colorOf(element, '--color-border-focus')).h!)).toBe(300)
   })
 
@@ -341,19 +348,12 @@ describe('themes', () => {
     const wrapper = document.createElement('div')
     wrapper.style.setProperty('--flow-space', '40px')
     const themed = document.createElement('div')
-    themed.dataset.theme = 'mono'
+    themed.dataset.theme = 'default'
     const leaf = document.createElement('div')
     themed.append(leaf)
     wrapper.append(themed)
     document.body.append(wrapper)
     expect(custom(leaf, '--flow-space')).toBe('40px')
-    expect(custom(probe({ theme: 'glass' }), '--flow-space')).toBe('1rem')
-  })
-
-  test('a theme file used alone applies to the page', () => {
-    document.adoptedStyleSheets = [sheet(tokensCss), sheet(glassCss)]
-    expect(custom(document.documentElement, '--radius-lg')).toBe('0.875rem')
-    expect(custom(document.documentElement, '--scroll-edge-size')).toBe('2.5rem')
   })
 
   test('color-scheme switches a subtree between light and dark values', () => {
@@ -369,7 +369,7 @@ describe('variants', () => {
   // live document; stylesheets adopted afterwards evaluate their media queries fresh.
   async function emulate(options: MediaOptions) {
     const skipped = await commands.emulateMedia(options)
-    document.adoptedStyleSheets = [tokensCss, defaultCss, glassCss, monoCss].map(sheet)
+    document.adoptedStyleSheets = [tokensCss, defaultCss].map(sheet)
     return skipped
   }
 
@@ -387,7 +387,7 @@ describe('variants', () => {
   test('forced colors map system tokens to system colors', async () => {
     await emulate({ forcedColors: 'active' })
     expect(matchMedia('(forced-colors: active)').matches).toBe(true)
-    const element = probe({ theme: 'glass' })
+    const element = probe()
     expect({
       page: custom(element, '--color-bg-page'),
       text: custom(element, '--color-text-primary'),
@@ -423,6 +423,7 @@ describe('variants', () => {
     expect(custom(element, '--press-scale')).toBe('0.97')
     expect(custom(element, '--stagger-step')).toBe('0ms')
     expect(custom(element, '--spring-release')).toBe(custom(element, '--spring-default'))
+    expect(custom(element, '--spring-bounce')).toBe(custom(element, '--spring-default'))
     expect(custom(element, '--duration-spinner')).toBe('2400ms')
     expect(custom(element, '--duration-hover')).toBe('150ms')
   })

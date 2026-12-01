@@ -11,7 +11,6 @@ export const CDN_ORIGIN = 'https://cdn.jsdelivr.net'
  */
 export const cdnFiles = {
   css: 'dist/css/index.css',
-  theme: (name: string) => `dist/css/themes/${name}.css`,
   autoloader: 'dist/cdn/autoloader.js',
   polyfills: 'dist/cdn/polyfills.js',
 }

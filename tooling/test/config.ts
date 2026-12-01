@@ -16,10 +16,12 @@ export type Engine = (typeof engines)[number]
 /**
  * Engines that run one test file at a time. Firefox drops some of Playwright's real mouse and
  * keyboard input to test pages that run in parallel in the background, so tests that use
- * `userEvent` or the gesture commands fail at random there. Serial files cost little: the other
- * engines and projects still run in parallel.
+ * `userEvent` or the gesture commands fail at random there. In Chromium, parallel files share one
+ * page, and the touch gesture commands turn on touch emulation for the whole page: while one file
+ * swipes, the others match `(pointer: coarse)` (a select-picker test then takes the touch path).
+ * Serial files cost little: the other engines and projects still run in parallel.
  */
-export const serialEngines: readonly Engine[] = ['firefox']
+export const serialEngines: readonly Engine[] = ['firefox', 'chromium']
 
 /** Engines to run: `UI_TEST_BROWSERS` (comma-separated) or all three. */
 export function selectedEngines(value = process.env.UI_TEST_BROWSERS): Engine[] {
@@ -35,18 +37,24 @@ export interface BrowserOptions {
   engines?: Engine[]
   /** Engines whose test files run one at a time. Default: `serialEngines`. */
   serial?: readonly Engine[]
+  /** Extra Chromium switches, for example to turn on an API that is still behind a feature flag. */
+  chromiumArgs?: string[]
 }
 
 /** The `test.browser` block: Playwright, headless, one instance per engine, gesture commands. */
 export function browser(options: BrowserOptions = {}) {
-  const { engines: selected = selectedEngines(), serial = serialEngines } = options
+  const { engines: selected = selectedEngines(), serial = serialEngines, chromiumArgs = [] } = options
   return {
     enabled: true,
     provider: playwright(),
     headless: true,
     // Same size as Playwright's page, so the test iframe isn't scaled and gesture maths stay 1:1.
     viewport: { width: 1280, height: 720 },
-    instances: selected.map((engine) => (serial.includes(engine) ? { browser: engine, fileParallelism: false } : { browser: engine })),
+    instances: selected.map((engine) => ({
+      browser: engine,
+      ...(serial.includes(engine) && { fileParallelism: false }),
+      ...(engine === 'chromium' && chromiumArgs.length > 0 && { provider: playwright({ launchOptions: { args: chromiumArgs } }) }),
+    })),
     commands,
     screenshotFailures: false,
   }

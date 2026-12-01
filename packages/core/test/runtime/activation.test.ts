@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { defineElement, type ActivationPolicy, type ComponentSource } from '../../src/index'
-import Probe from './fixtures/Probe.vue'
+import Probe from './fixtures/probe-behavior'
 import { declarations, delay, frame, probe, tick, uniqueTag } from './fixtures/probe'
 
 afterEach(() => document.body.replaceChildren())
 
-function defineLazy(activate: ActivationPolicy, component: ComponentSource = Probe) {
+function defineLazy(activate: ActivationPolicy, component: ComponentSource = { setup: Probe }) {
   const El = defineElement({
     tag: uniqueTag(`x-${activate}`),
     ...declarations,
@@ -42,7 +42,7 @@ describe('connect', () => {
     expect(record.mounts).toBe(1)
   })
 
-  it('mounts a lazily imported .ce.vue component typed from its own schema', async () => {
+  it('mounts a lazily imported behavior typed from its own schema', async () => {
     const { TypedElement } = await import('./fixtures/typed/schema')
     TypedElement.define()
     const el = document.createElement('typed-element')
@@ -56,7 +56,7 @@ describe('connect', () => {
   })
 
   it('mounts after a lazy import resolves', async () => {
-    const { el, record } = defineLazy('connect', () => import('./fixtures/Probe.vue'))
+    const { el, record } = defineLazy('connect', () => import('./fixtures/probe-behavior'))
     document.body.append(el)
     expect(record.setups).toBe(0)
     await expect.poll(() => record.mounts).toBe(1)

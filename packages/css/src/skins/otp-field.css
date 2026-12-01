@@ -1,0 +1,76 @@
+/*
+  Skin for <otp-field>: the one input drawn as cells. Each character sits centred in a cell of
+  --otp-field-cell (monospace, letter-spacing fills the rest); a line under every cell, and an
+  accent line under the cell that takes the next character while the field has focus.
+*/
+@layer ui.skins {
+  :where(otp-field) {
+    --otp-field-cell: var(--otp-field-cell-override, 2.75ch);
+    --otp-field-gap: var(--otp-field-gap-override, 0.5ch);
+    display: inline-block;
+    vertical-align: middle;
+  }
+
+  :where(otp-field) > :where(input) {
+    --otp-field-spacing: calc(var(--otp-field-cell) - 1ch);
+    box-sizing: content-box;
+    inline-size: calc(var(--otp-length, 6) * var(--otp-field-cell));
+    min-block-size: var(--control-height-lg);
+    padding-block: 0;
+    padding-inline: calc(var(--otp-field-spacing) / 2) 0;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+    background-image:
+      linear-gradient(to right, var(--color-accent-solid) calc(var(--otp-field-cell) - var(--otp-field-gap)), transparent 0),
+      repeating-linear-gradient(to right, var(--color-border-strong) 0 calc(var(--otp-field-cell) - var(--otp-field-gap)), transparent 0 var(--otp-field-cell));
+    background-position:
+      calc(min(var(--otp-filled, 0), var(--otp-length, 6) - 1) * var(--otp-field-cell)) 100%,
+      0 100%;
+    background-repeat: no-repeat;
+    background-size:
+      0 2px,
+      calc(var(--otp-length, 6) * var(--otp-field-cell)) 2px;
+    box-shadow: none;
+    direction: ltr;
+    font-family: var(--font-mono);
+    font-size: var(--text-title);
+    font-variant-numeric: tabular-nums slashed-zero;
+    letter-spacing: var(--otp-field-spacing);
+    text-transform: uppercase;
+    caret-color: var(--color-accent-solid);
+    transition: background-position var(--duration-hover) var(--ease-out);
+
+    &:where(:focus-visible) {
+      outline: none;
+      background-size:
+        calc(var(--otp-field-cell) - var(--otp-field-gap)) 2px,
+        calc(var(--otp-length, 6) * var(--otp-field-cell)) 2px;
+    }
+
+    &:where(:user-invalid) {
+      background-image:
+        linear-gradient(to right, var(--color-accent-solid) calc(var(--otp-field-cell) - var(--otp-field-gap)), transparent 0),
+        repeating-linear-gradient(to right, var(--color-danger-border-strong) 0 calc(var(--otp-field-cell) - var(--otp-field-gap)), transparent 0 var(--otp-field-cell));
+    }
+  }
+
+  :where(otp-field:state(complete)) > :where(input) {
+    background-image:
+      linear-gradient(transparent, transparent),
+      repeating-linear-gradient(to right, var(--color-accent-solid) 0 calc(var(--otp-field-cell) - var(--otp-field-gap)), transparent 0 var(--otp-field-cell));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(otp-field) > :where(input) {
+      transition: none;
+    }
+  }
+
+  /* Gradients go in forced colors: a plain underline keeps the field visible. */
+  @media (forced-colors: active) {
+    :where(otp-field) > :where(input) {
+      border-block-end: 2px solid CanvasText;
+    }
+  }
+}

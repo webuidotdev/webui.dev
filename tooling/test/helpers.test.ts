@@ -9,6 +9,14 @@ import { ariaOf, hasState, internalsOf, labelOf, roleOf, statesOf } from './inte
 import { emulateMedia, resetMedia } from './media'
 import { screenshot, screenshotPath } from './screenshots'
 
+describe('environment', () => {
+  // Tests of hover styles and fine-pointer paths assume a desktop with a mouse, on CI runners too.
+  test('the browser reports a fine pointer that hovers', () => {
+    expect(matchMedia('(pointer: fine)').matches).toBe(true)
+    expect(matchMedia('(hover: hover)').matches).toBe(true)
+  })
+})
+
 describe('fixture', () => {
   test('parses inertly: scripts do not run', () => {
     const { container } = render('<p>Text</p><script>globalThis.fixtureScriptRan = true</script>')
@@ -214,8 +222,10 @@ describe('media', () => {
   })
 
   test('resets after each test, and on demand', async () => {
-    // The previous test left contrast on and a light scheme: both reset.
+    // The previous test left contrast on and a light scheme: both reset, to a desktop's defaults.
     expect(matches('(prefers-contrast: more)')).toBe(false)
+    expect(matches('(prefers-reduced-motion: no-preference)')).toBe(true)
+    expect(matches('(forced-colors: none)')).toBe(true)
     await emulateMedia({ media: 'print' })
     expect(matches('print')).toBe(true)
     await resetMedia()

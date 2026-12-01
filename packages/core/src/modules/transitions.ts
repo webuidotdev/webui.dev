@@ -1,8 +1,13 @@
 // `webui.dev/transitions`: view transitions with the fallbacks the platform needs.
-// Element-scoped (`el.startViewTransition`, Chromium 147) → document (Baseline 2025) → instant update.
-// Reduced motion always updates instantly. Focus lost during the update is restored. A scope whose
-// element-scoped transition the engine aborts (`InvalidStateError`) falls back to a document
-// transition, for that change when the update hasn't run yet, and for every later one.
+// Element-scoped (`el.startViewTransition`, Chromium 147) → document (Baseline 2025) → for a morph,
+// a Web Animations FLIP of the target → instant update. Reduced motion always updates instantly.
+// Focus lost during the update is restored. A scope whose element-scoped transition the engine
+// aborts (`InvalidStateError`) falls back to a document transition, for that change when the
+// update hasn't run yet, and for every later one.
+//
+// A morph pins both snapshots to the corner where the smaller box sits in the larger one (the
+// button's corner of its panel), measured from the boxes themselves: opening and closing use the
+// same corner, so the reverse mirrors the forward wherever anchoring placed the panel.
 
 /** The element a morph ends on, or a function that finds it once the update has run. */
 export type MorphTarget = Element | (() => Element | null | undefined)
@@ -80,7 +85,13 @@ function supportsTypes() {
 }
 
 function isScopedHost(scope: Element): scope is ScopedTransitionHost {
-  return 'startViewTransition' in scope && typeof scope.startViewTransition === 'function'
+  return typeof (scope as Partial<ScopedTransitionHost>).startViewTransition === 'function'
+}
+
+/** The document or shadow root that holds `element`, where its sheets are adopted. */
+function rootOf(element: Element) {
+  const root = element.getRootNode()
+  return root instanceof Document || root instanceof ShadowRoot ? root : null
 }
 
 /** The focused element, looking through open shadow roots. */
@@ -105,34 +116,81 @@ function restoreFocus(previous: Element | null) {
  * temporary one. Returns an idempotent cleanup.
  */
 function assignName(element: Element, name: string, className: string | undefined) {
-  const root = element.getRootNode()
-  if (!(root instanceof Document || root instanceof ShadowRoot)) return noop
+  const root = rootOf(element)
+  if (!root) return noop
   let id = element.id
   const temporary = !id
   if (temporary) {
     id = `${name}-target`
     element.id = id
   }
-  const sheet = new CSSStyleSheet()
   // The default class gives way to a class the element already has (the author's, or an element's own rule).
   const own = className === undefined ? getComputedStyle(element).getPropertyValue('view-transition-class').trim() : ''
   const chosen = className ?? (own && own !== 'none' ? '' : DEFAULT_MORPH_CLASS)
   const classes = chosen.trim() ? ` view-transition-class: ${chosen.trim().split(/\s+/).map((entry) => CSS.escape(entry)).join(' ')} !important;` : ''
-  sheet.replaceSync(`@layer ui.mechanics { #${CSS.escape(id)} { view-transition-name: ${name} !important;${classes} } }`)
-  root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet]
+  const unadopt = adopt(root, `#${CSS.escape(id)} { view-transition-name: ${name} !important;${classes} }`)
   return () => {
-    root.adoptedStyleSheets = root.adoptedStyleSheets.filter((entry) => entry !== sheet)
+    unadopt()
     if (temporary && element.id === id) element.removeAttribute('id')
   }
 }
 
-/** Adopts `text` in `root` until the returned cleanup runs. */
-function adopt(root: Document | ShadowRoot, text: string) {
+/** Adopts `rules` in `root`, in the mechanics layer, until the returned cleanup runs. */
+function adopt(root: Document | ShadowRoot, rules: string) {
   const sheet = new CSSStyleSheet()
-  sheet.replaceSync(text)
+  sheet.replaceSync(`@layer ui.mechanics { ${rules} }`)
   root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet]
   return () => {
     root.adoptedStyleSheets = root.adoptedStyleSheets.filter((entry) => entry !== sheet)
+  }
+}
+
+/**
+ * The `object-position` that keeps a morph's snapshots still: the corner (or edge centre) of the
+ * larger box where the smaller one sits. The same for both directions of a morph.
+ */
+export function anchorCorner(a: DOMRectReadOnly, b: DOMRectReadOnly) {
+  const [big, small] = a.width * a.height >= b.width * b.height ? [a, b] : [b, a]
+  const near = 1
+  const x = small.left <= big.left + near ? 'left' : small.right >= big.right - near ? 'right' : 'center'
+  const y = small.top + small.height / 2 <= big.top + big.height / 2 ? 'top' : 'bottom'
+  return `${x} ${y}`
+}
+
+/** Pins the morph's snapshots to `corner` for this transition. */
+function pinSnapshots(root: Document | ShadowRoot, name: string, corner: string) {
+  return adopt(root, `::view-transition-old(${name}), ::view-transition-new(${name}) { object-position: ${corner}; }`)
+}
+
+/**
+ * Engines without view transitions: the target grows out of `from`'s box (a FLIP with Web
+ * Animations, in a chunk only those engines load) and fades in, on the default spring. Closing
+ * mirrors it (the invoker grows back out of the panel's box); a target that is missing or hidden
+ * after the update just updates.
+ */
+function flip(update: Update, from: Element, to: MorphTarget): TransitionResult {
+  const first = from.getBoundingClientRect()
+  let animation: Animation | undefined
+  let skipped = false
+  const updateCallbackDone = runUpdate(update)
+  const ready = updateCallbackDone.then(async () => {
+    const target = resolveTarget(to)
+    if (!skipped && target && target !== from && target.isConnected) {
+      const { growFrom } = await import('./morph-fallback')
+      if (!skipped) animation = growFrom(first, target)
+    }
+    if (!animation) throw skippedError()
+  })
+  ready.catch(noop)
+  const finished = ready.then(() => animation?.finished).then(noop, noop)
+  return {
+    updateCallbackDone,
+    ready,
+    finished,
+    skipTransition: () => {
+      skipped = true
+      animation?.finish()
+    },
   }
 }
 
@@ -145,12 +203,12 @@ function forwardTokens(from: Element, names: readonly string[]) {
     .map(([name, value]) => `${name}: ${value};`)
     .join(' ')
   if (!declarations) return noop
-  return adopt(from.ownerDocument, `@layer ui.mechanics { :root::view-transition { ${declarations} } }`)
+  return adopt(from.ownerDocument, `:root::view-transition { ${declarations} }`)
 }
 
 /** The pseudo-elements of a running transition take no pointer events: the page stays live. */
 function passThrough(scope: Element | null) {
-  const rule = '@layer ui.mechanics { ::view-transition { pointer-events: none; } }'
+  const rule = '::view-transition { pointer-events: none; }'
   const cleanups = [adopt(document, rule)]
   const root = scope?.getRootNode()
   if (root instanceof ShadowRoot) cleanups.push(adopt(root, rule))
@@ -160,21 +218,25 @@ function passThrough(scope: Element | null) {
 }
 
 function resolveTarget(target: MorphTarget) {
-  return typeof target === 'function' ? (target() ?? null) : target
+  return typeof target === 'function' ? target() : target
 }
+
+/** Runs `update`, then gives focus back if the update lost it. */
+async function runUpdate(update: Update) {
+  const previous = deepActiveElement()
+  await update()
+  restoreFocus(previous)
+}
+
+const skippedError = () => new DOMException('Transition was skipped', 'AbortError')
 
 /** Runs the update without a transition and returns a result shaped like a skipped transition. */
 function instant(update: Update): TransitionResult {
-  const previous = deepActiveElement()
-  const run = (async () => {
-    await update()
-    restoreFocus(previous)
-  })()
   // Only `updateCallbackDone` reports an error from the update; the other promises stay quiet.
-  const updateCallbackDone = run.then(noop)
-  const finished = run.then(noop)
+  const updateCallbackDone = runUpdate(update)
+  const finished = updateCallbackDone.then(noop)
   finished.catch(noop)
-  const ready = Promise.reject(new DOMException('Transition was skipped', 'AbortError'))
+  const ready = Promise.reject(skippedError())
   ready.catch(noop)
   return { updateCallbackDone, ready, finished, skipTransition: noop }
 }
@@ -188,7 +250,8 @@ function instant(update: Update): TransitionResult {
 export function transition(update: Update, options: TransitionOptions = {}): TransitionResult {
   const { scope, scoped = true } = options
   const host = scoped && scope && isScopedHost(scope) && !brokenScopes.has(scope) ? scope : null
-  if (reducedMotion() || (!host && typeof document.startViewTransition !== 'function')) return instant(update)
+  if (reducedMotion()) return instant(update)
+  if (!host && typeof document.startViewTransition !== 'function') return options.morph ? flip(update, ...options.morph) : instant(update)
   return begin(update, options, host)
 }
 
@@ -210,6 +273,7 @@ function begin(update: Update, options: TransitionOptions, host: ScopedTransitio
     const [from, to] = pair
     const name = `${MORPH_PREFIX}${++sequence}`
     const unnameFrom = assignName(from, name, className)
+    const first = from.getBoundingClientRect()
     // Runs at the end too, in case the update throws before the swap.
     cleanups.push(unnameFrom)
     callback = async () => {
@@ -218,6 +282,11 @@ function begin(update: Update, options: TransitionOptions, host: ScopedTransitio
       if (!target || target === from) return
       unnameFrom()
       cleanups.push(assignName(target, name, className))
+      const last = target.getBoundingClientRect()
+      const root = rootOf(target)
+      if (first.width && last.width && root) {
+        cleanups.push(pinSnapshots(root, name, anchorCorner(first, last)))
+      }
     }
   }
 
@@ -241,8 +310,7 @@ function begin(update: Update, options: TransitionOptions, host: ScopedTransitio
     restoreFocus(previous)
   }
 
-  const start = (argument: Update | StartViewTransitionOptions) =>
-    host ? host.startViewTransition(argument) : document.startViewTransition(argument)
+  const start = (argument: Update | StartViewTransitionOptions) => (host ?? document).startViewTransition(argument)
 
   let started: ViewTransition
   try {
@@ -259,10 +327,14 @@ function begin(update: Update, options: TransitionOptions, host: ScopedTransitio
     aborted = true
   })
 
-  if (interruptible && host) {
-    // The scoped snapshots cover the scope: a press there finishes the transition at once.
+  if (interruptible) {
     const controller = new AbortController()
-    host.addEventListener('pointerdown', () => started.skipTransition(), { capture: true, signal: controller.signal })
+    const skip = () => started.skipTransition()
+    const listen = { capture: true, signal: controller.signal }
+    // A key finishes the transition: what it does should land on the page, not on snapshots.
+    window.addEventListener('keydown', skip, listen)
+    // The scoped snapshots cover the scope: a press there finishes the transition at once.
+    host?.addEventListener('pointerdown', skip, listen)
     cleanups.push(() => controller.abort())
   }
 

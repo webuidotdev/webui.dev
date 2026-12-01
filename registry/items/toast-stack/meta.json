@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "toast-stack",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Toast stack",
   "description": "An app's notifications in one corner: a saved state that follows a promise, Undo after removing something, a copied link from plain markup and a failure that waits to be read, built from toast-region.",
   "files": [

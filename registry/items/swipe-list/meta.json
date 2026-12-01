@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "swipe-list",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Swipe list",
   "description": "A mail-style list whose rows swipe to reveal actions, with a full swipe that deletes and a menu on every row as the alternative, built on swipe-actions and dropdown-menu with native scroll snap.",
   "files": [

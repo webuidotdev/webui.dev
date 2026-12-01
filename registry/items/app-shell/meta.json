@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "app-shell",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "App shell",
   "description": "The full app layout of the app starter: a header with search, a sidebar that becomes a swipeable drawer on phones and tablets, a tab bar that tucks away while you scroll, a command palette on ⌘K, settings in a sheet and toasts, built from sheet-view, combo-box, scroll-area, toast-region and hint-popover.",
   "files": [

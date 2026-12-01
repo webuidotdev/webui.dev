@@ -1,4 +1,5 @@
-import { createApp, defineComponent, effectScope } from 'vue'
+import { runSetup } from '../../../src/context'
+import { effectScope } from '../../../src/reactivity'
 
 const stops: (() => void)[] = []
 
@@ -11,30 +12,22 @@ export function inScope<T>(setup: () => T) {
   return { result, stop }
 }
 
-/** Runs a controller inside a mounted Vue app, for controllers that use component APIs (`useId`). */
+/**
+ * Runs a controller as the element class runs a behavior, for controllers that call `useId()`:
+ * in a detached effect scope, with a mount current (ids `probe-1-<i>`). Stopped by `cleanup()`.
+ */
 export function inApp<T>(setup: () => T) {
-  let result: T | undefined
-  const container = document.createElement('div')
-  document.body.append(container)
-  const app = createApp(
-    defineComponent({
-      setup() {
-        result = setup()
-        return () => null
-      },
-    }),
-  )
-  app.config.idPrefix = 'probe-1-'
-  app.mount(container)
-  const stop = () => {
-    app.unmount()
-    container.remove()
-  }
+  let ids = 0
+  const scope = effectScope(true)
+  // explicit: these controllers read only ids from the mount, never the element context
+  const mounting = { context: {} as never, nextId: () => `probe-1-${ids++}` }
+  const result = scope.run(() => runSetup(mounting, setup)) as T
+  const stop = () => scope.stop()
   stops.push(stop)
-  return { result: result as T, stop }
+  return { result, stop }
 }
 
-/** Stops every scope and app, and empties the document. Call from `afterEach`. */
+/** Stops every scope, and empties the document. Call from `afterEach`. */
 export function cleanup() {
   for (const stop of stops.splice(0)) stop()
   document.body.replaceChildren()

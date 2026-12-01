@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "minimizing-tab-bar",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Minimizing tab bar",
   "description": "A floating glass tab bar that tucks into a compact icon bar while the content scrolls toward more and returns when you scroll back, built on scroll-area's direction states and :has().",
   "files": [

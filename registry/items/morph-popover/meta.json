@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "morph-popover",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Morph popover",
   "description": "A button that grows into its panel and shrinks back when it closes: anchored below the button on wide screens, a sheet on phones, built from pop-over with morph and adaptive.",
   "files": [

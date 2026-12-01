@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "context-menu-preview",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Context menu with preview",
   "description": "A conversation where a long press lifts the message out of the thread over the dimmed page, with its actions beside it, and a right-click opens them at the pointer: context-menu with a preview part.",
   "files": [

@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "paged-tabs",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Paged tabs",
   "description": "A full-screen feed whose sections are pages you swipe between on phones, with a scrolling tab strip that follows the page, built on tab-group's swipe mode and native scroll snap.",
   "files": [

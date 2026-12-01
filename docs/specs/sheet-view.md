@@ -17,15 +17,15 @@ Wave 1 · pattern C (enhance the native container) · flagship ★. Plan §6.1 i
 </dialog>
 ```
 - The container is the author's native `<dialog>` (modal, `show-modal`) or `<dialog popover="manual">` / `[popover]` (non-modal: `toggle-popover`). Native commands, modality, initial focus, labelling, Android back and `closedby` keep working.
-- The host is the scroll-snap viewport. The shadow template is `part="backdrop"`, then `part="track"` (a closed spacer + one detent marker per detent), then `<slot>`.
-- **documentMechanics:** `:where(dialog, [popover]):has(> sheet-view)` becomes a transparent full-viewport layer: `inset: 0; inline-size: 100%; block-size: 100dvh; max-inline-size: none; max-block-size: none; margin: 0; padding: 0; border: 0; background: transparent; overflow: hidden`. `!important` is used only on those properties. The native `::backdrop` is transparent, because the element draws its own backdrop part.
+- The host is the scroll-snap viewport. The shadow template is a `data-shield` layer (fixed, unpainted: it stops the wheel and touch over the dimmed page), then `part="track"` (a closed spacer + one detent marker per detent), then `<slot>`.
+- **documentMechanics:** `:where(dialog, [popover]):has(> sheet-view)` becomes a transparent full-viewport layer: `inset: 0; inline-size: 100%; block-size: 100dvh; max-inline-size: none; max-block-size: none; margin: 0; padding: 0; border: 0; background: transparent; overflow: hidden`. `!important` is used only on those properties. The container's native `::backdrop` is the scrim: the behavior animates the container's registered, non-inheriting `--sheet-progress` (0 closed → 1 at the end of the travel) with `container.animate()` on a `ScrollTimeline` of the host, and `::backdrop` takes it with `--sheet-progress: inherit`.
 
 ## API
 - **Attributes/props:** `side` (`bottom` default | `top` | `start` | `end`), `detents` (`content` | `medium large` | list of lengths/percentages, e.g. `40svh 90%`), `detent` (current detent name or index; reflects on change), `morph` (Boolean: enter out of the invoker via a view transition), `dismissible` (Boolean, default true: swiping past the lowest detent closes the container).
 - **Events:** `detentchange` (`detail: { detent, index }`). The container's native `beforetoggle`/`toggle`/`cancel`/`close` stay as they are.
 - **Commands** on the host: `--detent` (with `data-detent` on the source), `--expand`, `--collapse`.
 - **States:** `open`, `dragging`, `snapped`, `covered` (a nested sheet is open above), `instant`, `side-bottom|top|start|end`.
-- **Parts:** `backdrop`, `track`. **Timeline:** `--sheet` (scroll-timeline on the host). **CSS vars:** `--detent-height`, `--keyboard-inset`, `--nested-count`.
+- **Parts:** `track`. **Timeline:** `--sheet` (scroll-timeline on the host). **CSS vars:** `--detent-height`, `--keyboard-inset`, `--nested-count`, and `--sheet-progress` on the container for its `::backdrop`.
 
 ## Behavior
 - **Opening.** On the container's `beforetoggle` (opening), set `:state(instant)`, then:
@@ -48,7 +48,7 @@ Wave 1 · pattern C (enhance the native container) · flagship ★. Plan §6.1 i
 - **Keyboard inset.** `useKeyboardInset` sets `--keyboard-inset`, and detents are recomputed while the keyboard is open.
 - **Nesting.** Opening a sheet inside another sheet's panel gives the parent `:state(covered)` and `--nested-count`. The skin indents and dims the parent.
 - **Inner scrolling.** Content scrollers inside the panel scroll first. At `scrollTop: 0` a downward swipe chains to the sheet. Document that inner scrollers must not set `overscroll-behavior: contain`.
-- **Effects.** Backdrop opacity and the parent/page indent are keyframes bound to the `--sheet` timeline. The skin sets `timeline-scope: --sheet` on `body`. Firefox falls back to `useScrollScrub`.
+- **Effects.** Backdrop opacity is `var(--sheet-progress)` on the container's `::backdrop`; the parent/page indent are keyframes bound to the `--sheet` timeline. The skin sets `timeline-scope: --sheet` on `body`. Firefox before 159 falls back to `useScrollScrub`.
 
 ## Motion
 - Enter: 500 ms `--ease-drawer`; exit faster.
@@ -61,7 +61,7 @@ Wave 1 · pattern C (enhance the native container) · flagship ★. Plan §6.1 i
 
 ## Skin
 - Panel: radius `--sheet-radius` (top corners, `--radius-conditional` on phones), material surface, `--shadow-3`, safe-area padding, a grabber style for the handle.
-- Backdrop: `--color-bg-overlay` bound to the timeline.
+- Backdrop: the container's `::backdrop`, `--color-bg-overlay` at `opacity: var(--sheet-progress)`.
 - Side variants.
 - `floating` variant via `data-variant="floating"` on the panel: detached with margins and full radius.
 - Nested indent: parent `scale(0.94)` + translateY + dimming.

@@ -1,5 +1,4 @@
-import { computed, shallowRef, toValue, watch, watchEffect, type MaybeRefOrGetter } from 'vue'
-
+import { computed, shallowRef, toValue, watch, watchEffect, type MaybeRefOrGetter } from '../reactivity'
 /** Which arrow keys move focus: left/right, up/down, or all four. */
 export type RovingOrientation = 'horizontal' | 'vertical' | 'both'
 

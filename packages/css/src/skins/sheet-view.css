@@ -27,7 +27,8 @@
   }
 
   /* The sheet's travel is a timeline the whole page can bind to (a page that recedes, for
-     instance). A sheet that is open publishes it; the sheet-stack pattern sends the page back with it. */
+     instance). A sheet that is open publishes it; the sheet-stack pattern sends the page back with it.
+     The container carries the same travel as --sheet-progress, which only its ::backdrop takes. */
   :where(body) {
     timeline-scope: --sheet;
   }
@@ -40,23 +41,18 @@
   }
 
   /* ------------------------------------------------------------ backdrop
-     The scrim follows the sheet: transparent when closed, full at the largest detent, frame by
-     frame through the --sheet scroll timeline (Firefox scrubs the same keyframes from script). */
-  :where(sheet-view)::part(backdrop) {
+     The scrim is the container's own ::backdrop, following the sheet frame by frame: the
+     container publishes its travel as --sheet-progress, transparent when closed, full at the
+     end of the travel (Firefox before 159 scrubs it from script). Modal dialogs get the overlay
+     color from the base styles, light-dismiss popovers here. Manual popovers and non-modal
+     dialogs (a persistent panel over a map) leave the page as it is. */
+  :where(dialog, [popover]):has(> sheet-view)::backdrop {
+    opacity: var(--sheet-progress);
+    transition: none;
+  }
+
+  :where([popover]:not([popover="manual" i])):has(> sheet-view)::backdrop {
     background-color: var(--color-bg-overlay);
-    opacity: 0;
-    animation: sheet-view-backdrop linear both;
-    animation-timeline: --sheet;
-  }
-
-  /* Top sheets and start drawers are closed at the end of their scroll range. */
-  :where(sheet-view:is(:state(side-top), :state(side-start)))::part(backdrop) {
-    animation-direction: reverse;
-  }
-
-  /* Non-modal sheets (a persistent panel over a map) leave the page as it is. */
-  :where(:is([popover="manual" i], dialog:not(:modal)) > sheet-view)::part(backdrop) {
-    display: none;
   }
 
   /* ------------------------------------------------------------ panel
@@ -281,6 +277,24 @@
       opacity: 0;
       transition-duration: calc(var(--duration-modal) * var(--duration-exit-factor));
     }
+
+    /* The scrim fades with it; drags still move it frame by frame. */
+    :where(dialog, [popover]):has(> sheet-view:state(open))::backdrop {
+      transition: opacity var(--duration-modal) var(--ease-out);
+
+      @starting-style {
+        opacity: 0;
+      }
+    }
+
+    :where(dialog, [popover]):has(> sheet-view:state(open):state(ending))::backdrop {
+      opacity: 0;
+      transition-duration: calc(var(--duration-modal) * var(--duration-exit-factor));
+    }
+
+    :where(dialog, [popover]):has(> sheet-view:state(dragging))::backdrop {
+      transition: none;
+    }
   }
 
   /* Jumps (opening at load, reduced motion, a new viewport size) never animate. */
@@ -341,16 +355,6 @@
     :where(sheet-view:state(covered)) > :where(*) {
       filter: none;
     }
-  }
-}
-
-@keyframes sheet-view-backdrop {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
   }
 }
 

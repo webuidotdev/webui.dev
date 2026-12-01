@@ -1,4 +1,4 @@
-import { getCurrentScope, inject, onScopeDispose, shallowRef, type InjectionKey, type Ref } from 'vue'
+import { getCurrentScope, onScopeDispose, shallowRef, type Ref } from './reactivity'
 import { declared, devWarn, isPopoverCommand, names, warnOnce } from './dev'
 import { dispatchOn, isNativeEvent, isRoutedEvent } from './events'
 import { encodeState } from './forms'
@@ -13,20 +13,47 @@ import type {
   ReconnectKind,
 } from './types'
 
-/** Injection key of the element context, provided to every component `defineElement()` mounts. */
-// explicit: the key serves every element, whatever its props
-export const ELEMENT_KEY: InjectionKey<ElementContext<any>> = Symbol('element')
-
 type ContextProps<T> = T extends ElementConstructor<ElementSchema> ? PropsOf<T> : T extends object ? T : never
 
+/** The mount whose behavior is setting up: what `useElement()` and `useId()` read. */
+interface Mounting {
+  // explicit: one slot serves every element, whatever its props
+  readonly context: ElementContext<any>
+  nextId(): string
+}
+
+let mounting: Mounting | undefined
+
+/** Runs a behavior's setup with its element context current, as Vue's `provide` did for a component. */
+export function runSetup<T>(state: Mounting, setup: () => T): T {
+  const previous = mounting
+  mounting = state
+  try {
+    return setup()
+  } finally {
+    mounting = previous
+  }
+}
+
 /**
- * The element context inside a component mounted by `defineElement()`.
+ * The element context inside a behavior mounted by `defineElement()`, during its setup.
  * Type the props with the element class (`useElement<typeof SheetView>()`) or a props type.
  */
 export function useElement<T = Record<string, unknown>>(): ElementContext<ContextProps<T>> {
-  const context = inject(ELEMENT_KEY, null)
-  if (!context) throw new Error('useElement() must be called in a component mounted by defineElement()')
-  return context
+  if (!mounting) throw new Error('useElement() must be called while a behavior mounted by defineElement() sets up')
+  return mounting.context
+}
+
+/** Whether a behavior is setting up, so `useElement()` and `useId()` can be called. */
+export const inElement = () => mounting !== undefined
+
+/**
+ * An id unique to the element instance, during setup: `<tag>-<n>-<i>`, stable across remounts of
+ * the same instance (the counter restarts each mount, like Vue's `useId()`).
+ */
+export function useId() {
+  if (!mounting) throw new Error('useId() must be called while a behavior mounted by defineElement() sets up')
+  return mounting.nextId()
 }
 
 /** What an element instance hands to the session of one mount. */

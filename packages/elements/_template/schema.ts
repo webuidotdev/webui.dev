@@ -48,7 +48,7 @@ export const ExampleElement = defineElement({
   // When Vue mounts: 'connect' | 'idle' | 'visible' | 'interest' | 'open'. A lazy element can
   // warm its chunk from its class with `ExampleElement.preload({ idle: true })`.
   activate: 'connect',
-  component: () => import('./ExampleElement.ce.vue'),
+  component: () => import('./behavior'),
   // web-features ids, rendered as tier badges on the docs page.
   platform: ['autonomous-custom-elements', 'invoker-commands', 'state'],
   // Author anatomy, checked in development builds.

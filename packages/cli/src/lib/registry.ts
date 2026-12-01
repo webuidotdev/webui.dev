@@ -35,6 +35,10 @@ export interface RegistryItem {
     elements?: string[]
     template?: string
     flavor?: string
+    /** The item's own semver version. */
+    version?: string
+    /** The webui.dev range it works with. */
+    requires?: string
     [key: string]: unknown
   }
 }
@@ -74,7 +78,8 @@ export interface Registry {
   /** The registry as the user wrote it (a URL or a directory). */
   source: string
   local: boolean
-  item(id: string): Promise<RegistryItem>
+  /** The latest version of an item, or the given one (`<id>@<version>.json`). */
+  item(id: string, version?: string): Promise<RegistryItem>
   index(): Promise<RegistryIndex>
 }
 
@@ -113,9 +118,10 @@ export function openRegistry(source: string, { cwd, fetch }: { cwd: string, fetc
   return {
     source,
     local: Boolean(dir),
-    async item(id) {
+    async item(id, version) {
       assertItemId(id)
-      const item = await load<RegistryItem>(`${id}.json`)
+      if (version !== undefined && !/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(version)) throw new RegistryError(`"${version}" is not a version.`)
+      const item = await load<RegistryItem>(version ? `${id}@${version}.json` : `${id}.json`)
       validateItem(item, id)
       return item
     },

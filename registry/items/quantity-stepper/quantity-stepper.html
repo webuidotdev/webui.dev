@@ -1,0 +1,20 @@
+<form class="cart-lines">
+  <div class="cart-line">
+    <span id="line-oat">Oat milk</span>
+    <number-field class="quantity-stepper" name="oat" min="1" max="12" value="2">
+      <button data-part="decrement">−</button>
+      <input aria-labelledby="line-oat-quantity line-oat" id="line-oat-input">
+      <button data-part="increment">+</button>
+    </number-field>
+    <span id="line-oat-quantity" hidden>Quantity of</span>
+  </div>
+  <div class="cart-line">
+    <span id="line-bread">Sourdough loaf</span>
+    <number-field class="quantity-stepper" name="bread" min="1" max="4" value="1">
+      <button data-part="decrement">−</button>
+      <input aria-labelledby="line-bread-quantity line-bread" id="line-bread-input">
+      <button data-part="increment">+</button>
+    </number-field>
+    <span id="line-bread-quantity" hidden>Quantity of</span>
+  </div>
+</form>

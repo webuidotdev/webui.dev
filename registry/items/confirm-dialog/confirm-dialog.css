@@ -1,0 +1,121 @@
+@layer ui.components {
+  .confirm-dialog {
+    inline-size: min(100% - 2 * var(--space-5), var(--container-md));
+    max-inline-size: none;
+    max-block-size: calc(100dvh - 2 * var(--space-5));
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-2xl);
+    background: var(--color-bg-raised);
+    color: var(--color-text-primary);
+    box-shadow: var(--shadow-5);
+    overscroll-behavior: contain;
+
+    /* Exit is shorter than enter; the open state below sets the enter duration. */
+    opacity: 0;
+    transition-property: opacity, scale, display, overlay;
+    transition-duration: calc(var(--duration-modal) * var(--duration-exit-factor));
+    transition-timing-function: var(--ease-out);
+    transition-behavior: allow-discrete;
+  }
+
+  .confirm-dialog[open] {
+    opacity: 1;
+    transition-duration: var(--duration-modal);
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  .confirm-dialog::backdrop {
+    background: var(--color-bg-overlay);
+    opacity: 0;
+    transition-property: opacity, display, overlay;
+    transition-duration: calc(var(--duration-modal) * var(--duration-exit-factor));
+    transition-timing-function: var(--ease-out);
+    transition-behavior: allow-discrete;
+  }
+
+  .confirm-dialog[open]::backdrop {
+    opacity: 1;
+    transition-duration: var(--duration-modal);
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  /* Modals grow from the center; under reduced motion they only fade. */
+  @media (prefers-reduced-motion: no-preference) {
+    .confirm-dialog {
+      scale: var(--modal-scale);
+    }
+
+    .confirm-dialog[open] {
+      scale: 1;
+
+      @starting-style {
+        scale: var(--modal-scale);
+      }
+    }
+  }
+
+  .confirm-dialog-panel {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-6);
+  }
+
+  .confirm-dialog-title {
+    margin: 0;
+    font-size: var(--text-heading);
+    line-height: var(--leading-heading);
+    font-weight: var(--weight-semibold);
+    text-wrap: balance;
+  }
+
+  .confirm-dialog-message {
+    margin: 0;
+    color: var(--color-text-secondary);
+    text-wrap: pretty;
+  }
+
+  .confirm-dialog-actions {
+    display: flex;
+    flex-wrap: wrap-reverse;
+    justify-content: flex-end;
+    gap: var(--space-3);
+    margin-block-start: var(--space-3);
+
+    & > button {
+      min-block-size: var(--control-height-md);
+    }
+  }
+
+  /* One filled action per view: the destructive choice. */
+  .confirm-dialog [data-tone="danger"] {
+    border-color: transparent;
+    background: var(--color-danger-solid);
+    color: var(--color-text-on-accent);
+  }
+
+  @media (hover: hover) {
+    .confirm-dialog [data-tone="danger"]:hover {
+      background: var(--color-danger-solid-hover);
+    }
+  }
+
+  /* Phones: full-width buttons, the safe choice closest to the thumb. */
+  @media (width < 40rem) {
+    .confirm-dialog-actions > button {
+      flex: 1 1 100%;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .confirm-dialog {
+      border: 1px solid CanvasText;
+    }
+  }
+}

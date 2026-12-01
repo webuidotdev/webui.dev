@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "list-transitions",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "List transitions",
   "description": "A list whose cards glide to their new places when it is filtered or shuffled, and grow in or shrink away as they come and go, built from a view transition with match-element names.",
   "files": [

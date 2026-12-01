@@ -579,6 +579,7 @@ keys:
 ---
 ::
 
+- **The browser's own menu stays one step away.** Hold Shift while right-clicking to get it, as Firefox already allows. Text fields inside the region always get it, so paste, spelling and autofill keep working there.
 - **Every path has a keyboard equivalent.** A right-click and a long press have Shift+F10 and the Menu key. Make the targets focusable (`tabindex="0"` on list items and rows), so keyboard users can reach the item they want to act on. Shift+F10 on the region itself opens the menu with no target.
 - **Roles and names.** The menu has `role="menu"` and is named after its target ("Launch plan.pdf, menu"), unless you give it `aria-label`. Items get `role="menuitem"` when they have none, checkbox and radio items `aria-checked`, and items that open a submenu `aria-haspopup="menu"` and `aria-expanded`.
 - **The preview is a picture.** The preview part is `aria-hidden` and the copy inside it is `inert`, so screen readers hear the menu, not the item twice.

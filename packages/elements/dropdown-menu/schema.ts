@@ -61,7 +61,7 @@ const DropdownMenuElement = defineElement({
   // Mounts on the first hover or focus of a button (or item) that opens it, so the first open is
   // anchored and the keyboard map is ready.
   activate: 'interest',
-  component: () => import('./DropdownMenu.ce.vue'),
+  component: () => import('./behavior'),
   platform: ['popover', 'invoker-commands', 'anchor-positioning', 'overlay', 'transition-behavior', 'view-transitions', 'state'],
   anatomy: [
     {

@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "segmented-control",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Segmented control",
   "description": "A row of exclusive options made of native radio buttons, with a selection surface that slides between segments through anchor positioning.",
   "files": [

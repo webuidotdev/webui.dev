@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "alert-dialog",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Alert dialog",
   "description": "A modal that interrupts to confirm a destructive action, built on the native dialog, invoker commands and the requestClose flow.",
   "files": [

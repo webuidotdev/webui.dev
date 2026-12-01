@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "async-search",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Async search",
   "description": "A search field whose suggestions come from a server as you type, with loading and empty states and stale answers aborted, built from combo-box.",
   "files": [

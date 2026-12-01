@@ -2,6 +2,7 @@
   "$schema": "../../schema/item.json",
   "name": "carousel",
   "type": "registry:pattern",
+  "version": "1.0.0",
   "title": "Carousel",
   "description": "A hero of full-width slides that rotates on its own, with a pause button, arrows over the slides and markers that fill over each interval, built on scroll-carousel with native scroll snap and invoker commands.",
   "files": [

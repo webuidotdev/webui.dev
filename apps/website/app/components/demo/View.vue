@@ -2,9 +2,9 @@
 // A live demo: the snippet runs in an iframe that loads the built package from /ui, framed as a
 // desktop page (height follows the content, or a fixed viewport with `fit="viewport"`), a tablet
 // or a phone. The toolbar changes the color
-// scheme, theme, direction and motion preference of the live document, without a reload. The
+// scheme, direction and motion preference of the live document, without a reload. The
 // frame is created when it nears the viewport; the code below it is server-rendered.
-import { applyDemoState, demoDocument, demoThemes, devices, type DemoDevice, type DemoDirection, type DemoFit, type DemoScheme, type DemoState, type DemoTheme } from '#shared/demo'
+import { applyDemoState, demoDocument, devices, playgroundProject, type DemoDevice, type DemoDirection, type DemoFit, type DemoScheme, type DemoState } from '#shared/demo'
 import { runnableFiles, type CodeFile } from '~/utils/demo-files'
 
 const props = withDefaults(
@@ -21,31 +21,30 @@ const props = withDefaults(
     fit?: DemoFit
     padding?: string
     center?: boolean
-    theme?: DemoTheme
     scheme?: DemoScheme
     dir?: DemoDirection
     /** A page to load instead of the snippet (a pattern's /demos/<name>). */
     src?: string
     hideCode?: boolean
+    /** An element tag: knobs for its properties and a log of its events, under the stage. */
+    knobs?: string
   }>(),
   { device: 'desktop', minHeight: undefined, fit: 'content', center: true, dir: 'ltr', hideCode: false },
 )
 
 const appearance = useAppearance()
-// The site's scheme and theme apply once this demo has mounted (it may hydrate after the app).
+// The site's scheme applies once this demo has mounted (it may hydrate after the app).
 const mounted = useMounted()
 const id = useId()
 const name = computed(() => props.title ?? 'Demo')
 
 const device = ref<DemoDevice>(props.device)
 const localScheme = ref<DemoScheme | undefined>(props.scheme)
-const localTheme = ref<DemoTheme | undefined>(props.theme)
 const dir = ref<DemoDirection>(props.dir)
 const reducedMotion = ref(false)
 
 const state = computed<DemoState>(() => ({
   scheme: localScheme.value ?? (mounted.value && appearance.ready.value ? appearance.scheme.value : undefined),
-  theme: localTheme.value ?? (mounted.value ? appearance.theme.value : 'default'),
   dir: dir.value,
   reducedMotion: reducedMotion.value,
 }))
@@ -63,6 +62,8 @@ const active = ref(false)
 const frameKey = ref(0)
 const srcdoc = ref<string>()
 const contentHeight = ref<number>()
+/** Counts frame loads, so the knobs read the live element again. */
+const loads = ref(0)
 let resize: ResizeObserver | undefined
 let visibility: IntersectionObserver | undefined
 
@@ -97,6 +98,7 @@ function reload() {
 function onLoad() {
   const doc = frame.value?.contentDocument
   if (!doc?.body) return
+  loads.value++
   doc.documentElement.dataset.fit = fit.value
   applyDemoState(doc, state.value)
   resize?.disconnect()
@@ -108,6 +110,14 @@ function onLoad() {
   })
   resize.observe(doc.body)
 }
+
+// The same demo as a project in an online editor, posted by a plain form (no SDK).
+const site = useRuntimeConfig().public.site.url
+const playground = computed(() => {
+  const files = runnableFiles(props.files)
+  return files.html.trim() ? playgroundProject(name.value, files, site) : undefined
+})
+const openMenu = `${id}-open`
 
 function openInNewTab() {
   const source = props.src ? new URL(props.src, location.href).href : undefined
@@ -156,11 +166,6 @@ onBeforeUnmount(() => {
 useDemoRecovery(frame, reload)
 
 const frameHeight = computed(() => (fit.value === 'content' && contentHeight.value ? `${contentHeight.value}px` : undefined))
-
-function onThemeChange(event: Event) {
-  const value = (event.target as HTMLSelectElement).value
-  if (value === 'default' || value === 'glass' || value === 'mono') localTheme.value = value
-}
 </script>
 
 <template>
@@ -212,24 +217,37 @@ function onThemeChange(event: Event) {
         >
           <SiteIcon name="motion" />
         </button>
-        <label class="visually-hidden" :for="`${id}-theme`">Theme</label>
-        <select :id="`${id}-theme`" class="demo-theme" :value="state.theme" @change="onThemeChange">
-          <option v-for="option in demoThemes" :key="option.value" :value="option.value">{{ option.label }}</option>
-        </select>
         <button type="button" data-variant="ghost" data-size="sm" data-icon-only aria-label="Reload" data-hint="Reload" @click="reload">
           <SiteIcon name="reload" />
         </button>
-        <button
+<button
           type="button"
           data-variant="ghost"
           data-size="sm"
           data-icon-only
-          aria-label="Open in a new tab"
-          data-hint="Open in a new tab"
-          @click="openInNewTab"
+          aria-label="Open the demo"
+          data-hint="Open the demo"
+          :commandfor="openMenu"
+          command="toggle-popover"
         >
           <SiteIcon name="external" />
         </button>
+        <dropdown-menu :id="openMenu" popover class="demo-open-menu">
+          <button type="button" @click="openInNewTab"><span>Open in a new tab</span></button>
+          <template v-if="playground">
+            <hr>
+            <button type="submit" :form="`${id}-codepen`"><span>Edit in CodePen</span></button>
+            <button type="submit" :form="`${id}-stackblitz`"><span>Edit in StackBlitz</span></button>
+          </template>
+        </dropdown-menu>
+        <template v-if="playground">
+          <form :id="`${id}-codepen`" action="https://codepen.io/pen/define" method="post" target="_blank" hidden>
+            <input type="hidden" name="data" :value="playground.codepen">
+          </form>
+          <form :id="`${id}-stackblitz`" action="https://stackblitz.com/run?file=index.html" method="post" target="_blank" hidden>
+            <input v-for="(value, field) in playground.stackblitz" :key="field" type="hidden" :name="field" :value="value">
+          </form>
+        </template>
       </div>
     </div>
 
@@ -256,6 +274,8 @@ function onThemeChange(event: Event) {
         />
       </DeviceFrame>
     </div>
+
+    <DemoKnobs v-if="knobs" :tag="knobs" :frame-document="() => frame?.contentDocument ?? undefined" :loads="loads" />
 
     <DemoCode v-if="!hideCode" :files="files" :label="title ? `${title} files` : 'Files'" />
   </figure>

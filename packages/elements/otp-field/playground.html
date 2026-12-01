@@ -1,0 +1,26 @@
+<!--
+  Playground page for <otp-field>: an HTML fragment wrapped by apps/playground.
+-->
+<h1>One-time code field</h1>
+
+<form id="verify" data-layout="stack">
+  <label for="code">Verification code</label>
+  <otp-field length="6">
+    <input id="code" name="code" aria-describedby="code-hint">
+  </otp-field>
+  <p id="code-hint">Six digits from the message we sent.</p>
+  <label for="backup">Backup code</label>
+  <otp-field length="8" characters="alphanumeric"><input id="backup" name="backup"></otp-field>
+  <button type="submit">Verify</button>
+  <output data-log></output>
+</form>
+
+<script type="module">
+  const form = document.querySelector('#verify')
+  const log = form.querySelector('[data-log]')
+  form.addEventListener('complete', (event) => (log.textContent = `complete: ${event.detail.code}`))
+  form.addEventListener('submit', (event) => {
+    event.preventDefault()
+    log.textContent = new URLSearchParams(new FormData(form)).toString()
+  })
+</script>

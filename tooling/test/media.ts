@@ -12,7 +12,7 @@
 // its tests. `resetMedia()` resets it earlier.
 import { afterEach } from 'vitest'
 import { commands } from 'vitest/browser'
-import { MEDIA_FEATURES, type MediaOptions } from './media-options.ts'
+import type { MediaOptions } from './media-options.ts'
 
 export type { MediaOptions } from './media-options.ts'
 
@@ -66,10 +66,17 @@ export async function emulateMedia(options: MediaOptions) {
   await settle(options)
 }
 
-/** Turns every emulated media feature off: the page follows the browser's defaults again. */
+/**
+ * The values Playwright emulates on a new page. A reset returns to these, not to `null`: `null`
+ * means the machine's own settings, and a CI runner's are not a desktop's (WebKit on Linux reports
+ * reduced motion there).
+ */
+const DEFAULTS = { reducedMotion: 'no-preference', forcedColors: 'none', contrast: 'no-preference', colorScheme: 'light', media: null } satisfies Required<MediaOptions>
+
+/** Puts every media feature back to the test defaults: no preferences, light, the screen type. */
 export async function resetMedia() {
   emulating = false
-  await commands.emulateMedia(Object.fromEntries(MEDIA_FEATURES.map((feature) => [feature, null])))
+  await commands.emulateMedia(DEFAULTS)
   await update()
 }
 

@@ -1,0 +1,133 @@
+/*
+  The site's depth vocabulary, on top of the design system's layers (DESIGN.md, Surfaces and
+  depth). Light falls from above:
+    - tiles that lead somewhere are convex keys: they rise toward the pointer and press in;
+    - where you are is concave: the current page sits pressed into the sidebar, and the section
+      in view rides as a convex bead in a groove along the table of contents;
+    - labels on raised chrome are engraved.
+  Only transform moves; shadows change between states, never mid-transition.
+*/
+
+/* ------------------------------------------------------------------ keys */
+
+:is(.link-card, .pattern-card, .element-card, .showcase-tile, .prev-next-link) {
+  border: 1px solid transparent;
+  background-color: var(--color-bg-raised);
+  background-image: var(--depth-convex-specular), var(--depth-convex-sheen);
+  box-shadow: var(--depth-convex), var(--shadow-1), var(--shadow-border);
+  transition: translate var(--duration-hover) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.link-card, .pattern-card, .element-card, .showcase-tile, .prev-next-link):hover {
+    translate: 0 -1px;
+    box-shadow: var(--depth-convex), var(--shadow-2), var(--shadow-border-hover);
+  }
+}
+
+/* Pressed: the key sinks into the page for as long as it is held. */
+:is(.link-card, .pattern-card, .element-card, .showcase-tile):has(a:active),
+.prev-next-link:active {
+  translate: 0 0;
+  background-color: var(--color-bg-sunken);
+  background-image: var(--depth-concave-sheen);
+  box-shadow: var(--depth-concave), var(--shadow-border);
+  transition-duration: 0s;
+}
+
+/* ------------------------------------------------------------------ where you are */
+
+.nav-link[aria-current="page"] {
+  background-color: var(--color-bg-sunken);
+  background-image: var(--depth-concave-sheen);
+  box-shadow: var(--depth-concave);
+}
+
+/* The table of contents: a groove, and a bead on the section in view. */
+.toc-list {
+  position: relative;
+  border-inline-start: 0;
+  padding-inline-start: 0;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: 0.25rem;
+    border-radius: var(--radius-full);
+    background-color: var(--color-bg-sunken);
+    box-shadow: var(--depth-concave);
+  }
+
+  & a {
+    position: relative;
+    margin-inline-start: 0;
+    padding-inline-start: calc(var(--space-3) + 0.25rem);
+    border-inline-start: 0;
+  }
+
+  & ul a {
+    padding-inline-start: calc(var(--space-5) + 0.25rem);
+  }
+
+  & a::before {
+    content: "";
+    position: absolute;
+    inset-block: 0.25rem;
+    inset-inline-start: 0;
+    inline-size: 0.25rem;
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent-solid);
+    background-image: var(--depth-convex-sheen);
+    box-shadow: var(--depth-convex), 0 1px 2px var(--shadow-color);
+    opacity: 0;
+    scale: 1 0.4;
+    transition: opacity var(--duration-hover) ease, scale var(--duration-hover) var(--ease-out);
+  }
+
+  & a[aria-current="true"]::before {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/* Where the browser tracks the section in view itself, it alone places the bead. */
+@supports selector(:target-current) {
+  .toc-list a[aria-current="true"]::before {
+    opacity: 0;
+    scale: 1 0.4;
+  }
+
+  .toc-list a:target-current::before {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/* ------------------------------------------------------------------ engraved labels */
+
+:is(.nav-group-title, .toc-title) {
+  text-shadow: var(--engrave);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.link-card, .pattern-card, .element-card, .showcase-tile, .prev-next-link),
+  .toc-list a::before {
+    transition: none;
+  }
+
+  :is(.link-card, .pattern-card, .element-card, .showcase-tile, .prev-next-link):hover {
+    translate: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .nav-link[aria-current="page"] {
+    outline: 1px solid Highlight;
+  }
+
+  .toc-list a::before {
+    background-color: Highlight;
+  }
+}

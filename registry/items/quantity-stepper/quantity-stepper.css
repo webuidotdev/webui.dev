@@ -1,0 +1,26 @@
+@layer ui.components {
+  /* A pill: round buttons at both ends, the number in between at its own width. */
+  .quantity-stepper {
+    --number-field-height-override: var(--control-height-sm);
+    --number-field-radius-override: var(--radius-full);
+  }
+
+  .quantity-stepper > input {
+    min-inline-size: 3ch;
+    inline-size: 3ch;
+    font-weight: var(--weight-medium);
+  }
+
+  .cart-lines {
+    display: grid;
+    gap: var(--space-3);
+    max-inline-size: var(--container-md);
+  }
+
+  .cart-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+}
