@@ -883,6 +883,42 @@ describe('swipe-actions', () => {
       await mounted(row)
       await expect.poll(() => row.scrollLeft).toBe(CLOSED)
     })
+
+    test('rows of a group stay closed after a hidden ancestor shows them again', async () => {
+      const { container, query } = render(`
+        ${markup({ id: 'first', name: 'inbox', leadingPrimary: true })}
+        ${markup({ id: 'second', name: 'inbox', leadingPrimary: true, label: 'Invoice 2041' })}
+      `)
+      const first = query<Row>('#first')
+      const second = query<Row>('#second')
+      await mounted(first)
+      await mounted(second)
+      // With a full swipe on both sides the content rests one row width further in.
+      const closed = first.scrollLeft
+      const changes = events(container, 'openchange')
+      const actions = events<ActionDetail>(container, 'action')
+
+      // A view that slides away, a tab panel, a filtered list: the rows lose their layout.
+      container.style.display = 'none'
+      await new Promise((resolve) => setTimeout(resolve, 100))
+      expect(first.clientWidth).toBe(0)
+      container.style.display = ''
+      // Layout read before the row has measured itself again, as a view transition would.
+      expect(first.clientWidth).toBe(WIDTH)
+      await new Promise((resolve) => setTimeout(resolve, 1000))
+
+      for (const row of [first, second]) {
+        expect(row.open).toBe('')
+        expect(row.scrollLeft).toBe(closed)
+      }
+      expect(changes).toHaveLength(0)
+      expect(actions).toHaveLength(0)
+
+      // The full swipe still has its room.
+      await dragRow(first, -300, { settle: 0 })
+      await expect.poll(() => actions.length, { timeout: 4000 }).toBe(1)
+      expect(actions[0]!.detail.reason).toBe('full-swipe')
+    })
   })
 
   test('has no accessibility violations, closed and open', async () => {

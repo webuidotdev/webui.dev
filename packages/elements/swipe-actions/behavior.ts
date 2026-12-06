@@ -175,6 +175,9 @@ export default function behavior() {
   const sizes = { leading: '', trailing: '' }
   function measure() {
     const row = host.clientWidth
+    // No layout (a hidden ancestor): keep the last measurements, or a full swipe would lose its
+    // room, the resting points would shift, and the row would come back on another side.
+    if (!row) return
     for (const side of SIDES) {
       const group = groups[side].value
       const width = group ? group.getBoundingClientRect().width : 0
@@ -545,7 +548,16 @@ export default function behavior() {
   /* ============================================================== geometry */
 
   measure()
-  const resize = new ResizeObserver(() => measure())
+  let laidOut = host.clientWidth > 0
+  const resize = new ResizeObserver(() => {
+    measure()
+    // A row without layout (a hidden ancestor, `hidden` on its list item) loses its scroll
+    // position. Back on the page, put it on the side it rests on before the browser's own
+    // re-snap is read as a swipe.
+    const now = host.clientWidth > 0
+    if (now && !laidOut) go(currentStop(), { instant: true })
+    laidOut = now
+  })
   watch(
     [groups.leading, groups.trailing],
     (list) => {
