@@ -125,7 +125,7 @@ export default defineNuxtConfig({
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
         // Right after the viewport, as in the boilerplate: type follows the OS text size.
         { name: 'text-scale', content: 'scale', tagPriority: -13 },
-        { name: 'description', content: 'Headless custom elements and a CSS design system built on the latest web platform.' },
+        { name: 'description', content: 'A complete web-native UI library: design system, layouts, components, elements, patterns, forms, gestures and WebMCP, built on the latest web platform.' },
         { property: 'og:site_name', content: 'webui.dev' },
         { property: 'og:type', content: 'website' },
         { property: 'og:image', content: 'https://webui.dev/og-image.png' },

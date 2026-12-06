@@ -4,9 +4,9 @@ definePageMeta({ layout: 'home' })
 const config = useRuntimeConfig()
 useHead({ title: 'webui.dev: extended HTML and CSS', titleTemplate: '%s' })
 useSeoMeta({
-  description: 'Headless custom elements and a CSS design system built on the latest web platform. Write the HTML you know; the platform does the heavy lifting.',
+  description: 'A complete web-native UI library: design system, layouts, components, elements, patterns, forms, gestures and WebMCP, built on the latest web platform. Write the HTML you know; the platform does the heavy lifting.',
   ogTitle: 'webui.dev: extended HTML and CSS',
-  ogDescription: 'Headless custom elements and a CSS design system built on the latest web platform.',
+  ogDescription: 'A complete web-native UI library: design system, layouts, components, elements, patterns, forms, gestures and WebMCP, built on the latest web platform.',
   ogUrl: config.public.site.url,
 })
 
@@ -81,8 +81,8 @@ const snippet = (path: string) => snippets.value.find((entry) => entry.path === 
         <p class="home-eyebrow"><span class="badge" data-tone="accent">Preview</span> {{ shipping }}</p>
         <h1 id="home-title">Extended HTML and CSS</h1>
         <p class="home-lead">
-          Headless custom elements and a CSS design system built on the latest web platform. Write the HTML you know; the platform does
-          the heavy lifting, and script fills only the gaps.
+          A complete web-native UI library: design system, layouts, components, elements, patterns, forms, gestures and WebMCP. Write the
+          HTML you know; the platform does the heavy lifting, and script fills only the gaps.
         </p>
         <div class="home-actions">
           <NuxtLink to="/getting-started" data-variant="solid" data-size="lg">Get started</NuxtLink>

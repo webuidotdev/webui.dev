@@ -51,4 +51,4 @@ The site is built from the same CSS and follows the same rules: a skip link, lan
 
 ## Report a problem
 
-Open an issue on [GitHub](https://github.com/qruto/webui/issues) with the page, the browser and assistive technology you used, and what you expected. Accessibility bugs are fixed before new features.
+Open an issue on [GitHub](https://github.com/webuidotdev/webui.dev/issues) with the page, the browser and assistive technology you used, and what you expected. Accessibility bugs are fixed before new features.

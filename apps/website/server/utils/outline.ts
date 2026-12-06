@@ -20,7 +20,7 @@ export async function siteOutline(event: H3Event) {
 export const llmsIntro: LlmsIntro = {
   name: 'webui.dev',
   description:
-    'Headless custom elements and a CSS design system built on the latest web platform: native HTML first (popover, dialog, invoker commands, anchor positioning, scroll snap, view transitions), with JavaScript only where the platform has a gap.',
+    'A complete web-native UI library (design system, layouts, components, elements, patterns, forms, gestures and WebMCP) built on the latest web platform: native HTML first (popover, dialog, invoker commands, anchor positioning, scroll snap, view transitions), with JavaScript only where the platform has a gap.',
   notes: [
     'Install with `npm install webui.dev`, or load `https://cdn.jsdelivr.net/npm/webui.dev@0/dist/css/index.css` and `https://cdn.jsdelivr.net/npm/webui.dev@0/dist/cdn/autoloader.js` from a CDN. Elements are plain tags without a prefix (`<sheet-view>`, `<combo-box>`); they render light DOM and carry no visual CSS, which comes from the design system.',
     'Patterns are copied into a project with `npx webui.dev add <name>`; the registry is at `https://webui.dev/r/index.json` in the shadcn registry format. Every page below is also served as Markdown at its address plus `.md`, and `https://webui.dev/llms-full.txt` holds all of them in one file. An MCP server at `https://webui.dev/mcp` lists, searches and reads the pages and returns pattern files.',
