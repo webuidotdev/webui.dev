@@ -2,7 +2,7 @@
   "id": "/",
   "name": "webui.dev",
   "short_name": "webui",
-  "description": "Headless custom elements and a CSS design system built on the latest web platform.",
+  "description": "A complete web-native UI library: design system, layouts, components, elements, patterns, forms, gestures and WebMCP, built on the latest web platform.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "/",

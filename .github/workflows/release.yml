@@ -4,7 +4,7 @@ name: Release
 # tags the version, writes packages/ui/CHANGELOG.md and publishes `webui.dev` to npm.
 #
 # npm trusted publishing (OIDC), set up once on npmjs.com → webui.dev → Settings → Trusted
-# publisher: GitHub Actions, repository qruto/webui, workflow `release.yml`, environment `npm`.
+# publisher: GitHub Actions, repository webuidotdev/webui.dev, workflow `release.yml`, environment `npm`.
 # No npm token is stored; `npm publish` exchanges the workflow's OIDC token and attaches
 # provenance. It needs npm 11.5.1 or newer (Node 24 ships it) and `id-token: write`.
 #

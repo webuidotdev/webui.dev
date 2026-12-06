@@ -262,7 +262,7 @@ const methodSource = defineCollectionSource({
     const body = text
       .replace(/^#\s+.+\n+/, '')
       .replace(/\]\((?:\.\/)?([\w-]+)\.md(#[\w-]+)?\)/g, (_, name: string, hash = '') => `](/method${name === 'README' ? '' : `/${name}`}${hash})`)
-      .replace(/\]\(\.\.\/([^)]+)\)/g, '](https://github.com/qruto/webui/blob/main/docs/$1)')
+      .replace(/\]\(\.\.\/([^)]+)\)/g, '](https://github.com/webuidotdev/webui.dev/blob/main/docs/$1)')
     // The first paragraph is the page's description, shown under the title, so it leaves the body.
     const [lead = '', ...rest] = body.split('\n\n')
     const isProse = lead.trim() && !/^[|#\-\d]/.test(lead.trim())

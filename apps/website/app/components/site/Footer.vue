@@ -10,7 +10,7 @@ const config = useAppConfig()
           <span class="site-logo-mark" aria-hidden="true" />
           <span>webui</span>
         </NuxtLink>
-        <p>Extended HTML and CSS. Headless custom elements and a design system on the web platform.</p>
+        <p>Extended HTML and CSS. A complete web-native UI library on the web platform.</p>
       </div>
       <nav aria-label="Footer" class="site-footer-links">
         <div>
