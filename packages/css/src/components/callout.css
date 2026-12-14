@@ -1,8 +1,8 @@
 /*
   Callout: a highlighted note inside the content.
     <aside class="callout" role="note"> <svg aria-hidden="true">…</svg> <p>…</p> </aside>
-    data-tone="accent|neutral|danger|warning|success|info"   accent by default
-    data-variant="soft|outline"                               soft by default
+    class="accent|neutral|danger|warning|success|info"       accent by default
+    class="soft|outline"                                      soft by default
   An icon as the first child gets its own column; everything else lines up beside it. Pick
   role="note" for asides, role="status" or role="alert" only for live messages.
 */
@@ -56,7 +56,7 @@
       color: inherit;
     }
 
-    &:where([data-variant="outline"]) {
+    &:where(.outline) {
       background-color: var(--color-bg-surface);
       box-shadow: inset 0 0 0 1px var(--tone-border, var(--color-accent-border));
     }

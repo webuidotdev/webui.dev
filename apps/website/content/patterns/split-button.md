@@ -33,7 +33,7 @@ document.querySelector('.split-button-main').addEventListener('click', (event) =
 ## Variants
 
 - **Run on choose.** When a choice should also run at once (for example "Save as draft"), call the action in the `select` listener instead of only updating the label.
-- **Neutral.** Drop `data-variant="solid"` for a secondary action, such as "Download" with "Download as PDF" and "Download as CSV".
+- **Neutral.** Drop `class="solid"` for a secondary action, such as "Download" with "Download as PDF" and "Download as CSV".
 - **One line.** Remove the `<small>` descriptions for short, self-explanatory alternatives.
 
 ## Accessibility

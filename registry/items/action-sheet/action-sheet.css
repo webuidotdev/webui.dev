@@ -39,7 +39,7 @@
     font-weight: var(--weight-regular);
   }
 
-  .action-sheet-group > button[data-tone="danger"] {
+  .action-sheet-group > button.danger {
     color: var(--color-danger-text);
   }
 

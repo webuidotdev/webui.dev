@@ -30,7 +30,7 @@
     <h2 id="bottom-heading">Bottom sheet, medium and large</h2>
     <p>Opens at half height. Drag the panel or the grabber, scroll with a wheel, or press the grabber (↑, ↓, Home, End). Drag below half height, press Escape or tap the dimmed page to close. The log shows the events.</p>
     <div class="pg-row">
-      <button type="button" data-variant="solid" commandfor="pg-share" command="show-modal">Open sheet</button>
+      <button type="button" class="solid" commandfor="pg-share" command="show-modal">Open sheet</button>
       <label><input type="checkbox" data-control="dismissible" checked> Dismissible</label>
       <label><input type="checkbox" data-control="cancel"> Cancel close requests</label>
     </div>
@@ -50,7 +50,7 @@
             <button type="button" commandfor="pg-share" command="request-close" value="later">Ask to close</button>
           </div>
           <form method="dialog" class="pg-row">
-            <button type="submit" value="sent" data-variant="solid">Send (method=dialog)</button>
+            <button type="submit" value="sent" class="solid">Send (method=dialog)</button>
           </form>
           <p>Scroll the list: at its top, a downward swipe goes on to the sheet.</p>
           <ul class="pg-list pg-scroller">
@@ -76,7 +76,7 @@
           <h2>Delete 3 photos?</h2>
           <p>They'll be in Recently deleted for 30 days.</p>
           <div class="pg-row">
-            <button type="button" commandfor="pg-content" command="close" data-variant="solid" data-tone="danger">Delete photos</button>
+            <button type="button" commandfor="pg-content" command="close" class="solid danger">Delete photos</button>
             <button type="button" commandfor="pg-content" command="close">Keep</button>
           </div>
         </article>
@@ -126,7 +126,7 @@
           <h2>Filters</h2>
           <label><input type="checkbox" checked> In stock</label>
           <label><input type="checkbox"> On sale</label>
-          <button type="button" commandfor="pg-end" command="close" data-variant="solid">Show results</button>
+          <button type="button" commandfor="pg-end" command="close" class="solid">Show results</button>
         </article>
       </sheet-view>
     </dialog>
@@ -141,10 +141,10 @@
     </dialog>
     <dialog id="pg-floating" closedby="any" aria-label="Floating">
       <sheet-view detents="content">
-        <article class="pg-panel" data-variant="floating">
+        <article class="pg-panel floating">
           <h2>Floating sheet</h2>
           <p>Detached from the edges, rounded all round.</p>
-          <button type="button" commandfor="pg-floating" command="close" data-variant="solid">Got it</button>
+          <button type="button" commandfor="pg-floating" command="close" class="solid">Got it</button>
         </article>
       </sheet-view>
     </dialog>
@@ -167,9 +167,9 @@
                 <button type="button" commandfor="pg-third" command="show-modal">Sign out</button>
                 <dialog id="pg-third" closedby="any" aria-label="Sign out">
                   <sheet-view detents="content">
-                    <article class="pg-panel" data-variant="floating">
+                    <article class="pg-panel floating">
                       <h2>Sign out on this device?</h2>
-                      <button type="button" commandfor="pg-third" command="close" data-variant="solid">Sign out</button>
+                      <button type="button" commandfor="pg-third" command="close" class="solid">Sign out</button>
                       <button type="button" commandfor="pg-third" command="close">Cancel</button>
                     </article>
                   </sheet-view>
@@ -212,7 +212,7 @@
           <label for="pg-comment">Comment</label>
           <textarea id="pg-comment" rows="3" required autofocus></textarea>
           <div class="pg-row">
-            <button type="submit" value="post" data-variant="solid">Post</button>
+            <button type="submit" value="post" class="solid">Post</button>
             <button type="submit" value="cancel" formnovalidate>Cancel</button>
           </div>
         </form>

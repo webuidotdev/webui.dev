@@ -12,7 +12,7 @@ apg: https://www.w3.org/WAI/ARIA/apg/patterns/button/
 
 ::demo{title="Install command" height="200"}
 ```html
-<div data-layout="cluster">
+<div class="cluster">
   <pre><code id="install-command">npx webui.dev init</code></pre>
   <copy-button for="install-command">
     <button type="button" aria-label="Copy the install command">

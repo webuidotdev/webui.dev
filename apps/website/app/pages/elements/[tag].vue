@@ -26,7 +26,7 @@ provideElementKnobs(page.value.tag)
     <article class="doc-article">
       <SitePageHeader :eyebrow="page.category" :title="page.title" :description="page.description" :markdown="markdown">
         <code class="page-tag">&lt;{{ page.tag }}&gt;</code>
-        <span class="badge" :data-tone="page.status === 'stable' ? 'success' : 'warning'">{{ page.status === 'stable' ? 'Stable' : 'Experimental' }}</span>
+        <span class="badge" :class="page.status === 'stable' ? 'success' : 'warning'">{{ page.status === 'stable' ? 'Stable' : 'Experimental' }}</span>
         <span v-if="page.wave" class="badge">{{ page.wave }}</span>
         <a v-if="page.apg" :href="page.apg" class="page-meta-link">ARIA pattern</a>
       </SitePageHeader>

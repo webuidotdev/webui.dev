@@ -14,7 +14,7 @@
 */
 
 /*
-  Tones: the color family of a component (`data-tone`). Registered as non-inherited so a tone
+  Tones: the color family of a component (a tone class: `accent`, `danger`…). Registered as non-inherited so a tone
   applies only to the element that carries it; components read them with fallbacks, e.g.
   `var(--tone-solid, var(--color-accent-solid))`.
 */
@@ -61,7 +61,7 @@
 @layer ui.base {
   /* ---------------------------------------------------------------- tones */
 
-  :where([data-tone="accent"]) {
+  :where(.accent) {
     --tone-solid: var(--color-accent-solid);
     --tone-solid-hover: var(--color-accent-solid-hover);
     --tone-on-solid: var(--color-text-on-accent);
@@ -74,7 +74,7 @@
 
   /* Neutral has no tinted ramp: its fills sit on the translucent interaction fills and the
      inverse surface, so its hover and pressed steps are mixed from them. */
-  :where([data-tone="neutral"]) {
+  :where(.neutral) {
     --tone-solid: var(--color-bg-inverse);
     --tone-solid-hover: color-mix(in oklab, var(--color-bg-inverse) 86%, var(--color-bg-page));
     --tone-on-solid: var(--color-text-inverse);
@@ -85,7 +85,7 @@
     --tone-border: var(--color-border-default);
   }
 
-  :where([data-tone="danger"]) {
+  :where(.danger) {
     --tone-solid: var(--color-danger-solid);
     --tone-solid-hover: var(--color-danger-solid-hover);
     --tone-on-solid: var(--color-text-on-danger);
@@ -96,7 +96,7 @@
     --tone-border: var(--color-danger-border);
   }
 
-  :where([data-tone="warning"]) {
+  :where(.warning) {
     --tone-solid: var(--color-warning-solid);
     --tone-solid-hover: var(--color-warning-solid-hover);
     --tone-on-solid: var(--color-text-on-warning);
@@ -107,7 +107,7 @@
     --tone-border: var(--color-warning-border);
   }
 
-  :where([data-tone="success"]) {
+  :where(.success) {
     --tone-solid: var(--color-success-solid);
     --tone-solid-hover: var(--color-success-solid-hover);
     --tone-on-solid: var(--color-text-on-success);
@@ -118,7 +118,7 @@
     --tone-border: var(--color-success-border);
   }
 
-  :where([data-tone="info"]) {
+  :where(.info) {
     --tone-solid: var(--color-info-solid);
     --tone-solid-hover: var(--color-info-solid-hover);
     --tone-on-solid: var(--color-text-on-info);

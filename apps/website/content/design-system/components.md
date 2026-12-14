@@ -4,30 +4,30 @@ description: Buttons, badges, cards, callouts, fields and more, in CSS alone. Na
 order: 6
 ---
 
-These components need no JavaScript. Each one is native markup plus a class or a data attribute, configured with `data-variant`, `data-size` and `data-tone`. Colors come from system tokens, so every theme and color scheme applies, and each component has override hooks for its sizes, such as `--card-radius-override`.
+These components need no JavaScript. Each one is native markup plus classes: one names the component, others set its variant, size and tone. Colors come from system tokens, so every theme and color scheme applies, and each component has override hooks for its sizes, such as `--card-radius-override`.
 
 ## Button
 
-The classless `<button>` is the neutral one. `data-variant` sets the emphasis, `data-tone` the color family and `data-size` the height. Keep one filled button per view.
+The classless `<button>` is the neutral one. A variant class (`solid`, `soft`, `outline`, `ghost`) sets the emphasis, a tone class (`danger`, `success`…) the color family and a size class (`sm`, `lg`) the height. Keep one filled button per view.
 
 ::demo{title="Variants and tones"}
 ```html
-<button type="button" data-variant="solid">Save</button>
+<button type="button" class="solid">Save</button>
 <button type="button">Cancel</button>
-<button type="button" data-variant="soft">Soft</button>
-<button type="button" data-variant="outline">Outline</button>
-<button type="button" data-variant="ghost">Ghost</button>
-<button type="button" data-variant="solid" data-tone="danger">Delete</button>
-<button type="button" data-variant="soft" data-tone="success">Confirm</button>
+<button type="button" class="soft">Soft</button>
+<button type="button" class="outline">Outline</button>
+<button type="button" class="ghost">Ghost</button>
+<button type="button" class="solid danger">Delete</button>
+<button type="button" class="soft success">Confirm</button>
 ```
 ::
 
 ::demo{title="Sizes, icons, toggles and loading"}
 ```html
-<button type="button" data-size="sm">Small</button>
+<button type="button" class="sm">Small</button>
 <button type="button">Medium</button>
-<button type="button" data-size="lg">Large</button>
-<button type="button" data-variant="solid">
+<button type="button" class="lg">Large</button>
+<button type="button" class="solid">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
   <span>New project</span>
 </button>
@@ -35,8 +35,8 @@ The classless `<button>` is the neutral one. `data-variant` sets the emphasis, `
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
 </button>
 <button type="button" aria-pressed="true">Bold</button>
-<button type="button" data-variant="solid" aria-busy="true" disabled>Saving</button>
-<a href="#start" data-variant="outline">A link that looks like a button</a>
+<button type="button" class="solid" aria-busy="true" disabled>Saving</button>
+<a href="#start" class="button outline">A link that looks like a button</a>
 ```
 ::
 
@@ -59,13 +59,13 @@ A short status or count next to other content.
 ::demo{title="Badges"}
 ```html
 <span class="badge">Draft</span>
-<span class="badge" data-tone="accent">New</span>
-<span class="badge" data-tone="success">Paid</span>
-<span class="badge" data-tone="warning">Due soon</span>
-<span class="badge" data-tone="danger">Overdue</span>
-<span class="badge" data-variant="solid">12</span>
-<span class="badge" data-variant="outline" data-tone="success">Live</span>
-<span class="badge" data-size="sm">Small</span>
+<span class="badge accent">New</span>
+<span class="badge success">Paid</span>
+<span class="badge warning">Due soon</span>
+<span class="badge danger">Overdue</span>
+<span class="badge solid">12</span>
+<span class="badge outline success">Live</span>
+<span class="badge sm">Small</span>
 ```
 ::
 
@@ -89,20 +89,20 @@ Compact choices that filter a view, and tags people can remove. Checkboxes choos
 
 ## Card
 
-A surface that groups content, convex by default. `data-variant="floating"` lifts it off the page and `"concave"` sinks it in; media marked `data-bleed` runs to its edges and follows its corners.
+A surface that groups content, convex by default. `class="floating"` lifts it off the page and `"concave"` sinks it in; media marked `data-bleed` runs to its edges and follows its corners.
 
 ::demo{title="Cards" align="start"}
 ```html
-<div data-layout="grid" style="--min: 12rem">
+<div class="grid" style="--min: 12rem">
   <article class="card">
     <h3>Convex</h3>
     <p>Rises from the page: a bright top edge and a glint.</p>
   </article>
-  <article class="card" data-variant="floating">
+  <article class="card floating">
     <h3>Floating</h3>
     <p>Detached above the page, with a cast shadow.</p>
   </article>
-  <article class="card" data-variant="concave">
+  <article class="card concave">
     <h3>Concave</h3>
     <p>Sunk into the page: darker, shaded along the top.</p>
   </article>
@@ -120,17 +120,17 @@ A highlighted note inside content. An icon as the first child gets its own colum
 
 ::demo{title="Callouts" align="start"}
 ```html
-<div data-layout="stack" style="--gap: var(--space-3); max-inline-size: 30rem">
+<div class="stack" style="--gap: var(--space-3); max-inline-size: 30rem">
   <aside class="callout" role="note">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 11v5M12 8h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     <strong>Heads up</strong>
     <p>Content wraps beside the icon.</p>
   </aside>
-  <aside class="callout" data-tone="warning" role="note">
+  <aside class="callout warning" role="note">
     <strong>Trial ends in 3 days</strong>
     <p>Add a payment method to keep your projects.</p>
   </aside>
-  <aside class="callout" data-tone="danger" data-variant="outline" role="note">
+  <aside class="callout danger outline" role="note">
     <strong>Deleting is permanent</strong>
     <p>Export anything you want to keep first.</p>
   </aside>
@@ -187,9 +187,9 @@ A person's picture or initials, in four sizes, and stacked with `.avatar-stack`.
 
 ::demo{title="Avatars"}
 ```html
-<span class="avatar" data-size="sm" role="img" aria-label="Ada Lovelace">AL</span>
+<span class="avatar sm" role="img" aria-label="Ada Lovelace">AL</span>
 <span class="avatar" role="img" aria-label="Grace Hopper">GH</span>
-<span class="avatar" data-size="lg" role="img" aria-label="Katherine Johnson">KJ</span>
+<span class="avatar lg" role="img" aria-label="Katherine Johnson">KJ</span>
 <div class="avatar-stack">
   <span class="avatar" role="img" aria-label="Ada Lovelace">AL</span>
   <span class="avatar" role="img" aria-label="Grace Hopper">GH</span>
@@ -205,7 +205,7 @@ Whether a person is available. Each status has its own shape as well as its colo
 
 ::demo{title="Presence"}
 ```html
-<p data-layout="cluster">
+<p class="cluster">
   <span class="presence" data-status="online" role="img" aria-label="Online"></span>
   <span class="presence" data-status="away" role="img" aria-label="Away"></span>
   <span class="presence" data-status="busy" role="img" aria-label="Busy"></span>
@@ -221,15 +221,15 @@ A spinner for unknown waits, a progress ring for known progress, and skeletons t
 
 ::demo{title="Spinner, progress ring and skeleton" align="start"}
 ```html
-<div data-layout="stack" style="--gap: var(--space-5)">
-  <div data-layout="cluster">
+<div class="stack" style="--gap: var(--space-5)">
+  <div class="cluster">
     <progress class="spinner" aria-label="Loading"></progress>
     <progress class="progress-ring" value="64" max="100" aria-label="Upload"></progress>
-    <progress class="progress-ring" value="0.9" data-tone="success" aria-label="Nearly done"></progress>
+    <progress class="progress-ring success" value="0.9" aria-label="Nearly done"></progress>
   </div>
-  <section aria-busy="true" aria-label="Profile" data-layout="cluster" style="--align: flex-start">
-    <span class="skeleton avatar" data-size="lg" aria-hidden="true"></span>
-    <div data-layout="stack" style="--gap: var(--space-2); flex: 1">
+  <section aria-busy="true" aria-label="Profile" class="cluster" style="--align: flex-start">
+    <span class="skeleton avatar lg" aria-hidden="true"></span>
+    <div class="stack" style="--gap: var(--space-2); flex: 1">
       <p class="skeleton" aria-hidden="true" style="inline-size: 10rem"><span>Loading the name</span></p>
       <p class="skeleton" aria-hidden="true"><span>Loading a longer line of profile text</span></p>
     </div>
@@ -244,7 +244,7 @@ A labelled separator between groups, horizontal or vertical.
 
 ::demo{title="Dividers" align="start"}
 ```html
-<div data-layout="stack" style="max-inline-size: 24rem">
+<div class="stack" style="max-inline-size: 24rem">
   <button type="button">Continue with a passkey</button>
   <div class="divider" role="separator">or</div>
   <button type="button">Continue with email</button>
@@ -268,11 +268,11 @@ What a view shows before it has content, with the one action that fills it.
 
 ::demo{title="Empty state" height="320"}
 ```html
-<section class="empty-state" data-variant="outline" aria-labelledby="empty-title">
+<section class="empty-state outline" aria-labelledby="empty-title">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h5l1.5 3h5L16 13h5M5 5h14l2 8v6H3v-6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
   <h3 id="empty-title">No projects yet</h3>
   <p>Projects you create show up here. Start from a template or an empty project.</p>
-  <button type="button" data-variant="solid">Create project</button>
+  <button type="button" class="solid">Create project</button>
 </section>
 ```
 ::
@@ -292,7 +292,7 @@ The bar across the top of a page or app. With `data-sticky` it sticks and blurs 
       <li><a href="#pricing">Pricing</a></li>
     </ul>
   </nav>
-  <button type="button" data-variant="solid" data-size="sm">Sign in</button>
+  <button type="button" class="solid sm">Sign in</button>
 </header>
 ```
 ::
@@ -315,7 +315,7 @@ Where someone is in a sequence such as a checkout. The list numbers the markers;
 
 ::demo{title="Breadcrumbs and pagination" align="start"}
 ```html
-<div data-layout="stack" style="--gap: var(--space-5)">
+<div class="stack" style="--gap: var(--space-5)">
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <ol>
       <li><a href="#home">Home</a></li>
@@ -340,11 +340,11 @@ Where someone is in a sequence such as a checkout. The list numbers the markers;
 
 ## List
 
-Rows of related items: settings, destinations, people. A row is the `li` itself, or one link, button or label that fills it, so the whole row is the target. Parts mark the leading icon, the label with an optional supporting line, the trailing value and a chevron that mirrors in right-to-left. `data-variant="inset"` groups rows on a rounded surface. Separators start where the text starts.
+Rows of related items: settings, destinations, people. A row is the `li` itself, or one link, button or label that fills it, so the whole row is the target. Parts mark the leading icon, the label with an optional supporting line, the trailing value and a chevron that mirrors in right-to-left. `class="inset"` groups rows on a rounded surface. Separators start where the text starts.
 
 ::demo{title="An inset list"}
 ```html
-<ul class="list" data-variant="inset" role="list" style="max-inline-size: 22rem">
+<ul class="list inset" role="list" style="max-inline-size: 22rem">
   <li>
     <a href="#list" data-part="row">
       <span data-part="label">Network <small>Home</small></span>
@@ -375,19 +375,19 @@ The actions for what someone selected, floating at the bottom of the view while 
 
 ## Table
 
-The classless table, with `data-variant="striped"` or `"grid"`, `data-size`, and `data-numeric` on cells that hold numbers. Wrap wide tables in `.table-scroll`, which keeps the header in view.
+The classless table, with `class="striped"` or `"ruled"`, a size class, and `data-numeric` on cells that hold numbers. Wrap wide tables in `.table-scroll`, which keeps the header in view.
 
 ::demo{title="Table" align="start"}
 ```html
-<table data-variant="striped">
+<table class="striped">
   <caption>Invoices</caption>
   <thead>
     <tr><th scope="col">Customer</th><th scope="col">Status</th><th scope="col" data-numeric>Amount</th></tr>
   </thead>
   <tbody>
-    <tr><th scope="row">Northwind</th><td><span class="badge" data-tone="success">Paid</span></td><td data-numeric>1,280.00</td></tr>
-    <tr><th scope="row">Contoso</th><td><span class="badge" data-tone="warning">Due</span></td><td data-numeric>320.50</td></tr>
-    <tr><th scope="row">Fabrikam</th><td><span class="badge" data-tone="danger">Overdue</span></td><td data-numeric>12,004.10</td></tr>
+    <tr><th scope="row">Northwind</th><td><span class="badge success">Paid</span></td><td data-numeric>1,280.00</td></tr>
+    <tr><th scope="row">Contoso</th><td><span class="badge warning">Due</span></td><td data-numeric>320.50</td></tr>
+    <tr><th scope="row">Fabrikam</th><td><span class="badge danger">Overdue</span></td><td data-numeric>12,004.10</td></tr>
   </tbody>
 </table>
 ```

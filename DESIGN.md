@@ -70,7 +70,7 @@ The reset rules were chosen after surveying nine current reset and default style
   - **Plane** (0): the page and its text. No edge.
   - **Convex** (+1, rises from it): buttons, cards, chips, thumbs, keys. `--color-bg-raised`, `--depth-convex`, `--depth-convex-sheen`, and `--depth-convex-specular`, a radial glint of reflected light above the top edge (white 22% / 7%, fading by 60%).
   - **Floating** (+2, detached): menus, popovers, toasts, sheets, dialogs. `--material-overlay`, `--material-edge` plus `--shadow-3`…`--shadow-5`.
-  - `data-depth="concave|convex|floating"` puts any surface on a layer; cards take `data-variant="floating|concave"` (convex by default).
+  - `data-depth="concave|convex|floating"` puts any surface on a layer; cards take `class="floating|concave"` (convex by default).
   - **Convex** (raised) surfaces: a lighter top inset `inset 0 1px 0`, a darker bottom inset `inset 0 -1px 0`, and a one-hue gradient lighter at the top. Insets and gradient are white and black at low alpha over the surface, so they keep its hue (values in the Depth values row).
   - **Concave** (wells, pressed states): the inverse, with the dark inset on top, the light inset at the bottom and the gradient darker at the top.
   - Rules:
@@ -150,9 +150,9 @@ Recipes:
 |---|---|---|
 | Control boundaries | inputs, checkboxes, radios and the off switch use `--color-border-strong` | 3:1 against their surroundings (WCAG 1.4.11) |
 | Range | stays native, colored with `accent-color` | a custom track can't show its fill in Chromium or WebKit without JS. Known gap: Chromium's native unfilled track stays light in dark mode. |
-| Classless button | neutral; the one primary action opts in with `data-variant="solid"`, as the starters do | one filled action per view |
+| Classless button | neutral; the one primary action opts in with `class="solid"`, as the starters do | one filled action per view |
 | Customizable select | `appearance: base-select` only on fine pointers | touch keeps the native picker, as in the `select-picker` spec |
-| Tones | `data-tone` sets registered, non-inherited `--tone-*` properties | a tone applies only to the element that carries it; children opt in explicitly |
+| Tones | a tone class (`danger`, …) sets registered, non-inherited `--tone-*` properties | a tone applies only to the element that carries it; children opt in explicitly |
 | Scheme islands | `data-color-scheme="light\|dark"` pins a subtree and resets its text color and background; a pinned `color-scheme` meta is honored | nothing on the page mixes schemes |
 | Overlay exits | exit transitions only under `@supports (overlay: auto)`; elsewhere overlays close instantly | without `overlay`, Safari and Firefox would render the closing element outside the top layer |
 | Modal dialog | becomes a bottom sheet below 40rem (`translateY`, `--duration-sheet`, `--ease-drawer`) | the plan's phone presentation (plan §4.3) |

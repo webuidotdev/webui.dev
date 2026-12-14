@@ -52,8 +52,7 @@ onMounted(() => {
       </NuxtLink>
       <button
         type="button"
-        class="site-nav-close"
-        data-variant="ghost"
+        class="site-nav-close ghost"
         data-icon-only
         popovertarget="site-nav"
         popovertargetaction="hide"
@@ -71,7 +70,7 @@ onMounted(() => {
             <li v-for="item in section.items" :key="item.path">
               <NuxtLink :to="item.path" class="nav-link">
                 <span>{{ item.title }}</span>
-                <span v-if="item.badge" class="badge" data-size="sm" data-tone="accent">{{ item.badge }}</span>
+                <span v-if="item.badge" class="badge sm accent">{{ item.badge }}</span>
               </NuxtLink>
             </li>
           </ul>

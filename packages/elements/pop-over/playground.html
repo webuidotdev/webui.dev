@@ -30,11 +30,11 @@
     <button type="button" commandfor="menu-actions" command="toggle-popover">Actions</button>
     <pop-over id="menu-actions" popover>
       <div class="pg-menu" role="group" aria-label="File actions">
-        <button type="button" data-variant="ghost">Rename</button>
-        <button type="button" data-variant="ghost">Duplicate</button>
-        <button type="button" data-variant="ghost">Move to folder</button>
+        <button type="button" class="ghost">Rename</button>
+        <button type="button" class="ghost">Duplicate</button>
+        <button type="button" class="ghost">Move to folder</button>
         <hr>
-        <button type="button" data-variant="ghost" data-tone="danger">Delete</button>
+        <button type="button" class="ghost danger">Delete</button>
       </div>
       <span data-part="arrow"></span>
     </pop-over>
@@ -78,7 +78,7 @@
           <div><strong>Ada Lovelace</strong><p>Analyst, London</p></div>
         </header>
         <p>Writes the notes on the engine's first programs.</p>
-        <div class="pg-row"><a href="#ada" data-variant="solid" data-size="sm">View profile</a></div>
+        <div class="pg-row"><a href="#ada" class="button solid sm">View profile</a></div>
       </div>
     </pop-over>
   </section>
@@ -92,7 +92,7 @@
         <strong id="rename-title">Rename file</strong>
         <label>Name <input name="name" value="Quarterly report" autofocus></label>
         <div class="pg-row">
-          <button type="submit" data-variant="solid">Save</button>
+          <button type="submit" class="solid">Save</button>
           <button type="button" commandfor="rename-form" command="hide-popover">Cancel</button>
         </div>
       </form>
@@ -116,12 +116,12 @@
   <section aria-labelledby="morph-heading">
     <h2 id="morph-heading">Morph</h2>
     <p>It opens out of its button and closes back into it. Instant from the keyboard and under reduced motion.</p>
-    <button type="button" commandfor="compose" command="toggle-popover" data-variant="solid">New message</button>
+    <button type="button" commandfor="compose" command="toggle-popover" class="solid">New message</button>
     <pop-over id="compose" popover morph>
       <form class="pg-form" role="dialog" aria-label="New message">
         <label>To <input name="to" autofocus></label>
         <label>Message <textarea name="body" rows="3"></textarea></label>
-        <button type="button" commandfor="compose" command="hide-popover" data-variant="solid">Send</button>
+        <button type="button" commandfor="compose" command="hide-popover" class="solid">Send</button>
       </form>
     </pop-over>
   </section>
@@ -132,12 +132,12 @@
     <button type="button" commandfor="nested-outer" command="toggle-popover">More</button>
     <pop-over id="nested-outer" popover>
       <div class="pg-menu" role="group" aria-label="More">
-        <button type="button" data-variant="ghost">Archive</button>
-        <button type="button" data-variant="ghost" commandfor="nested-inner" command="toggle-popover">Move to…</button>
+        <button type="button" class="ghost">Archive</button>
+        <button type="button" class="ghost" commandfor="nested-inner" command="toggle-popover">Move to…</button>
         <pop-over id="nested-inner" popover placement="inline-end span-block-end">
           <div class="pg-menu" role="group" aria-label="Folders">
-            <button type="button" data-variant="ghost">Inbox</button>
-            <button type="button" data-variant="ghost">Projects</button>
+            <button type="button" class="ghost">Inbox</button>
+            <button type="button" class="ghost">Projects</button>
           </div>
         </pop-over>
       </div>

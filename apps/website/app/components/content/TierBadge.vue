@@ -16,7 +16,7 @@ const info = computed(() => tiers[key.value])
 </script>
 
 <template>
-  <span class="badge tier-badge" :data-tone="tones[key]" :data-tier="key">
+  <span class="badge tier-badge" :class="tones[key]" :data-tier="key">
     <span class="tier-badge-emoji" aria-hidden="true">{{ info.emoji }}</span>
     <span>{{ short ? info.label.split(' ')[0] : info.label }}</span>
   </span>

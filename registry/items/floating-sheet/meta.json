@@ -21,7 +21,7 @@
   "categories": [
     "overlays"
   ],
-  "docs": "`data-variant=\"floating\"` on the panel detaches it from the edges and rounds every corner; `detents=\"content\"` sizes the sheet to what it says. Every button submits the `method=\"dialog\"` form, so the sheet animates out and `returnValue` tells you which one was pressed: `\"allow\"`, `\"later\"` or `\"close\"`. Swiping it down, Escape and a tap on the dimmed page close it without a value.\n\n```js\nconst prompt = document.getElementById('notifications-prompt')\nprompt.addEventListener('close', async () => {\n  if (prompt.returnValue === 'allow') await Notification.requestPermission()\n  prompt.returnValue = ''\n})\n```\n\nAsk for the browser permission only after the person chose to turn notifications on, as here.",
+  "docs": "`class=\"floating\"` on the panel detaches it from the edges and rounds every corner; `detents=\"content\"` sizes the sheet to what it says. Every button submits the `method=\"dialog\"` form, so the sheet animates out and `returnValue` tells you which one was pressed: `\"allow\"`, `\"later\"` or `\"close\"`. Swiping it down, Escape and a tap on the dimmed page close it without a value.\n\n```js\nconst prompt = document.getElementById('notifications-prompt')\nprompt.addEventListener('close', async () => {\n  if (prompt.returnValue === 'allow') await Notification.requestPermission()\n  prompt.returnValue = ''\n})\n```\n\nAsk for the browser permission only after the person chose to turn notifications on, as here.",
   "meta": {
     "platform": [
       "dialog",

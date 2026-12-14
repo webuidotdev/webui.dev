@@ -13,7 +13,7 @@ A task inside a task: settings open over the page, a profile opens over the sett
 - Nested native [`<dialog>`](https://developer.mozilla.org/docs/Web/HTML/Element/dialog) elements: each sheet lives in the panel of the sheet it opens from, so each level keeps its own modality, focus and Escape.
 - [`<sheet-view>`](/elements/sheet-view) in each dialog. A sheet with an open sheet above it gets `:state(covered)` and `--nested-count`, and the skin scales it to 94%, lifts it and dims it, in step with the sheet above.
 - The `--sheet` scroll timeline: the recipe binds the page's own recession to it, so the page follows the finger too.
-- The floating variant (`data-variant="floating"`) for the third, content-height sheet.
+- The floating variant (`class="floating"`) for the third, content-height sheet.
 - The [switch](/design-system/components), [field](/design-system/components) and [avatar](/design-system/components) components.
 
 ## The code

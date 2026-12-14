@@ -28,7 +28,7 @@ Use plain `swipe` for touch screens only, or `swipe="always"` to page with a tra
 ## Variants
 
 - **Under an app bar.** Put the group inside your app shell's main area instead of the whole screen: give it `block-size: 100%` instead of `100dvh`.
-- **Segmented header.** For two or three sections, use `data-variant="segmented"` on the tab list and center it in the bar.
+- **Segmented header.** For two or three sections, use `class="segmented"` on the tab list and center it in the bar.
 - **Remember the section.** Add `sync="hash"` and give each tab a `data-value`, so a reload or a shared link opens the same page.
 
 ## Accessibility

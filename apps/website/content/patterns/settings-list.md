@@ -10,7 +10,7 @@ The settings screen people know from their phones: rows in inset groups under sm
 
 ## Built from
 
-- The [list component](/design-system/components#list) with `data-variant="inset"`: a whole row is one `<label>` or link, so a press anywhere on it acts.
+- The [list component](/design-system/components#list) with `class="inset"`: a whole row is one `<label>` or link, so a press anywhere on it acts.
 - `<input type="checkbox" switch role="switch">`: Safari draws a native switch (with its haptic on iPhone), every engine announces a switch, and the base CSS draws the same switch where `switch` is unknown.
 - A heading per group, tied to its `<section>` with `aria-labelledby`.
 

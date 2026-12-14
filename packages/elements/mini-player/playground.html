@@ -44,9 +44,9 @@
         <div class="pg-screen">
           <p>Harbor · live</p>
           <div class="pg-controls">
-            <button type="button" data-size="sm" data-pause>Pause</button>
-            <button type="button" data-size="sm" class="pg-inline-only" commandfor="stream" command="--pop-out">Pop out</button>
-            <button type="button" data-size="sm" class="pg-out-only" commandfor="stream" command="--pop-in">Back to page</button>
+            <button type="button" class="sm" data-pause>Pause</button>
+            <button type="button" class="pg-inline-only sm" commandfor="stream" command="--pop-out">Pop out</button>
+            <button type="button" class="pg-out-only sm" commandfor="stream" command="--pop-in">Back to page</button>
           </div>
         </div>
         <div slot="placeholder">
@@ -69,7 +69,7 @@
       <div class="pg-timer">
         <span data-clock role="timer">25:00</span>
         <div class="pg-row">
-          <button type="button" data-variant="solid" data-start>Start</button>
+          <button type="button" class="solid" data-start>Start</button>
           <button type="button" class="pg-inline-only" commandfor="timer" command="--pop-out">Pop out</button>
           <button type="button" class="pg-out-only" commandfor="timer" command="--pop-in">Back to the page</button>
         </div>
@@ -84,7 +84,7 @@
       <div class="pg-chat">
         <header data-part="handle">
           <strong>Live chat</strong>
-          <button type="button" data-size="sm" data-variant="ghost" commandfor="chat" command="--toggle" aria-pressed="false">Pop out</button>
+          <button type="button" class="sm ghost" commandfor="chat" command="--toggle" aria-pressed="false">Pop out</button>
         </header>
         <ol aria-live="polite">
           <li><strong>Maya</strong> Is the stream starting soon?</li>

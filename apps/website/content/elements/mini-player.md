@@ -141,7 +141,7 @@ A picture-in-picture window stays above every other window, even when the person
     <span class="focus-clock" role="timer">25:00</span>
     <progress class="focus-progress" max="1500" value="0" aria-label="Session progress"></progress>
     <div class="focus-actions">
-      <button type="button" data-variant="solid" data-start>Start</button>
+      <button type="button" class="solid" data-start>Start</button>
       <button type="button" class="when-inline" commandfor="focus" command="--pop-out">Pop out</button>
       <button type="button" class="when-out" commandfor="focus" command="--pop-in">Back to the page</button>
     </div>
@@ -207,10 +207,10 @@ The header is the handle while the chat floats, so the messages scroll and the f
       <span class="chat-dot" aria-hidden="true"></span>
       <h3 id="chat-title">Live chat</h3>
       <span class="chat-count">1.2k watching</span>
-      <button type="button" class="when-inline" data-variant="ghost" data-size="sm" commandfor="chat" command="--pop-out" aria-label="Pop out the chat">
+      <button type="button" class="when-inline ghost sm" commandfor="chat" command="--pop-out" aria-label="Pop out the chat">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><rect x="12" y="11.5" width="7" height="5" rx="1" fill="currentColor" stroke="none"/></svg>
       </button>
-      <button type="button" class="when-out" data-variant="ghost" data-size="sm" commandfor="chat" command="--pop-in" aria-label="Back to the page">
+      <button type="button" class="when-out ghost sm" commandfor="chat" command="--pop-in" aria-label="Back to the page">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m15.5 8.5-5 5M10.5 9.5v4h4"/></svg>
       </button>
     </header>
@@ -223,7 +223,7 @@ The header is the handle while the chat floats, so the messages scroll and the f
     </div>
     <form class="chat-form">
       <input name="message" aria-label="Message" placeholder="Say something" autocomplete="off" required>
-      <button type="submit" data-variant="solid">Send</button>
+      <button type="submit" class="solid">Send</button>
     </form>
   </section>
   <div slot="placeholder">

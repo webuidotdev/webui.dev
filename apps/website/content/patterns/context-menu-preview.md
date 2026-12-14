@@ -11,7 +11,7 @@ A conversation where each message has actions. On a phone, press and hold a mess
 ## Built from
 
 - [`<context-menu>`](/elements/context-menu) with a `[data-part="preview"]`, serving the thread through `for`. Each message is a target through `data-context-item`.
-- The design system's tokens for the bubbles, `data-tone="danger"` on the destructive action, and the context menu skin for the lift, the scrim and the menu.
+- The design system's tokens for the bubbles, `class="danger"` on the destructive action, and the context menu skin for the lift, the scrim and the menu.
 
 ## The code
 

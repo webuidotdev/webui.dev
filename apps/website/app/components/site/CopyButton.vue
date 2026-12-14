@@ -65,9 +65,8 @@ const failure = computed(() => (props.from ? 'Copy failed. Open the Markdown and
   <span class="copy">
     <button
       type="button"
-      class="copy-button"
-      :data-variant="text ? undefined : 'ghost'"
-      data-size="sm"
+      class="copy-button sm"
+      :class="text ? undefined : 'ghost'"
       :data-icon-only="text ? undefined : ''"
       :aria-label="text ? undefined : name"
       :data-hint="text ? undefined : copied ? 'Copied' : name"

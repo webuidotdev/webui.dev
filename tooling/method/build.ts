@@ -30,7 +30,7 @@ export function discoverIds() {
     .filter((entry) => JSON.parse(read(`registry/items/${entry.name}/meta.json`)).type === 'registry:pattern')
     .map((entry) => entry.name)
     .toSorted()
-  const layouts = [...new Set([...read('packages/css/src/layouts.css').matchAll(/data-layout[~|^$*]?="([a-z-]+)"/g)].map((match) => `layout-${match[1]}`))]
+  const layouts = [...new Set([...read('packages/css/src/layouts.css').matchAll(/^\s*:where\(\.([a-z-]+)\)\s*\{/gm)].map((match) => `layout-${match[1]}`))]
   const css = [...names('packages/css/src/components', '.css'), ...layouts].toSorted()
   const controller = names('packages/core/src/controllers', '.ts').filter((name) => !isBarrel(`packages/core/src/controllers/${name}.ts`))
   const module = names('packages/core/src/modules', '.ts')

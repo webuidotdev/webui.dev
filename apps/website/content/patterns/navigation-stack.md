@@ -12,7 +12,7 @@ An app screen you drill into: tap a trip and it grows out of its tile, tap a row
 
 - [`<view-stack>`](/elements/view-stack): every screen is a `<section data-view>`. Buttons with `command="--push"` open a screen, `command="--back"` goes back. `data-transition="zoom"` on the trip tiles grows the trip out of its tile and shrinks it back.
 - The view-stack skin: the bar with its back button and title, the large title that collapses into it, the slide and zoom transitions and the swipe's dim and shadow.
-- Tones: each trip takes its colors from `data-tone`, in every theme and color scheme.
+- Tones: each trip takes its colors from a tone class, in every theme and color scheme.
 - No script. The commands do the navigation.
 
 ## The code

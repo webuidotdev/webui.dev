@@ -25,25 +25,25 @@ apg: https://www.w3.org/WAI/ARIA/apg/patterns/carousel/
         <p class="eyebrow">New season</p>
         <h3 id="featured-1">Autumn collection</h3>
         <p>Wool, waxed cotton and deep colors for the shorter days.</p>
-        <a href="#autumn" data-variant="solid">Shop the collection</a>
+        <a href="#autumn" class="button solid">Shop the collection</a>
       </div>
       <div class="hero-slide" aria-labelledby="featured-2">
         <p class="eyebrow">Just in</p>
         <h3 id="featured-2">Studio headphones</h3>
         <p>Forty hours of battery, and noise cancelling that adapts to the room.</p>
-        <a href="#headphones" data-variant="solid">See the details</a>
+        <a href="#headphones" class="button solid">See the details</a>
       </div>
       <div class="hero-slide" aria-labelledby="featured-3">
         <p class="eyebrow">Outdoors</p>
         <h3 id="featured-3">Trail running</h3>
         <p>Grippy soles and light shells for mud, rock and rain.</p>
-        <a href="#trail" data-variant="solid">Find your fit</a>
+        <a href="#trail" class="button solid">Find your fit</a>
       </div>
       <div class="hero-slide" aria-labelledby="featured-4">
         <p class="eyebrow">This weekend</p>
         <h3 id="featured-4">Night market</h3>
         <p>Forty stalls, live music and late opening until midnight.</p>
-        <a href="#market" data-variant="solid">Plan your visit</a>
+        <a href="#market" class="button solid">Plan your visit</a>
       </div>
     </scroll-carousel>
 

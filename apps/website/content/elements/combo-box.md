@@ -69,7 +69,7 @@ apg: https://www.w3.org/WAI/ARIA/apg/patterns/combobox/
     </combo-box>
     <small data-part="hint" id="autocomplete-hint">Type a city, an airport or its code, like “WAW”.</small>
   </div>
-  <button type="submit" data-variant="solid">Find flights</button>
+  <button type="submit" class="solid">Find flights</button>
 </form>
 ```
 
@@ -357,7 +357,7 @@ Strict is the default: the value is always one of the options, and text that nam
     </combo-box>
     <small data-part="hint" id="searchable-select-hint">Search by city or country. Offsets are for today.</small>
   </div>
-  <button type="submit" data-variant="solid">Save</button>
+  <button type="submit" class="solid">Save</button>
 </form>
 ```
 
@@ -395,7 +395,7 @@ form.addEventListener('submit', (event) => {
   <button type="button" class="command-palette-trigger" commandfor="command-palette" command="show-modal" aria-keyshortcuts="Meta+K">
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3 3"/></svg>
     <span>Search or run a command</span>
-    <kbd data-size="sm"><kbd>⌘</kbd><kbd>K</kbd></kbd>
+    <kbd class="sm"><kbd>⌘</kbd><kbd>K</kbd></kbd>
   </button>
   <output class="command-palette-result" for="command-palette"></output>
 
@@ -855,7 +855,7 @@ At phone width the popup still matches the field's width and flips above the fie
     </combo-box>
     <small data-part="hint" id="autocomplete-hint">Type a city, an airport or its code, like “WAW”.</small>
   </div>
-  <button type="submit" data-variant="solid">Find flights</button>
+  <button type="submit" class="solid">Find flights</button>
 </form>
 ```
 

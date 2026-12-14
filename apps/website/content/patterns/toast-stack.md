@@ -13,7 +13,7 @@ The notifications most apps need, in one stack: a save that shows "Saving…" an
 - [`<toast-region>`](/elements/toast-region): the stack, its timers, the announcements and the swipe, as a manual popover in the top layer.
 - Invoker commands: Copy link shows its toast with `commandfor` and `command="--toast"`, with no script.
 - `show()` with a `promise` for Save and Publish, and with an `action` for Undo.
-- The design system's buttons (`data-variant`, `data-size`) and the `<toast-region>` skin.
+- The design system's buttons (variant and size classes) and the `<toast-region>` skin.
 
 ## The code
 

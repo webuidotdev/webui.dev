@@ -24,7 +24,9 @@ function ask({ title, message, confirm, cancel, tone }) {
   text.hidden = !message
   const yes = element.querySelector('.confirm-dialog-confirm')
   yes.textContent = confirm
-  yes.dataset.tone = tone
+  // The tone is a class: the dialog is reused, so the previous call's tone goes first.
+  yes.classList.remove('accent', 'danger')
+  yes.classList.add(tone)
   element.querySelector('.confirm-dialog-cancel').textContent = cancel
   element.returnValue = ''
   return new Promise((resolve) => {

@@ -1,19 +1,19 @@
 /*
   Button: native <button> (styled classless in the base as the neutral button), plus:
-    data-variant="solid|soft|outline|ghost"   solid and soft default to the accent tone,
+    class="solid|soft|outline|ghost"          solid and soft default to the accent tone,
                                                outline and ghost to neutral
-    data-tone="accent|neutral|danger|warning|success|info"
-    data-size="sm|md|lg"
+    class="accent|neutral|danger|warning|success|info"
+    class="sm|md|lg"
     data-icon-only                             square; give it an aria-label
     aria-pressed="true|false"                  toggle button
     aria-busy="true"                           loading: a spinner beside the label
     data-press="static"                        no press scale
-  A link with data-variant looks like a button: <a href data-variant="solid">.
+  A link looks like a button with the button class: <a href class="button solid">.
   A row of attached buttons: <div class="button-group" role="group" aria-label="…">.
 */
 @layer ui.components {
   /* Links styled as buttons get the base button's look. */
-  :where(a[data-variant]) {
+  :where(a.button) {
     --button-height: var(--button-height-override, var(--control-height-md));
     --button-padding: var(--button-padding-override, var(--space-4));
     --button-radius: var(--button-radius-override, var(--radius-lg));
@@ -71,7 +71,7 @@
   }
 
   @media (hover: hover) {
-    :where(a[data-variant]:hover) {
+    :where(a.button:hover) {
       background-color: color-mix(in oklab, var(--color-bg-surface), var(--color-text-primary) 4%);
       box-shadow: var(--depth-convex), var(--shadow-border-hover);
     }
@@ -79,31 +79,31 @@
 
   /* ---------------------------------------------------------------- variants */
 
-  :where(button:not(select > *), input:is([type="button"], [type="submit"], [type="reset"]), a[data-variant]) {
-    &:where([data-variant="solid"]) {
+  :where(button:not(select > *), input:is([type="button"], [type="submit"], [type="reset"]), a.button) {
+    &:where(.solid) {
       background-color: var(--tone-solid, var(--color-accent-solid));
       box-shadow: var(--depth-convex);
       color: var(--tone-on-solid, var(--color-text-on-accent));
     }
 
-    &:where([data-variant="soft"]) {
+    &:where(.soft) {
       background-color: var(--tone-subtle, var(--color-accent-subtle-bg));
       background-image: none;
       box-shadow: none;
       color: var(--tone-text, var(--color-accent-text));
     }
 
-    &:where([data-variant="outline"]) {
+    &:where(.outline) {
       background-color: var(--color-bg-surface);
       box-shadow: var(--depth-convex), var(--shadow-border);
       color: var(--tone-text, var(--color-text-primary));
     }
 
-    &:where([data-variant="outline"][data-tone]:not([data-tone="neutral"])) {
+    &:where(.outline:is(.accent,.danger,.warning,.success,.info)) {
       box-shadow: var(--depth-convex), 0 0 0 1px var(--tone-border);
     }
 
-    &:where([data-variant="ghost"]) {
+    &:where(.ghost) {
       background-color: transparent;
       background-image: none;
       box-shadow: none;
@@ -111,49 +111,49 @@
     }
 
     /* Press: the fill deepens with the scale. */
-    &:where([data-variant="solid"]:active) {
+    &:where(.solid:active) {
       background-color: var(--tone-solid-hover, var(--color-accent-solid-hover));
       background-image: var(--depth-concave-sheen);
       box-shadow: var(--depth-concave);
     }
 
-    &:where([data-variant="soft"]:active) {
+    &:where(.soft:active) {
       background-color: var(--tone-subtle-active, var(--color-accent-subtle-bg-active));
       background-image: none;
       box-shadow: none;
     }
 
-    &:where([data-variant="outline"]:active) {
+    &:where(.outline:active) {
       background-color: color-mix(in oklab, var(--color-bg-surface), var(--tone-text, var(--color-text-primary)) 8%);
     }
 
-    &:where([data-variant="ghost"]:active) {
+    &:where(.ghost:active) {
       background-color: var(--color-bg-active);
       background-image: none;
       box-shadow: none;
     }
 
     /* Toggle: pressed reads as selected (a static cue, not only motion). */
-    &:where([aria-pressed="true"]:not([data-variant="solid"])) {
+    &:where([aria-pressed="true"]:not(.solid)) {
       background-color: var(--color-bg-selected);
       background-image: var(--depth-concave-sheen);
       box-shadow: var(--depth-concave), 0 0 0 1px var(--color-accent-border);
       color: var(--color-accent-text);
     }
 
-    &:where([data-variant="ghost"][aria-pressed="true"]) {
+    &:where(.ghost[aria-pressed="true"]) {
       box-shadow: none;
     }
 
     /* Sizes */
-    &:where([data-size="sm"]) {
+    &:where(.sm) {
       --button-height: var(--control-height-sm);
       --button-padding: var(--space-3);
       --button-radius: var(--button-radius-override, var(--radius-md));
       gap: var(--space-1);
     }
 
-    &:where([data-size="lg"]) {
+    &:where(.lg) {
       --button-height: var(--control-height-lg);
       --button-padding: var(--space-5);
       font-size: var(--text-body);
@@ -188,22 +188,22 @@
   }
 
   @media (hover: hover) {
-    :where(button:not(select > *), input:is([type="button"], [type="submit"], [type="reset"]), a[data-variant]):where(:hover:not(:disabled, [aria-disabled="true"], :active)) {
-      &:where([data-variant="solid"]) {
+    :where(button:not(select > *), input:is([type="button"], [type="submit"], [type="reset"]), a.button):where(:hover:not(:disabled, [aria-disabled="true"], :active)) {
+      &:where(.solid) {
         background-color: var(--tone-solid-hover, var(--color-accent-solid-hover));
         box-shadow: var(--depth-convex);
       }
 
-      &:where([data-variant="soft"]) {
+      &:where(.soft) {
         background-color: var(--tone-subtle-hover, var(--color-accent-subtle-bg-hover));
         box-shadow: none;
       }
 
-      &:where([data-variant="outline"]) {
+      &:where(.outline) {
         background-color: color-mix(in oklab, var(--color-bg-surface), var(--tone-text, var(--color-text-primary)) 5%);
       }
 
-      &:where([data-variant="ghost"]) {
+      &:where(.ghost) {
         background-color: var(--color-bg-hover);
         box-shadow: none;
       }
@@ -212,7 +212,7 @@
 
   @media (forced-colors: active) {
     /* Pressed is information: it takes the system selection colors. */
-    :where(button:not(select > *), a[data-variant]):where([aria-pressed="true"]) {
+    :where(button:not(select > *), a.button):where([aria-pressed="true"]) {
       border-color: Highlight;
       background-color: Highlight;
       color: HighlightText;
@@ -221,7 +221,7 @@
 
     /* Disabled is GrayText, at full opacity (--opacity-disabled is 1 here); a pressed toggle
        keeps a GrayText fill so it still reads as pressed. */
-    :where(button:not(select > *), input:is([type="button"], [type="submit"], [type="reset"]), a[data-variant]):where(:disabled, [aria-disabled="true"]) {
+    :where(button:not(select > *), input:is([type="button"], [type="submit"], [type="reset"]), a.button):where(:disabled, [aria-disabled="true"]) {
       border-color: GrayText;
       color: GrayText;
 
@@ -233,7 +233,7 @@
 
     /* The spinner's gap is a transparent border side, which forced colors would paint in:
        keep it, or the ring stops looking like it turns. */
-    :where(button:not(select > *), a[data-variant]):where([aria-busy="true"])::before {
+    :where(button:not(select > *), a.button):where([aria-busy="true"])::before {
       forced-color-adjust: none;
     }
   }
@@ -262,11 +262,11 @@
     }
 
     /* Solid neighbours need a seam of their own. */
-    & > :where([data-variant="solid"] + [data-variant="solid"]) {
+    & > :where(.solid + .solid) {
       box-shadow: var(--depth-convex), inset 1px 0 0 color-mix(in oklab, var(--tone-on-solid, var(--color-text-on-accent)) 24%, transparent);
     }
 
-    &:where(:dir(rtl)) > :where([data-variant="solid"] + [data-variant="solid"]) {
+    &:where(:dir(rtl)) > :where(.solid + .solid) {
       box-shadow: var(--depth-convex), inset -1px 0 0 color-mix(in oklab, var(--tone-on-solid, var(--color-text-on-accent)) 24%, transparent);
     }
   }

@@ -13,7 +13,7 @@ Short hints that name an icon button, show its keyboard shortcut and explain why
 - [`<hint-popover>`](/elements/hint-popover): the hint, with `popover="hint"`, anchored to its button.
 - `interestfor` on each button: an interest invoker that opens the hint on hover, keyboard focus and long press.
 - `aria-keyshortcuts` on each button, which the hint turns into a platform-formatted shortcut.
-- The design system's ghost icon buttons (`data-variant="ghost" data-icon-only`).
+- The design system's ghost icon buttons (`class="ghost" data-icon-only`).
 - `webui.dev/polyfills` where interest invokers are missing (Firefox and Safari), for the long press.
 
 ## The code

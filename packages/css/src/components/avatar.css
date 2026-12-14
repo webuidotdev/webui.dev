@@ -2,7 +2,7 @@
   Avatar: a person or entity as an image, with initials as the fallback.
     <span class="avatar"><img src="…" alt="Ada Lovelace"></span>
     <span class="avatar" role="img" aria-label="Ada Lovelace">AL</span>
-    data-size="sm|md|lg|xl"                 24, 32, 40, 48px
+    class="sm|md|lg|xl"                     24, 32, 40, 48px
   Avatar stack: overlapping avatars with a cut-out ring in the surface color.
     <div class="avatar-stack">…avatars…</div>
 */
@@ -33,15 +33,15 @@
       object-fit: cover;
     }
 
-    &:where([data-size="sm"]) {
+    &:where(.sm) {
       --avatar-size: 1.5rem;
     }
 
-    &:where([data-size="lg"]) {
+    &:where(.lg) {
       --avatar-size: 2.5rem;
     }
 
-    &:where([data-size="xl"]) {
+    &:where(.xl) {
       --avatar-size: 3rem;
     }
   }

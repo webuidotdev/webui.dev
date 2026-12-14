@@ -18,7 +18,7 @@ The CSS design system: a reset, a classless base that makes every native element
 | `css/themes/{default,flat,depth,mono}.css` | a theme; standalone, or switch with `data-theme` on any element |
 | `css/reset.css` | platform fixes, zero specificity |
 | `css/base.css` | the classless look, plus tones, scheme islands and density |
-| `css/layouts.css` | `data-layout` primitives |
+| `css/layouts.css` | layout classes (`stack`, `cluster`…) |
 | `css/components/<name>.css` | one CSS-only component |
 | `css/skins/<tag>.css` | the default look of one element |
 | `css/utilities.css` | the utilities |
@@ -54,42 +54,42 @@ Invalid fields (`:user-invalid` or `aria-invalid="true"`) get a danger border. F
 
 ## Tones
 
-`data-tone="accent|neutral|danger|warning|success|info"` sets the color family of the element that carries it (it does not inherit to children). Buttons, badges, callouts, choices, switches, progress and progress rings read it.
+`class="accent|neutral|danger|warning|success|info"` sets the color family of the element that carries it (it does not inherit to children). Buttons, badges, callouts, choices, switches, progress and progress rings read it.
 
 ## Components
 
 | Component | Markup | Options |
 |---|---|---|
-| Button | `<button>`, `<a href data-variant>` | `data-variant="solid\|soft\|outline\|ghost"`, `data-tone`, `data-size="sm\|md\|lg"`, `data-icon-only` (+ `aria-label`), `aria-pressed` (toggle), `aria-busy="true"` (loading), `data-press="static"` |
+| Button | `<button>`, `<a href class="button">` | `solid\|soft\|outline\|ghost`, a tone, `sm\|md\|lg`, `data-icon-only` (+ `aria-label`), `aria-pressed` (toggle), `aria-busy="true"` (loading), `data-press="static"` |
 | Button group | `<div class="button-group" role="group" aria-label>` | attached buttons |
-| Badge | `<span class="badge">` | `data-variant="soft\|solid\|outline"`, `data-tone`, `data-size` |
-| Card | `<article class="card">`, `<a class="card" href>` | `data-variant="raised\|sunken"`, `data-size`; media with `data-bleed` runs to the edges |
-| Callout | `<aside class="callout" role="note">` | `data-tone`, `data-variant="outline"`; an `<svg>` first child gets an icon column |
-| Avatar | `<span class="avatar">` (image or initials) | `data-size="sm\|md\|lg\|xl"`; `.avatar-stack` overlaps them |
+| Badge | `<span class="badge">` | `soft\|solid\|outline`, a tone, a size |
+| Card | `<article class="card">`, `<a class="card" href>` | `floating\|concave`, a size; media with `data-bleed` runs to the edges |
+| Callout | `<aside class="callout" role="note">` | a tone, `outline`; an `<svg>` first child gets an icon column |
+| Avatar | `<span class="avatar">` (image or initials) | `sm\|md\|lg\|xl`; `.avatar-stack` overlaps them |
 | Skeleton | `<div class="skeleton" aria-hidden="true">` | inside a region with `aria-busy="true"` |
-| Spinner | `<progress class="spinner" aria-label>`, `<span class="spinner" aria-hidden="true">` | `data-size` |
-| Progress ring | `<progress class="progress-ring" value max aria-label>` | `data-size`, `data-tone`, `--value` (0–100) as a fallback |
+| Spinner | `<progress class="spinner" aria-label>`, `<span class="spinner" aria-hidden="true">` | a size |
+| Progress ring | `<progress class="progress-ring" value max aria-label>` | a size, a tone, `--value` (0–100) as a fallback |
 | Divider | `<div class="divider" role="separator">label</div>` | `aria-orientation="vertical"` |
-| Empty state | `<section class="empty-state">` | `data-variant="outline"` |
+| Empty state | `<section class="empty-state">` | `class="outline"` |
 | Navbar | `<header class="navbar">` | `data-sticky` (a glass bar; a scroll-edge fade when a theme sets `--scroll-edge-size`) |
 | Breadcrumbs | `<nav class="breadcrumbs" aria-label="Breadcrumb"><ol>` | current page: `aria-current="page"` |
 | Pagination | `<nav class="pagination" aria-label="Pagination"><ul>` | `aria-current="page"`, `aria-disabled="true"` |
-| Segmented control | `<fieldset class="segmented-control"><legend>` + labelled radios | `data-size`; the thumb slides with anchor positioning |
-| Switch row | `<label class="switch-row">Text <input type="checkbox" role="switch"></label>` | `data-size` on the switch |
+| Segmented control | `<fieldset class="segmented-control"><legend>` + labelled radios | a size; the thumb slides with anchor positioning |
+| Switch row | `<label class="switch-row">Text <input type="checkbox" role="switch"></label>` | a size on the switch |
 | Field | `<div class="field">` label, control, `[data-part="hint"]`, `[data-part="error"]`, `[data-part="counter"]` | the error shows when the control is invalid |
-| Keys | `<kbd><kbd>⌘</kbd><kbd>K</kbd></kbd>` | `data-size="sm"` |
+| Keys | `<kbd><kbd>⌘</kbd><kbd>K</kbd></kbd>` | `class="sm"` |
 | Chips | `<fieldset class="chips">` + `<label class="chip">` around a checkbox or radio; `<span class="chip">` with a remove `<button>` | a check marks the selected chips |
-| List | `<ul class="list" role="list">`; `li` rows or one `[data-part="row"]` link, button or label per `li` | `data-variant="inset"`; parts `icon`, `label` (+ `small`), `value`, `chevron` |
+| List | `<ul class="list" role="list">`; `li` rows or one `[data-part="row"]` link, button or label per `li` | `class="inset"`; parts `icon`, `label` (+ `small`), `value`, `chevron` |
 | Selection bar | `<div class="selection-bar" role="toolbar" aria-label hidden>` | `[data-part="count"]` on an `<output>`, `[data-part="clear"]`; toggle `hidden` |
 | Steps | `<ol class="steps">` | `data-state="complete"`, `aria-current="step"`, `data-orientation="vertical"` |
 | Presence | `<span class="presence" role="img" aria-label>` | `data-status="online\|away\|busy\|offline"`; on an `.avatar` it sits at the corner |
-| Table | `<table>` | `data-variant="striped\|grid"`, `data-size="sm\|lg"`, `data-numeric` on cells; `.table-scroll` wrapper keeps the header in view |
+| Table | `<table>` | `striped\|ruled`, `sm\|lg`, `data-numeric` on cells; `.table-scroll` wrapper keeps the header in view |
 
 Component tokens follow the contract: `--card-radius: var(--card-radius-override, var(--radius-xl))`. Set the `-override` hook on any ancestor, e.g. `:root { --button-radius-override: 999px }`. Hooks: `--button-{height,padding,radius}`, `--field-{height,padding,radius}`, `--dialog-{radius,padding}`, `--popover-{radius,padding}`, `--card-{radius,padding,gap}`, `--callout-{radius,padding}`, `--badge-{height,radius}`, `--avatar-{size,ring}`, `--spinner-{size,duration}`, `--progress-ring-{size,thickness}`, `--segmented-{height,padding,radius}`, `--switch-{width,height}`, `--navbar-height`, `--pagination-size`, `--table-header-bg`, `--bar-height`, `--scroll-fade-size`, `--chip-height`, `--list-{row-height,inset,radius,icon-size}`, `--selection-bar-radius`, `--steps-marker`, `--presence-size`.
 
 ## Layouts
 
-`data-layout` on any element; each reads custom properties set on the same element, and a nested layout never inherits its parent's values.
+A layout class on any element; each reads custom properties set on the same element, and a nested layout never inherits its parent's values.
 
 | Layout | Does | Properties |
 |---|---|---|

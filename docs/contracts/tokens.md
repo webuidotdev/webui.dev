@@ -130,7 +130,7 @@ Z-order: none. The top layer replaces z-index scales, and the only allowed z-ind
   - `--segmented-height`, `--segmented-padding`, `--segmented-radius`; `--switch-width`, `--switch-height`
   - `--navbar-height`, `--bar-height`, `--pagination-size`, `--table-header-bg`, `--scroll-fade-size`
 - Element skins add their own, for example `--sheet-handle-width`, `--tooltip-delay`, `--toast-gap`, `--select-picker-max-height`, `--tab-indicator-height`.
-- **Tones.** `data-tone="accent|neutral|danger|warning|success|info"` sets the registered, non-inherited `--tone-solid`, `--tone-solid-hover`, `--tone-on-solid`, `--tone-subtle`, `--tone-subtle-hover`, `--tone-subtle-active`, `--tone-text` and `--tone-border` on the element that carries it. Read them on that element, or pass them to children through an inherited custom property.
+- **Tones.** `class="accent|neutral|danger|warning|success|info"` sets the registered, non-inherited `--tone-solid`, `--tone-solid-hover`, `--tone-on-solid`, `--tone-subtle`, `--tone-subtle-hover`, `--tone-subtle-active`, `--tone-text` and `--tone-border` on the element that carries it. Read them on that element, or pass them to children through an inherited custom property.
 
 ## Themes
 

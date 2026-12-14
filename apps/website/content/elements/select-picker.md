@@ -199,7 +199,7 @@ apg: https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-select-
         </optgroup>
       </select>
     </select-picker>
-    <button type="button" data-variant="ghost" commandfor="tz-picker" command="--clear">Clear</button>
+    <button type="button" class="ghost" commandfor="tz-picker" command="--clear">Clear</button>
   </div>
   <small data-part="hint" id="tz-hint">Reminders go out at 9:00 in this time zone.</small>
 </div>
@@ -347,8 +347,8 @@ The select validates and submits like any select. `required` with a placeholder 
     <small data-part="error">Choose a delivery speed.</small>
   </div>
   <div class="checkout-actions">
-    <button type="submit" data-variant="solid">Continue to payment</button>
-    <button type="reset" data-variant="ghost">Reset</button>
+    <button type="submit" class="solid">Continue to payment</button>
+    <button type="reset" class="ghost">Reset</button>
   </div>
   <output class="checkout-result" for="delivery"></output>
 </form>

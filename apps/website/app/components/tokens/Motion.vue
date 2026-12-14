@@ -86,7 +86,7 @@ const longest = computed(() => Math.max(1, ...durations.value.map((entry) => ent
             <span ref="dots" class="token-curve-dot" />
           </div>
         </div>
-        <button type="button" data-size="sm" :aria-label="`Play ${row.name}`" @click="play(index)">Play</button>
+        <button type="button" class="sm" :aria-label="`Play ${row.name}`" @click="play(index)">Play</button>
       </li>
     </ul>
   </div>

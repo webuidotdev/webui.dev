@@ -14,24 +14,24 @@ apg: https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/
 ```html
 <div class="editor">
   <div class="editor-toolbar" role="group" aria-label="Formatting">
-    <button type="button" data-variant="ghost" data-icon-only aria-label="Bold"
+    <button type="button" class="ghost" data-icon-only aria-label="Bold"
             aria-keyshortcuts="Meta+B" interestfor="hint-bold">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z"/></svg>
     </button>
-    <button type="button" data-variant="ghost" data-icon-only aria-label="Italic"
+    <button type="button" class="ghost" data-icon-only aria-label="Italic"
             aria-keyshortcuts="Meta+I" interestfor="hint-italic">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 4h-9M14 20H5M15 4 9 20"/></svg>
     </button>
-    <button type="button" data-variant="ghost" data-icon-only aria-label="Underline"
+    <button type="button" class="ghost" data-icon-only aria-label="Underline"
             aria-keyshortcuts="Meta+U" interestfor="hint-underline">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v6a6 6 0 0 0 12 0V4M4 20h16"/></svg>
     </button>
     <span class="editor-divider" aria-hidden="true"></span>
-    <button type="button" data-variant="ghost" data-icon-only aria-label="Insert link"
+    <button type="button" class="ghost" data-icon-only aria-label="Insert link"
             aria-keyshortcuts="Meta+K" interestfor="hint-link">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>
     </button>
-    <button type="button" data-variant="ghost" data-icon-only aria-label="Add comment"
+    <button type="button" class="ghost" data-icon-only aria-label="Add comment"
             aria-keyshortcuts="Meta+Alt+M" interestfor="hint-comment">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
     </button>
@@ -171,7 +171,7 @@ Hints wrap at 20rem, without leaving a single word on the last line. `delay` is 
   <div>
     <dt>
       Seats
-      <button type="button" class="info" data-variant="ghost" data-size="sm" data-icon-only
+      <button type="button" class="info ghost sm" data-icon-only
               aria-label="About seats" interestfor="hint-seats">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
       </button>
@@ -181,7 +181,7 @@ Hints wrap at 20rem, without leaving a single word on the last line. `delay` is 
   <div>
     <dt>
       Storage
-      <button type="button" class="info" data-variant="ghost" data-size="sm" data-icon-only
+      <button type="button" class="info ghost sm" data-icon-only
               aria-label="About storage" interestfor="hint-storage">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
       </button>
@@ -227,7 +227,7 @@ A `disabled` button can't be focused or hovered, so it gets no hint, as in the b
 ::demo{title="Publish" height="200"}
 ```html
 <div class="publish">
-  <button type="button" data-variant="solid" aria-disabled="true" interestfor="hint-publish">Publish</button>
+  <button type="button" class="solid" aria-disabled="true" interestfor="hint-publish">Publish</button>
   <button type="button">Save draft</button>
 </div>
 
@@ -256,16 +256,16 @@ There's no hover on a touch screen: a long press on the trigger shows the hint, 
 </figure>
 
 <nav class="photo-actions" aria-label="Photo">
-  <button type="button" data-variant="ghost" data-icon-only aria-label="Share" interestfor="hint-share">
+  <button type="button" class="ghost" data-icon-only aria-label="Share" interestfor="hint-share">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></svg>
   </button>
-  <button type="button" data-variant="ghost" data-icon-only aria-label="Favorite" interestfor="hint-favorite">
+  <button type="button" class="ghost" data-icon-only aria-label="Favorite" interestfor="hint-favorite">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z"/></svg>
   </button>
-  <button type="button" data-variant="ghost" data-icon-only aria-label="Edit" interestfor="hint-edit">
+  <button type="button" class="ghost" data-icon-only aria-label="Edit" interestfor="hint-edit">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
   </button>
-  <button type="button" data-variant="ghost" data-icon-only aria-label="Move to trash" interestfor="hint-trash">
+  <button type="button" class="ghost" data-icon-only aria-label="Move to trash" interestfor="hint-trash">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
   </button>
 </nav>
@@ -323,18 +323,18 @@ The default look is an inverse bubble: dark on light pages, light on dark ones, 
 ::demo{title="Player controls" scheme="dark" height="220"}
 ```html
 <div class="player" role="group" aria-label="Player">
-  <button type="button" data-variant="ghost" data-icon-only aria-label="Play" aria-keyshortcuts="K" interestfor="hint-play">
+  <button type="button" class="ghost" data-icon-only aria-label="Play" aria-keyshortcuts="K" interestfor="hint-play">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
   </button>
   <div class="player-track" aria-hidden="true"><span></span></div>
   <span class="player-time">1:24 / 3:58</span>
-  <button type="button" data-variant="ghost" data-icon-only aria-label="Mute" aria-keyshortcuts="M" interestfor="hint-mute">
+  <button type="button" class="ghost" data-icon-only aria-label="Mute" aria-keyshortcuts="M" interestfor="hint-mute">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4zM15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
   </button>
-  <button type="button" data-variant="ghost" data-icon-only aria-label="Captions" aria-keyshortcuts="C" interestfor="hint-captions">
+  <button type="button" class="ghost" data-icon-only aria-label="Captions" aria-keyshortcuts="C" interestfor="hint-captions">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 10.5a2 2 0 1 0 0 3M17 10.5a2 2 0 1 0 0 3"/></svg>
   </button>
-  <button type="button" data-variant="ghost" data-icon-only aria-label="Full screen" aria-keyshortcuts="F" interestfor="hint-full">
+  <button type="button" class="ghost" data-icon-only aria-label="Full screen" aria-keyshortcuts="F" interestfor="hint-full">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
   </button>
 </div>

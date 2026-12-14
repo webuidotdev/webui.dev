@@ -3,7 +3,7 @@
 //
 //   ::demo{title="Tones" device="phone" height="320" align="start"}
 //   ```html
-//   <button data-variant="solid">Save</button>
+//   <button class="solid">Save</button>
 //   ```
 //   ```css
 //   button { … }

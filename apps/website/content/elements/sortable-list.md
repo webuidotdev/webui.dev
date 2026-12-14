@@ -291,7 +291,7 @@ With a `name`, the list is a form control: the form data gets one entry per item
   </fieldset>
   <div class="poll-actions">
     <button type="reset">Start over</button>
-    <button type="submit" data-variant="solid">Send my ranking</button>
+    <button type="submit" class="solid">Send my ranking</button>
   </div>
   <output class="poll-output" aria-live="polite"></output>
 </form>

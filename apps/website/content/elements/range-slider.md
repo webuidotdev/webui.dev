@@ -12,7 +12,7 @@ apg: https://www.w3.org/WAI/ARIA/apg/patterns/slider-multithumb/
 
 ::demo{title="Price range" height="220"}
 ```html
-<fieldset data-layout="stack" style="min-inline-size: 18rem">
+<fieldset class="stack" style="min-inline-size: 18rem">
   <legend>Price</legend>
   <range-slider min="0" max="500" step="10" gap="20">
     <input type="range" name="price-min" value="100" aria-label="Minimum price">

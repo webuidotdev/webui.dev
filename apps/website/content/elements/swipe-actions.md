@@ -16,7 +16,7 @@ status: experimental
   <li data-unread>
     <swipe-actions name="inbox">
       <div slot="leading">
-        <button type="button" data-action="read" data-tone="info" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="m3 9.5 9 6 9-6"/></svg><span data-read="Read" data-unread="Unread">Read</span></button>
+        <button type="button" data-action="read" class="info" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="m3 9.5 9 6 9-6"/></svg><span data-read="Read" data-unread="Unread">Read</span></button>
       </div>
       <a class="mail" href="#message-1">
         <span class="mail-state" data-state="unread">Unread, </span><span class="mail-state" data-state="flagged">Flagged, </span>
@@ -25,16 +25,16 @@ status: experimental
         <span class="mail-preview">There’s a new ramen place two streets from the office. I booked a table for four.</span>
       </a>
       <div slot="trailing">
-        <button type="button" data-action="flag" data-tone="warning"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4.5h12.5l-2.5 4 2.5 4H5"/></svg><span>Flag</span></button>
-        <button type="button" data-action="archive" data-tone="accent"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4.5" rx="1"/><path d="M5 8.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8.5M10 12.5h4"/></svg><span>Archive</span></button>
-        <button type="button" data-action="delete" data-tone="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>Delete</span></button>
+        <button type="button" data-action="flag" class="warning"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4.5h12.5l-2.5 4 2.5 4H5"/></svg><span>Flag</span></button>
+        <button type="button" data-action="archive" class="accent"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4.5" rx="1"/><path d="M5 8.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8.5M10 12.5h4"/></svg><span>Archive</span></button>
+        <button type="button" data-action="delete" class="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>Delete</span></button>
       </div>
     </swipe-actions>
   </li>
   <li data-unread>
     <swipe-actions name="inbox">
       <div slot="leading">
-        <button type="button" data-action="read" data-tone="info" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="m3 9.5 9 6 9-6"/></svg><span data-read="Read" data-unread="Unread">Read</span></button>
+        <button type="button" data-action="read" class="info" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="m3 9.5 9 6 9-6"/></svg><span data-read="Read" data-unread="Unread">Read</span></button>
       </div>
       <a class="mail" href="#message-2">
         <span class="mail-state" data-state="unread">Unread, </span><span class="mail-state" data-state="flagged">Flagged, </span>
@@ -43,16 +43,16 @@ status: experimental
         <span class="mail-preview">Your September invoice for the Team plan is attached.</span>
       </a>
       <div slot="trailing">
-        <button type="button" data-action="flag" data-tone="warning"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4.5h12.5l-2.5 4 2.5 4H5"/></svg><span>Flag</span></button>
-        <button type="button" data-action="archive" data-tone="accent"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4.5" rx="1"/><path d="M5 8.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8.5M10 12.5h4"/></svg><span>Archive</span></button>
-        <button type="button" data-action="delete" data-tone="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>Delete</span></button>
+        <button type="button" data-action="flag" class="warning"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4.5h12.5l-2.5 4 2.5 4H5"/></svg><span>Flag</span></button>
+        <button type="button" data-action="archive" class="accent"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4.5" rx="1"/><path d="M5 8.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8.5M10 12.5h4"/></svg><span>Archive</span></button>
+        <button type="button" data-action="delete" class="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>Delete</span></button>
       </div>
     </swipe-actions>
   </li>
   <li>
     <swipe-actions name="inbox">
       <div slot="leading">
-        <button type="button" data-action="read" data-tone="info" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="m3 9.5 9 6 9-6"/></svg><span data-read="Read" data-unread="Unread">Unread</span></button>
+        <button type="button" data-action="read" class="info" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="m3 9.5 9 6 9-6"/></svg><span data-read="Read" data-unread="Unread">Unread</span></button>
       </div>
       <a class="mail" href="#message-3">
         <span class="mail-state" data-state="unread">Unread, </span><span class="mail-state" data-state="flagged">Flagged, </span>
@@ -61,16 +61,16 @@ status: experimental
         <span class="mail-preview">I moved the copy review to Thursday and left comments on pricing.</span>
       </a>
       <div slot="trailing">
-        <button type="button" data-action="flag" data-tone="warning"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4.5h12.5l-2.5 4 2.5 4H5"/></svg><span>Flag</span></button>
-        <button type="button" data-action="archive" data-tone="accent"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4.5" rx="1"/><path d="M5 8.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8.5M10 12.5h4"/></svg><span>Archive</span></button>
-        <button type="button" data-action="delete" data-tone="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>Delete</span></button>
+        <button type="button" data-action="flag" class="warning"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4.5h12.5l-2.5 4 2.5 4H5"/></svg><span>Flag</span></button>
+        <button type="button" data-action="archive" class="accent"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4.5" rx="1"/><path d="M5 8.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8.5M10 12.5h4"/></svg><span>Archive</span></button>
+        <button type="button" data-action="delete" class="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>Delete</span></button>
       </div>
     </swipe-actions>
   </li>
   <li>
     <swipe-actions name="inbox">
       <div slot="leading">
-        <button type="button" data-action="read" data-tone="info" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="m3 9.5 9 6 9-6"/></svg><span data-read="Read" data-unread="Unread">Unread</span></button>
+        <button type="button" data-action="read" class="info" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="m3 9.5 9 6 9-6"/></svg><span data-read="Read" data-unread="Unread">Unread</span></button>
       </div>
       <a class="mail" href="#message-4">
         <span class="mail-state" data-state="unread">Unread, </span><span class="mail-state" data-state="flagged">Flagged, </span>
@@ -79,16 +79,16 @@ status: experimental
         <span class="mail-preview">The ones from the lighthouse came out better than I expected.</span>
       </a>
       <div slot="trailing">
-        <button type="button" data-action="flag" data-tone="warning"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4.5h12.5l-2.5 4 2.5 4H5"/></svg><span>Flag</span></button>
-        <button type="button" data-action="archive" data-tone="accent"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4.5" rx="1"/><path d="M5 8.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8.5M10 12.5h4"/></svg><span>Archive</span></button>
-        <button type="button" data-action="delete" data-tone="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>Delete</span></button>
+        <button type="button" data-action="flag" class="warning"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4.5h12.5l-2.5 4 2.5 4H5"/></svg><span>Flag</span></button>
+        <button type="button" data-action="archive" class="accent"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4.5" rx="1"/><path d="M5 8.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8.5M10 12.5h4"/></svg><span>Archive</span></button>
+        <button type="button" data-action="delete" class="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>Delete</span></button>
       </div>
     </swipe-actions>
   </li>
   <li>
     <swipe-actions name="inbox">
       <div slot="leading">
-        <button type="button" data-action="read" data-tone="info" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="m3 9.5 9 6 9-6"/></svg><span data-read="Read" data-unread="Unread">Unread</span></button>
+        <button type="button" data-action="read" class="info" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="m3 9.5 9 6 9-6"/></svg><span data-read="Read" data-unread="Unread">Unread</span></button>
       </div>
       <a class="mail" href="#message-5">
         <span class="mail-state" data-state="unread">Unread, </span><span class="mail-state" data-state="flagged">Flagged, </span>
@@ -97,9 +97,9 @@ status: experimental
         <span class="mail-preview">“The Left Hand of Darkness” is waiting at the front desk.</span>
       </a>
       <div slot="trailing">
-        <button type="button" data-action="flag" data-tone="warning"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4.5h12.5l-2.5 4 2.5 4H5"/></svg><span>Flag</span></button>
-        <button type="button" data-action="archive" data-tone="accent"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4.5" rx="1"/><path d="M5 8.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8.5M10 12.5h4"/></svg><span>Archive</span></button>
-        <button type="button" data-action="delete" data-tone="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>Delete</span></button>
+        <button type="button" data-action="flag" class="warning"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4.5h12.5l-2.5 4 2.5 4H5"/></svg><span>Flag</span></button>
+        <button type="button" data-action="archive" class="accent"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4.5" rx="1"/><path d="M5 8.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8.5M10 12.5h4"/></svg><span>Archive</span></button>
+        <button type="button" data-action="delete" class="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>Delete</span></button>
       </div>
     </swipe-actions>
   </li>
@@ -246,8 +246,8 @@ Swipe on past the actions, more than halfway to the far edge, and let go: the pr
     <swipe-actions name="alerts">
       <a class="alert" href="#alert-1"><strong>Deploy finished</strong><span>web-app · production · 2 min ago</span></a>
       <div slot="trailing">
-        <button type="button" data-action="snooze" data-tone="neutral"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Snooze</span></button>
-        <button type="button" data-action="clear" data-tone="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>Clear</span></button>
+        <button type="button" data-action="snooze" class="neutral"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Snooze</span></button>
+        <button type="button" data-action="clear" class="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>Clear</span></button>
       </div>
     </swipe-actions>
   </li>
@@ -255,8 +255,8 @@ Swipe on past the actions, more than halfway to the far edge, and let go: the pr
     <swipe-actions name="alerts">
       <a class="alert" href="#alert-2"><strong>Payment received</strong><span>€1,280.00 from Harbor Studio · 1 h ago</span></a>
       <div slot="trailing">
-        <button type="button" data-action="snooze" data-tone="neutral"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Snooze</span></button>
-        <button type="button" data-action="clear" data-tone="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>Clear</span></button>
+        <button type="button" data-action="snooze" class="neutral"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Snooze</span></button>
+        <button type="button" data-action="clear" class="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>Clear</span></button>
       </div>
     </swipe-actions>
   </li>
@@ -264,8 +264,8 @@ Swipe on past the actions, more than halfway to the far edge, and let go: the pr
     <swipe-actions name="alerts">
       <a class="alert" href="#alert-3"><strong>New sign-in</strong><span>Firefox on Linux, Berlin · 3 h ago</span></a>
       <div slot="trailing">
-        <button type="button" data-action="snooze" data-tone="neutral"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Snooze</span></button>
-        <button type="button" data-action="clear" data-tone="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>Clear</span></button>
+        <button type="button" data-action="snooze" class="neutral"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Snooze</span></button>
+        <button type="button" data-action="clear" class="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>Clear</span></button>
       </div>
     </swipe-actions>
   </li>
@@ -273,8 +273,8 @@ Swipe on past the actions, more than halfway to the far edge, and let go: the pr
     <swipe-actions name="alerts">
       <a class="alert" href="#alert-4"><strong>Backup complete</strong><span>12.4 GB · yesterday</span></a>
       <div slot="trailing">
-        <button type="button" data-action="snooze" data-tone="neutral"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Snooze</span></button>
-        <button type="button" data-action="clear" data-tone="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>Clear</span></button>
+        <button type="button" data-action="snooze" class="neutral"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Snooze</span></button>
+        <button type="button" data-action="clear" class="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>Clear</span></button>
       </div>
     </swipe-actions>
   </li>
@@ -358,8 +358,8 @@ Swiping must never be the only way to an action (WCAG 2.5.7). Keyboard focus alr
         <button type="button" data-part="menu-button" id="file-1-more" aria-label="Actions for" aria-labelledby="file-1-more file-1" commandfor="file-1-menu" command="toggle-popover"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5.5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="18.5" cy="12" r="1.75"/></svg></button>
       </div>
       <div slot="trailing">
-        <button type="button" data-action="share" data-tone="accent"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg><span>Share</span></button>
-        <button type="button" data-action="delete" data-tone="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>Delete</span></button>
+        <button type="button" data-action="share" class="accent"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg><span>Share</span></button>
+        <button type="button" data-action="delete" class="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>Delete</span></button>
       </div>
     </swipe-actions>
     <dropdown-menu id="file-1-menu" popover>
@@ -375,8 +375,8 @@ Swiping must never be the only way to an action (WCAG 2.5.7). Keyboard focus alr
         <button type="button" data-part="menu-button" id="file-2-more" aria-label="Actions for" aria-labelledby="file-2-more file-2" commandfor="file-2-menu" command="toggle-popover"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5.5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="18.5" cy="12" r="1.75"/></svg></button>
       </div>
       <div slot="trailing">
-        <button type="button" data-action="share" data-tone="accent"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg><span>Share</span></button>
-        <button type="button" data-action="delete" data-tone="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>Delete</span></button>
+        <button type="button" data-action="share" class="accent"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg><span>Share</span></button>
+        <button type="button" data-action="delete" class="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>Delete</span></button>
       </div>
     </swipe-actions>
     <dropdown-menu id="file-2-menu" popover>
@@ -392,8 +392,8 @@ Swiping must never be the only way to an action (WCAG 2.5.7). Keyboard focus alr
         <button type="button" data-part="menu-button" id="file-3-more" aria-label="Actions for" aria-labelledby="file-3-more file-3" commandfor="file-3-menu" command="toggle-popover"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5.5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="18.5" cy="12" r="1.75"/></svg></button>
       </div>
       <div slot="trailing">
-        <button type="button" data-action="share" data-tone="accent"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg><span>Share</span></button>
-        <button type="button" data-action="delete" data-tone="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>Delete</span></button>
+        <button type="button" data-action="share" class="accent"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg><span>Share</span></button>
+        <button type="button" data-action="delete" class="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>Delete</span></button>
       </div>
     </swipe-actions>
     <dropdown-menu id="file-3-menu" popover>
@@ -456,11 +456,11 @@ Here Done and Delete are primary actions, yet with `full-swipe="false"` a long s
       <swipe-actions id="reminder-passport" name="reminders" full-swipe="false" open="trailing">
         <div class="reminder"><strong>Renew passport</strong><span>Tomorrow, 9:00</span></div>
         <div slot="leading">
-          <button type="button" data-action="complete" data-tone="success" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Done</span></button>
+          <button type="button" data-action="complete" class="success" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Done</span></button>
         </div>
         <div slot="trailing">
-          <button type="button" data-action="later" data-tone="neutral"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Later</span></button>
-          <button type="button" data-action="delete" data-tone="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>Delete</span></button>
+          <button type="button" data-action="later" class="neutral"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Later</span></button>
+          <button type="button" data-action="delete" class="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>Delete</span></button>
         </div>
       </swipe-actions>
     </li>
@@ -468,11 +468,11 @@ Here Done and Delete are primary actions, yet with `full-swipe="false"` a long s
       <swipe-actions name="reminders" full-swipe="false">
         <div class="reminder"><strong>Water the plants</strong><span>Friday</span></div>
         <div slot="leading">
-          <button type="button" data-action="complete" data-tone="success" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Done</span></button>
+          <button type="button" data-action="complete" class="success" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Done</span></button>
         </div>
         <div slot="trailing">
-          <button type="button" data-action="later" data-tone="neutral"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Later</span></button>
-          <button type="button" data-action="delete" data-tone="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>Delete</span></button>
+          <button type="button" data-action="later" class="neutral"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Later</span></button>
+          <button type="button" data-action="delete" class="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>Delete</span></button>
         </div>
       </swipe-actions>
     </li>
@@ -480,11 +480,11 @@ Here Done and Delete are primary actions, yet with `full-swipe="false"` a long s
       <swipe-actions name="reminders" full-swipe="false">
         <div class="reminder"><strong>Call the dentist</strong><span>Next week</span></div>
         <div slot="leading">
-          <button type="button" data-action="complete" data-tone="success" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Done</span></button>
+          <button type="button" data-action="complete" class="success" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Done</span></button>
         </div>
         <div slot="trailing">
-          <button type="button" data-action="later" data-tone="neutral"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Later</span></button>
-          <button type="button" data-action="delete" data-tone="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>Delete</span></button>
+          <button type="button" data-action="later" class="neutral"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Later</span></button>
+          <button type="button" data-action="delete" class="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>Delete</span></button>
         </div>
       </swipe-actions>
     </li>
@@ -524,7 +524,7 @@ In right-to-left text the leading actions sit on the right and the trailing ones
   <li data-unread>
     <swipe-actions name="inbox">
       <div slot="leading">
-        <button type="button" data-action="read" data-tone="info" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="m3 9.5 9 6 9-6"/></svg><span data-read="נקרא" data-unread="לא נקרא">נקרא</span></button>
+        <button type="button" data-action="read" class="info" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="m3 9.5 9 6 9-6"/></svg><span data-read="נקרא" data-unread="לא נקרא">נקרא</span></button>
       </div>
       <a class="mail" href="#message-1">
         <span class="mail-state" data-state="unread">לא נקרא, </span><span class="mail-state" data-state="flagged">מסומן, </span>
@@ -533,16 +533,16 @@ In right-to-left text the leading actions sit on the right and the trailing ones
         <span class="mail-preview">הזמנתי שולחן לארבעה במסעדה החדשה ליד המשרד.</span>
       </a>
       <div slot="trailing">
-        <button type="button" data-action="flag" data-tone="warning"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4.5h12.5l-2.5 4 2.5 4H5"/></svg><span>סימון</span></button>
-        <button type="button" data-action="archive" data-tone="accent"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4.5" rx="1"/><path d="M5 8.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8.5M10 12.5h4"/></svg><span>ארכיון</span></button>
-        <button type="button" data-action="delete" data-tone="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>מחיקה</span></button>
+        <button type="button" data-action="flag" class="warning"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4.5h12.5l-2.5 4 2.5 4H5"/></svg><span>סימון</span></button>
+        <button type="button" data-action="archive" class="accent"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4.5" rx="1"/><path d="M5 8.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8.5M10 12.5h4"/></svg><span>ארכיון</span></button>
+        <button type="button" data-action="delete" class="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>מחיקה</span></button>
       </div>
     </swipe-actions>
   </li>
   <li>
     <swipe-actions name="inbox">
       <div slot="leading">
-        <button type="button" data-action="read" data-tone="info" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="m3 9.5 9 6 9-6"/></svg><span data-read="נקרא" data-unread="לא נקרא">לא נקרא</span></button>
+        <button type="button" data-action="read" class="info" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="m3 9.5 9 6 9-6"/></svg><span data-read="נקרא" data-unread="לא נקרא">לא נקרא</span></button>
       </div>
       <a class="mail" href="#message-2">
         <span class="mail-state" data-state="unread">לא נקרא, </span><span class="mail-state" data-state="flagged">מסומן, </span>
@@ -551,16 +551,16 @@ In right-to-left text the leading actions sit on the right and the trailing ones
         <span class="mail-preview">מצורפות ההחלטות והמשימות לשבוע הבא.</span>
       </a>
       <div slot="trailing">
-        <button type="button" data-action="flag" data-tone="warning"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4.5h12.5l-2.5 4 2.5 4H5"/></svg><span>סימון</span></button>
-        <button type="button" data-action="archive" data-tone="accent"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4.5" rx="1"/><path d="M5 8.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8.5M10 12.5h4"/></svg><span>ארכיון</span></button>
-        <button type="button" data-action="delete" data-tone="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>מחיקה</span></button>
+        <button type="button" data-action="flag" class="warning"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4.5h12.5l-2.5 4 2.5 4H5"/></svg><span>סימון</span></button>
+        <button type="button" data-action="archive" class="accent"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4.5" rx="1"/><path d="M5 8.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8.5M10 12.5h4"/></svg><span>ארכיון</span></button>
+        <button type="button" data-action="delete" class="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>מחיקה</span></button>
       </div>
     </swipe-actions>
   </li>
   <li>
     <swipe-actions name="inbox">
       <div slot="leading">
-        <button type="button" data-action="read" data-tone="info" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="m3 9.5 9 6 9-6"/></svg><span data-read="נקרא" data-unread="לא נקרא">לא נקרא</span></button>
+        <button type="button" data-action="read" class="info" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="m3 9.5 9 6 9-6"/></svg><span data-read="נקרא" data-unread="לא נקרא">לא נקרא</span></button>
       </div>
       <a class="mail" href="#message-3">
         <span class="mail-state" data-state="unread">לא נקרא, </span><span class="mail-state" data-state="flagged">מסומן, </span>
@@ -569,9 +569,9 @@ In right-to-left text the leading actions sit on the right and the trailing ones
         <span class="mail-preview">הספר ממתין לך בדלפק עד יום רביעי.</span>
       </a>
       <div slot="trailing">
-        <button type="button" data-action="flag" data-tone="warning"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4.5h12.5l-2.5 4 2.5 4H5"/></svg><span>סימון</span></button>
-        <button type="button" data-action="archive" data-tone="accent"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4.5" rx="1"/><path d="M5 8.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8.5M10 12.5h4"/></svg><span>ארכיון</span></button>
-        <button type="button" data-action="delete" data-tone="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>מחיקה</span></button>
+        <button type="button" data-action="flag" class="warning"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4.5h12.5l-2.5 4 2.5 4H5"/></svg><span>סימון</span></button>
+        <button type="button" data-action="archive" class="accent"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4.5" rx="1"/><path d="M5 8.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8.5M10 12.5h4"/></svg><span>ארכיון</span></button>
+        <button type="button" data-action="delete" class="danger" data-primary><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.1a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7M10 11v5M14 11v5"/></svg><span>מחיקה</span></button>
       </div>
     </swipe-actions>
   </li>
@@ -695,7 +695,7 @@ function onAction(event: CustomEvent<{ action: string }>) {
   <swipe-actions name="inbox" @action="onAction">
     <RouterLink :to="`/messages/${id}`">{{ subject }}</RouterLink>
     <div slot="trailing">
-      <button type="button" data-action="delete" data-tone="danger" data-primary>Delete</button>
+      <button type="button" data-action="delete" class="danger" data-primary>Delete</button>
     </div>
   </swipe-actions>
 </template>
@@ -736,7 +736,7 @@ The element draws nothing: the host scrolls and snaps, and the skin (or your CSS
 | `--swipe-actions-action-padding` | `var(--space-3)` | `--swipe-actions-action-padding-override` |
 | `--swipe-actions-icon-size` | `1.375rem` | `--swipe-actions-icon-size-override` |
 
-Each action takes its color from its `data-tone`: `danger` for destructive actions, `warning`, `success`, `info` or `neutral`, and `accent` when it has none. The skin paints the primary action through the room beside it, so a long swipe shows one color from the actions to the edge, and grows each icon and label in as its action enters the row, on a view timeline (the trailing actions enter through the timeline's `entry` range, the leading ones back through its `exit` range). A `neutral` action is a quiet mid-tone slab, for secondary actions like snooze.
+Each action takes its color from its tone class: `danger` for destructive actions, `warning`, `success`, `info` or `neutral`, and `accent` when it has none. The skin paints the primary action through the room beside it, so a long swipe shows one color from the actions to the edge, and grows each icon and label in as its action enters the row, on a view timeline (the trailing actions enter through the timeline's `entry` range, the leading ones back through its `exit` range). A `neutral` action is a quiet mid-tone slab, for secondary actions like snooze.
 
 To follow the swipe yourself, bind keyframes to a view timeline of an action (how far it has come into the row), or to `--swipe`, and guard them with `@supports`:
 

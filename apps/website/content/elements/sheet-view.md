@@ -25,7 +25,7 @@ apg: https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/
       <button type="button" data-part="handle" aria-label="Resize comments"></button>
       <header>
         <h2 id="comments-title">Comments</h2>
-        <button type="button" data-variant="ghost" data-size="sm" commandfor="comments" command="close">Done</button>
+        <button type="button" class="ghost sm" commandfor="comments" command="close">Done</button>
       </header>
       <ol class="comment-list">
         <li><span class="avatar" aria-hidden="true">MO</span><p><strong>Marco</strong> The colors in the water!</p></li>
@@ -110,7 +110,7 @@ sheet-view:not([detent="large"]) .comment-list { overflow: hidden; }
         <dt>Cardamom bun</dt><dd>€3.20</dd>
         <dt>Total</dt><dd>€7.00</dd>
       </dl>
-      <button type="button" data-variant="solid" commandfor="receipt" command="close">Done</button>
+      <button type="button" class="solid" commandfor="receipt" command="close">Done</button>
     </article>
   </sheet-view>
 </dialog>
@@ -160,7 +160,7 @@ Commands move an open sheet from buttons anywhere on the page: `--expand` and `-
 ::demo{title="Navigation drawer" device="phone" align="start" dir="rtl"}
 ```html
 <header class="bar" lang="he">
-  <button type="button" data-variant="ghost" data-icon-only aria-label="פתיחת תפריט" commandfor="menu" command="show-modal">
+  <button type="button" class="ghost" data-icon-only aria-label="פתיחת תפריט" commandfor="menu" command="show-modal">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
   </button>
   <strong>דואר נכנס</strong>
@@ -169,7 +169,7 @@ Commands move an open sheet from buttons anywhere on the page: `--expand` and `-
 <dialog id="menu" closedby="any" aria-label="ניווט" lang="he">
   <sheet-view side="start" detents="content">
     <nav class="nav">
-      <button type="button" class="nav-close" data-variant="ghost" data-icon-only aria-label="סגירת התפריט" commandfor="menu" command="close">
+      <button type="button" class="nav-close ghost" data-icon-only aria-label="סגירת התפריט" commandfor="menu" command="close">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
       </button>
       <a href="#inbox" aria-current="page">דואר נכנס</a>
@@ -193,19 +193,19 @@ Commands move an open sheet from buttons anywhere on the page: `--expand` and `-
 
 ### Floating sheet
 
-`data-variant="floating"` on the panel detaches it from the edges and rounds every corner. It suits short prompts with `detents="content"`.
+`class="floating"` on the panel detaches it from the edges and rounds every corner. It suits short prompts with `detents="content"`.
 
 ::demo{title="Floating prompt" device="phone" scheme="dark"}
 ```html
-<button type="button" data-variant="solid" commandfor="backup" command="show-modal">Back up photos</button>
+<button type="button" class="solid" commandfor="backup" command="show-modal">Back up photos</button>
 
 <dialog id="backup" closedby="any" aria-labelledby="backup-title" aria-describedby="backup-text" autofocus>
   <sheet-view detents="content">
-    <form class="prompt" method="dialog" data-variant="floating">
+    <form class="prompt floating" method="dialog">
       <h2 id="backup-title">Back up 1,284 photos?</h2>
       <p id="backup-text">They'll upload over Wi-Fi while your phone charges. It takes about 40 minutes.</p>
-      <button type="submit" value="start" data-variant="solid" data-size="lg">Start backup</button>
-      <button type="submit" value="later" data-variant="ghost" data-size="lg">Not now</button>
+      <button type="submit" value="start" class="solid lg">Start backup</button>
+      <button type="submit" value="later" class="ghost lg">Not now</button>
     </form>
   </sheet-view>
 </dialog>
@@ -224,15 +224,15 @@ One `large` detent covers the page on a phone. On a wider screen the skin's hook
 
 ::demo{title="New event" device="tablet"}
 ```html
-<button type="button" data-variant="solid" commandfor="event" command="show-modal">New event</button>
+<button type="button" class="solid" commandfor="event" command="show-modal">New event</button>
 
 <dialog id="event" class="page-sheet" closedby="closerequest" aria-labelledby="event-title">
   <sheet-view detents="large">
     <form class="page" method="dialog">
       <header>
-        <button type="submit" value="cancel" formnovalidate data-variant="ghost">Cancel</button>
+        <button type="submit" value="cancel" formnovalidate class="ghost">Cancel</button>
         <h2 id="event-title">New event</h2>
-        <button type="submit" value="add" data-variant="solid">Add</button>
+        <button type="submit" value="add" class="solid">Add</button>
       </header>
       <div class="fields">
         <div class="field"><label for="event-name">Title</label><input id="event-name" required autofocus></div>
@@ -275,7 +275,7 @@ A sheet can open another from its panel: nest the second dialog inside the first
 <dialog id="settings" closedby="any" aria-labelledby="settings-title">
   <sheet-view detents="large">
     <article class="panel">
-      <header class="head"><h2 id="settings-title">Settings</h2><button type="button" data-variant="ghost" commandfor="settings" command="close">Done</button></header>
+      <header class="head"><h2 id="settings-title">Settings</h2><button type="button" class="ghost" commandfor="settings" command="close">Done</button></header>
       <ul class="group" role="list">
         <li><label class="switch-row">Notifications <input type="checkbox" role="switch" checked></label></li>
         <li><label class="switch-row">Dark mode <input type="checkbox" role="switch"></label></li>
@@ -295,7 +295,7 @@ A sheet can open another from its panel: nest the second dialog inside the first
         <sheet-view detents="medium large">
           <form class="panel" method="dialog">
             <button type="button" data-part="handle" aria-label="Resize sheet"></button>
-            <header class="head"><h2 id="language-title">Language</h2><button type="submit" data-variant="ghost">Done</button></header>
+            <header class="head"><h2 id="language-title">Language</h2><button type="submit" class="ghost">Done</button></header>
             <label class="switch-row">English <input type="radio" name="language" checked></label>
             <label class="switch-row">Deutsch <input type="radio" name="language"></label>
             <label class="switch-row">Español <input type="radio" name="language"></label>
@@ -331,7 +331,7 @@ A `<dialog popover="manual">` opened with `toggle-popover` keeps the page usable
 ::demo{title="Places" device="phone" padding="0"}
 ```html
 <div class="map" role="img" aria-label="Map of the old town"></div>
-<button type="button" class="map-toggle" data-variant="solid" commandfor="places" command="toggle-popover">Places</button>
+<button type="button" class="map-toggle solid" commandfor="places" command="toggle-popover">Places</button>
 
 <dialog id="places" popover="manual" aria-labelledby="places-title">
   <sheet-view detents="8.5rem medium large" dismissible="false">
@@ -384,8 +384,8 @@ A `method="dialog"` form closes the sheet with its animation and keeps the dialo
       <label for="reply-text" class="visually-hidden">Message</label>
       <textarea id="reply-text" rows="4" required autofocus placeholder="Sounds good, see you at 7"></textarea>
       <div class="actions">
-        <button type="submit" value="cancel" formnovalidate data-variant="ghost">Cancel</button>
-        <button type="submit" value="send" data-variant="solid">Send</button>
+        <button type="submit" value="cancel" formnovalidate class="ghost">Cancel</button>
+        <button type="submit" value="send" class="solid">Send</button>
       </div>
     </form>
   </sheet-view>
@@ -411,14 +411,14 @@ With `morph`, the sheet grows out of the button that opened it through a view tr
 
 ::demo{title="Add to cart" height="480"}
 ```html
-<button type="button" data-variant="solid" commandfor="cart" command="show-modal">Add to cart</button>
+<button type="button" class="solid" commandfor="cart" command="show-modal">Add to cart</button>
 
 <dialog id="cart" closedby="any" aria-labelledby="cart-title">
   <sheet-view detents="content" morph>
     <article class="added">
       <h2 id="cart-title">Added to your cart</h2>
       <p>Linen overshirt, sand, size M</p>
-      <button type="button" data-variant="solid" commandfor="cart" command="close">Keep shopping</button>
+      <button type="button" class="solid" commandfor="cart" command="close">Keep shopping</button>
     </article>
   </sheet-view>
 </dialog>

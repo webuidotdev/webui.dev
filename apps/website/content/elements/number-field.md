@@ -12,8 +12,8 @@ apg: https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/
 
 ::demo{title="Quantity and price" height="240"}
 ```html
-<form data-layout="stack">
-  <div data-layout="cluster">
+<form class="stack">
+  <div class="cluster">
     <label for="demo-quantity">Quantity</label>
     <number-field name="quantity" min="1" max="99" value="1">
       <button data-part="decrement">−</button>
@@ -21,7 +21,7 @@ apg: https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/
       <button data-part="increment">+</button>
     </number-field>
   </div>
-  <div data-layout="cluster" lang="fr">
+  <div class="cluster" lang="fr">
     <label for="demo-price">Prix</label>
     <number-field name="price" min="0" step="0.01" value="1234.5" format='{"style":"currency","currency":"EUR"}'>
       <input id="demo-price">

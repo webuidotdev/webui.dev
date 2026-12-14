@@ -16,7 +16,7 @@ const style = computed(() => tones[props.tone] ?? tones.info!)
 </script>
 
 <template>
-  <aside class="callout prose-callout" :data-tone="style.tone" role="note">
+  <aside class="callout prose-callout" :class="style.tone" role="note">
     <SiteIcon :name="style.icon" />
     <strong v-if="title">{{ title }}</strong>
     <div class="prose-callout-body"><slot /></div>

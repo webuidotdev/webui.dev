@@ -12,7 +12,7 @@ A field is a label, its control, an optional hint and an error message. The `.fi
 
 ::demo{title="Validation after interaction" height="360" align="start"}
 ```html
-<form class="signup" data-layout="stack">
+<form class="signup stack">
   <div class="field">
     <label for="email">Email</label>
     <input id="email" name="email" type="email" required autocomplete="email" aria-describedby="email-hint">
@@ -24,7 +24,7 @@ A field is a label, its control, an optional hint and an error message. The `.fi
     <textarea id="bio" name="bio" maxlength="160" aria-describedby="bio-counter"></textarea>
     <small data-part="counter" id="bio-counter" aria-live="polite">0 of 160</small>
   </div>
-  <button data-variant="solid">Create account</button>
+  <button class="solid">Create account</button>
   <p class="signup-status" role="status"></p>
 </form>
 ```
@@ -60,10 +60,10 @@ Checkboxes, radios and switches are drawn with CSS, on the native inputs, so the
 
 ::demo{title="Choices" align="start"}
 ```html
-<div data-layout="switcher" style="--threshold: 30rem">
+<div class="switcher" style="--threshold: 30rem">
   <fieldset>
     <legend>Notifications</legend>
-    <div data-layout="stack" style="--gap: var(--space-2)">
+    <div class="stack" style="--gap: var(--space-2)">
       <label><input type="checkbox" checked> Replies</label>
       <label><input type="checkbox"> Weekly summary</label>
       <label><input type="checkbox" disabled> Product news</label>
@@ -71,7 +71,7 @@ Checkboxes, radios and switches are drawn with CSS, on the native inputs, so the
   </fieldset>
   <fieldset>
     <legend>Plan</legend>
-    <div data-layout="stack" style="--gap: var(--space-2)">
+    <div class="stack" style="--gap: var(--space-2)">
       <label><input type="radio" name="plan" value="free"> Free</label>
       <label><input type="radio" name="plan" value="pro" checked> Pro</label>
       <label class="switch-row">Yearly billing <input type="checkbox" role="switch" checked></label>
@@ -90,7 +90,7 @@ A single choice among a few options reads best as a [segmented control](/pattern
 
 ::demo{title="Select and text area" height="300" align="start"}
 ```html
-<div data-layout="stack" style="max-inline-size: 22rem">
+<div class="stack" style="max-inline-size: 22rem">
   <label>Country
     <select name="country" autocomplete="country">
       <option>Canada</option>

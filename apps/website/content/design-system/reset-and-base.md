@@ -49,7 +49,7 @@ The base, in `@layer ui.base`, is the classless look.
 
 ::demo{title="Forms, classless" height="520" align="start"}
 ```html
-<form data-layout="grid" style="--min: 14rem">
+<form class="grid" style="--min: 14rem">
   <label>Name <input type="text" autocomplete="name" placeholder="Ada Lovelace"></label>
   <label>Email <input type="email" autocomplete="email" placeholder="name@example.com" required></label>
   <label>Plan
@@ -61,18 +61,18 @@ The base, in `@layer ui.base`, is the classless look.
   </label>
   <label>Volume <input type="range" min="0" max="100" value="60"></label>
   <label>Message <textarea placeholder="Grows as you type"></textarea></label>
-  <div data-layout="stack" style="--gap: var(--space-2)">
+  <div class="stack" style="--gap: var(--space-2)">
     <label><input type="checkbox" checked> Email me about replies</label>
     <label><input type="radio" name="size" checked> Comfortable</label>
     <label><input type="radio" name="size"> Compact</label>
     <label class="switch-row">Dark sidebar <input type="checkbox" role="switch"></label>
   </div>
-  <div data-layout="stack" style="--gap: var(--space-2)">
+  <div class="stack" style="--gap: var(--space-2)">
     <progress value="0.64" aria-label="Upload"></progress>
     <meter value="0.8" min="0" max="1" low="0.3" high="0.7" optimum="0.9" aria-label="Health"></meter>
   </div>
-  <div data-layout="cluster">
-    <button data-variant="solid">Save</button>
+  <div class="cluster">
+    <button class="solid">Save</button>
     <button type="reset">Reset</button>
   </div>
 </form>
@@ -81,8 +81,8 @@ The base, in `@layer ui.base`, is the classless look.
 
 ::demo{title="Dialog, popover and details" height="400"}
 ```html
-<div data-layout="stack" style="--gap: var(--space-4); max-inline-size: 24rem">
-  <div data-layout="cluster">
+<div class="stack" style="--gap: var(--space-4); max-inline-size: 24rem">
+  <div class="cluster">
     <button type="button" commandfor="confirm" command="show-modal">Open dialog</button>
     <button type="button" popovertarget="info">Toggle popover</button>
   </div>
@@ -91,12 +91,12 @@ The base, in `@layer ui.base`, is the classless look.
     <p>Every native element: text, lists, tables, forms, dialogs, popovers and disclosures.</p>
   </details>
   <dialog id="confirm" closedby="any" aria-labelledby="confirm-title">
-    <form method="dialog" data-layout="stack">
+    <form method="dialog" class="stack">
       <h2 id="confirm-title">Delete this project?</h2>
       <p>Its files and history are removed for everyone. You can't undo this.</p>
-      <div data-layout="cluster" style="--justify: flex-end">
+      <div class="cluster" style="--justify: flex-end">
         <button value="cancel" autofocus>Keep project</button>
-        <button value="delete" data-variant="solid" data-tone="danger">Delete project</button>
+        <button value="delete" class="solid danger">Delete project</button>
       </div>
     </form>
   </dialog>

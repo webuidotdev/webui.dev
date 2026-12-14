@@ -2,8 +2,8 @@
   The default look of <swipe-actions>: an opaque row over full-height action slabs, icons and
   labels that grow in as the row opens (a view timeline on each action), the primary action that
   paints the whole revealed length and takes over its side once a full swipe is armed, and inset
-  focus rings that the row's clipping can't cut. Colors come from each button's data-tone
-  (accent when it has none), so a destructive action is simply data-tone="danger".
+  focus rings that the row's clipping can't cut. Colors come from each button's tone class
+  (accent when it has none), so a destructive action is simply class="danger".
 */
 @layer ui.skins {
   /* ------------------------------------------------------------ component tokens
@@ -89,7 +89,7 @@
   }
 
   /* ------------------------------------------------------------ actions
-     Any button or link in a group. The fill is the button's tone (data-tone), accent without one,
+     Any button or link in a group. The fill is the button's tone class, accent without one,
      always paired with its own text color. */
   :where(swipe-actions) > :where([slot]) > :where(button, a[href], [role="button"]) {
     --swipe-actions-fill: var(--tone-solid, var(--color-accent-solid));
@@ -131,7 +131,7 @@
   /* Neutral is a secondary action: a quiet mid-tone slab, never the brightest thing in the row
      (the tone's own fill is the inverse surface, near white in the dark scheme). Light labels on
      it in both schemes, 4.5:1 or more. */
-  :where(swipe-actions) > :where([slot]) > :where([data-tone="neutral"]) {
+  :where(swipe-actions) > :where([slot]) > :where(.neutral) {
     --swipe-actions-fill: light-dark(
       color-mix(in oklab, var(--color-bg-inverse) 72%, var(--swipe-actions-row-bg)),
       color-mix(in oklab, var(--color-bg-inverse) 26%, var(--swipe-actions-row-bg))

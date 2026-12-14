@@ -30,7 +30,7 @@
       margin: 0;
     }
 
-    & :where(a, button:not([data-variant]), li > span) {
+    & :where(a, button:not(:is(.solid,.soft,.outline,.ghost)), li > span) {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -70,7 +70,7 @@
   }
 
   @media (hover: hover) {
-    :where(.pagination) :where(a[href]:not([aria-current="page"], [aria-disabled="true"]):hover, button:not([data-variant], :disabled):hover) {
+    :where(.pagination) :where(a[href]:not([aria-current="page"], [aria-disabled="true"]):hover, button:not(:is(.solid,.soft,.outline,.ghost), :disabled):hover) {
       background-color: var(--color-bg-hover);
       box-shadow: none;
     }

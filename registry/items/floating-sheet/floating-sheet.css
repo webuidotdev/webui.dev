@@ -1,6 +1,6 @@
 /*
   Floating sheet: a short prompt that floats clear of the screen edges, rounded all round.
-  data-variant="floating" on the panel is the sheet-view skin's detached look; detents="content"
+  class="floating" on the panel is the sheet-view skin's detached look; detents="content"
   makes the sheet exactly as tall as what it says. The recipe lays out the prompt.
 */
 @layer ui.components {

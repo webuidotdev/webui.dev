@@ -39,7 +39,7 @@ const list = computed(() => (props.parts.length ? props.parts : data.value).map(
       <div v-for="part in list" :key="part.label" class="anatomy-part">
         <dt>
           <code>{{ part.label }}</code>
-          <span class="badge" data-size="sm" :data-tone="part.required ? 'accent' : undefined">{{ part.required ? 'Required' : 'Optional' }}</span>
+          <span class="badge sm" :class="part.required ? 'accent' : undefined">{{ part.required ? 'Required' : 'Optional' }}</span>
         </dt>
         <dd>
           <template v-if="part.description">{{ part.description }}</template>

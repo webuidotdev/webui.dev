@@ -36,7 +36,7 @@ apg: https://www.w3.org/WAI/tutorials/forms/notifications/
     <small data-part="error"></small>
   </form-field>
 
-  <button data-variant="solid">Create account</button>
+  <button class="solid">Create account</button>
   <p class="signup-status" role="status"></p>
 </form>
 ```
@@ -205,7 +205,7 @@ With `maxlength` on the control, the counter shows "n of max" and turns amber in
     <small data-part="error"></small>
     <small data-part="counter"></small>
   </form-field>
-  <button data-variant="solid">Post</button>
+  <button class="solid">Post</button>
 </form>
 ```
 ```css
@@ -277,7 +277,7 @@ Selects, checkboxes and radios commit a value as soon as it changes, so their me
     <small data-part="error"></small>
   </form-field>
 
-  <button data-variant="solid">Place order</button>
+  <button class="solid">Place order</button>
 </form>
 ```
 ```css
@@ -379,7 +379,7 @@ You write the messages and counter texts in your page's language; numbers and pl
     <small data-part="error"></small>
     <small data-part="counter"></small>
   </form-field>
-  <button data-variant="solid">Надіслати</button>
+  <button class="solid">Надіслати</button>
 </form>
 ```
 ```css
@@ -423,7 +423,7 @@ When the server rejects a value, render the page with `aria-invalid="true"` on t
     <input name="email" type="email" required value="ada@example.com" aria-invalid="true" autocomplete="email">
     <small data-part="error">This email is already registered: sign in or use another address</small>
   </form-field>
-  <button data-variant="solid">Create account</button>
+  <button class="solid">Create account</button>
 </form>
 ```
 ```css
