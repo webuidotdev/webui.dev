@@ -34,7 +34,7 @@ details.addEventListener('change', (event) => {
 
 ## Variants
 
-- **Segmented.** Add `data-variant="segmented"` to the tab list for a sunken track with a raised thumb: better for two to four short choices that switch a view, such as Monthly and Yearly.
+- **Segmented.** Add `class="segmented"` to the tab list for a sunken track with a raised thumb: better for two to four short choices that switch a view, such as Monthly and Yearly.
 - **Manual activation.** Add `activation="manual"` when a panel loads slowly: arrow keys move focus, and Enter or Space opens the tab.
 - **Without the address.** Remove `sync="hash"` when the tabs are a small part of a page, so they don't claim its hash.
 - **Many tabs.** The tab list scrolls sideways when the tabs don't fit, and the selected tab is kept in view. An edge fades while there is more to see that way.

@@ -12,7 +12,7 @@ A list of messages you can triage with your thumb: swipe a row toward the end to
 
 - [`<swipe-actions>`](/elements/swipe-actions): each row is a native scroll-snap swipe with leading and trailing actions. `data-primary` marks what a full swipe runs, and the shared `name="inbox"` keeps one row open at a time.
 - [`<dropdown-menu>`](/elements/dropdown-menu): the menu button in each row opens the same actions as a menu, through `commandfor` and `command="toggle-popover"`.
-- Tones: each action's color comes from `data-tone` (`info`, `warning`, `accent`, `danger`), paired with its own text color, in every theme.
+- Tones: each action's color comes from a tone class (`info`, `warning`, `accent`, `danger`), paired with its own text color, in every theme.
 - A small script runs the actions for both paths, keeps the labels and the unread count in step, collapses removed rows and announces what happened.
 
 ## The code

@@ -9,7 +9,7 @@
 <section aria-labelledby="timing-heading">
   <h2 id="timing-heading">Validation timing</h2>
   <p>Type an incomplete address and press Tab: the message appears once you leave the field, then follows your typing.</p>
-  <form data-layout="stack">
+  <form class="stack">
     <form-field message-value-missing="Enter your email address" message-type-mismatch="Enter an email address like name@example.com">
       <label>Email</label>
       <small data-part="hint">We'll send a confirmation link to this address.</small>
@@ -30,8 +30,8 @@
       <small data-part="error"></small>
     </form-field>
 
-    <div data-layout="cluster">
-      <button data-variant="solid">Create account</button>
+    <div class="cluster">
+      <button class="solid">Create account</button>
       <button type="reset">Reset</button>
     </div>
   </form>
@@ -39,7 +39,7 @@
 
 <section aria-labelledby="counter-heading">
   <h2 id="counter-heading">Counter</h2>
-  <form data-layout="stack">
+  <form class="stack">
     <form-field message-value-missing="Tell us what happened">
       <label>What happened?</label>
       <textarea name="report" required maxlength="140" rows="3"></textarea>
@@ -63,7 +63,7 @@
 
 <section aria-labelledby="choices-heading">
   <h2 id="choices-heading">Selects and choices</h2>
-  <form data-layout="stack">
+  <form class="stack">
     <form-field message-value-missing="Choose a country">
       <label>Country</label>
       <select-picker>
@@ -92,8 +92,8 @@
       <small data-part="error"></small>
     </form-field>
 
-    <div data-layout="cluster">
-      <button data-variant="solid">Continue</button>
+    <div class="cluster">
+      <button class="solid">Continue</button>
     </div>
   </form>
 </section>
@@ -101,7 +101,7 @@
 <section aria-labelledby="custom-heading">
   <h2 id="custom-heading">Custom validation</h2>
   <p>"ada", "grace" and "linus" are taken. The check waits for you to pause typing.</p>
-  <form data-layout="stack">
+  <form class="stack">
     <form-field id="username-field" message-value-missing="Choose a username" message-pattern-mismatch="Use lowercase letters, numbers and hyphens">
       <label>Username</label>
       <input name="username" required pattern="[a-z0-9\-]+" autocomplete="username" spellcheck="false" autocapitalize="none">
@@ -114,7 +114,7 @@
 <section aria-labelledby="server-heading">
   <h2 id="server-heading">Rendered by the server</h2>
   <p>The page arrived with this error. It stays until the value changes.</p>
-  <form data-layout="stack">
+  <form class="stack">
     <form-field>
       <label>Email</label>
       <input name="existing" type="email" required value="ada@example.com" aria-invalid="true" autocomplete="email">
@@ -125,7 +125,7 @@
 
 <section aria-labelledby="disabled-heading">
   <h2 id="disabled-heading">Disabled</h2>
-  <form data-layout="stack">
+  <form class="stack">
     <fieldset disabled>
       <legend>Billing</legend>
       <form-field>

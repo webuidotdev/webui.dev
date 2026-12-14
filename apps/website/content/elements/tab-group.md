@@ -82,13 +82,13 @@ apg: https://www.w3.org/WAI/ARIA/apg/patterns/tabs/
 
 ### Segmented control look
 
-`data-variant="segmented"` on the tab list turns it into a sunken track with a raised thumb that slides to the selected segment. Use it for two to four short, equal choices that switch a view.
+`class="segmented"` on the tab list turns it into a sunken track with a raised thumb that slides to the selected segment. Use it for two to four short, equal choices that switch a view.
 
 ::demo{title="Pricing" height="340" scheme="dark"}
 ```html
 <section class="pricing">
   <tab-group value="yearly">
-    <div role="tablist" aria-label="Billing period" data-variant="segmented">
+    <div role="tablist" aria-label="Billing period" class="segmented">
       <button type="button" data-value="monthly">Monthly</button>
       <button type="button" data-value="yearly">Yearly</button>
     </div>
@@ -101,7 +101,7 @@ apg: https://www.w3.org/WAI/ARIA/apg/patterns/tabs/
       <p>$120 billed once a year. Two months free.</p>
     </div>
   </tab-group>
-  <button type="button" data-variant="solid">Start free trial</button>
+  <button type="button" class="solid">Start free trial</button>
 </section>
 ```
 ```css
@@ -230,7 +230,7 @@ Every pointer or programmatic change moves the panel a short way in the directio
   </tab-group>
   <footer>
     <button type="button" commandfor="setup-steps" command="--prev">Back</button>
-    <button type="button" commandfor="setup-steps" command="--next" data-variant="solid">Continue</button>
+    <button type="button" commandfor="setup-steps" command="--next" class="solid">Continue</button>
   </footer>
 </section>
 ```
@@ -286,7 +286,7 @@ The skin draws three looks from tokens; the element has no visual CSS. Select a 
 | Look | How |
 | --- | --- |
 | Underline (default) | `<div role="tablist">`: quiet labels over a hairline, an accent underline as long as the label |
-| Segmented | `<div role="tablist" data-variant="segmented">`: a sunken track and a raised thumb |
+| Segmented | `<div role="tablist" class="segmented">`: a sunken track and a raised thumb |
 | Vertical | `<tab-group orientation="vertical">`: a sidebar list with a sliding highlight; below 32rem of width the list stacks above the panel |
 
 - **States:** `:state(vertical)`, `:state(swipe)` while the pager is on, `:state(swiping)` while it moves, and `:state(transitioning)` during a panel transition. Tabs are styled by `[aria-selected="true"]`, `:disabled` and `[aria-disabled="true"]`.

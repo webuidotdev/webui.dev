@@ -15,9 +15,9 @@ apg: https://www.w3.org/WAI/ARIA/apg/patterns/alert/
 <section class="inbox" aria-labelledby="inbox-title">
   <h2 id="inbox-title">Inbox</h2>
   <ul class="mail-list">
-    <li><div><strong>Lena Brandt</strong><span>Harbor photos for the March issue</span></div><button type="button" data-size="sm" data-archive>Archive</button></li>
-    <li><div><strong>Marco Rossi</strong><span>Re: invoice #4172</span></div><button type="button" data-size="sm" data-archive>Archive</button></li>
-    <li><div><strong>Aiko Tanaka</strong><span>Workshop on Friday, 10:00</span></div><button type="button" data-size="sm" data-archive>Archive</button></li>
+    <li><div><strong>Lena Brandt</strong><span>Harbor photos for the March issue</span></div><button type="button" class="sm" data-archive>Archive</button></li>
+    <li><div><strong>Marco Rossi</strong><span>Re: invoice #4172</span></div><button type="button" class="sm" data-archive>Archive</button></li>
+    <li><div><strong>Aiko Tanaka</strong><span>Workshop on Friday, 10:00</span></div><button type="button" class="sm" data-archive>Archive</button></li>
   </ul>
   <button type="button" commandfor="toasts" command="--toast" data-type="success" data-title="Settings saved" data-description="New mail now arrives every 5 minutes.">Save settings</button>
 </section>
@@ -120,9 +120,9 @@ An action turns a toast into a small decision, so it stays until you act on it o
 ::demo{title="Files" height="400" align="start"}
 ```html
 <ul class="files" aria-label="Files" tabindex="-1">
-  <li><span>Q3 report.pdf</span><button type="button" data-size="sm" data-variant="ghost" data-delete>Delete</button></li>
-  <li><span>Brand guidelines.fig</span><button type="button" data-size="sm" data-variant="ghost" data-delete>Delete</button></li>
-  <li><span>Team offsite.key</span><button type="button" data-size="sm" data-variant="ghost" data-delete>Delete</button></li>
+  <li><span>Q3 report.pdf</span><button type="button" class="sm ghost" data-delete>Delete</button></li>
+  <li><span>Brand guidelines.fig</span><button type="button" class="sm ghost" data-delete>Delete</button></li>
+  <li><span>Team offsite.key</span><button type="button" class="sm ghost" data-delete>Delete</button></li>
 </ul>
 
 <toast-region id="file-toasts"></toast-region>
@@ -171,7 +171,7 @@ Pass a promise and the same toast goes from `loading` to `success` or `error`: t
 ::demo{title="Export" height="340"}
 ```html
 <div class="export">
-  <button type="button" data-variant="solid" data-export>Export report</button>
+  <button type="button" class="solid" data-export>Export report</button>
   <button type="button" data-export="fail">Export without a connection</button>
 </div>
 
@@ -291,7 +291,7 @@ Content outside an open modal dialog can't be clicked, and a toast above it woul
     <label>Display name <input name="name" value="Lena Brandt" autocomplete="name"></label>
     <div class="profile-actions">
       <button type="button" commandfor="profile" command="close">Cancel</button>
-      <button type="button" data-variant="solid" data-save>Save</button>
+      <button type="button" class="solid" data-save>Save</button>
     </div>
   </form>
 </dialog>
@@ -323,7 +323,7 @@ Swipe a toast up, toward the edge it came from, or to the right, toward its side
   <h2>Order #4172</h2>
   <p>Oat flat white, cardamom bun</p>
   <div class="order-actions">
-    <button type="button" data-variant="solid" data-status>Next update</button>
+    <button type="button" class="solid" data-status>Next update</button>
   </div>
 </article>
 

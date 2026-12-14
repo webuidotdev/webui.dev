@@ -2,7 +2,7 @@
   <header class="sheet-stack-bar">
     <strong>Today</strong>
     <button type="button" class="sheet-stack-account" aria-label="Account settings" commandfor="settings" command="show-modal">
-      <span class="avatar" data-size="lg" aria-hidden="true">MN</span>
+      <span class="avatar lg" aria-hidden="true">MN</span>
     </button>
   </header>
   <section class="sheet-stack-cards" aria-label="Summary">
@@ -17,11 +17,11 @@
     <article class="sheet-stack-panel">
       <header class="sheet-stack-header">
         <h2 id="settings-title">Settings</h2>
-        <button type="button" commandfor="settings" command="close" data-variant="ghost">Done</button>
+        <button type="button" commandfor="settings" command="close" class="ghost">Done</button>
       </header>
 
       <button type="button" class="sheet-stack-profile" commandfor="profile" command="show-modal">
-        <span class="avatar" data-size="xl" aria-hidden="true">MN</span>
+        <span class="avatar xl" aria-hidden="true">MN</span>
         <span><strong>Mira Novak</strong><small>Name, photo and bio</small></span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
@@ -36,14 +36,14 @@
         <sheet-view detents="large">
           <form class="sheet-stack-panel" method="dialog">
             <header class="sheet-stack-header">
-              <button type="submit" value="cancel" formnovalidate data-variant="ghost">Cancel</button>
+              <button type="submit" value="cancel" formnovalidate class="ghost">Cancel</button>
               <h2 id="profile-title">Profile</h2>
-              <button type="submit" value="save" data-variant="solid">Save</button>
+              <button type="submit" value="save" class="solid">Save</button>
             </header>
 
             <div class="sheet-stack-photo">
               <span class="avatar" aria-hidden="true">MN</span>
-              <button type="button" data-variant="ghost" data-size="sm" commandfor="photo" command="show-modal">Change photo</button>
+              <button type="button" class="ghost sm" commandfor="photo" command="show-modal">Change photo</button>
             </div>
 
             <div class="field">
@@ -58,11 +58,11 @@
 
             <dialog id="photo" class="sheet-stack" closedby="any" aria-labelledby="photo-title">
               <sheet-view detents="content">
-                <div class="sheet-stack-panel sheet-stack-choices" data-variant="floating">
+                <div class="sheet-stack-panel sheet-stack-choices floating">
                   <h2 id="photo-title">Change photo</h2>
                   <button type="button" commandfor="photo" command="close">Take photo</button>
                   <button type="button" commandfor="photo" command="close">Choose from library</button>
-                  <button type="button" commandfor="photo" command="close" data-tone="danger">Remove photo</button>
+                  <button type="button" commandfor="photo" command="close" class="danger">Remove photo</button>
                   <button type="button" commandfor="photo" command="close" value="cancel">Cancel</button>
                 </div>
               </sheet-view>

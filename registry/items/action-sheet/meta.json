@@ -11,7 +11,7 @@
   ],
   "dependencies": ["pop-over"],
   "categories": ["overlays"],
-  "docs": "Each action is a button with `commandfor` and `command=\"hide-popover\"`, so choosing one closes the sheet with no script; listen for `click` on the button to run the action itself. `adaptive=\"(width < 40rem)\"` switches to the sheet presentation on phones, where Cancel appears and the sheet also closes when dragged down or when the dimmed page is tapped. On wide screens Escape and a press outside close the list.\n\nKeep the destructive action last and give it `data-tone=\"danger\"`; if it can't be undone, confirm it with the `alert-dialog` pattern. For many actions, or for keyboard users who expect arrow keys, use `<dropdown-menu>` instead.",
+  "docs": "Each action is a button with `commandfor` and `command=\"hide-popover\"`, so choosing one closes the sheet with no script; listen for `click` on the button to run the action itself. `adaptive=\"(width < 40rem)\"` switches to the sheet presentation on phones, where Cancel appears and the sheet also closes when dragged down or when the dimmed page is tapped. On wide screens Escape and a press outside close the list.\n\nKeep the destructive action last and give it `class=\"danger\"`; if it can't be undone, confirm it with the `alert-dialog` pattern. For many actions, or for keyboard users who expect arrow keys, use `<dropdown-menu>` instead.",
   "meta": {
     "platform": ["popover", "invoker-commands", "anchor-positioning", "scroll-snap", "scroll-driven-animations"],
     "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/",

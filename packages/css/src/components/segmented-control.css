@@ -5,7 +5,7 @@
       <label><input type="radio" name="view" value="list" checked> List</label>
       <label><input type="radio" name="view" value="grid"> Grid</label>
     </fieldset>
-    data-size="sm|md|lg"
+    class="sm|md|lg"
   Keyboard is the native radio group (arrows move and select). The selected segment is marked
   by a raised thumb that slides between segments with anchor positioning (250ms,
   --duration-tab); it jumps when the change comes from the keyboard or under reduced motion.
@@ -115,12 +115,12 @@
       background-color: var(--color-bg-hover);
     }
 
-    &:where([data-size="sm"]) {
+    &:where(.sm) {
       --segmented-height: var(--control-height-sm);
       --segmented-radius: var(--segmented-radius-override, var(--radius-md));
     }
 
-    &:where([data-size="lg"]) {
+    &:where(.lg) {
       --segmented-height: var(--control-height-lg);
     }
   }

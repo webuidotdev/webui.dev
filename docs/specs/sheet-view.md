@@ -63,7 +63,7 @@ Wave 1 · pattern C (enhance the native container) · flagship ★. Plan §6.1 i
 - Panel: radius `--sheet-radius` (top corners, `--radius-conditional` on phones), material surface, `--shadow-3`, safe-area padding, a grabber style for the handle.
 - Backdrop: the container's `::backdrop`, `--color-bg-overlay` at `opacity: var(--sheet-progress)`.
 - Side variants.
-- `floating` variant via `data-variant="floating"` on the panel: detached with margins and full radius.
+- `floating` variant via `class="floating"` on the panel: detached with margins and full radius.
 - Nested indent: parent `scale(0.94)` + translateY + dimming.
 - `:not(:defined)` placeholder.
 

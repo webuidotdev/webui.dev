@@ -53,7 +53,7 @@ const empty = computed(() => !guidance.value.use.length && !guidance.value.avoid
     <template v-if="guidance.planned.length">
       <h3>Planned</h3>
       <p class="when-to-use-refs">
-        <NuxtLink v-for="ref in guidance.planned" :key="ref.id" :to="hrefOf(ref)" class="badge" data-tone="info">{{ labelOf(ref) }}</NuxtLink>
+        <NuxtLink v-for="ref in guidance.planned" :key="ref.id" :to="hrefOf(ref)" class="badge info">{{ labelOf(ref) }}</NuxtLink>
       </p>
     </template>
   </section>

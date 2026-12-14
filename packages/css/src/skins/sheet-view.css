@@ -1,7 +1,7 @@
 /*
   The default look of <sheet-view>: a material panel that rises from an edge, a grabber handle,
   a scrim bound to the sheet's travel, and the pushed-back look of a sheet covered by another.
-  Variants: side="top|start|end" drawers, data-variant="floating" on the panel.
+  Variants: side="top|start|end" drawers, class="floating" on the panel.
 */
 @layer ui.skins {
   /* ------------------------------------------------------------ component tokens
@@ -113,8 +113,8 @@
     border-end-start-radius: var(--sheet-radius);
   }
 
-  /* data-variant="floating": detached from the edges and rounded all round. */
-  :where(sheet-view) > :where([data-variant="floating"]) {
+  /* class="floating": detached from the edges and rounded all round. */
+  :where(sheet-view) > :where(.floating) {
     inline-size: min(100% - 2 * var(--sheet-floating-margin), var(--sheet-max-width));
     block-size: calc(100cqb - var(--sheet-gap) - var(--sheet-floating-margin) - env(safe-area-inset-bottom, 0px));
     margin-block-end: calc(var(--sheet-floating-margin) + env(safe-area-inset-bottom, 0px));
@@ -123,17 +123,17 @@
     box-shadow: var(--material-edge), var(--shadow-border), var(--shadow-4);
   }
 
-  :where(sheet-view[detents~="content" i]) > :where([data-variant="floating"]) {
+  :where(sheet-view[detents~="content" i]) > :where(.floating) {
     block-size: auto;
     max-block-size: calc(100cqb - var(--sheet-gap) - var(--sheet-floating-margin) - env(safe-area-inset-bottom, 0px));
   }
 
-  :where(sheet-view:state(side-top)) > :where([data-variant="floating"]) {
+  :where(sheet-view:state(side-top)) > :where(.floating) {
     margin-block: calc(var(--sheet-floating-margin) + env(safe-area-inset-top, 0px)) 0;
     padding-block-start: var(--sheet-padding);
   }
 
-  :where(sheet-view:is(:state(side-start), :state(side-end))) > :where([data-variant="floating"]) {
+  :where(sheet-view:is(:state(side-start), :state(side-end))) > :where(.floating) {
     inline-size: var(--sheet-drawer-width);
     margin: max(var(--sheet-floating-margin), env(safe-area-inset-top, 0px)) var(--sheet-floating-margin) max(var(--sheet-floating-margin), env(safe-area-inset-bottom, 0px));
     padding-block: var(--sheet-padding);

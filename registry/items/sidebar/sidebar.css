@@ -6,8 +6,8 @@
     .sidebar-layout           the grid: the navigation, then the page
       data-sidebar="collapsed"          set by the scripts (none means expanded)
       data-collapsible="icon|offcanvas" collapse to the icons (default) or out of view
-      data-variant="floating"           a detached panel with rounded corners
-    .sidebar                  the <nav>: it moves into the drawer's <sheet-view> below 64rem
+      class="floating"                  a detached panel with rounded corners
+    .sidebar-nav              the <nav>: it moves into the drawer's <sheet-view> below 64rem
     .sidebar-drawer           the <dialog> that holds it there
     .sidebar-toggle           collapses and expands (wide screens)
     .sidebar-open             opens the drawer (narrow screens)
@@ -27,7 +27,7 @@
   }
 
   /* ------------------------------------------------------------ the navigation */
-  .sidebar {
+  .sidebar-nav {
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
@@ -210,7 +210,7 @@
     }
 
     /* Without the script the navigation stays above the page. */
-    .sidebar-layout > .sidebar {
+    .sidebar-layout > .sidebar-nav {
       border-block-end: 1px solid var(--color-border-separator);
     }
   }
@@ -226,7 +226,7 @@
       display: none;
     }
 
-    .sidebar-layout > .sidebar {
+    .sidebar-layout > .sidebar-nav {
       position: sticky;
       inset-block-start: var(--sidebar-inset);
       block-size: calc(100dvh - 2 * var(--sidebar-inset));
@@ -240,7 +240,7 @@
     .sidebar-layout[data-sidebar="collapsed"] {
       grid-template-columns: calc(var(--sidebar-rail) + 2 * var(--sidebar-inset)) minmax(0, 1fr);
 
-      & > .sidebar :is(.sidebar-links a > span:not(.sidebar-dot), .sidebar-brand > span, .sidebar-label) {
+      & > .sidebar-nav :is(.sidebar-links a > span:not(.sidebar-dot), .sidebar-brand > span, .sidebar-label) {
         opacity: 0;
       }
     }
@@ -249,17 +249,17 @@
     .sidebar-layout[data-collapsible="offcanvas"][data-sidebar="collapsed"] {
       grid-template-columns: 0 minmax(0, 1fr);
 
-      & > .sidebar {
+      & > .sidebar-nav {
         visibility: hidden;
         border-inline-end-color: transparent;
       }
     }
 
     /* Floating: a detached panel on the page's surface. */
-    .sidebar-layout[data-variant="floating"] {
+    .sidebar-layout.floating {
       --sidebar-inset: var(--space-2);
 
-      & > .sidebar {
+      & > .sidebar-nav {
         border: 1px solid transparent;
         border-radius: var(--radius-xl);
         background-color: var(--material-surface);
@@ -274,11 +274,11 @@
         transition: grid-template-columns 250ms var(--ease-in-out);
       }
 
-      .sidebar-layout[data-ready] > .sidebar {
+      .sidebar-layout[data-ready] > .sidebar-nav {
         transition: visibility 250ms, border-color 250ms;
       }
 
-      .sidebar-layout[data-ready] > .sidebar :is(.sidebar-links a > span:not(.sidebar-dot), .sidebar-brand > span, .sidebar-label) {
+      .sidebar-layout[data-ready] > .sidebar-nav :is(.sidebar-links a > span:not(.sidebar-dot), .sidebar-brand > span, .sidebar-label) {
         transition: opacity 150ms var(--ease-out);
       }
     }

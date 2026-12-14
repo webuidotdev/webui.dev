@@ -23,8 +23,7 @@ const { keys, label } = useSearchShortcut()
     <div class="site-header-bar">
       <button
         type="button"
-        class="site-header-menu"
-        data-variant="ghost"
+        class="site-header-menu ghost"
         data-icon-only
         popovertarget="site-nav"
         aria-label="Menu"
@@ -66,8 +65,7 @@ const { keys, label } = useSearchShortcut()
         <SiteSchemeToggle />
         <a
           :href="config.site.repository"
-          class="site-header-link"
-          data-variant="ghost"
+          class="site-header-link button ghost"
           data-icon-only
           aria-label="Source code on GitHub"
           data-hint="Source code"

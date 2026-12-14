@@ -28,7 +28,7 @@ The design system declares its layers once, first thing in every file:
 | `ui.reset` | Platform fixes with zero specificity |
 | `ui.tokens` | Design tokens and themes |
 | `ui.base` | The classless look of native elements |
-| `ui.layouts` | `data-layout` primitives |
+| `ui.layouts` | layout classes (`stack`, `cluster`…) |
 | `ui.components` | CSS-only components: buttons, cards, badges… |
 | `ui.skins` | The default look of each element |
 | `ui.utilities` | A few single-purpose classes |
@@ -38,9 +38,9 @@ Later layers win over earlier ones, and CSS outside any layer wins over all of t
 
 ::demo{title="Your CSS wins"}
 ```html
-<button type="button" data-variant="solid">Default</button>
-<button type="button" data-variant="solid" class="pill">Pill</button>
-<button type="button" data-variant="solid" class="ink">Ink</button>
+<button type="button" class="solid">Default</button>
+<button type="button" class="pill solid">Pill</button>
+<button type="button" class="ink solid">Ink</button>
 ```
 ```css
 /* Unlayered: beats every ui.* layer. */
@@ -68,15 +68,15 @@ The hooks cover buttons, fields, dialogs, popovers, cards, callouts, badges, ava
 
 ## Tones and variants
 
-Components take their color family from `data-tone` and their emphasis from `data-variant`. Tones don't inherit, so a tone applies only to the element that carries it.
+Components take their color family from a tone class (`danger`) and their emphasis from a variant class (`solid`). Tones don't inherit, so a tone applies only to the element that carries it.
 
 ::demo{title="Tones"}
 ```html
-<button type="button" data-variant="solid" data-tone="danger">Delete</button>
-<button type="button" data-variant="soft" data-tone="success">Confirm</button>
-<button type="button" data-variant="outline" data-tone="accent">Invite</button>
-<span class="badge" data-tone="warning">Due soon</span>
-<span class="badge" data-tone="info">Beta</span>
+<button type="button" class="solid danger">Delete</button>
+<button type="button" class="soft success">Confirm</button>
+<button type="button" class="outline accent">Invite</button>
+<span class="badge warning">Due soon</span>
+<span class="badge info">Beta</span>
 ```
 ::
 

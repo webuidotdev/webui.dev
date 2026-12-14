@@ -83,11 +83,11 @@ const lists = computed(() => {
 
 <template>
   <div class="api">
-    <aside v-if="!data.manifest" class="callout" data-tone="info" role="note">
+    <aside v-if="!data.manifest" class="callout info" role="note">
       <SiteIcon name="info" />
       <p>The API reference comes from the Custom Elements Manifest, which isn’t generated yet. Run <code>pnpm manifest</code>, then reload.</p>
     </aside>
-    <aside v-else-if="!element" class="callout" data-tone="info" role="note">
+    <aside v-else-if="!element" class="callout info" role="note">
       <SiteIcon name="info" />
       <p><code>&lt;{{ tag }}&gt;</code> isn’t in the Custom Elements Manifest yet. Its API appears here once the element has a <code>schema.ts</code>.</p>
     </aside>
@@ -117,8 +117,8 @@ const lists = computed(() => {
                 <th scope="row"><code v-if="entry.kind === 'field'">{{ entry.name }}</code><span v-else>—</span></th>
                 <td>
                   <code v-if="entry.attribute">{{ entry.attribute }}</code><span v-else>—</span>
-                  <span v-if="entry.reflects" class="badge" data-size="sm">reflects</span>
-                  <span v-if="entry.readonly" class="badge" data-size="sm">read-only</span>
+                  <span v-if="entry.reflects" class="badge sm">reflects</span>
+                  <span v-if="entry.readonly" class="badge sm">read-only</span>
                 </td>
                 <td><code class="reference-type">{{ entry.type?.text ?? 'string' }}</code></td>
                 <td><code v-if="entry.default">{{ entry.default }}</code><span v-else>—</span></td>

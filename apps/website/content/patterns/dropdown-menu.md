@@ -11,7 +11,7 @@ The menu behind a "More actions" button: a column of actions with icons and shor
 ## Built from
 
 - [`<dropdown-menu>`](/elements/dropdown-menu) twice: the actions, and the "Move to" submenu opened by one of its items.
-- The design system's ghost icon button (`data-variant="ghost" data-icon-only`) for the trigger, and `data-tone="danger"` on the destructive item.
+- The design system's ghost icon button (`class="ghost" data-icon-only`) for the trigger, and `class="danger"` on the destructive item.
 - Invoker commands: `commandfor` with `toggle-popover` on the trigger and on the submenu item.
 
 ## The code

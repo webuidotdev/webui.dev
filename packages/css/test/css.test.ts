@@ -150,7 +150,7 @@ describe('reset', () => {
   })
 
   test('hidden hides over every later layer and inline styles', () => {
-    const { element } = render('<div hidden data-layout="stack" style="display: grid">Hidden</div>')
+    const { element } = render('<div hidden class="stack" style="display: grid">Hidden</div>')
     expect(css(element, 'display')).toBe('none')
   })
 
@@ -196,20 +196,20 @@ describe('tokens through the base', () => {
     const { query } = render(`
       <div>
         <button data-button="default">Default</button>
-        <button data-variant="solid">Solid</button>
-        <button data-variant="solid" data-tone="danger">Delete</button>
-        <button data-variant="soft">Soft</button>
+        <button class="solid">Solid</button>
+        <button class="solid danger">Delete</button>
+        <button class="soft">Soft</button>
       </div>
     `)
     expect(css(query('[data-button]'), 'background-color')).toBe(token('--color-bg-surface'))
-    expect(css(query('[data-variant="solid"]:not([data-tone])'), 'background-color')).toBe(token('--color-accent-solid'))
-    expect(css(query('[data-tone="danger"]'), 'background-color')).toBe(token('--color-danger-solid'))
-    expect(css(query('[data-tone="danger"]'), 'color')).toBe(token('--color-text-on-danger'))
-    expect(css(query('[data-variant="soft"]'), 'color')).toBe(token('--color-accent-text'))
+    expect(css(query('.solid:not(.danger)'), 'background-color')).toBe(token('--color-accent-solid'))
+    expect(css(query('.danger'), 'background-color')).toBe(token('--color-danger-solid'))
+    expect(css(query('.danger'), 'color')).toBe(token('--color-text-on-danger'))
+    expect(css(query('.soft'), 'color')).toBe(token('--color-accent-text'))
   })
 
   test('a tone applies to the element that carries it, not to its children', () => {
-    const { query } = render('<div data-tone="danger"><button data-variant="solid">Save</button></div>')
+    const { query } = render('<div class="danger"><button class="solid">Save</button></div>')
     expect(css(query('button'), 'background-color')).toBe(token('--color-accent-solid'))
   })
 
@@ -219,9 +219,9 @@ describe('tokens through the base', () => {
     still.replaceSync('button { transition: none !important; }')
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, still]
     try {
-      const { query } = render('<div><button data-variant="soft">Soft</button> <button data-variant="soft" data-tone="danger">Delete</button></div>')
-      const soft = query('[data-variant="soft"]:not([data-tone])')
-      const danger = query('[data-tone="danger"]')
+      const { query } = render('<div><button class="soft">Soft</button> <button class="soft danger">Delete</button></div>')
+      const soft = query('.soft:not(.danger)')
+      const danger = query('.danger')
       expect(css(soft, 'background-color')).toBe(token('--color-accent-subtle-bg'))
       await userEvent.hover(soft)
       await expect.poll(() => css(soft, 'background-color'), { timeout: 3000 }).toBe(token('--color-accent-subtle-bg-hover'))
@@ -414,14 +414,14 @@ describe('input modes', () => {
     if (skipped.includes('pointer') || !matchMedia('(pointer: coarse)').matches) context.skip()
     const { query } = render(`
       <div>
-        <input aria-label="Name"><button>Save</button><button data-size="sm">Small</button>
-        <button data-size="sm" data-icon-only aria-label="Add">+</button>
+        <input aria-label="Name"><button>Save</button><button class="sm">Small</button>
+        <button class="sm" data-icon-only aria-label="Add">+</button>
         <nav class="pagination" aria-label="Pages"><ul><li><a href="#page-2">2</a></li></ul></nav>
       </div>
     `)
     expect(css(query('input'), 'font-size')).toBe('16px')
     expect(query('button').getBoundingClientRect().height).toBeGreaterThanOrEqual(44)
-    expect(query('[data-size="sm"]').getBoundingClientRect().height).toBeGreaterThanOrEqual(44)
+    expect(query('.sm').getBoundingClientRect().height).toBeGreaterThanOrEqual(44)
     // The control-height tokens grow on coarse pointers, so sizes built on them follow.
     expect(query('[data-icon-only]').getBoundingClientRect().width).toBeGreaterThanOrEqual(44)
     expect(query('.pagination a').getBoundingClientRect().height).toBeGreaterThanOrEqual(44)
@@ -454,9 +454,9 @@ describe('input modes', () => {
     const { query } = render(`
       <div>
         <button data-plain disabled>Save</button>
-        <button data-variant="solid" disabled>Publish</button>
-        <a data-variant="outline" aria-disabled="true">Unavailable</a>
-        <button data-variant="solid" aria-busy="true">Saving</button>
+        <button class="solid" disabled>Publish</button>
+        <a class="button outline" aria-disabled="true">Unavailable</a>
+        <button class="solid" aria-busy="true">Saving</button>
         <div class="field">
           <label for="forced-user">Username</label>
           <input id="forced-user" aria-invalid="true">
@@ -466,7 +466,7 @@ describe('input modes', () => {
     `)
     const grayText = resolve('color', 'GrayText')
     // Disabled: GrayText at full opacity, whatever the variant.
-    for (const selector of ['[data-plain]', '[data-variant="solid"][disabled]', 'a[aria-disabled="true"]']) {
+    for (const selector of ['[data-plain]', '.solid[disabled]', 'a[aria-disabled="true"]']) {
       expect(css(query(selector), 'color'), selector).toBe(grayText)
       expect(css(query(selector), 'opacity'), selector).toBe('1')
     }
@@ -485,15 +485,15 @@ describe('input modes', () => {
 describe('components', () => {
   test('a nested layout keeps its own gap instead of inheriting its parent\'s', () => {
     const { element, query } = render(`
-      <div data-layout="stack" style="--gap: 40px">
-        <div data-layout="stack" data-inner><p>One</p><p>Two</p></div>
-        <div data-layout="grid"><p>Cell</p></div>
+      <div class="stack" style="--gap: 40px">
+        <div class="stack" data-inner><p>One</p><p>Two</p></div>
+        <div class="grid"><p>Cell</p></div>
       </div>
     `)
     expect(css(element, 'row-gap')).toBe('40px')
     expect(css(query('[data-inner]'), 'row-gap')).toBe(resolve('row-gap', 'var(--space-4)'))
     expect(css(query('[data-inner] > p + p'), 'margin-top')).toBe('0px')
-    expect(css(query('[data-layout="grid"]'), 'display')).toBe('grid')
+    expect(css(query('.grid'), 'display')).toBe('grid')
   })
 
   test('the segmented control thumb sits on the checked segment', async (context) => {
@@ -530,7 +530,7 @@ describe('components', () => {
   })
 
   test('every segment reaches the target size, even in the small control', () => {
-    const { query } = render('<fieldset class="segmented-control" data-size="sm"><legend>View</legend><label><input type="radio" name="hit" checked> List</label><label><input type="radio" name="hit"> Grid</label></fieldset>')
+    const { query } = render('<fieldset class="segmented-control sm"><legend>View</legend><label><input type="radio" name="hit" checked> List</label><label><input type="radio" name="hit"> Grid</label></fieldset>')
     const target = parseFloat(resolve('min-block-size', 'var(--control-height-md)'))
     const label = query('label')
     expect(label.getBoundingClientRect().height).toBeLessThan(target)

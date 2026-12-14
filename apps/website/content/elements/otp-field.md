@@ -12,7 +12,7 @@ Six separate boxes break autofill, paste, the iOS and macOS code suggestion, IME
 
 ::demo{title="Verification code" height="220"}
 ```html
-<form data-layout="stack">
+<form class="stack">
   <label for="demo-code">Verification code</label>
   <otp-field length="6">
     <input id="demo-code" name="code" aria-describedby="demo-code-hint">

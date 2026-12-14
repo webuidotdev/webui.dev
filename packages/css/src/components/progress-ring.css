@@ -1,7 +1,7 @@
 /*
   Progress ring: a determinate progress indicator drawn as a ring.
     <progress class="progress-ring" value="64" max="100" aria-label="Upload"></progress>
-    data-size="sm|md|lg"      data-tone="accent|success|…"
+    class="sm|md|lg"          class="accent|success|…"
   The fill reads the value and max attributes (typed attr()); set --value (0–100) instead
   where attr() is missing or the value lives elsewhere. Without a value it spins like a
   spinner (--duration-spinner, slower under reduced motion). Changes animate only without a
@@ -29,11 +29,11 @@
     mask: radial-gradient(farthest-side, transparent calc(100% - var(--progress-ring-thickness) - 0.5px), #000 calc(100% - var(--progress-ring-thickness)));
     vertical-align: middle;
 
-    &:where([data-size="sm"]) {
+    &:where(.sm) {
       --progress-ring-size: 1.5rem;
     }
 
-    &:where([data-size="lg"]) {
+    &:where(.lg) {
       --progress-ring-size: 4rem;
     }
 

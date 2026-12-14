@@ -22,21 +22,21 @@ The element works in every current browser. Its transitions run as view transiti
     <h2 data-part="large-title">Settings</h2>
     <ul class="group" role="list">
       <li><button type="button" class="row" commandfor="settings" command="--push" data-view="wifi">
-        <span class="icon" data-tone="info"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.4a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></svg></span>
+        <span class="icon info"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.4a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></svg></span>
         <span class="label">Wi-Fi</span><span class="value">Home</span>
       </button></li>
       <li><button type="button" class="row" commandfor="settings" command="--push" data-view="bluetooth">
-        <span class="icon" data-tone="accent"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg></span>
+        <span class="icon accent"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg></span>
         <span class="label">Bluetooth</span><span class="value">On</span>
       </button></li>
     </ul>
     <ul class="group" role="list">
       <li><button type="button" class="row" commandfor="settings" command="--push" data-view="general">
-        <span class="icon" data-tone="neutral"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></span>
+        <span class="icon neutral"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></span>
         <span class="label">General</span>
       </button></li>
       <li><button type="button" class="row" commandfor="settings" command="--push" data-view="display">
-        <span class="icon" data-tone="accent"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>
+        <span class="icon accent"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>
         <span class="label">Display and brightness</span>
       </button></li>
     </ul>
@@ -248,31 +248,31 @@ With `data-transition="zoom"` on the invoker, the view grows out of the tile you
     <div data-part="header"><span data-part="title" aria-hidden="true">Albums</span></div>
     <h2 data-part="large-title">Albums</h2>
     <ul class="tiles" role="list">
-      <li><button type="button" class="tile" data-tone="info" commandfor="albums" command="--push" data-view="coast" data-transition="zoom"><span class="name">Coast</span><span class="count">42 photos</span></button></li>
-      <li><button type="button" class="tile" data-tone="success" commandfor="albums" command="--push" data-view="forest" data-transition="zoom"><span class="name">Forest</span><span class="count">18 photos</span></button></li>
-      <li><button type="button" class="tile" data-tone="accent" commandfor="albums" command="--push" data-view="desert" data-transition="zoom"><span class="name">Desert</span><span class="count">27 photos</span></button></li>
-      <li><button type="button" class="tile" data-tone="neutral" commandfor="albums" command="--push" data-view="city" data-transition="zoom"><span class="name">City lights</span><span class="count">64 photos</span></button></li>
+      <li><button type="button" class="tile info" commandfor="albums" command="--push" data-view="coast" data-transition="zoom"><span class="name">Coast</span><span class="count">42 photos</span></button></li>
+      <li><button type="button" class="tile success" commandfor="albums" command="--push" data-view="forest" data-transition="zoom"><span class="name">Forest</span><span class="count">18 photos</span></button></li>
+      <li><button type="button" class="tile accent" commandfor="albums" command="--push" data-view="desert" data-transition="zoom"><span class="name">Desert</span><span class="count">27 photos</span></button></li>
+      <li><button type="button" class="tile neutral" commandfor="albums" command="--push" data-view="city" data-transition="zoom"><span class="name">City lights</span><span class="count">64 photos</span></button></li>
     </ul>
   </section>
   <section data-view="coast" hidden>
     <div data-part="header"><button type="button" commandfor="albums" command="--back">Albums</button><span data-part="title" aria-hidden="true">Coast</span></div>
-    <div class="hero" data-tone="info"><h2 data-part="large-title">Coast</h2><p>42 photos · Since May</p></div>
-    <ul class="photos" role="list" aria-label="Photos"><li data-tone="info"></li><li data-tone="accent"></li><li data-tone="info"></li><li data-tone="success"></li><li data-tone="info"></li><li data-tone="accent"></li></ul>
+    <div class="hero info"><h2 data-part="large-title">Coast</h2><p>42 photos · Since May</p></div>
+    <ul class="photos" role="list" aria-label="Photos"><li class="info"></li><li class="accent"></li><li class="info"></li><li class="success"></li><li class="info"></li><li class="accent"></li></ul>
   </section>
   <section data-view="forest" hidden>
     <div data-part="header"><button type="button" commandfor="albums" command="--back">Albums</button><span data-part="title" aria-hidden="true">Forest</span></div>
-    <div class="hero" data-tone="success"><h2 data-part="large-title">Forest</h2><p>18 photos · Since March</p></div>
-    <ul class="photos" role="list" aria-label="Photos"><li data-tone="success"></li><li data-tone="info"></li><li data-tone="success"></li><li data-tone="success"></li></ul>
+    <div class="hero success"><h2 data-part="large-title">Forest</h2><p>18 photos · Since March</p></div>
+    <ul class="photos" role="list" aria-label="Photos"><li class="success"></li><li class="info"></li><li class="success"></li><li class="success"></li></ul>
   </section>
   <section data-view="desert" hidden>
     <div data-part="header"><button type="button" commandfor="albums" command="--back">Albums</button><span data-part="title" aria-hidden="true">Desert</span></div>
-    <div class="hero" data-tone="accent"><h2 data-part="large-title">Desert</h2><p>27 photos · Since January</p></div>
-    <ul class="photos" role="list" aria-label="Photos"><li data-tone="accent"></li><li data-tone="info"></li><li data-tone="accent"></li></ul>
+    <div class="hero accent"><h2 data-part="large-title">Desert</h2><p>27 photos · Since January</p></div>
+    <ul class="photos" role="list" aria-label="Photos"><li class="accent"></li><li class="info"></li><li class="accent"></li></ul>
   </section>
   <section data-view="city" hidden>
     <div data-part="header"><button type="button" commandfor="albums" command="--back">Albums</button><span data-part="title" aria-hidden="true">City lights</span></div>
-    <div class="hero" data-tone="neutral"><h2 data-part="large-title">City lights</h2><p>64 photos · Since 2024</p></div>
-    <ul class="photos" role="list" aria-label="Photos"><li data-tone="accent"></li><li data-tone="info"></li><li data-tone="accent"></li><li data-tone="success"></li><li data-tone="info"></li></ul>
+    <div class="hero neutral"><h2 data-part="large-title">City lights</h2><p>64 photos · Since 2024</p></div>
+    <ul class="photos" role="list" aria-label="Photos"><li class="accent"></li><li class="info"></li><li class="accent"></li><li class="success"></li><li class="info"></li></ul>
   </section>
 </view-stack>
 ```
@@ -336,7 +336,7 @@ With `history`, every push adds an entry to the session history. The browser's b
     <div class="body">
       <p>Shared projects, roles and single sign-on. €12 per seat, billed monthly.</p>
       <label class="field">Seats <input type="number" name="seats" value="5" min="1" inputmode="numeric"></label>
-      <button type="button" data-variant="solid" commandfor="checkout" command="--push" data-view="pay">Continue to payment</button>
+      <button type="button" class="solid" commandfor="checkout" command="--push" data-view="pay">Continue to payment</button>
     </div>
   </section>
   <section data-view="business" hidden>
@@ -345,7 +345,7 @@ With `history`, every push adds an entry to the session history. The browser's b
     <div class="body">
       <p>Everything in Team, plus audit logs, data residency and a named contact. €24 per seat, billed monthly.</p>
       <label class="field">Seats <input type="number" name="seats" value="20" min="10" inputmode="numeric"></label>
-      <button type="button" data-variant="solid" commandfor="checkout" command="--push" data-view="pay">Continue to payment</button>
+      <button type="button" class="solid" commandfor="checkout" command="--push" data-view="pay">Continue to payment</button>
     </div>
   </section>
   <section data-view="pay" hidden>
@@ -353,7 +353,7 @@ With `history`, every push adds an entry to the session history. The browser's b
     <h2 data-part="large-title">Payment</h2>
     <div class="body">
       <p>You pay monthly for the seats you chose, and can change them at any time.</p>
-      <button type="button" data-variant="solid" commandfor="checkout" command="--reset">Start over</button>
+      <button type="button" class="solid" commandfor="checkout" command="--reset">Start over</button>
     </div>
   </section>
 </view-stack>
@@ -402,7 +402,7 @@ A stack without a set height is as tall as the view it shows, so it fits in a ca
       <div data-part="header"><h2 data-part="title">Invite people</h2></div>
       <div class="body">
         <p>People you invite can see and edit this project.</p>
-        <button type="button" data-variant="solid" commandfor="invite" command="--push" data-view="email">Invite by email</button>
+        <button type="button" class="solid" commandfor="invite" command="--push" data-view="email">Invite by email</button>
         <button type="button" commandfor="invite" command="--push" data-view="link">Share a link</button>
       </div>
     </section>
@@ -410,7 +410,7 @@ A stack without a set height is as tall as the view it shows, so it fits in a ca
       <div data-part="header"><button type="button" commandfor="invite" command="--back">Invite people</button><h2 data-part="title">By email</h2></div>
       <form class="body">
         <label class="field">Email addresses <input type="email" name="emails" multiple required autocomplete="off" placeholder="maya@example.com"></label>
-        <button type="submit" data-variant="solid">Send invites</button>
+        <button type="submit" class="solid">Send invites</button>
       </form>
     </section>
     <section data-view="link" hidden>

@@ -11,7 +11,7 @@
   Highlight. The item that has focus is the highlighted one, whether the pointer or the keyboard
   moved it there: an accent fill with its own text color, like a native menu, and no transition
   (a menu is crossed many times a second). The item whose submenu is open keeps a quiet fill.
-  data-tone on an item (danger, for example) colors it and its highlight from the tone.
+  A tone class on an item (danger, for example) colors it and its highlight from the tone.
 
   Motion (DESIGN.md). The menu enters in 200 ms from scale(--enter-scale) and opacity 0, growing
   out of --transform-origin on --ease-out, and leaves at 0.75× that. Keyboard opens and closes
@@ -236,8 +236,8 @@
     background-color: var(--color-bg-active);
   }
 
-  /* Tones: an item with data-tone (danger for deleting) takes its color from the tone. */
-  :where(dropdown-menu) :where(button, [role^="menuitem"]):where([data-tone]:not([data-tone="neutral"])) {
+  /* Tones: an item with a tone class (danger for deleting) takes its color from the tone. */
+  :where(dropdown-menu) :where(button, [role^="menuitem"]):where(:is(.accent,.danger,.warning,.success,.info)) {
     color: var(--tone-text);
 
     & > :where(svg) {

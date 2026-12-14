@@ -1,9 +1,9 @@
 /*
   Badge: a short status or count label.
     <span class="badge">Draft</span>
-    data-variant="soft|solid|outline"   soft by default
-    data-tone="neutral|accent|danger|warning|success|info"   neutral by default
-    data-size="sm|md|lg"
+    class="soft|solid|outline"          soft by default
+    class="neutral|accent|danger|warning|success|info"       neutral by default
+    class="sm|md|lg"
   Color is never the only cue: the label says what the status is.
 */
 @layer ui.components {
@@ -36,24 +36,24 @@
       text-box: trim-both cap alphabetic;
     }
 
-    &:where([data-variant="solid"]) {
+    &:where(.solid) {
       background-color: var(--tone-solid, var(--color-bg-inverse));
       color: var(--tone-on-solid, var(--color-text-inverse));
     }
 
-    &:where([data-variant="outline"]) {
+    &:where(.outline) {
       background-color: transparent;
       box-shadow: inset 0 0 0 1px var(--tone-border, var(--color-border-default));
       color: var(--tone-text, var(--color-text-secondary));
     }
 
-    &:where([data-size="sm"]) {
+    &:where(.sm) {
       --badge-height: 1.125rem;
       padding-inline: var(--space-1);
       font-size: var(--text-xs);
     }
 
-    &:where([data-size="lg"]) {
+    &:where(.lg) {
       --badge-height: 1.625rem;
       padding-inline: var(--space-3);
       font-size: var(--text-sm);

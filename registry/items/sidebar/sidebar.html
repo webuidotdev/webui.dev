@@ -5,7 +5,7 @@
 
   <!-- The navigation. From 64rem it sits beside the page; below that the script moves it into
        the drawer. Without the script it stays in the page, above the content. -->
-  <nav id="sidebar" class="sidebar" aria-label="Main">
+  <nav id="sidebar" class="sidebar-nav" aria-label="Main">
     <a class="sidebar-brand" href="#home">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 15.5 12 8l4 7.5"/></svg>
       <span>Studio</span>
@@ -21,9 +21,9 @@
 
     <h2 class="sidebar-label" id="sidebar-teams">Teams</h2>
     <ul class="sidebar-links" role="list" aria-labelledby="sidebar-teams">
-      <li><a href="#design"><span class="sidebar-dot" data-tone="info" aria-hidden="true"></span><span>Design</span></a></li>
-      <li><a href="#engineering"><span class="sidebar-dot" data-tone="success" aria-hidden="true"></span><span>Engineering</span></a></li>
-      <li><a href="#marketing"><span class="sidebar-dot" data-tone="warning" aria-hidden="true"></span><span>Marketing</span></a></li>
+      <li><a href="#design"><span class="sidebar-dot info" aria-hidden="true"></span><span>Design</span></a></li>
+      <li><a href="#engineering"><span class="sidebar-dot success" aria-hidden="true"></span><span>Engineering</span></a></li>
+      <li><a href="#marketing"><span class="sidebar-dot warning" aria-hidden="true"></span><span>Marketing</span></a></li>
     </ul>
 
     <ul class="sidebar-links sidebar-footer" role="list">
@@ -41,10 +41,10 @@
     <header class="sidebar-bar">
       <!-- One button per layout, each shown only in its own: collapse the sidebar, or open the
            drawer. Both answer ⌘B (Ctrl+B elsewhere). Hidden until the script runs. -->
-      <button type="button" class="sidebar-toggle" data-variant="ghost" data-icon-only aria-label="Sidebar" aria-controls="sidebar" aria-expanded="true" aria-keyshortcuts="Meta+B" hidden>
+      <button type="button" class="sidebar-toggle ghost" data-icon-only aria-label="Sidebar" aria-controls="sidebar" aria-expanded="true" aria-keyshortcuts="Meta+B" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg>
       </button>
-      <button type="button" class="sidebar-open" data-variant="ghost" data-icon-only aria-label="Open navigation" commandfor="sidebar-drawer" command="show-modal" aria-keyshortcuts="Meta+B" hidden>
+      <button type="button" class="sidebar-open ghost" data-icon-only aria-label="Open navigation" commandfor="sidebar-drawer" command="show-modal" aria-keyshortcuts="Meta+B" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
       </button>
       <h1>Home</h1>

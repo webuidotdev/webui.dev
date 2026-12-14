@@ -172,7 +172,7 @@ const frameHeight = computed(() => (fit.value === 'content' && contentHeight.val
   <figure class="demo" :data-device="device" :aria-labelledby="title ? `${id}-title` : undefined">
     <div class="demo-toolbar">
       <p v-if="title" :id="`${id}-title`" class="demo-title">{{ title }}</p>
-      <fieldset class="segmented-control demo-devices" data-size="sm">
+      <fieldset class="segmented-control demo-devices sm">
         <legend>Preview size</legend>
         <label v-for="option in deviceOptions" :key="option.value" :data-hint="option.label">
           <input v-model="device" type="radio" :name="`${id}-device`" :value="option.value">
@@ -182,9 +182,7 @@ const frameHeight = computed(() => (fit.value === 'content' && contentHeight.val
       </fieldset>
       <div class="demo-actions" role="group" aria-label="Preview settings">
         <button
-          type="button"
-          data-variant="ghost"
-          data-size="sm"
+          type="button" class="ghost sm"
           data-icon-only
           :aria-pressed="dark"
           aria-label="Dark mode"
@@ -194,9 +192,7 @@ const frameHeight = computed(() => (fit.value === 'content' && contentHeight.val
           <SiteIcon name="moon" />
         </button>
         <button
-          type="button"
-          data-variant="ghost"
-          data-size="sm"
+          type="button" class="ghost sm"
           data-icon-only
           :aria-pressed="dir === 'rtl'"
           aria-label="Right to left"
@@ -206,9 +202,7 @@ const frameHeight = computed(() => (fit.value === 'content' && contentHeight.val
           <SiteIcon name="direction" />
         </button>
         <button
-          type="button"
-          data-variant="ghost"
-          data-size="sm"
+          type="button" class="ghost sm"
           data-icon-only
           :aria-pressed="reducedMotion"
           aria-label="Reduce motion"
@@ -217,13 +211,11 @@ const frameHeight = computed(() => (fit.value === 'content' && contentHeight.val
         >
           <SiteIcon name="motion" />
         </button>
-        <button type="button" data-variant="ghost" data-size="sm" data-icon-only aria-label="Reload" data-hint="Reload" @click="reload">
+        <button type="button" class="ghost sm" data-icon-only aria-label="Reload" data-hint="Reload" @click="reload">
           <SiteIcon name="reload" />
         </button>
 <button
-          type="button"
-          data-variant="ghost"
-          data-size="sm"
+          type="button" class="ghost sm"
           data-icon-only
           aria-label="Open the demo"
           data-hint="Open the demo"
@@ -252,11 +244,11 @@ const frameHeight = computed(() => (fit.value === 'content' && contentHeight.val
     </div>
 
     <div ref="stage" class="demo-stage" :data-fit="fit" :data-device="device">
-      <p v-if="assets.css === false" class="demo-notice callout" data-tone="warning" role="note">
+      <p v-if="assets.css === false" class="demo-notice callout warning" role="note">
         <SiteIcon name="warning" />
         <span>The demo stylesheet isn’t built yet. Run <code>pnpm build:ui</code>, then reload.</span>
       </p>
-      <p v-else-if="assets.elements === false && usesElements" class="demo-notice callout" data-tone="info" role="note">
+      <p v-else-if="assets.elements === false && usesElements" class="demo-notice callout info" role="note">
         <SiteIcon name="info" />
         <span>The elements aren’t built yet, so they stay plain HTML. Run <code>pnpm build:ui</code>, then reload.</span>
       </p>

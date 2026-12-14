@@ -117,14 +117,14 @@ For text people write in any language, `dir="auto"` follows their script, and `d
 
 ::demo{title="Shipping address" height="560" align="start"}
 ```html
-<form data-layout="stack" style="max-inline-size: 28rem">
+<form class="stack" style="max-inline-size: 28rem">
   <label>Full name
     <input name="name" autocomplete="shipping name" required enterkeyhint="next">
   </label>
   <label>Street address
     <input name="street" autocomplete="shipping street-address" required enterkeyhint="next">
   </label>
-  <div data-layout="switcher" style="--threshold: 20rem">
+  <div class="switcher" style="--threshold: 20rem">
     <label>Postal code
       <input name="postal" autocomplete="shipping postal-code" inputmode="numeric" spellcheck="false" required enterkeyhint="next">
     </label>
@@ -135,7 +135,7 @@ For text people write in any language, `dir="auto"` follows their script, and `d
   <label>Phone
     <input type="tel" name="phone" autocomplete="shipping tel" placeholder="+1 555 010 0100" enterkeyhint="done">
   </label>
-  <button data-variant="solid">Save address</button>
+  <button class="solid">Save address</button>
 </form>
 ```
 ::

@@ -55,7 +55,7 @@ function reset() {
 
 <template>
   <div class="accent-picker">
-    <button type="button" class="accent-picker-button" data-variant="ghost" :popovertarget="`${id}-panel`" aria-label="Accent and type">
+    <button type="button" class="accent-picker-button ghost" :popovertarget="`${id}-panel`" aria-label="Accent and type">
       <span class="accent-picker-swatch" aria-hidden="true" />
     </button>
     <div :id="`${id}-panel`" popover class="accent-picker-panel">
@@ -72,7 +72,7 @@ function reset() {
           {{ face.label }}
         </label>
       </fieldset>
-      <button type="button" data-size="sm" @click="reset">Reset</button>
+      <button type="button" class="sm" @click="reset">Reset</button>
     </div>
   </div>
 </template>

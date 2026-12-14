@@ -8,7 +8,7 @@ There is one look, and it is built on depth. Light falls from above, so a surfac
 
 ::demo{title="The four layers" height="360"}
 ```html
-<div data-layout="grid" style="--min: 11rem">
+<div class="grid" style="--min: 11rem">
   <div data-depth="concave" style="padding: 1rem; border-radius: var(--radius-xl)">
     <strong>Concave</strong>
     <p>Sunk into the page. Fields, tracks, code, pressed buttons.</p>
@@ -46,7 +46,7 @@ Native elements and every component already sit on the right layer: a button is 
 <div data-depth="floating">…</div>
 ```
 
-Cards take the same layers: convex by default, `data-variant="floating"` or `data-variant="concave"`.
+Cards take the same layers: convex by default, `class="floating"` or `class="concave"`.
 
 ## Rules
 
@@ -81,7 +81,7 @@ One mechanism covers both schemes: `color-scheme` and `light-dark()`. Native con
 
 ::demo{title="Scheme islands"}
 ```html
-<div data-layout="switcher" style="--threshold: 28rem">
+<div class="switcher" style="--threshold: 28rem">
   <section class="card" data-color-scheme="light">
     <h3>Always light</h3>
     <label class="switch-row">Notifications <input type="checkbox" role="switch" checked></label>

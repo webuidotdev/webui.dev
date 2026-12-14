@@ -78,15 +78,15 @@ const snippet = (path: string) => snippets.value.find((entry) => entry.path === 
   <div class="home">
     <section class="home-hero" aria-labelledby="home-title">
       <div class="home-hero-text">
-        <p class="home-eyebrow"><span class="badge" data-tone="accent">Preview</span> {{ shipping }}</p>
+        <p class="home-eyebrow"><span class="badge accent">Preview</span> {{ shipping }}</p>
         <h1 id="home-title">Extended HTML and CSS</h1>
         <p class="home-lead">
           Headless custom elements and a CSS design system built on the latest web platform. Write the HTML you know; the platform does
           the heavy lifting, and script fills only the gaps.
         </p>
         <div class="home-actions">
-          <NuxtLink to="/getting-started" data-variant="solid" data-size="lg">Get started</NuxtLink>
-          <NuxtLink to="/patterns" data-variant="outline" data-size="lg">Browse patterns</NuxtLink>
+          <NuxtLink to="/getting-started" class="solid lg">Get started</NuxtLink>
+          <NuxtLink to="/patterns" class="outline lg">Browse patterns</NuxtLink>
         </div>
         <div class="home-install">
           <code>npm install webui.dev</code>
@@ -95,10 +95,10 @@ const snippet = (path: string) => snippets.value.find((entry) => entry.path === 
       </div>
 
       <div class="home-hero-preview" aria-label="A settings panel built only with the design system" role="group">
-        <article class="card home-panel" data-variant="floating">
+        <article class="card home-panel floating">
           <header class="home-panel-header">
             <h2 class="home-panel-title">Notifications</h2>
-            <span class="badge" data-tone="accent">3 new</span>
+            <span class="badge accent">3 new</span>
           </header>
           <label class="switch-row">Replies and mentions <input type="checkbox" role="switch" checked></label>
           <label class="switch-row">Product updates <input type="checkbox" role="switch"></label>
@@ -115,7 +115,7 @@ const snippet = (path: string) => snippets.value.find((entry) => entry.path === 
           </div>
           <footer class="home-panel-actions">
             <button type="button">Cancel</button>
-            <button type="button" data-variant="solid">Save</button>
+            <button type="button" class="solid">Save</button>
           </footer>
         </article>
         <p class="home-hero-caption">Plain HTML and the design system. Change the accent or the type in the header.</p>
@@ -199,8 +199,8 @@ const snippet = (path: string) => snippets.value.find((entry) => entry.path === 
       <h2 id="home-cta">Build with the platform</h2>
       <p>Start with the CSS in a minute. Add elements when you need behavior.</p>
       <div class="home-actions">
-        <NuxtLink to="/getting-started/installation" data-variant="solid" data-size="lg">Install</NuxtLink>
-        <NuxtLink to="/boilerplate" data-variant="ghost" data-size="lg">Read the boilerplate</NuxtLink>
+        <NuxtLink to="/getting-started/installation" class="solid lg">Install</NuxtLink>
+        <NuxtLink to="/boilerplate" class="ghost lg">Read the boilerplate</NuxtLink>
       </div>
     </section>
   </div>

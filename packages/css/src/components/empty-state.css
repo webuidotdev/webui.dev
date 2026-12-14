@@ -4,9 +4,9 @@
       <svg aria-hidden="true">…</svg>
       <h2>No projects yet</h2>
       <p>Projects you create show up here.</p>
-      <button data-variant="solid">Create project</button>
+      <button class="solid">Create project</button>
     </section>
-    data-variant="outline"      a dashed frame, for drop zones and inline empty areas
+    class="outline"             a dashed frame, for drop zones and inline empty areas
 */
 @layer ui.components {
   :where(.empty-state) {
@@ -43,11 +43,11 @@
     }
 
     /* Actions sit a step further away than the text above them. */
-    & > :where(button, a[data-variant], [data-layout]):not(:first-child) {
+    & > :where(button, a.button, :is(.stack,.cluster,.grid,.sidebar,.center,.cover,.switcher,.frame,.lanes)):not(:first-child) {
       margin-block-start: var(--space-2);
     }
 
-    &:where([data-variant="outline"]) {
+    &:where(.outline) {
       border: 1px dashed var(--color-border-default);
     }
   }

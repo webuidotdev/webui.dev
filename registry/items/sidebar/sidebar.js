@@ -34,7 +34,7 @@ function instantly(element) {
 }
 
 for (const layout of document.querySelectorAll('.sidebar-layout')) {
-  const nav = layout.querySelector('.sidebar')
+  const nav = layout.querySelector('.sidebar-nav')
   const drawer = layout.querySelector('.sidebar-drawer')
   const sheet = drawer?.querySelector('sheet-view')
   const toggle = layout.querySelector('.sidebar-toggle')

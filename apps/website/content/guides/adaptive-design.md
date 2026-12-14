@@ -19,10 +19,10 @@ A tablet with a trackpad and a laptop with a touchscreen break any rule based on
 
 ::demo{title="Targets follow the pointer" device="phone" align="start"}
 ```html
-<div data-layout="stack">
+<div class="stack">
   <label>Search <input type="search" placeholder="Try it on a phone"></label>
-  <div data-layout="cluster">
-    <button type="button" data-variant="solid">Save</button>
+  <div class="cluster">
+    <button type="button" class="solid">Save</button>
     <button type="button">Cancel</button>
   </div>
   <label class="switch-row">Notifications <input type="checkbox" role="switch" checked></label>
@@ -37,7 +37,7 @@ The phone frame shows the width; open the demo in a new tab on a phone to see th
 When a control has to stay visually small, extend its hit area instead of its size. The `.hit-area` utility adds an invisible `::after` of 24px, and 44px on coarse pointers, without moving anything:
 
 ```html
-<button type="button" class="hit-area" data-size="sm" data-icon-only data-variant="ghost" aria-label="Remove">…</button>
+<button type="button" class="hit-area sm ghost" data-icon-only aria-label="Remove">…</button>
 ```
 
 ## Layouts that measure their container
@@ -62,13 +62,13 @@ The platform gives one modal dialog; phones want a sheet. On screens narrower th
 
 ::demo{title="Dialog on a phone" device="phone"}
 ```html
-<button type="button" commandfor="settings" command="show-modal" data-variant="solid">Open settings</button>
+<button type="button" commandfor="settings" command="show-modal" class="solid">Open settings</button>
 <dialog id="settings" closedby="any" aria-labelledby="settings-title">
-  <form method="dialog" data-layout="stack">
+  <form method="dialog" class="stack">
     <h2 id="settings-title">Settings</h2>
     <label class="switch-row">Sync over mobile data <input type="checkbox" role="switch"></label>
     <label class="switch-row">Show previews <input type="checkbox" role="switch" checked></label>
-    <button value="done" data-variant="solid">Done</button>
+    <button value="done" class="solid">Done</button>
   </form>
 </dialog>
 ```

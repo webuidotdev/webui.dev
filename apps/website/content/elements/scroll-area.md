@@ -242,7 +242,7 @@ The button hides again the moment the area follows. If it had focus, move focus 
   <form class="composer">
     <label class="visually-hidden" for="draft">Message</label>
     <input id="draft" name="message" value="Anything else in this release?" autocomplete="off">
-    <button type="submit" data-variant="solid">Send</button>
+    <button type="submit" class="solid">Send</button>
   </form>
 </section>
 ```
@@ -398,7 +398,7 @@ The area reports which way its content moves: `:state(direction-down)` and `:sta
 <div class="screen">
   <header class="bar">
     <strong>Field notes</strong>
-    <button type="button" data-variant="ghost" data-size="sm">Share</button>
+    <button type="button" class="ghost sm">Share</button>
   </header>
   <scroll-area aria-label="Article">
     <article>

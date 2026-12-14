@@ -242,7 +242,7 @@
       font-weight: var(--weight-regular);
     }
 
-    & button[data-tone="danger"] {
+    & button.danger {
       color: var(--color-danger-text);
     }
 

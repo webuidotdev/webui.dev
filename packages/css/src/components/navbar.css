@@ -3,7 +3,7 @@
     <header class="navbar" data-sticky>
       <a href="/">Product</a>
       <nav aria-label="Main"><ul><li><a href="/docs" aria-current="page">Docs</a></li>…</ul></nav>
-      <button data-variant="solid">Sign in</button>
+      <button class="solid">Sign in</button>
     </header>
     data-sticky      sticks to the top: a glass bar that blurs what scrolls under it, with a
                      structural border by default and a scroll-edge fade
@@ -43,13 +43,13 @@
     }
 
     /* The first link is the product: text-primary and heavier. */
-    & > :where(a:first-child:not([data-variant])) {
+    & > :where(a:first-child:not(.button)) {
       color: var(--color-text-primary);
       font-weight: var(--weight-semibold);
       text-decoration: none;
     }
 
-    & :where(nav a:not([data-variant]), ul a:not([data-variant])) {
+    & :where(nav a:not(.button), ul a:not(.button)) {
       display: inline-flex;
       align-items: center;
       min-block-size: var(--control-height-sm);
@@ -74,7 +74,7 @@
   }
 
   @media (hover: hover) {
-    :where(.navbar) :where(nav a:not([data-variant]), ul a:not([data-variant])):where(:hover) {
+    :where(.navbar) :where(nav a:not(.button), ul a:not(.button)):where(:hover) {
       background-color: var(--color-bg-hover);
       color: var(--color-text-primary);
     }

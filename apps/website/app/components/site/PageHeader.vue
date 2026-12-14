@@ -19,9 +19,7 @@ const editors = mcpActions('webui.dev', `${site}/mcp`)
         <SiteCopyButton :from="markdown" text="Copy page" />
         <button
           type="button"
-          class="page-actions-more"
-          data-variant="ghost"
-          data-size="sm"
+          class="page-actions-more ghost sm"
           data-icon-only
           aria-label="More page actions"
           data-hint="More page actions"

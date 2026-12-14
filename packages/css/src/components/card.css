@@ -2,8 +2,8 @@
   Card: a surface that groups related content.
     <article class="card">…</article>          any element
     <a class="card" href="…">…</a>              the whole card is a link
-    data-variant="floating|concave"              lifted off the page, or sunk into it
-    data-size="sm|md|lg"                         padding and radius
+    class="floating|concave"                     lifted off the page, or sunk into it
+    class="sm|md|lg"                             padding and radius
   Children are spaced by the card's gap. Media inside keeps concentric corners
   (inner radius = card radius − padding).
 */
@@ -40,25 +40,25 @@
       border-radius: var(--card-radius) var(--card-radius) 0 0;
     }
 
-    &:where([data-variant="floating"]) {
+    &:where(.floating) {
       background-color: var(--material-raised);
       box-shadow: var(--depth-convex), var(--material-edge), var(--shadow-2), var(--shadow-border);
     }
 
-    &:where([data-variant="concave"]) {
+    &:where(.concave) {
       background-color: var(--color-bg-sunken);
       background-image: var(--depth-concave-sheen);
       backdrop-filter: none;
       box-shadow: var(--depth-concave);
     }
 
-    &:where([data-size="sm"]) {
+    &:where(.sm) {
       --card-radius: var(--card-radius-override, var(--radius-lg));
       --card-padding: var(--card-padding-override, var(--space-4));
       --card-gap: var(--card-gap-override, var(--space-2));
     }
 
-    &:where([data-size="lg"]) {
+    &:where(.lg) {
       --card-radius: var(--card-radius-override, var(--radius-2xl));
       --card-padding: var(--card-padding-override, var(--space-6));
       --card-gap: var(--card-gap-override, var(--space-4));

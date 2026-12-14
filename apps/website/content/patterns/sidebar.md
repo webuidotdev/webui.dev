@@ -12,7 +12,7 @@ The preview below is narrower than 64rem, so it starts as the drawer: press the 
 
 ## Built from
 
-- A CSS grid: the `<nav>` in the first column, the page in the second. `data-sidebar="collapsed"` on the layout narrows the column; `data-collapsible` and `data-variant` pick how.
+- A CSS grid: the `<nav>` in the first column, the page in the second. `data-sidebar="collapsed"` on the layout narrows the column; `data-collapsible` and the `floating` class pick how.
 - A native [`<dialog>`](https://developer.mozilla.org/docs/Web/HTML/Element/dialog) with [`<sheet-view side="start">`](/elements/sheet-view) for narrow screens, opened with `command="show-modal"`. The script moves the same `<nav>` into it below 64rem (with `moveBefore()` where the browser has it), so there is one navigation, never a copy.
 - `aria-keyshortcuts="Meta+B"` on both buttons, for `webui.dev/hotkeys`; the script has its own listener for pages without it.
 - A one-line inline script that restores the collapsed state before the first paint, and localStorage (inside `try`) to remember it.
@@ -55,7 +55,7 @@ Any change to the script, whitespace included, changes the hash. The starters co
 ## Variants
 
 - **Off the edge.** `data-collapsible="offcanvas"` on the layout collapses the sidebar out of view instead of to its icons; nothing in it can be reached until it comes back.
-- **Floating.** `data-variant="floating"` detaches the sidebar from the edges: a rounded panel on the page's surface.
+- **Floating.** `class="floating"` detaches the sidebar from the edges: a rounded panel on the page's surface.
 - **Widths.** Set `--sidebar-width` (16rem) and `--sidebar-rail` (3.5rem) on the layout. Keep the rail wide enough for a 40px target plus the padding.
 - **Sections.** Group links under headings like "Teams"; in the rail the heading fades out and the color dots stay.
 

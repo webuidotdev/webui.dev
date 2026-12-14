@@ -4,7 +4,7 @@
     <div class="selection-bar" role="toolbar" aria-label="Selected messages" hidden>
       <output data-part="count">3 selected</output>
       <button type="button">Archive</button>
-      <button type="button" data-variant="ghost" data-tone="danger">Delete</button>
+      <button type="button" class="ghost" class="danger">Delete</button>
       <button type="button" data-part="clear" aria-label="Clear selection">…svg…</button>
     </div>
   Toggle `hidden` as the selection changes; the bar fades and rises in, and back out. The count

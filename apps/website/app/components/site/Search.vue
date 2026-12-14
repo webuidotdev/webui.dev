@@ -211,7 +211,7 @@ function onToggle(event: Event) {
         autofocus
         @keydown="onKeydown"
       >
-      <button type="button" class="search-close" data-variant="ghost" data-size="sm" commandfor="search" command="close">
+      <button type="button" class="search-close ghost sm" commandfor="search" command="close">
         <span>Close</span>
       </button>
     </search>

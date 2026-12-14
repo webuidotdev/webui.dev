@@ -94,14 +94,14 @@
   }
 
   /* One filled action per view: the destructive choice. */
-  .alert-dialog [data-tone="danger"] {
+  .alert-dialog .danger {
     border-color: transparent;
     background: var(--color-danger-solid);
     color: var(--color-text-on-accent);
   }
 
   @media (hover: hover) {
-    .alert-dialog [data-tone="danger"]:hover {
+    .alert-dialog .danger:hover {
       background: var(--color-danger-solid-hover);
     }
   }

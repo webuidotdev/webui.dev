@@ -14,8 +14,8 @@ apg: https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/
 ```html
 <header class="doc-bar">
   <div class="doc-menus">
-    <button type="button" data-variant="ghost" data-size="sm" commandfor="file" command="toggle-popover">File</button>
-    <button type="button" data-variant="ghost" data-size="sm" commandfor="view" command="toggle-popover">View</button>
+    <button type="button" class="ghost sm" commandfor="file" command="toggle-popover">File</button>
+    <button type="button" class="ghost sm" commandfor="view" command="toggle-popover">View</button>
   </div>
   <p class="doc-title">Quarterly report <span>Edited just now</span></p>
 </header>
@@ -30,7 +30,7 @@ apg: https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/
   <button type="button" commandfor="export" command="toggle-popover"><span>Export as</span></button>
   <hr>
   <button type="button" aria-keyshortcuts="Meta+P"><span>Print…</span><kbd aria-hidden="true">⌘P</kbd></button>
-  <button type="button" data-tone="danger"><span>Move to trash</span></button>
+  <button type="button" class="danger"><span>Move to trash</span></button>
 </dropdown-menu>
 
 <dropdown-menu id="recent" popover>
@@ -133,7 +133,7 @@ apg: https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/
 ```html
 <div class="board-bar">
   <h2>Sprint 42</h2>
-  <button type="button" data-size="sm" commandfor="board-view" command="toggle-popover">
+  <button type="button" class="sm" commandfor="board-view" command="toggle-popover">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
     <span>Display</span>
   </button>
@@ -198,14 +198,14 @@ An item that points at another menu opens it: → or Enter from the keyboard, or
   <li>
     <span class="file-name">Invoice 1042.pdf</span>
     <span class="file-size">184 KB</span>
-    <button type="button" data-variant="ghost" data-size="sm" data-icon-only aria-label="Actions for Invoice 1042.pdf" commandfor="row-actions" command="toggle-popover">
+    <button type="button" class="ghost sm" data-icon-only aria-label="Actions for Invoice 1042.pdf" commandfor="row-actions" command="toggle-popover">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
     </button>
   </li>
   <li>
     <span class="file-name">Contract draft.docx</span>
     <span class="file-size">62 KB</span>
-    <button type="button" data-variant="ghost" data-size="sm" data-icon-only aria-label="Actions for Contract draft.docx" commandfor="row-actions" command="toggle-popover">
+    <button type="button" class="ghost sm" data-icon-only aria-label="Actions for Contract draft.docx" commandfor="row-actions" command="toggle-popover">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
     </button>
   </li>
@@ -229,7 +229,7 @@ An item that points at another menu opens it: → or Enter from the keyboard, or
     <span>Label as</span>
   </button>
   <hr>
-  <button type="button" data-tone="danger">
+  <button type="button" class="danger">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
     <span>Delete</span>
   </button>
@@ -297,8 +297,8 @@ A primary action with its alternatives in a menu next to it. The menu's radio it
 ::demo{title="Merge" height="320" align="start"}
 ```html
 <div class="button-group merge" role="group" aria-label="Merge">
-  <button type="button" data-variant="solid" class="merge-run">Squash and merge</button>
-  <button type="button" data-variant="solid" data-icon-only aria-label="Merge options" commandfor="merge-options" command="toggle-popover">
+  <button type="button" class="merge-run solid">Squash and merge</button>
+  <button type="button" class="solid" data-icon-only aria-label="Merge options" commandfor="merge-options" command="toggle-popover">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </button>
 </div>
@@ -364,7 +364,7 @@ The menu is made of the overlay material, so it reads as a raised surface on lig
 ::demo{title="Account" scheme="dark" height="380" align="start"}
 ```html
 <div class="account-bar">
-  <button type="button" data-variant="ghost" class="account" commandfor="account" command="toggle-popover">
+  <button type="button" class="account ghost" commandfor="account" command="toggle-popover">
     <span class="avatar" aria-hidden="true">AL</span>
     <span>Ada Lovelace</span>
   </button>
@@ -453,7 +453,7 @@ The element sets states, ARIA and variables; the skin (or your CSS) draws everyt
 | `[aria-expanded="true"]` | The item whose submenu is open. |
 | `[aria-haspopup="menu"]` | An item that opens a submenu (the skin adds a chevron). |
 | `[aria-disabled="true"]` | Disabled: focusable, but it does nothing. |
-| `[data-tone]` | The item's color family, for example `danger`. |
+| `.danger` and other tone classes | The item's color family, for example `danger`. |
 
 | Variable | Value |
 | --- | --- |

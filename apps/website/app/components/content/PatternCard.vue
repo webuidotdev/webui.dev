@@ -16,7 +16,7 @@ const { data: pattern } = await useAsyncData(`pattern-card:${props.name}`, () =>
       </component>
       <p class="pattern-card-description">{{ pattern.description }}</p>
       <p class="pattern-card-meta">
-        <span v-for="category in pattern.categories" :key="category" class="badge" data-size="sm">{{ category }}</span>
+        <span v-for="category in pattern.categories" :key="category" class="badge sm">{{ category }}</span>
       </p>
     </div>
   </article>

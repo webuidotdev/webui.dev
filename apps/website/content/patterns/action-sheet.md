@@ -25,7 +25,7 @@ npx webui.dev add action-sheet
 Run each action from its own `click` listener; the command closes the sheet at the same time.
 
 ```js
-document.querySelector('#photo-actions [data-tone="danger"]').addEventListener('click', () => {
+document.querySelector('#photo-actions .danger').addEventListener('click', () => {
   // Ask first: open the alert-dialog pattern, then delete.
 })
 ```
@@ -41,7 +41,7 @@ document.querySelector('#photo-actions [data-tone="danger"]').addEventListener('
 - The trigger is an icon button with a name ("Photo options") and gets `aria-expanded`. The panel is a non-modal dialog named by the item it acts on.
 - Every action is a native button, reached with Tab. For long lists, or where people expect arrow keys and typeahead, use `<dropdown-menu>`.
 - Cancel exists only in the sheet, where it is the obvious way out; Escape, a tap on the dimmed page and dragging the sheet down close it too. With a pointer, Escape and a press outside close the list.
-- The destructive action is last, marked with `data-tone="danger"` in text, not color alone: its label says what it does.
+- The destructive action is last, marked with `class="danger"` in text, not color alone: its label says what it does.
 - Rows are at least 52px tall in the sheet, well over the 44px touch target.
 
 ## Motion

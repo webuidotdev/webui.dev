@@ -65,19 +65,19 @@ useSeoMeta({
             </h3>
             <p class="element-card-name">{{ element.title }}</p>
             <p class="element-card-description">{{ element.description }}</p>
-            <span v-if="element.status !== 'stable'" class="badge" data-size="sm" data-tone="warning">Experimental</span>
+            <span v-if="element.status !== 'stable'" class="badge sm warning">Experimental</span>
           </article>
         </div>
       </section>
 
-      <section v-if="!elements.length" class="empty-state index-empty" data-variant="outline" aria-labelledby="elements-empty">
+      <section v-if="!elements.length" class="empty-state index-empty outline" aria-labelledby="elements-empty">
         <SiteIcon name="package" />
         <h2 id="elements-empty">No element pages to show</h2>
         <p>
           Element pages come from the Custom Elements Manifest. Run <code>pnpm metadata</code> to generate it, then reload. Meanwhile,
           the CSS components work without any script.
         </p>
-        <NuxtLink to="/design-system/components" data-variant="solid">See the CSS components</NuxtLink>
+        <NuxtLink to="/design-system/components" class="solid">See the CSS components</NuxtLink>
       </section>
 
       <section v-if="upcoming.length" class="index-section" aria-labelledby="coming-next">

@@ -46,7 +46,7 @@ apg: https://www.w3.org/WAI/ARIA/apg/patterns/menubar/
   <button type="button" role="menuitemcheckbox" aria-checked="false" value="star"><span>Starred</span></button>
   <button type="button" value="share" aria-disabled="true"><span>Share…</span></button>
   <hr>
-  <button type="button" value="delete" data-tone="danger"><span>Move to trash</span></button>
+  <button type="button" value="delete" class="danger"><span>Move to trash</span></button>
 </context-menu>
 
 <dropdown-menu id="move-menu" popover>
@@ -320,7 +320,7 @@ On a phone, press and hold a photo. It lifts out of the grid over the dimmed pag
     <span>Copy</span>
   </button>
   <hr>
-  <button type="button" value="delete" data-tone="danger">
+  <button type="button" value="delete" class="danger">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
     <span>Delete</span>
   </button>
@@ -437,7 +437,7 @@ In right-to-left pages the menu opens to the left of the pointer, flips to the r
   <button type="button" value="rename"><span>שינוי שם</span></button>
   <button type="button" value="copy"><span>שכפול</span></button>
   <hr>
-  <button type="button" value="delete" data-tone="danger"><span>העברה לאשפה</span></button>
+  <button type="button" value="delete" class="danger"><span>העברה לאשפה</span></button>
 </context-menu>
 ```
 ```css
@@ -468,7 +468,7 @@ function onSelect(event: CustomEvent<{ value: string; target: HTMLElement | null
   </ul>
   <context-menu for="files" popover @select="onSelect">
     <button type="button" value="rename"><span>Rename</span></button>
-    <button type="button" value="delete" data-tone="danger"><span>Delete</span></button>
+    <button type="button" value="delete" class="danger"><span>Delete</span></button>
   </context-menu>
 </template>
 ```
@@ -504,7 +504,7 @@ The element sets states, ARIA and variables; the skin (or your CSS) draws everyt
 | --- | --- |
 | `[data-part="preview"]` | The preview. It holds the copy of the target, fixed where the target is; it is `hidden` outside a preview. |
 | `:focus` on an item | The highlighted item, whether the pointer, a sliding finger or the keyboard moved there. |
-| `[aria-checked]`, `[aria-expanded]`, `[aria-disabled]`, `[data-tone]` | As in [`<dropdown-menu>`](/elements/dropdown-menu#styling). |
+| `[aria-checked]`, `[aria-expanded]`, `[aria-disabled]`, tone classes | As in [`<dropdown-menu>`](/elements/dropdown-menu#styling). |
 
 | Variable | Value |
 | --- | --- |

@@ -5,7 +5,7 @@
   the tab list:
 
     <div role="tablist">                              underline (default)
-    <div role="tablist" data-variant="segmented">     a raised thumb in a sunken track
+    <div role="tablist" class="segmented">     a raised thumb in a sunken track
     <tab-group orientation="vertical">                a sidebar list; the thumb slides up and down
 
   Panels switch inside a view transition that shifts them a short way in the direction of
@@ -86,7 +86,7 @@
   /* Underline: a scrolling row over a hairline. Many tabs scroll sideways; the selected one is
      kept in view by the element, and an edge fades while there is more to see that way (where
      scroll-driven animations exist; elsewhere the clipped tab is the cue). */
-  :where(tab-group) :where([role="tablist"], [data-part="tablist"]):where(:not([data-variant="segmented"], [aria-orientation="vertical"])) {
+  :where(tab-group) :where([role="tablist"], [data-part="tablist"]):where(:not(.segmented, [aria-orientation="vertical"])) {
     overflow-x: auto;
     overflow-y: hidden;
     overscroll-behavior-x: contain;
@@ -95,13 +95,13 @@
     box-shadow: inset 0 -1px 0 var(--color-border-separator);
   }
 
-  :where(tab-group) :where([role="tablist"], [data-part="tablist"]):where(:not([data-variant="segmented"], [aria-orientation="vertical"]))::-webkit-scrollbar {
+  :where(tab-group) :where([role="tablist"], [data-part="tablist"]):where(:not(.segmented, [aria-orientation="vertical"]))::-webkit-scrollbar {
     display: none;
   }
 
   /* No overflow means an inactive timeline, and no fade. */
   @supports (animation-timeline: scroll()) {
-    :where(tab-group) :where([role="tablist"], [data-part="tablist"]):where(:not([data-variant="segmented"], [aria-orientation="vertical"])) {
+    :where(tab-group) :where([role="tablist"], [data-part="tablist"]):where(:not(.segmented, [aria-orientation="vertical"])) {
       --tab-list-fade-size: var(--space-6);
       mask-image: linear-gradient(
         to right,
@@ -114,7 +114,7 @@
       animation-timeline: scroll(self inline);
     }
 
-    :where(tab-group) :where([role="tablist"], [data-part="tablist"]):where(:not([data-variant="segmented"], [aria-orientation="vertical"])):where(:dir(rtl)) {
+    :where(tab-group) :where([role="tablist"], [data-part="tablist"]):where(:not(.segmented, [aria-orientation="vertical"])):where(:dir(rtl)) {
       mask-image: linear-gradient(
         to left,
         transparent,
@@ -134,7 +134,7 @@
   }
 
   /* Segmented: a sunken track sized to its content, segments of equal width. */
-  :where(tab-group) :where([role="tablist"], [data-part="tablist"])[data-variant="segmented"] {
+  :where(tab-group) :where([role="tablist"], [data-part="tablist"]).segmented {
     display: inline-grid;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
@@ -262,7 +262,7 @@
     }
 
     /* On a track, hover is text only: a second fill would compete with the thumb. */
-    :where(tab-group) :where([data-variant="segmented"]) :where([role="tab"]):where(:hover:not([aria-selected="true"], :disabled, [aria-disabled="true"])) {
+    :where(tab-group) :where(.segmented) :where([role="tab"]):where(:hover:not([aria-selected="true"], :disabled, [aria-disabled="true"])) {
       background-color: transparent;
     }
   }
@@ -279,7 +279,7 @@
     outline-offset: calc(var(--focus-ring-width) * -1);
   }
 
-  :where(tab-group) :where([data-variant="segmented"]) :where([role="tab"]) {
+  :where(tab-group) :where(.segmented) :where([role="tab"]) {
     min-block-size: calc(var(--segmented-height) - 2 * var(--segmented-padding) - 2px);
     padding-inline: var(--space-3);
     border-radius: calc(var(--segmented-radius) - var(--segmented-padding));
@@ -287,7 +287,7 @@
 
   /* A segment's hit area runs over the track's padding and border, so the target is the whole
      track height: 40px, 44px on touch (--segmented-height). */
-  :where(tab-group) :where([data-variant="segmented"]) :where([role="tab"])::before {
+  :where(tab-group) :where(.segmented) :where([role="tab"])::before {
     content: "";
     position: absolute;
     inset-block: calc((var(--segmented-padding) + 1px) * -1);
@@ -328,7 +328,7 @@
     }
 
     /* Underline: under the label, inset by the tab's padding, as long as the text. */
-    :where(tab-group) :where([role="tablist"], [data-part="tablist"]):where(:not([data-variant="segmented"], [aria-orientation="vertical"]))::after {
+    :where(tab-group) :where([role="tablist"], [data-part="tablist"]):where(:not(.segmented, [aria-orientation="vertical"]))::after {
       inset-block-end: 0;
       inset-inline-start: calc(anchor(start) + var(--tab-padding) * var(--density));
       inset-inline-end: calc(anchor(end) + var(--tab-padding) * var(--density));
@@ -338,14 +338,14 @@
     }
 
     /* Segmented and vertical: a thumb behind the label. */
-    :where(tab-group) :where([role="tablist"], [data-part="tablist"]):where([data-variant="segmented"], [aria-orientation="vertical"])::after {
+    :where(tab-group) :where([role="tablist"], [data-part="tablist"]):where(.segmented, [aria-orientation="vertical"])::after {
       z-index: -1;
       inset-block: anchor(start) anchor(end);
       inset-inline: anchor(start) anchor(end);
     }
 
     /* In dark, a raised fill plus a lift: the thumb must read lighter than the translucent track. */
-    :where(tab-group) :where([role="tablist"], [data-part="tablist"]):where([data-variant="segmented"])::after {
+    :where(tab-group) :where([role="tablist"], [data-part="tablist"]):where(.segmented)::after {
       border-radius: calc(var(--segmented-radius) - var(--segmented-padding));
       background-color: light-dark(var(--color-bg-surface), var(--color-bg-raised));
       background-image: linear-gradient(light-dark(transparent, var(--color-bg-active)), light-dark(transparent, var(--color-bg-active)));
@@ -371,7 +371,7 @@
   }
 
   @supports not ((anchor-name: --tab) and (anchor-scope: --tab)) {
-    :where(tab-group) :where([role="tablist"]:not([data-variant="segmented"], [aria-orientation="vertical"])) :where([role="tab"][aria-selected="true"])::after {
+    :where(tab-group) :where([role="tablist"]:not(.segmented, [aria-orientation="vertical"])) :where([role="tab"][aria-selected="true"])::after {
       content: "";
       position: absolute;
       inset-block-end: 0;
@@ -381,7 +381,7 @@
       background-color: var(--tab-indicator-color);
     }
 
-    :where(tab-group) :where([data-variant="segmented"]) :where([role="tab"][aria-selected="true"]) {
+    :where(tab-group) :where(.segmented) :where([role="tab"][aria-selected="true"]) {
       background-color: light-dark(var(--color-bg-surface), var(--color-bg-raised));
       background-image: linear-gradient(light-dark(transparent, var(--color-bg-active)), light-dark(transparent, var(--color-bg-active)));
       box-shadow: var(--shadow-border), var(--shadow-1);
@@ -469,7 +469,7 @@
 
   /* ------------------------------------------------------------ more contrast */
   @media (prefers-contrast: more) {
-    :where(tab-group) :where([role="tablist"], [data-part="tablist"]):where(:not([data-variant="segmented"], [aria-orientation="vertical"])) {
+    :where(tab-group) :where([role="tablist"], [data-part="tablist"]):where(:not(.segmented, [aria-orientation="vertical"])) {
       box-shadow: inset 0 -1px 0 var(--color-border-strong);
     }
 
@@ -479,12 +479,12 @@
     }
 
     /* Selection can't rest on a faint fill: the thumbs get an edge. */
-    :where(tab-group) :where([role="tablist"], [data-part="tablist"]):where([data-variant="segmented"], [aria-orientation="vertical"])::after,
-    :where(tab-group) :where([data-variant="segmented"], [aria-orientation="vertical"]) :where([role="tab"][aria-selected="true"]) {
+    :where(tab-group) :where([role="tablist"], [data-part="tablist"]):where(.segmented, [aria-orientation="vertical"])::after,
+    :where(tab-group) :where(.segmented, [aria-orientation="vertical"]) :where([role="tab"][aria-selected="true"]) {
       box-shadow: inset 0 0 0 1px var(--color-border-strong);
     }
 
-    :where(tab-group) :where([data-variant="segmented"], [aria-orientation="vertical"]) :where([role="tab"][aria-selected="true"]) {
+    :where(tab-group) :where(.segmented, [aria-orientation="vertical"]) :where([role="tab"][aria-selected="true"]) {
       font-weight: var(--weight-semibold);
     }
   }
@@ -493,12 +493,12 @@
      Fills and shadows go. The indicator and the thumb paint in Highlight (selection), the
      selected segment's label in HighlightText, and the hairline and the track in CanvasText. */
   @media (forced-colors: active) {
-    :where(tab-group) :where([role="tablist"], [data-part="tablist"]):where(:not([data-variant="segmented"], [aria-orientation="vertical"])) {
+    :where(tab-group) :where([role="tablist"], [data-part="tablist"]):where(:not(.segmented, [aria-orientation="vertical"])) {
       border-block-end: 1px solid CanvasText;
       box-shadow: none;
     }
 
-    :where(tab-group) :where([role="tablist"], [data-part="tablist"])[data-variant="segmented"] {
+    :where(tab-group) :where([role="tablist"], [data-part="tablist"]).segmented {
       border-color: CanvasText;
     }
 
@@ -510,13 +510,13 @@
       box-shadow: none;
     }
 
-    :where(tab-group) :where([data-variant="segmented"], [aria-orientation="vertical"]) :where([role="tab"][aria-selected="true"]) {
+    :where(tab-group) :where(.segmented, [aria-orientation="vertical"]) :where([role="tab"][aria-selected="true"]) {
       forced-color-adjust: none;
       color: HighlightText;
     }
 
     @supports not ((anchor-name: --tab) and (anchor-scope: --tab)) {
-      :where(tab-group) :where([data-variant="segmented"], [aria-orientation="vertical"]) :where([role="tab"][aria-selected="true"]) {
+      :where(tab-group) :where(.segmented, [aria-orientation="vertical"]) :where([role="tab"][aria-selected="true"]) {
         background-color: Highlight;
       }
     }
@@ -527,7 +527,7 @@
 
     /* The selected segment or row sits on Highlight: its ring is drawn in HighlightText, inset
        past the edge so it reads on the thumb. */
-    :where(tab-group) :where([data-variant="segmented"], [aria-orientation="vertical"]) :where([role="tab"][aria-selected="true"]):focus-visible {
+    :where(tab-group) :where(.segmented, [aria-orientation="vertical"]) :where([role="tab"][aria-selected="true"]):focus-visible {
       outline-color: HighlightText;
       outline-offset: calc(var(--focus-ring-width) * -2);
     }

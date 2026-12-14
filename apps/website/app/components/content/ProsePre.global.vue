@@ -87,9 +87,7 @@ const scrollable = useOverflow(pre)
       <button
         v-if="lineCount > 3"
         type="button"
-        class="code-block-lines"
-        data-variant="ghost"
-        data-size="sm"
+        class="code-block-lines ghost sm"
         :aria-pressed="numbered"
         @click="setNumbered(!numbered)"
       >
@@ -98,9 +96,7 @@ const scrollable = useOverflow(pre)
       <button
         v-if="lineCount > 1"
         type="button"
-        class="code-block-wrap"
-        data-variant="ghost"
-        data-size="sm"
+        class="code-block-wrap ghost sm"
         data-icon-only
         :aria-pressed="wrapped"
         aria-label="Wrap lines"
@@ -123,9 +119,7 @@ const scrollable = useOverflow(pre)
     <button
       v-if="collapsible"
       type="button"
-      class="code-block-expand"
-      data-variant="ghost"
-      data-size="sm"
+      class="code-block-expand ghost sm"
       :aria-expanded="expanded"
       :aria-controls="codeId"
       @click="expanded = !expanded"

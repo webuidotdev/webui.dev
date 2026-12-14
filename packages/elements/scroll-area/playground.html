@@ -14,7 +14,7 @@
   .demo-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--space-4); }
 
   /* The frame carries the surface: the area's mask fades everything it paints. */
-  .frame { overflow: hidden; border-radius: var(--radius-xl); background: var(--color-bg-surface); box-shadow: var(--shadow-border); }
+  .demo-frame { overflow: hidden; border-radius: var(--radius-xl); background: var(--color-bg-surface); box-shadow: var(--shadow-border); }
 
   /* Activity feed */
   .feed { block-size: 18rem; padding-inline: var(--space-4); }
@@ -78,7 +78,7 @@
   <section aria-labelledby="feed-heading">
     <h2 id="feed-heading">Vertical list with fades</h2>
     <p class="demo-note">The edges fade only where there is more to scroll. Nothing inside takes focus, so the area does: press Tab, then the arrow keys.</p>
-    <div class="frame">
+    <div class="demo-frame">
       <scroll-area id="feed" class="feed" aria-labelledby="feed-heading" data-states>
         <ol>
           <li><span class="avatar" aria-hidden="true">GH</span><p>Grace Hopper merged <strong>Compiler notes</strong><br><time>2 minutes ago</time></p></li>
@@ -97,7 +97,7 @@
 
   <section aria-labelledby="shelf-heading">
     <h2 id="shelf-heading">Horizontal shelf with peeking cards</h2>
-    <div class="frame">
+    <div class="demo-frame">
       <scroll-area id="shelf" class="shelf-row" axis="x" aria-labelledby="shelf-heading">
         <ul role="list">
           <li><a href="#1"><span class="shelf-art"></span>Night Drive</a></li>
@@ -117,10 +117,10 @@
   <section aria-labelledby="chat-heading">
     <h2 id="chat-heading">Chat that sticks to the bottom</h2>
     <p class="demo-note">New text keeps the latest line in view. Scroll up and it stops following; "Jump to latest" brings it back.</p>
-    <div class="frame chat">
+    <div class="demo-frame chat">
       <header>
         <strong>Assistant</strong>
-        <button type="button" data-size="sm" data-stream>Stream a reply</button>
+        <button type="button" class="sm" data-stream>Stream a reply</button>
       </header>
       <div class="chat-body">
         <scroll-area id="chat" class="chat-log" stick-to-bottom role="log" aria-label="Conversation">
@@ -131,10 +131,10 @@
           <p data-from="me">And offline drafts?</p>
           <p>Drafts save on the device while you're offline and sync as soon as you reconnect. Conflicts keep both versions.</p>
         </scroll-area>
-        <button type="button" class="chat-jump" data-size="sm" commandfor="chat" command="--jump">Jump to latest</button>
+        <button type="button" class="chat-jump sm" commandfor="chat" command="--jump">Jump to latest</button>
       </div>
       <footer>
-        <button type="button" data-size="sm" commandfor="chat" command="--jump" data-to="start">Back to start</button>
+        <button type="button" class="sm" commandfor="chat" command="--jump" data-to="start">Back to start</button>
         <label><input type="checkbox" data-sticky checked> Stick to bottom</label>
       </footer>
     </div>
@@ -145,7 +145,7 @@
   <section aria-labelledby="reader-heading">
     <h2 id="reader-heading">Minimizing header and reading progress</h2>
     <p class="demo-note">The bar slides away while you scroll down and returns when you scroll up. The progress line runs on the <code>--scroll</code> timeline.</p>
-    <div class="frame reader">
+    <div class="demo-frame reader">
       <div class="reader-bar"><strong>Field notes</strong><span class="badge">6 min read</span></div>
       <scroll-area id="reader" aria-labelledby="reader-heading">
         <div class="progress" aria-hidden="true"></div>
@@ -162,7 +162,7 @@
 
   <section aria-labelledby="both-heading">
     <h2 id="both-heading">Both axes</h2>
-    <div class="frame">
+    <div class="demo-frame">
       <scroll-area id="sheet" class="sheet" axis="both" aria-labelledby="both-heading">
         <table>
           <thead><tr><th>Region</th><th>January</th><th>February</th><th>March</th><th>April</th><th>May</th><th>June</th><th>July</th><th>August</th></tr></thead>

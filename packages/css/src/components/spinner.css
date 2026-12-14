@@ -2,7 +2,7 @@
   Spinner: an activity indicator for work of unknown length.
     <progress class="spinner" aria-label="Loading"></progress>   announced as a busy progressbar
     <span class="spinner" aria-hidden="true"></span>             decoration beside a visible label
-    data-size="sm|md|lg"
+    class="sm|md|lg"
   Takes the text color. It keeps turning under reduced motion (it is status, not decoration),
   three times slower: --duration-spinner slows down by itself. An override of
   --spinner-duration-override replaces both speeds.
@@ -25,11 +25,11 @@
     vertical-align: middle;
     animation: ui-spin var(--spinner-duration) linear infinite;
 
-    &:where([data-size="sm"]) {
+    &:where(.sm) {
       --spinner-size: 1em;
     }
 
-    &:where([data-size="lg"]) {
+    &:where(.lg) {
       --spinner-size: 2em;
     }
   }

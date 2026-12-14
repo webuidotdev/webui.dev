@@ -55,7 +55,7 @@ Nothing appears from `scale(0)`: nothing in the real world does. Entries use `@s
 
 ::demo{title="Popover and press" height="300"}
 ```html
-<button type="button" popovertarget="note" data-variant="solid">Open a popover</button>
+<button type="button" popovertarget="note" class="solid">Open a popover</button>
 <button type="button">Press and hold</button>
 <div id="note" popover>
   <p class="note">Scales up from 95% and fades in over 200ms. Press Escape or click outside to close it.</p>
@@ -102,7 +102,7 @@ morph(thumbnail, () => dialog.querySelector('img'), () => dialog.showModal())
     <li style="view-transition-name: item-4">Components</li>
     <li style="view-transition-name: item-5">Skins</li>
   </ol>
-  <button type="button" class="shuffle-button" data-variant="solid">Shuffle</button>
+  <button type="button" class="shuffle-button solid">Shuffle</button>
 </div>
 ```
 ```css

@@ -22,10 +22,10 @@ useSeoMeta({
             : 'Reload the page to try again. If it keeps happening, report it on GitHub.'
         "
       />
-      <div data-layout="cluster" class="error-actions">
-        <NuxtLink to="/getting-started" data-variant="solid">Get started</NuxtLink>
+      <div class="error-actions cluster">
+        <NuxtLink to="/getting-started" class="solid">Get started</NuxtLink>
         <button type="button" commandfor="search" command="show-modal">Search the docs</button>
-        <NuxtLink to="/" data-variant="ghost">Go home</NuxtLink>
+        <NuxtLink to="/" class="ghost">Go home</NuxtLink>
       </div>
     </div>
   </NuxtLayout>

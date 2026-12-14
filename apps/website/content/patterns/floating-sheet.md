@@ -11,7 +11,7 @@ A floating sheet asks one short question without taking over the screen. It sits
 ## Built from
 
 - A native [`<dialog>`](https://developer.mozilla.org/docs/Web/HTML/Element/dialog) opened with `command="show-modal"`.
-- [`<sheet-view>`](/elements/sheet-view) with `detents="content"`, and `data-variant="floating"` on the panel: the skin's detached look, with margins and every corner rounded.
+- [`<sheet-view>`](/elements/sheet-view) with `detents="content"`, and `class="floating"` on the panel: the skin's detached look, with margins and every corner rounded.
 - A `method="dialog"` form: each button closes the sheet with its animation and sets `returnValue`.
 
 ## The code

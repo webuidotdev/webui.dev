@@ -9,7 +9,7 @@
 
   Highlight. The focused item is the highlighted one, whether the pointer or the keyboard moved it
   there: an accent fill with its own text color, and no transition (a menu is crossed many times
-  a second). data-tone="danger" on an item colors it and its highlight.
+  a second). class="danger" on an item colors it and its highlight.
 
   Preview (touch long-press). The page dims and blurs behind the menu (::backdrop). The copy of
   the pressed item sits on a surface platter and lifts: it scales to --context-menu-preview-lift
@@ -252,8 +252,8 @@
       background-color: var(--color-bg-active);
     }
 
-    /* Tones: an item with data-tone (danger for deleting) takes its color from the tone. */
-    &:where([data-tone]:not([data-tone="neutral"])) {
+    /* Tones: an item with a tone class (danger for deleting) takes its color from the tone. */
+    &:where(:is(.accent,.danger,.warning,.success,.info)) {
       color: var(--tone-text);
 
       & > :where(svg) {

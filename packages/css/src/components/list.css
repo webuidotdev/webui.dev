@@ -17,7 +17,7 @@
     data-part="label"        the text; a <small> inside is the supporting line
     data-part="value"        trailing value or control
     data-part="chevron"      a disclosure arrow, mirrored in right-to-left
-    data-variant="inset"     a rounded group on the page, the way settings screens group rows
+    class="inset"            a rounded group on the page, the way settings screens group rows
   Separators run between rows and start at the text. role="list" keeps the list semantics that
   Safari drops from unstyled lists.
 */
@@ -144,7 +144,7 @@
     }
   }
 
-  :where(.list[data-variant="inset"]) {
+  :where(.list.inset) {
     border: 1px solid transparent;
     border-radius: var(--list-radius);
     background-color: var(--material-surface);
@@ -155,7 +155,7 @@
   }
 
   @media (forced-colors: active) {
-    :where(.list[data-variant="inset"]) {
+    :where(.list.inset) {
       border-color: CanvasText;
     }
 

@@ -14,7 +14,7 @@ apg: https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/
 ```html
 <header class="app-bar">
   <strong class="app-name">Northwind</strong>
-  <button type="button" class="bell" data-variant="ghost" data-icon-only
+  <button type="button" class="bell ghost" data-icon-only
           aria-label="Notifications, 2 unread" commandfor="inbox" command="toggle-popover">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span class="bell-dot" aria-hidden="true"></span>
@@ -25,7 +25,7 @@ apg: https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/
   <div class="inbox" role="dialog" aria-labelledby="inbox-title">
     <header>
       <h2 id="inbox-title">Notifications</h2>
-      <button type="button" data-variant="ghost" data-size="sm">Mark all as read</button>
+      <button type="button" class="ghost sm">Mark all as read</button>
     </header>
     <ul>
       <li data-unread>
@@ -188,7 +188,7 @@ Point `interestfor` at a `popover="hint"` and it opens after a short hover, on k
 <pop-over id="grace" popover="hint" placement="block-start span-inline-end">
   <div class="profile">
     <header>
-      <span class="avatar" data-size="lg" aria-hidden="true">GH</span>
+      <span class="avatar lg" aria-hidden="true">GH</span>
       <div>
         <strong>Grace Hopper</strong>
         <p>Compiler lead · Arlington</p>
@@ -196,8 +196,8 @@ Point `interestfor` at a `popover="hint"` and it opens after a short hover, on k
     </header>
     <p>Wrote the first compiler, and the manual that taught people to use it.</p>
     <footer>
-      <a href="#grace" data-variant="solid" data-size="sm">View profile</a>
-      <span class="badge" data-tone="success">Available</span>
+      <a href="#grace" class="button solid sm">View profile</a>
+      <span class="badge success">Available</span>
     </footer>
   </div>
 </pop-over>
@@ -225,7 +225,7 @@ Point `interestfor` at a `popover="hint"` and it opens after a short hover, on k
 ```html
 <div class="file">
   <span class="file-name">Quarterly report.pdf</span>
-  <button type="button" data-size="sm" commandfor="rename" command="toggle-popover">Rename</button>
+  <button type="button" class="sm" commandfor="rename" command="toggle-popover">Rename</button>
 </div>
 
 <pop-over id="rename" popover placement="block-end span-inline-start">
@@ -234,7 +234,7 @@ Point `interestfor` at a `popover="hint"` and it opens after a short hover, on k
     <label>Name <input name="name" value="Quarterly report" autofocus required></label>
     <div class="rename-actions">
       <button type="button" commandfor="rename" command="hide-popover">Cancel</button>
-      <button type="submit" data-variant="solid">Save</button>
+      <button type="submit" class="solid">Save</button>
     </div>
   </form>
 </pop-over>
@@ -279,17 +279,17 @@ With `adaptive="(width < 40rem)"` the same panel becomes a sheet on narrow scree
   <div class="photo-image" role="img" aria-label="Sunrise over the harbor"></div>
   <footer>
     <div><strong>Harbor at dawn</strong><p>Shot on May 12</p></div>
-    <button type="button" data-variant="solid" commandfor="share" command="toggle-popover">Share</button>
+    <button type="button" class="solid" commandfor="share" command="toggle-popover">Share</button>
   </footer>
 
   <pop-over id="share" popover adaptive="(width < 40rem)" placement="block-end span-inline-start">
     <div class="share" role="dialog" aria-labelledby="share-title">
       <h2 id="share-title">Share photo</h2>
       <ul class="share-targets">
-        <li><button type="button" data-variant="ghost"><span class="share-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>Mail</button></li>
-        <li><button type="button" data-variant="ghost"><span class="share-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.8A8.5 8.5 0 1 1 21 11.5z"/></svg></span>Messages</button></li>
-        <li><button type="button" data-variant="ghost"><span class="share-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span>Notes</button></li>
-        <li><button type="button" data-variant="ghost"><span class="share-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 20h14"/></svg></span>Save</button></li>
+        <li><button type="button" class="ghost"><span class="share-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>Mail</button></li>
+        <li><button type="button" class="ghost"><span class="share-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.8A8.5 8.5 0 1 1 21 11.5z"/></svg></span>Messages</button></li>
+        <li><button type="button" class="ghost"><span class="share-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span>Notes</button></li>
+        <li><button type="button" class="ghost"><span class="share-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 20h14"/></svg></span>Save</button></li>
       </ul>
       <button type="button" class="share-copy">Copy link</button>
       <button type="button" commandfor="share" command="hide-popover">Cancel</button>
@@ -366,8 +366,8 @@ With `morph`, the popover grows out of its button and shrinks back into it with 
         <textarea name="message" rows="4" placeholder="What would make this better?" autofocus></textarea>
       </label>
       <div class="feedback-actions">
-        <button type="button" data-size="sm" commandfor="feedback" command="hide-popover">Cancel</button>
-        <button type="submit" data-size="sm" data-variant="solid">Send</button>
+        <button type="button" class="sm" commandfor="feedback" command="hide-popover">Cancel</button>
+        <button type="submit" class="sm solid">Send</button>
       </div>
     </form>
   </pop-over>
@@ -400,19 +400,19 @@ A popover opened from inside another stays open alongside it, the way native `po
 ```html
 <div class="row">
   <span>Invoice 1042.pdf</span>
-  <button type="button" data-size="sm" commandfor="file-menu" command="toggle-popover">More</button>
+  <button type="button" class="sm" commandfor="file-menu" command="toggle-popover">More</button>
 </div>
 
 <pop-over id="file-menu" popover placement="block-end span-inline-start" offset="12px">
   <div class="list" role="group" aria-label="File">
-    <button type="button" data-variant="ghost">Download</button>
-    <button type="button" data-variant="ghost" commandfor="folders" command="toggle-popover">Move to…</button>
-    <button type="button" data-variant="ghost">Delete</button>
+    <button type="button" class="ghost">Download</button>
+    <button type="button" class="ghost" commandfor="folders" command="toggle-popover">Move to…</button>
+    <button type="button" class="ghost">Delete</button>
     <pop-over id="folders" popover placement="inline-start span-block-end" offset="12px">
       <div class="list" role="group" aria-label="Folders">
-        <button type="button" data-variant="ghost">Invoices</button>
-        <button type="button" data-variant="ghost">Receipts</button>
-        <button type="button" data-variant="ghost">Archive</button>
+        <button type="button" class="ghost">Invoices</button>
+        <button type="button" class="ghost">Receipts</button>
+        <button type="button" class="ghost">Archive</button>
       </div>
     </pop-over>
   </div>

@@ -9,7 +9,7 @@ const tokens = computed(() => data.value.tokens.filter((token) => !props.prefix 
 </script>
 
 <template>
-  <aside v-if="!data.available" class="callout" data-tone="info" role="note">
+  <aside v-if="!data.available" class="callout info" role="note">
     <SiteIcon name="info" />
     <p>The token catalog isn’t built yet. Run <code>node packages/tokens/scripts/build.mjs</code>, then reload.</p>
   </aside>

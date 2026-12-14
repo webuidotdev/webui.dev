@@ -54,7 +54,7 @@ useSeoMeta({
       <section v-for="group in groups" :key="group.id" class="index-section" :aria-labelledby="`roadmap-${group.id}`">
         <h2 :id="`roadmap-${group.id}`">{{ group.title }}</h2>
         <p class="index-section-lead">{{ group.lead }}</p>
-        <ul role="list" class="list" data-variant="inset">
+        <ul role="list" class="list inset">
           <li v-for="item in group.items" :id="item.id" :key="item.id" class="roadmap-item">
             <span data-part="label">
               {{ item.title }}
@@ -71,7 +71,7 @@ useSeoMeta({
             <span data-part="value" class="roadmap-tags">
               <span v-if="item.level" class="badge">{{ item.level }}</span>
               <NuxtLink v-if="item.job" :to="`/method/jobs#${item.job}`" class="badge">{{ item.job }}</NuxtLink>
-              <a v-for="id in item.platform ?? []" :key="id" :href="`https://webstatus.dev/features/${id}`" class="badge" data-tone="info">{{ id }}</a>
+              <a v-for="id in item.platform ?? []" :key="id" :href="`https://webstatus.dev/features/${id}`" class="badge info">{{ id }}</a>
             </span>
           </li>
         </ul>

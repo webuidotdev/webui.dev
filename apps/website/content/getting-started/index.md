@@ -26,16 +26,16 @@ Two tags load everything from a CDN. The page below has no class names; the dial
 
 ::demo{title="A first page" height="420" align="start"}
 ```html
-<main data-layout="center" style="--max: 32rem">
-  <div data-layout="stack">
+<main class="center" style="--max: 32rem">
+  <div class="stack">
     <h1>Hello</h1>
     <p>Native HTML, finished by the design system. Headings, text, forms and dialogs all have a considered default.</p>
     <label>Email <input type="email" autocomplete="email" placeholder="name@example.com"></label>
-    <p><button type="button" commandfor="about" command="show-modal" data-variant="solid">About this page</button></p>
+    <p><button type="button" commandfor="about" command="show-modal" class="solid">About this page</button></p>
   </div>
 
   <dialog id="about" closedby="any" aria-labelledby="about-title">
-    <form method="dialog" data-layout="stack">
+    <form method="dialog" class="stack">
       <h2 id="about-title">Plain HTML</h2>
       <p>This dialog opens with <code>command="show-modal"</code>. Nothing here needs JavaScript.</p>
       <button value="close" autofocus>Close</button>

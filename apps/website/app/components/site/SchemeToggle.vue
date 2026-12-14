@@ -10,8 +10,7 @@ const label = computed(() => (mounted.value && ready.value && scheme.value === '
 <template>
   <button
     type="button"
-    class="scheme-toggle"
-    data-variant="ghost"
+    class="scheme-toggle ghost"
     data-icon-only
     :aria-label="label"
     :data-hint="label"
