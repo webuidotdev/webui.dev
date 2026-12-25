@@ -1,0 +1,154 @@
+@layer ui {
+  :where(.ui) :where(button, .button, input:is([type='submit'], [type='button'], [type='reset'])) {
+    --fill: var(--key);
+    --ink: var(--text);
+    --lift: var(--raise-1);
+
+    appearance: none;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5em;
+    min-block-size: var(--control);
+    margin: 0;
+    padding: 0.25rem 1rem;
+    border: 1px solid var(--edge);
+    border-radius: var(--r);
+    background: var(--sheen), var(--fill);
+    box-shadow: var(--lift);
+    color: var(--ink);
+    font: 550 1rem/1.2 var(--sans);
+    text-align: center;
+    text-decoration: none;
+    user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      scale var(--fast),
+      box-shadow var(--fast),
+      background-color var(--fast);
+
+    @media (hover: hover) {
+      &:hover {
+        --fill: color-mix(in oklab, var(--key), var(--text) 5%);
+      }
+    }
+    /* The key goes down. */
+    &:active {
+      scale: 0.97;
+      box-shadow: none;
+    }
+
+    &.solid {
+      --fill: var(--solid);
+      --ink: var(--on-solid);
+
+      background: var(--gloss), var(--fill);
+
+      @media (hover: hover) {
+        &:hover {
+          --fill: oklch(from var(--solid) calc(l - 0.04) c h);
+        }
+      }
+    }
+    &.soft {
+      --fill: var(--soft);
+      --ink: var(--tint);
+      --lift: none;
+
+      @media (hover: hover) {
+        &:hover {
+          --fill: color-mix(in oklab, var(--soft), var(--tint) 10%);
+        }
+      }
+    }
+    &.plain {
+      --fill: transparent;
+      --lift: none;
+
+      background: var(--fill);
+
+      @media (hover: hover) {
+        &:hover {
+          --fill: color-mix(in oklab, transparent, var(--text) 8%);
+        }
+      }
+    }
+    &:is(.danger, .success, .warning, .accent):not(.solid) {
+      --ink: var(--tint);
+    }
+
+    &.sm {
+      min-block-size: calc(var(--control) - 0.5rem);
+      padding-inline: 0.75rem;
+      font-size: 0.9375rem;
+    }
+    &.lg {
+      min-block-size: calc(var(--control) + 0.5rem);
+      padding-inline: 1.5rem;
+      font-size: 1.0625rem;
+    }
+    &.icon {
+      aspect-ratio: 1;
+      padding: 0;
+    }
+    &.round {
+      border-radius: 10rem;
+    }
+
+    &[aria-pressed='true'] {
+      --fill: var(--soft);
+      --ink: var(--tint);
+      --lift: var(--sink);
+    }
+    &:is(:disabled, [aria-disabled='true']) {
+      opacity: 0.5;
+      scale: none;
+    }
+
+    /* aria-busy="true": the label keeps its room, a spinner takes its place. */
+    &[aria-busy='true'] {
+      pointer-events: none;
+      color: transparent;
+
+      &::before {
+        content: '';
+        position: absolute;
+        inline-size: 1.125rem;
+        block-size: 1.125rem;
+        border: 2px solid color-mix(in oklab, var(--ink) 25%, transparent);
+        border-block-start-color: var(--ink);
+        border-radius: 50%;
+        animation: ui-spin 0.7s linear infinite;
+
+        @media (prefers-reduced-motion: reduce) {
+          animation: ui-breathe 1.2s ease-in-out infinite alternate;
+        }
+      }
+    }
+
+    :where(svg) {
+      flex: none;
+      inline-size: 1.25em;
+      block-size: 1.25em;
+    }
+    /* <span part="done">Copied</span> takes the place of the label for a moment after the command
+       worked. The label keeps its room, so the button doesn't jump. */
+    :where([part~='done']) {
+      display: none;
+    }
+    &[command-state='done']:has(> [part~='done']) {
+      color: transparent;
+
+      > :not([part~='done']) {
+        visibility: hidden;
+      }
+      > [part~='done'] {
+        position: absolute;
+        display: block;
+        color: var(--ink);
+      }
+    }
+  }
+}

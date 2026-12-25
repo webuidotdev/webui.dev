@@ -1,0 +1,108 @@
+/* Everything in the library sits in one layer, so any CSS you write wins. */
+@layer ui {
+  /* Follows the system, unless something around it has decided. */
+  :where(.ui:not(:is(.ui, .light, .dark) *)) {
+    color-scheme: light dark;
+  }
+  /* Inputs, set on .ui or :root: --hue --chroma --radius --size --space --depth --font --mono.
+     They are only read here, never declared, so a nested class="ui" with its own --hue is a new theme. */
+  :where(.ui) {
+    --bg: light-dark(oklch(0.95 0.007 var(--hue, 281)), oklch(0.16 0.008 var(--hue, 281)));
+    --surface: light-dark(oklch(1 0 0), oklch(0.235 0.01 var(--hue, 281)));
+    --float: light-dark(oklch(1 0 0), oklch(0.285 0.012 var(--hue, 281)));
+    --sunken: light-dark(oklch(0.925 0.009 var(--hue, 281)), oklch(0.125 0.008 var(--hue, 281)));
+    --scrim: light-dark(oklch(0.25 0.03 var(--hue, 281) / 0.4), oklch(0.05 0.01 var(--hue, 281) / 0.6));
+    /* A key takes a little of what is under it, so it is always lighter than its surface. */
+    --key: light-dark(oklch(1 0 0), oklch(1 0 0 / 0.1));
+    --text: light-dark(oklch(0.23 0.015 var(--hue, 281)), oklch(0.96 0.004 var(--hue, 281)));
+    --muted: light-dark(oklch(0.46 0.018 var(--hue, 281)), oklch(0.76 0.012 var(--hue, 281)));
+    --line: color-mix(in oklab, var(--text) 11%, transparent);
+    /* Edges are drawn with light, not lines. A line appears when the user asks for contrast. */
+    --edge: transparent;
+
+    --r: var(--radius, 0.75rem);
+    --control: var(--size, 2.5rem);
+    --gutter: var(--space, 1rem);
+    --sans: var(--font, system-ui, sans-serif);
+    --code: var(--mono, ui-monospace, 'SF Mono', Menlo, Consolas, monospace);
+
+    /* Light falls from above: a raised key is brighter at the top and casts a soft shadow,
+       a sunken track is shaded under its top edge. --depth: 0 is flat. */
+    --shade-1: light-dark(
+      oklch(0.3 0.05 var(--hue, 281) / calc(var(--depth, 1) * 0.1)),
+      oklch(0 0 0 / calc(var(--depth, 1) * 0.35))
+    );
+    --shade-2: light-dark(
+      oklch(0.3 0.05 var(--hue, 281) / calc(var(--depth, 1) * 0.2)),
+      oklch(0 0 0 / calc(var(--depth, 1) * 0.6))
+    );
+    --sheen: linear-gradient(
+      light-dark(oklch(1 0 0 / 0.4), oklch(1 0 0 / 0.045)),
+      light-dark(oklch(0 0 0 / 0.02), oklch(0 0 0 / 0.06))
+    );
+    /* The same light on a colored key, gentle enough to keep white text readable. */
+    --gloss: linear-gradient(oklch(1 0 0 / 0.07), oklch(0 0 0 / 0.07));
+    --raise-1: 0 1px 2px var(--shade-1), 0 3px 8px -3px var(--shade-2);
+    --raise-2: 0 1px 2px var(--shade-1), 0 8px 16px -8px var(--shade-1), 0 20px 36px -20px var(--shade-2);
+    --raise-3: 0 2px 6px var(--shade-1), 0 14px 32px -12px var(--shade-2), 0 40px 72px -32px var(--shade-2);
+    --sink: inset 0 2px 3px -2px var(--shade-2), inset 0 7px 12px -9px var(--shade-2);
+
+    --fast: 0.15s;
+    --slow: 0.35s;
+    --spring: linear(0, 0.36 9%, 0.85 21%, 1.04 31%, 1.05 38%, 1 62%, 1);
+
+    @media (pointer: coarse) {
+      --control: max(var(--size, 2.75rem), 2.75rem);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      --fast: 0s;
+      --slow: 0s;
+    }
+    @media (prefers-contrast: more) {
+      --muted: var(--text);
+      --line: currentColor;
+      --edge: var(--text);
+    }
+  }
+
+  :where(.light) {
+    color-scheme: light;
+  }
+  :where(.dark) {
+    color-scheme: dark;
+  }
+
+  /* A tone is one number, the hue. Put the class on a button, a badge, a card or a whole section. */
+  :where(.ui, .accent, .danger, .success, .warning, .neutral) {
+    --tone: var(--hue, 281);
+    --tone-chroma: var(--chroma, 0.21);
+    /* Greens and blues reach the eye brighter than reds, so they are taken a little darker, and
+       white text stays readable on every hue. */
+    --solid: oklch(
+      calc(0.51 + 0.26 * var(--tone-chroma) * cos((var(--tone) - 15) * 1deg)) var(--tone-chroma) var(--tone)
+    );
+    --on-solid: oklch(1 0 0);
+    --tint: light-dark(
+      oklch(0.45 var(--tone-chroma) var(--tone)),
+      oklch(0.82 calc(var(--tone-chroma) * 0.55) var(--tone))
+    );
+    --soft: light-dark(
+      oklch(0.93 calc(var(--tone-chroma) * 0.18) var(--tone)),
+      oklch(0.33 calc(var(--tone-chroma) * 0.35) var(--tone))
+    );
+  }
+  :where(.danger) {
+    --tone: 25;
+  }
+  :where(.success) {
+    --tone: 155;
+    --tone-chroma: 0.14;
+  }
+  :where(.warning) {
+    --tone: 65;
+    --tone-chroma: 0.13;
+  }
+  :where(.neutral) {
+    --tone-chroma: 0.015;
+  }
+}

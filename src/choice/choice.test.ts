@@ -1,0 +1,22 @@
+import { expect, test } from 'vite-plus/test'
+import { userEvent } from 'vite-plus/test/browser'
+import { stage, until } from '../../test/stage.ts'
+
+test('segments are radios: arrows move, the form gets the value', async () => {
+  const $ =
+    stage(`<form><fieldset class="segmented"><label><input type="radio" name="trip" value="one" checked>One</label>
+    <label><input type="radio" name="trip" value="two">Two</label></fieldset></form>`)
+  $('input').focus()
+  await userEvent.keyboard('{ArrowRight}')
+  expect(new FormData($<HTMLFormElement>('form')).get('trip')).toBe('two')
+})
+
+test('the whole label is the target', async () => {
+  const $ = stage(
+    '<label>Remind me <input type="checkbox" role="switch"></label><label class="chip"><input type="checkbox">Dog</label>',
+  )
+  $('label').click()
+  $('.chip').click()
+  await until(() => document.querySelectorAll(':checked').length === 2)
+  expect($('.chip').getBoundingClientRect().height).toBeGreaterThanOrEqual(36)
+})

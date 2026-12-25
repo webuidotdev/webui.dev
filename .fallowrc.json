@@ -1,0 +1,5 @@
+{
+  "$schema": "./node_modules/fallow/schema.json",
+  "entry": ["site/*.{ts,css}", "test/*.ts"],
+  "rules": { "dev-dependencies-in-production": "off" }
+}

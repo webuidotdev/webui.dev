@@ -1,0 +1,32 @@
+@layer ui {
+  :where(.ui) [sortable] {
+    > * {
+      position: relative;
+    }
+    [part~='handle'] {
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+    &[sorting] {
+      cursor: grabbing;
+      user-select: none;
+
+      > * {
+        border-color: transparent;
+      }
+      > :not([lifted]) {
+        transition: translate var(--slow) var(--spring);
+      }
+      [part~='handle'] {
+        cursor: grabbing;
+      }
+    }
+    > [lifted] {
+      z-index: 1;
+      border-radius: var(--r);
+      background: var(--float);
+      box-shadow: var(--raise-3);
+    }
+  }
+}

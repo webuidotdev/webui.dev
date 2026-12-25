@@ -1,0 +1,44 @@
+@layer ui {
+  :where(.ui .card) {
+    padding: var(--gutter) calc(var(--gutter) * 1.125);
+    border: 1px solid var(--edge);
+    border-radius: calc(var(--r) * 1.6);
+    background: var(--surface);
+    box-shadow: var(--raise-2);
+    color: var(--text);
+    text-decoration: none;
+
+    &.sunken {
+      background: var(--sunken);
+      box-shadow: var(--sink);
+    }
+    &.soft {
+      background: var(--soft);
+      box-shadow: none;
+      color: var(--tint);
+    }
+    &:is(a, label, button) {
+      transition:
+        scale var(--fast),
+        translate var(--slow) var(--spring);
+
+      @media (hover: hover) {
+        &:hover {
+          translate: 0 -2px;
+        }
+      }
+      &:active {
+        scale: 0.985;
+        translate: none;
+      }
+    }
+    /* A picture bled to the edges as the first child. */
+    > :where(img, video):first-child {
+      display: block;
+      inline-size: calc(100% + var(--gutter) * 2.25);
+      max-inline-size: none;
+      margin: calc(var(--gutter) * -1) calc(var(--gutter) * -1.125) var(--gutter);
+      border-radius: calc(var(--r) * 1.6) calc(var(--r) * 1.6) 0 0;
+    }
+  }
+}

@@ -1,0 +1,48 @@
+@layer ui {
+  :where(.ui [popover='hint']) {
+    max-inline-size: 18rem;
+    padding: 0.375rem 0.75rem;
+    border: 1px solid var(--edge);
+    border-radius: calc(var(--r) * 0.8);
+    background: var(--text);
+    box-shadow: var(--raise-2);
+    color: var(--bg);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    text-wrap: balance;
+    opacity: 0;
+    translate: 0 0.25rem;
+    transition:
+      opacity var(--fast),
+      translate var(--fast),
+      overlay var(--fast) allow-discrete,
+      display var(--fast) allow-discrete;
+
+    &:popover-open {
+      opacity: 1;
+      translate: 0 0;
+
+      @starting-style {
+        opacity: 0;
+        translate: 0 0.25rem;
+      }
+    }
+    @supports (position-area: block-end) {
+      inset: auto;
+      margin: 0.5rem;
+      position-area: block-start;
+      position-try-fallbacks: flip-block;
+    }
+  }
+
+  :where(.ui [interestfor]) {
+    --interest-delay-start: 0.35s;
+    --interest-delay-end: 0.15s;
+
+    interest-delay: var(--interest-delay-start) var(--interest-delay-end);
+  }
+  /* The next hint in the same group opens at once. */
+  :where(.ui :has(> :is(:interest-source, .interest-source)) > [interestfor]) {
+    --interest-delay-start: 0s;
+  }
+}
