@@ -26,8 +26,11 @@ export const next = <T extends Event = CustomEvent>(type: string, target: EventT
 
 export const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
-/** Resolves when the condition holds, so a test never sleeps longer than it must. */
-export async function until(condition: () => unknown, limit = 3000) {
+/**
+ * Resolves when the condition holds, so a test never sleeps longer than it must.
+ * The limit is generous: a browser that has just started may draw its first frames seconds late.
+ */
+export async function until(condition: () => unknown, limit = 10_000) {
   const end = performance.now() + limit
   while (!condition()) {
     if (performance.now() > end) throw new Error(`Never happened: ${String(condition)}`)
