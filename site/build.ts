@@ -1,37 +1,27 @@
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { stripTypeScriptTypes } from 'node:module'
-import { kB, parts, polyfills, total } from './bundle.ts'
-import { type Doc, readDoc, readDocs } from './docs.ts'
+import { basename, dirname, join } from 'node:path'
+import { budget, kB, parts, polyfills, total } from './bundle.ts'
+import { type Doc, escape, readDocs } from './docs.ts'
 
-// The documentation: one static page made from the Markdown next to each module, the sizes of the
+// The site: a page for every address, made from the Markdown next to each module, the sizes of the
 // built files and the results of the last test run. Nothing on it is typed in by hand twice.
-const groups = {
-  Guide: { hue: 281, pages: ['start', 'grammar', 'design', 'bundle', 'quality', 'roadmap'] },
-  Look: { hue: 262, pages: ['theme', 'base', 'layout', 'card', 'list', 'nav', 'badge', 'avatar', 'scroll', 'pages'] },
-  Press: {
-    hue: 281,
-    pages: ['button', 'menu', 'context-menu', 'dialog', 'tab-group', 'details', 'hint', 'commands', 'hotkeys'],
-  },
-  Type: { hue: 330, pages: ['field', 'choice', 'range', 'combo', 'form'] },
-  Swipe: { hue: 172, pages: ['sheet-view', 'swipe-actions', 'sortable', 'drag'] },
-  Tell: { hue: 38, pages: ['toast-region', 'progress', 'sound', 'tools'] },
-  Build: { hue: 228, pages: ['element', 'polyfills'] },
+const docs = readDocs()
+const at = (address: string) => docs.find((doc) => doc.address === address)!
+const home = at('')
+const lastOf = (address: string) => address.slice(address.lastIndexOf('/') + 1)
+const isGuide = ({ address }: Doc) => address.startsWith('docs')
+const part = (address: string) => parts.find((each) => each.address === address)!
+/** The files a browser downloads for one import. */
+const filesOf = (address: string) => {
+  const { js, css, needs } = part(address)
+  return [
+    { file: `${address}.ts`, size: js, own: true },
+    { file: `${address}.css`, size: css, own: true },
+    ...needs.map((other) => ({ file: `${other}.ts`, size: part(other).js, own: false })),
+  ].filter(({ size }) => size)
 }
-const guide = groups.Guide.pages.map((name) => readDoc(`site/pages/${name}.md`))
-const modules = readDocs()
-const docs = new Map([...guide, ...modules].map((doc) => [doc.name, doc]))
-const order = Object.entries(groups).flatMap(([group, { hue, pages }]) =>
-  pages.map((name) => ({ group, hue, name, doc: docs.get(name)! })),
-)
-
-for (const { name, group } of modules) {
-  if (!order.some((page) => page.name === name && page.group === group))
-    throw new Error(`${name} is not in the ${group} group of the docs`)
-}
-
-const escape = (text: string) => text.replace(/[&<>"]/g, (char) => `&#${char.charCodeAt(0)};`)
-const part = (name: string) => parts.find((each) => each.name === name)!
-const all = (name: string) => [name, ...part(name).needs].reduce((sum, each) => sum + part(each).js + part(each).css, 0)
+const weight = (address: string) => filesOf(address).reduce((sum, { size }) => sum + size, 0)
 
 /* ── Results of the last test run ──────────────────────────────────────────────────────────── */
 
@@ -39,97 +29,175 @@ interface Report {
   testResults: { name: string; assertionResults: { status: string; title: string }[] }[]
 }
 const report: Report = JSON.parse(readFileSync('.vitest/report.json', 'utf8'))
-const tests = report.testResults.flatMap(({ name: file, assertionResults }) =>
-  assertionResults.map(({ status, title }) => ({ file, title, passed: status === 'passed' })),
-)
-/** A module's own tests, and its examples in the shared ones, which are titled "button: …". */
-const testsOf = (name: string) =>
+const tests = report.testResults
+  .flatMap(({ name: file, assertionResults }) => assertionResults.map((result) => ({ file, ...result })))
+  .filter(({ status }) => status === 'passed')
+/** A module's own tests, and its examples in the shared ones, which are titled "press/button: …". */
+const testsOf = (address: string) =>
   tests
-    .filter(({ file, title }) => file.includes(`/src/${name}/`) || title.startsWith(`${name}: `))
-    .map(({ title, passed }) => ({ title: title.replace(`${name}: `, ''), passed }))
+    .filter(({ file, title }) => file.endsWith(`/src/${address}.test.ts`) || title.startsWith(`${address}: `))
+    .map(({ title }) => title.replace(`${address}: `, ''))
 
 /* ── Pieces ────────────────────────────────────────────────────────────────────────────────── */
 
-const tools = `
-  <div class="tools">
-    <output></output>
-    <button type="button" class="icon plain sm" name="dark" aria-pressed="false" aria-label="Dark"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 12A7 7 0 1 1 8 3.5a5.5 5.5 0 0 0 8.500 8.500Z"/></svg></button>
-    <button type="button" class="icon plain sm" name="rtl" aria-pressed="false" aria-label="Right to left"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 5H8m8 5H4m12 5h-6M6 13l-3 2 3 2"/></svg></button>
-    <button type="button" class="icon plain sm" name="narrow" aria-pressed="false" aria-label="Phone width"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="8" height="14" rx="2"/><path d="M9.500 14.500h1"/></svg></button>
-  </div>`
+// Drawings from Lucide, ISC license.
+const icons: Record<string, string> = {
+  touch:
+    '<path d="M22 14a8 8 0 0 1-8 8M18 11v-1a2 2 0 0 0-4 0M14 10V9a2 2 0 0 0-4 0v1M10 9.500V4a2 2 0 0 0-4 0v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.800 0-4.500-.860-5.990-2.340l-3.600-3.600a2 2 0 0 1 2.830-2.820L7 15"/>',
+  cursor:
+    '<path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.500a.5.5 0 0 1-.063.947l-6.124 1.580a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/>',
+  keyboard:
+    '<path d="M10 8h.01M12 12h.01M14 8h.01M16 12h.01M18 8h.01M6 8h.01M7 16h10M8 12h.01"/><rect width="20" height="16" x="2" y="4" rx="2"/>',
+  agent: '<path d="M12 8V4H8M2 14h2M20 14h2M15 13v2M9 13v2"/><rect width="16" height="12" x="4" y="8" rx="2"/>',
+  copy: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/>',
+  done: '<path d="M20 6 9 17l-5-5"/>',
+  dark: '<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.460.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>',
+  rtl: '<path d="M21 5H3M21 12H9M21 19H7M5 9l-3 3 3 3"/>',
+  phone: '<rect width="12" height="20" x="6" y="2" rx="3"/><path d="M11 18h2"/>',
+}
+const icon = (name: string) =>
+  `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]}</svg>`
+
+const current = (on: boolean) => (on ? ' aria-current="page"' : '')
+
+/** The heading is the address. Each word of it opens a menu with its neighbors, the last one what is under it. */
+const address = (doc: Doc) => {
+  const words = doc.address ? doc.address.split('/') : []
+  const menus: string[] = []
+  const menu = (parent: Doc, label: string) => {
+    menus.push(
+      `<div id="at-${menus.length}" popover><div focusgroup="menu" aria-label="${label}">${parent.pages
+        .map((page) => `<a href="/${page}"${current(page === doc.address)}>${lastOf(page)}</a>`)
+        .join('')}</div></div>`,
+    )
+    return `commandfor="at-${menus.length - 1}" command="toggle-popover"`
+  }
+  const buttons = words.map((word, i) => {
+    const parent = at(words.slice(0, i).join('/'))
+    return `<span>/</span><button ${menu(parent, `Instead of ${word}`)}>${word}</button>`
+  })
+  const next = doc.pages.length
+    ? `<button class="next" ${menu(doc, 'Go deeper')} aria-label="Go deeper"><span>/</span><i></i><i></i><i></i></button>`
+    : ''
+  return `<header class="address" id="at">
+  <div class="line">
+    <h1>${doc === home ? '<b>webui.dev</b>' : '<a href="/">webui.dev</a>'}${buttons.join('')}</h1>${next}
+    ${
+      isGuide(doc)
+        ? ''
+        : `<button class="icon plain copy" command="--copy" commandfor="at" value="${join('webui.dev', doc.address)}" aria-label="Copy the address">${icon('copy')}<span part="done">${icon('done')}</span></button>`
+    }
+  </div>
+  <p>${fill(escape(doc.summary))}</p>
+  ${menus.join('')}
+</header>`
+}
+
+const tools = [
+  ['dark', 'Dark'],
+  ['rtl', 'Right to left'],
+  ['phone', 'Phone width'],
+]
+  .map(
+    ([name, label]) =>
+      `<button type="button" class="icon plain sm" name="${name}" aria-pressed="false" aria-label="${label}">${icon(name!)}</button>`,
+  )
+  .join('')
 
 const demo = (doc: Doc, index: number) => `
 <live-demo${index ? '' : ' class="first"'}>
-  <div class="stage">${tools}<div class="play ui"></div></div>
-  <pre class="source"><code data-language="html" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Code of the example, change it">${escape(doc.demos[index]!)}</code></pre>
+  <div class="stage"><div class="play ui"></div><output></output><div class="tools">${tools}</div></div>
+  ${index ? '' : ways(doc)}
   ${index ? '' : knobs(doc)}
+  <pre class="source"><code data-language="html" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Code of the example, change it">${escape(doc.demos[index]!)}</code></pre>
 </live-demo>`
 
-const knobs = ({ name, knobs }: Doc) =>
+/** The same thing by touch, cursor and keyboard. The one in use lights up. */
+const ways = ({ ways }: Doc) =>
+  ways.length
+    ? `<dl class="ways">${ways
+        .map(
+          ([way, move]) =>
+            `<div class="${way}"><dt>${icon(way)}<span>${way[0]!.toUpperCase()}${way.slice(1)}</span></dt><dd>${escape(move)}</dd></div>`,
+        )
+        .join('')}</dl>`
+    : ''
+
+const knobs = ({ knobs }: Doc) =>
   knobs.length
     ? `<div class="knobs">${knobs
         .map(
-          ({ property, min, max, step, unit, value }) => `
-    <label class="knob"><code>${property}</code><input id="${name}${property}" type="range" min="${min}" max="${max}" step="${step}" value="${value}" name="${property}" data-unit="${unit}"><output>${value}${unit}</output></label>`,
+          ({ property, min, max, step, unit, value }) =>
+            `<label><code>${property}</code><output>${value}${unit}</output><input type="range" min="${min}" max="${max}" step="${step}" value="${value}" name="${property}" data-unit="${unit}"></label>`,
         )
         .join('')}</div>`
     : ''
 
 const made = (doc: Doc) => {
-  const { js, css, needs } = part(doc.name)
-  const files = [
-    { file: `${doc.name}.ts`, size: js },
-    { file: `${doc.name}.css`, size: css },
-    ...needs.map((name) => ({ file: `${name}.ts`, size: part(name).js, shared: true })),
-  ].filter(({ size }) => size)
-  const sum = files.reduce((total, { size }) => total + size, 0)
-  const checks = testsOf(doc.name)
+  const files = filesOf(doc.address)
+  const sum = weight(doc.address)
+  const checks = testsOf(doc.address)
   return `
-<aside class="made stack">
-  <h2>Made of</h2>
-  <p>${kB(sum)} in all</p>
+<aside class="made">
+  <h2>${kB(sum)}</h2>
   <ul>${files
     .map(
-      ({ file, size, ...rest }) =>
-        `<li${'shared' in rest ? ' class="shared"' : ''} style="--share: ${(size / sum).toFixed(3)}"><code>${file}</code><span>${kB(size)}</span></li>`,
+      ({ file, size, own }) =>
+        `<li${own ? '' : ' class="shared"'} style="--share: ${(size / sum).toFixed(3)}"><code>${file}</code><span>${kB(size)}</span></li>`,
     )
     .join('')}</ul>
   ${doc.platform ? `<p class="muted">On top of ${escape(doc.platform)}</p>` : ''}
   <details>
     <summary>${checks.length} ${checks.length === 1 ? 'check' : 'checks'} passed</summary>
-    <ul class="checks">${checks.map(({ title }) => `<li>${escape(title)}</li>`).join('')}</ul>
+    <ul>${checks.map((title) => `<li>${escape(title)}</li>`).join('')}</ul>
   </details>
 </aside>`
 }
 
-/** The whole bundle as one bar. Every piece is a link to its page. */
-const strip = () => {
-  const row = (kind: 'js' | 'css', label: string) => {
-    const pieces = order.filter(
-      ({ name }) => name !== 'pages' && parts.some((each) => each.name === name && each[kind]),
+/** A group: what is under this address, each a link. */
+const members = (doc: Doc) => `<ul class="members">${doc.pages
+  .map(
+    (page) =>
+      `<li><a href="/${page}"><b>${lastOf(page)}</b><span>${fill(escape(at(page).summary))}</span>${part(page) ? `<small>${kB(weight(page))}</small>` : ''}</a></li>`,
+  )
+  .join('')}</ul>
+${
+  isGuide(doc)
+    ? ''
+    : `<pre><code data-language="js">${escape(`import 'webui.dev/${doc.address}'${doc.pages.length > 1 ? ` // all ${doc.pages.length}` : ''}\nimport 'webui.dev/${doc.pages[0]}' // or one`)}</code></pre>`
+}`
+
+/** Everything there is, by address. */
+const map = () =>
+  `<dl class="map">${home.pages
+    .map(
+      (group) =>
+        `<div><dt><a href="/${group}">${group}</a></dt><dd>${at(group)
+          .pages.map((page) => `<a href="/${page}">${lastOf(page)}</a>`)
+          .join('')}</dd></div>`,
     )
-    return `<div class="strip" role="group" aria-label="${label}">${pieces
-      .toSorted((a, b) => part(b.name)[kind] - part(a.name)[kind])
-      .map(({ name, hue, doc }) => {
-        const id = `${kind}-of-${name}`
-        return `<a href="#${name}" interestfor="${id}" style="--hue: ${hue}; flex-grow: ${part(name)[kind]}"><span>${doc.title}</span></a><span id="${id}" popover="hint">${doc.title}, ${kB(part(name)[kind])}</span>`
+    .join('')}</dl>`
+
+/** The whole bundle as two bars. Every piece is a link to its page. */
+const strip = () => {
+  const row = (kind: 'js' | 'css', label: string) =>
+    `<div class="strip" role="group" aria-label="${label}">${parts
+      .filter((each) => each[kind] && each.address !== 'look/pages')
+      .toSorted((a, b) => b[kind] - a[kind])
+      .map((each, i, all) => {
+        const id = `${kind}-of-${each.address.replace('/', '-')}`
+        return `<a href="/${each.address}" interestfor="${id}" style="--share: ${(each[kind] / all[0]![kind]).toFixed(2)}"><span>${each.address}</span></a><span id="${id}" popover="hint">${each.address}, ${kB(each[kind])}</span>`
       })
       .join('')}</div>`
-  }
-  return `<div class="weights">
-  <h2>Script, ${kB(total.js)}</h2>${row('js', 'Script by module')}
-  <h2>Styles, ${kB(total.css)}</h2>${row('css', 'Styles by module')}
-</div>`
+  return `<h2>Script, ${kB(total.js)}</h2>${row('js', 'Script by module')}<h2>Styles, ${kB(total.css)}</h2>${row('css', 'Styles by module')}`
 }
 
 const facts = [
-  [String(tests.filter(({ passed }) => passed).length), 'checks passed'],
-  [String(modules.reduce((sum, { demos }) => sum + demos.length, 0)), 'live examples, 0 accessibility violations'],
+  [String(tests.length), 'checks passed'],
+  [String(docs.reduce((sum, { demos }) => sum + demos.length, 0)), 'live examples, 0 accessibility violations'],
   [kB(total.js + total.css), 'for everything'],
   ['0', 'dependencies'],
 ]
-const score = () =>
-  `<dl class="score">${facts.map(([number, words]) => `<div><dt>${words}</dt><dd>${number}</dd></div>`).join('')}</dl>`
 
 const apis: Record<string, string> = {
   command: '<code>command</code>, <code>commandfor</code>',
@@ -137,116 +205,186 @@ const apis: Record<string, string> = {
   focusgroup: '<code>focusgroup</code>',
   interestfor: '<code>interestfor</code>',
 }
+const controls = (from: Doc[]) =>
+  `<div class="scroll" tabindex="0" role="region" aria-label="Controls"><table class="controls"><thead><tr><th>Move</th><th>Touch</th><th>Cursor</th><th>Keyboard</th></tr></thead><tbody>${from
+    .map(({ address, ways }) => {
+      const by = Object.fromEntries(ways)
+      return `<tr><td><a href="/${address}">${address}</a></td>${['touch', 'cursor', 'keyboard'].map((way) => `<td>${escape(by[way] ?? '')}</td>`).join('')}</tr>`
+    })
+    .join('')}</tbody></table></div>`
+const interactive = docs.filter(({ address, ways }) => address && ways.length)
+
 const values: Record<string, () => string> = {
   js: () => kB(total.js),
   css: () => kB(total.css),
-  'button.css': () => kB(part('button').css),
-  'sheet-view.all': () => kB(all('sheet-view')),
+  'budget.js': () => `${budget.js / 1000} kB`,
+  'budget.css': () => `${budget.css / 1000} kB`,
+  map,
   strip,
-  score,
+  controls: () => controls(interactive),
+  'controls.home': () => controls(interactive.filter(({ address }) => /^(hold|swipe|drag|pinch)/.test(address))),
+  score: () =>
+    `<dl class="score">${facts.map(([number, words]) => `<div><dt>${words}</dt><dd>${number}</dd></div>`).join('')}</dl>`,
   browsers: () =>
     `The numbers above are from ${process.env.BROWSERS ?? 'Chromium'}. CI repeats every check in Chromium, Firefox and WebKit.`,
   polyfills: () =>
     `<table><tbody>${polyfills.map(({ name, js }) => `<tr><td>${apis[name]}</td><td>${kB(js)}</td></tr>`).join('')}</tbody></table>`,
 }
+for (const { name, js } of polyfills) values[`${name}.js`] = () => kB(js)
+for (const { address, js, css } of parts) {
+  values[`${address}.js`] = () => kB(js)
+  values[`${address}.css`] = () => kB(css)
+  values[`${address}.all`] = () => kB(weight(address))
+}
+
 /** The same values where nobody sees pictures: in the Markdown that agents read. */
+const table = (head: string[], rows: string[][]) =>
+  [head, head.map(() => '---'), ...rows].map((row) => `| ${row.join(' | ')} |`).join('\n')
+const controlsText = (from: Doc[]) =>
+  table(
+    ['Move', 'Touch', 'Cursor', 'Keyboard'],
+    from.map(({ address, ways }) => {
+      const by = Object.fromEntries(ways)
+      return [`[${address}](/${address})`, by.touch ?? '', by.cursor ?? '', by.keyboard ?? '']
+    }),
+  )
 const plain: typeof values = {
   ...values,
   score: () => facts.map(([number, words]) => `- ${number} ${words}`).join('\n'),
+  map: () => home.pages.map((group) => `- ${group}: ${at(group).pages.map(lastOf).join(', ')}`).join('\n'),
+  controls: () => controlsText(interactive),
+  'controls.home': () => controlsText(interactive.filter(({ address }) => /^(hold|swipe|drag|pinch)/.test(address))),
+  polyfills: () => polyfills.map(({ name, js }) => `- \`${name}\`, ${kB(js)}`).join('\n'),
   strip: () =>
-    ['| Module | Script | Styles |', '| --- | --- | --- |']
-      .concat(parts.map(({ name, js, css }) => `| ${name} | ${js ? kB(js) : ''} | ${css ? kB(css) : ''} |`))
-      .join('\n'),
+    table(
+      ['Module', 'Script', 'Styles'],
+      parts.map(({ address, js, css }) => [address, js ? kB(js) : '', css ? kB(css) : '']),
+    ),
 }
 const fill = (text: string, from = values) =>
-  text.replace(/(?:<p>)?\{\{([\w.-]+)\}\}(?:<\/p>)?/g, (_, key) => {
+  text.replace(/(?:<p>)?\{\{([\w./-]+)\}\}(?:<\/p>)?/g, (_, key) => {
     if (!from[key]) throw new Error(`No value for {{${key}}}`)
     return from[key]()
   })
 
 /* ── The page ──────────────────────────────────────────────────────────────────────────────── */
 
-const picker = (current: (typeof order)[number]) => {
-  const link = (name: string, label: string, on: boolean) =>
-    `<a href="#${name}"${on ? ' aria-current="page"' : ''}>${label}</a>`
-  return `<nav aria-label="Pages">
-    <div class="groups segmented">${Object.entries(groups)
-      .map(([group, { pages }]) => link(pages[0]!, group, group === current.group))
-      .join('')}</div>
-    <div class="modules">${groups[current.group as keyof typeof groups].pages.map((name) => link(name, docs.get(name)!.title, name === current.name)).join('')}</div>
-  </nav>`
-}
+/** The tree at the side of a wide screen. Only the group you are in is open. */
+const rail = (doc: Doc) =>
+  `<nav class="rail" aria-label="Pages"><ul>${home.pages
+    .map((group) => {
+      const open = doc.address === group || doc.address.startsWith(`${group}/`)
+      const under = open
+        ? `<ul>${at(group)
+            .pages.map((page) => `<li><a href="/${page}"${current(page === doc.address)}>${lastOf(page)}</a></li>`)
+            .join('')}</ul>`
+        : ''
+      return `<li${open ? ' class="open"' : ''}><a href="/${group}"${current(group === doc.address)}>${group}</a>${under}</li>`
+    })
+    .join('')}</ul></nav>`
 
-const article = (page: (typeof order)[number]) => {
-  const { doc, name, hue, group } = page
-  const [hero, ...rest] = fill(doc.html)
-    .split(/(?=<x-demo)/)
-    .flatMap((piece) => piece.split(/(?<=<\/x-demo>)/))
-  const html = [hero, ...rest].map((piece) =>
-    piece!.replace(/<x-demo index="(\d+)"><\/x-demo>/, (_, index) => demo(doc, Number(index))),
-  )
-  const first = hero!.includes('<x-demo') ? html.shift()! : ''
-  return `
-<article id="${name}" style="--hue: ${hue}">
-  ${picker(page)}
-  <header>
-    <h1>${doc.title}</h1>
-    <p>${fill(escape(doc.summary))}</p>
-  </header>
+const article = (doc: Doc) => {
+  const pieces = fill(doc.html)
+    .split(/(?=<x-demo)|(?<=<\/x-demo>)/)
+    .map((piece) => piece.replace(/<x-demo index="(\d+)"><\/x-demo>/, (_, index) => demo(doc, Number(index))))
+  const first = doc.html.startsWith('<x-demo') ? pieces.shift()! : ''
+  const next = docs[docs.indexOf(doc) + 1]
+  return `<article>
+  ${address(doc)}
   ${first}
   <div class="about">
-    <div class="prose">${html.join('')}</div>
-    ${group === 'Guide' ? '' : made(doc)}
+    <div class="prose">${!first && doc !== home ? ways(doc) : ''}${pieces.join('')}${doc !== home && doc.pages.length ? members(doc) : ''}</div>
+    ${part(doc.address) ? made(doc) : ''}
   </div>
+  ${next ? `<a class="onward" href="/${next.address}"><small>Next</small> ${next.address.replace('/', ' / ')}</a>` : ''}
 </article>`
 }
 
-const page = `<!DOCTYPE html>
+const page = (doc: Doc) => `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>WebUI documentation</title>
-<meta name="claude:search" content="Documentation of WebUI, a complete UI library in plain HTML. Every module has a live example with editable code, sliders for its custom properties, a short API table, what it is made of with sizes, and the checks it passed. Tinted stage, picker by what a person does: look, press, type, swipe, tell. Component library docs, playground, storybook.">
+<title>${doc === home ? 'WebUI, a complete UI library in plain HTML' : `${doc.title}, WebUI`}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="A complete UI library in plain HTML.">
-<link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
-<link rel="stylesheet" href="webui.css">
-<link rel="stylesheet" href="site.css">
-<script type="importmap">{ "imports": { "webui.dev": "./webui.min.js", "webui.dev/drag": "./drag.js" } }</script>
-<script type="module" src="webui.min.js"></script>
-<script type="module" src="site.js"></script>
+<meta name="description" content="${fill(escape(doc.summary))}">
+<meta property="og:title" content="${doc === home ? 'WebUI' : `webui.dev/${doc.address}`}">
+<meta property="og:image" content="https://webui.dev/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/logo.svg">
+<link rel="canonical" href="https://webui.dev/${doc.address}">
+<link rel="alternate" type="text/markdown" href="/${doc.address || 'index'}.md">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/index.css">
+<link rel="stylesheet" href="/look/pages.css">
+<link rel="stylesheet" href="/site.css">
+<script type="importmap">{ "imports": { "webui.dev": "/webui.min.js", "webui.dev/build/gesture": "/build/gesture.js" } }</script>
+<script type="speculationrules">{ "prefetch": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }] }</script>
+<script type="module" src="/look/pages.js"></script>
+<script type="module" src="/webui.min.js"></script>
+<script type="module" src="/site.js"></script>
 </head>
 <body class="ui">
 <header class="top">
-  <a href="#start" class="logo"><img src="logo.svg" alt="" width="28" height="28"> webui</a>
-  <label class="find"><span class="visually-hidden">Find a page</span>
-    <input id="find" list="pages-list" placeholder="Find" aria-keyshortcuts="/">
-    <datalist id="pages-list">${order.map(({ name, doc }) => `<option value="${name}">${doc.title} <small>${name}</small></option>`).join('')}</datalist>
-  </label>
+  <a href="/" class="logo"><img src="/logo.svg" alt="" width="32" height="32"> WebUI</a>
+  <button commandfor="all-pages" command="show-popover" aria-keyshortcuts="/">Browse <kbd>/</kbd></button>
   <a href="https://github.com/webuidotdev/webui.dev">GitHub</a>
 </header>
-<main>${order.map(article).join('')}
-</main>
+<div class="shell">
+${rail(doc)}
+<main>${article(doc)}</main>
+</div>
+<swipe-sheet id="all-pages" popover aria-label="All pages">
+  <input type="search" placeholder="Find a page" aria-label="Find a page">
+  ${map()}
+</swipe-sheet>
 </body>
 </html>
 `
 
 const out = 'site/out'
-rmSync(out, { recursive: true, force: true })
-mkdirSync(out, { recursive: true })
-writeFileSync(`${out}/index.html`, page)
-writeFileSync(`${out}/site.js`, stripTypeScriptTypes(readFileSync('site/site.ts', 'utf8')))
-for (const file of ['site.css', 'logo.svg']) cpSync(`site/${file}`, `${out}/${file}`)
-for (const file of ['webui.css', 'webui.min.js', 'drag.js', 'polyfills'])
-  cpSync(`dist/${file}`, `${out}/${file}`, { recursive: true })
-// The same text for agents and editors: /button.md, and all of it in one file.
-for (const { name, group } of order) {
-  const text = readFileSync(`${group === 'Guide' ? 'site/pages' : `src/${name}`}/${name}.md`, 'utf8')
-  writeFileSync(`${out}/${name}.md`, fill(text, plain))
+const write = (file: string, text: string) => {
+  mkdirSync(dirname(`${out}/${file}`), { recursive: true })
+  writeFileSync(`${out}/${file}`, text)
 }
-writeFileSync(
-  `${out}/llms.txt`,
-  order.map(({ name, doc }) => `- [${doc.title}](${name}.md): ${fill(doc.summary)}`).join('\n'),
+rmSync(out, { recursive: true, force: true })
+cpSync('dist', out, { recursive: true, filter: (file) => !file.endsWith('.d.ts') })
+write('site.js', stripTypeScriptTypes(readFileSync('site/site.ts', 'utf8')))
+for (const file of [
+  'site/site.css',
+  'site/vercel.json',
+  '.github/assets/logo.svg',
+  '.github/assets/social-preview.png',
+])
+  cpSync(file, `${out}/${basename(file)}`)
+
+for (const doc of docs) {
+  const name = doc.address || 'index'
+  // An address alone has no file. vercel.json looks at who is asking: a person gets the page, a script
+  // tag this one line, so that a module loaded by two addresses still runs once.
+  write(`pages/${name}.html`, page(doc))
+  if (!isGuide(doc)) write(`pages/${name}.js`, `export * from '/${name}.js'\n`)
+  // The same text for agents and editors: /press/button.md, and a list of all of them.
+  write(`${name}.md`, fill(doc.text, plain))
+}
+write(
+  '404.html',
+  page({
+    ...home,
+    address: 'docs',
+    title: 'Not here',
+    summary: 'There is nothing at this address.',
+    demos: [],
+    html: '',
+    pages: [],
+    knobs: [],
+    ways: [],
+  }),
 )
-console.log(`${order.length} pages, ${tests.length} checks, ${kB(total.js + total.css)}`)
+write(
+  'llms.txt',
+  `# WebUI\n\n${docs.map(({ address, title, summary }) => `- [${title}](https://webui.dev/${address || 'index'}.md): ${fill(summary, plain)}`).join('\n')}\n`,
+)
+write('robots.txt', 'User-agent: *\nAllow: /\nSitemap: https://webui.dev/sitemap.txt\n')
+write('sitemap.txt', docs.map(({ address }) => `https://webui.dev/${address}\n`).join(''))
+console.log(`${docs.length} pages, ${tests.length} checks, ${kB(total.js + total.css)}`)

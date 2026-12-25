@@ -1,0 +1,58 @@
+@property --fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@layer ui {
+  /* A scroll area whose edges fade while there is more. The browser drives it from the scroll position. */
+  :where(.ui .scroll) {
+    --fade: 2rem;
+
+    overflow: auto;
+    overscroll-behavior: contain;
+    scroll-padding: var(--fade);
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--text) 25%, transparent) transparent;
+    mask-image: linear-gradient(transparent, #000 var(--fade-start) calc(100% - var(--fade-end)), transparent);
+    animation:
+      ui-fade-start linear both,
+      ui-fade-end linear both;
+    animation-timeline: scroll(self);
+    animation-range:
+      0 var(--fade),
+      calc(100% - var(--fade)) 100%;
+  }
+  @keyframes ui-fade-start {
+    to {
+      --fade-start: var(--fade);
+    }
+  }
+  @keyframes ui-fade-end {
+    from {
+      --fade-end: var(--fade);
+    }
+  }
+
+  /* Comes in as it enters the screen. Without support, or with reduced motion, it is simply there. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      :where(.ui .reveal) {
+        animation: ui-reveal ease-out both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 90%;
+      }
+    }
+  }
+  @keyframes ui-reveal {
+    from {
+      opacity: 0;
+      translate: 0 1.5rem;
+    }
+  }
+}

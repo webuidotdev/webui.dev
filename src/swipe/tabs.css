@@ -1,0 +1,44 @@
+@layer ui {
+  :where(.ui) swipe-tabs {
+    > :where(:first-child:not(.segmented)) {
+      anchor-scope: --tab;
+      position: relative;
+      display: flex;
+      gap: 0.25rem;
+      justify-self: stretch;
+      overflow: auto hidden;
+      scrollbar-width: none;
+      border-block-end: 1px solid var(--line);
+
+      > :where(button) {
+        flex: none;
+        background: none;
+        box-shadow: none;
+        color: var(--muted);
+
+        &:active {
+          scale: none;
+        }
+        &:focus-visible {
+          outline-offset: -4px;
+        }
+        &[aria-selected='true'] {
+          anchor-name: --tab;
+          color: var(--text);
+        }
+      }
+      /* A line under the open tab that slides to the next one. */
+      &::after {
+        content: '';
+        pointer-events: none;
+        position: absolute;
+        position-anchor: --tab;
+        inset: auto anchor(right) 0 anchor(left);
+        border-block-end: 2px solid var(--tint);
+        border-radius: 2px;
+        margin-inline: 1.125rem;
+        transition: inset var(--slow) var(--spring);
+      }
+    }
+  }
+}

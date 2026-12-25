@@ -1,0 +1,13 @@
+@layer ui {
+  :where(.ui) pinch-zoom {
+    overflow: clip;
+    border-radius: calc(var(--r) * 1.75);
+    corner-shape: squircle;
+    background: var(--well);
+
+    &::part(view):focus-visible {
+      outline: 2px solid var(--tint);
+      outline-offset: -4px;
+    }
+  }
+}

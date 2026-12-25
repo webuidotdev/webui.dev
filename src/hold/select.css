@@ -1,0 +1,14 @@
+@layer ui {
+  /* A finger that is held or slides here selects rows, not the text in them. */
+  [hold-select] {
+    -webkit-touch-callout: none;
+
+    @media (pointer: coarse) {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    &:has(input[type='radio']) {
+      touch-action: pan-y;
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "trailingSlash": false,
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Vary", "value": "Sec-Fetch-Dest, Accept" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/",
+      "has": [{ "type": "header", "key": "sec-fetch-dest", "value": "script" }],
+      "destination": "/webui.min.js"
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "header", "key": "sec-fetch-dest", "value": "style" }],
+      "destination": "/index.css"
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "header", "key": "accept", "value": ".*text/markdown.*" }],
+      "destination": "/index.md"
+    },
+    { "source": "/", "destination": "/pages/index.html" },
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "header", "key": "sec-fetch-dest", "value": "script" }],
+      "destination": "/pages/$1.js"
+    },
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "header", "key": "sec-fetch-dest", "value": "style" }],
+      "destination": "/$1.css"
+    },
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "header", "key": "accept", "value": ".*text/markdown.*" }],
+      "destination": "/$1.md"
+    },
+    { "source": "/(.*)", "destination": "/pages/$1.html" }
+  ]
+}

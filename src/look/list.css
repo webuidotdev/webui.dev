@@ -1,0 +1,54 @@
+@layer ui {
+  :where(.ui .list) {
+    margin: 0;
+    padding: 0;
+    overflow: clip;
+    border: 1px solid var(--edge);
+    border-radius: calc(var(--r) * 1.75);
+    corner-shape: squircle;
+    background: var(--surface);
+    box-shadow: var(--raise-2);
+    list-style: none;
+
+    > :where(li) {
+      interpolate-size: allow-keywords;
+      transition:
+        block-size var(--slow),
+        opacity var(--fast),
+        display var(--slow) allow-discrete;
+
+      /* A hidden row folds away, so an optimistic delete is easy to follow. */
+      &[hidden] {
+        display: none;
+        block-size: 0;
+        overflow: clip;
+        opacity: 0;
+      }
+    }
+    /* A line between rows, and none above the first one that is visible. */
+    > :where(li:not([hidden]) ~ li) {
+      border-block-start: 1px solid var(--line);
+    }
+    /* The row itself: the li, or the link, label or <swipe-actions> that fills it. */
+    > :where(li:not(:has(> :is(a, label, swipe-actions):only-child))),
+    > li > :where(a, label):only-child {
+      display: flex;
+      align-items: center;
+      gap: 0.875rem;
+      min-block-size: calc(var(--control) + 0.75rem);
+      padding: 0.625rem 1.125rem;
+      color: inherit;
+      text-decoration: none;
+    }
+    > li > :where(a, label):only-child {
+      @media (hover: hover) {
+        &:hover {
+          background: color-mix(in oklab, transparent, var(--text) 3%);
+        }
+      }
+      &:focus-visible {
+        outline-offset: -2px;
+      }
+    }
+  }
+}

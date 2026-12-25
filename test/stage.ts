@@ -1,7 +1,7 @@
-import '../src/webui.css'
-import '../src/webui.ts'
+import '../src/index.css'
+import '../src/index.ts'
 import { beforeEach } from 'vite-plus/test'
-import { ready } from '../src/polyfills/polyfills.ts'
+import { ready } from '../src/build/polyfill.ts'
 
 await ready
 
@@ -26,8 +26,11 @@ export const next = <T extends Event = CustomEvent>(type: string, target: EventT
 
 export const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
-/** Resolves when the condition holds, so a test never sleeps longer than it must. */
-export async function until(condition: () => unknown, limit = 3000) {
+/**
+ * Resolves when the condition holds, so a test never sleeps longer than it must.
+ * The limit is generous: a browser that has just started may draw its first frames seconds late.
+ */
+export async function until(condition: () => unknown, limit = 10_000) {
   const end = performance.now() + limit
   while (!condition()) {
     if (performance.now() > end) throw new Error(`Never happened: ${String(condition)}`)
@@ -59,4 +62,14 @@ export async function drag(element: Element, x: number, y: number, { drop = true
   await wait(60)
   send('pointermove', 1)
   if (drop) send('pointerup', 1)
+}
+
+/** One pointer event in the middle of an element, or beside it. */
+export function point(type: string, element: Element, { x = 0, y = 0, pointerType = 'touch' } = {}) {
+  const box = element.getBoundingClientRect()
+  const clientX = box.x + box.width / 2 + x
+  const clientY = box.y + box.height / 2 + y
+  element.dispatchEvent(
+    new PointerEvent(type, { bubbles: true, composed: true, cancelable: true, pointerType, clientX, clientY }),
+  )
 }

@@ -6,60 +6,65 @@
 
 <p align="center">
   <b>Feels native. It's just HTML.</b><br>
-  A complete UI library: theme, layouts, components, forms, gestures and tools for AI agents.<br>
-  11 kB of script, 8 kB of styles, no dependencies.
+  A complete UI library, made for a finger, a cursor and a keyboard alike.<br>
+  15 kB of script, 9 kB of styles, no dependencies.
 </p>
 
 ```html
 <button command="show-popover" commandfor="trip">Trip details</button>
 
-<sheet-view id="trip" popover style="--sheet-detents: 45% 100%">
+<swipe-sheet id="trip" popover style="--sheet-detents: 45% 100%">
   <h2>Uno to Naoshima</h2>
   <button class="solid" command="hide-popover" commandfor="trip">Book for ¥600</button>
-</sheet-view>
+</swipe-sheet>
 ```
 
 This is the whole code of a sheet that follows the finger, stops halfway, closes on Escape and names itself for a screen reader. There is nothing to start and nothing to call.
 
-## Nine kinds of words
+![The home page of webui.dev](.github/assets/social-preview.png)
 
-| Word            | Says                   | For example                              |
-| --------------- | ---------------------- | ---------------------------------------- |
-| Tag             | What it is             | `<button>`, `<dialog>`, `<sheet-view>`   |
-| Class           | How it looks           | `class="solid danger sm"`                |
-| Custom property | How much               | `--hue: 155`, `--sheet-detents: 45% 100%` |
-| Attribute       | How it behaves         | `popover`, `sortable`, `full-swipe`      |
-| Command         | What a button does     | `command="show-modal" commandfor="pay"`  |
-| `part`, `slot`  | Which piece it is      | `part="handle"`, `slot="trailing"`       |
-| `:state()`      | How it is now          | `swipe-actions:state(open)`              |
-| Event           | What happened          | `reorder`, `detentchange`                |
-| `toolname`      | What an agent may do   | `toolname="cancel_order"`                |
+## One address for everything
 
-## What is inside
+| | |
+| --- | --- |
+| Page | [webui.dev/swipe/sheet](https://webui.dev/swipe/sheet) |
+| Import | `import 'webui.dev/swipe/sheet'` |
+| File | [`src/swipe/sheet.ts`](src/swipe/sheet.ts) |
+| In HTML | `<swipe-sheet>` |
 
-- **Look:** theme, base, layout, card, list, navigation, badge, avatar, scroll, page transitions
-- **Press:** button, menu, context menu, dialog, tabs, details, hint, commands, hotkeys
-- **Type:** field, choice, range, combo box, form
-- **Swipe:** sheet, swipe actions, sortable, drag
-- **Tell:** toast, progress, sound, agent tools
-- **Build:** your own element, polyfills
+Leave off the end and you get more: `webui.dev/swipe` is every swipe, `webui.dev` is everything.
 
-Each has a page with a live example, its API, its weight and the checks it passed.
+- **point** hint
+- **press** button, choice, details, dialog, menu, command, tool
+- **hold** menu, select, confirm
+- **swipe** sheet, actions, tabs, toast, reel
+- **drag** sort, range, drop
+- **pinch** zoom
+- **type** field, combo, form, keys
+- **look** theme, base, layout, card, list, nav, avatar, scroll, pages
+- **tell** progress, badge, sound
+- **build** element, attribute, signal, gesture, polyfill
+- **docs** [controls](docs/controls.md), [grammar](docs/grammar.md), [design](docs/design.md), [bundle](docs/bundle.md), [quality](docs/quality.md), [roadmap](docs/roadmap.md)
+
+Each has a page with a live example, how it works by touch, cursor and keyboard, its weight, and the checks it passed.
 
 ## Use it
 
-```js
-import 'webui.dev' // or one part: 'webui.dev/sheet-view'
-import 'webui.dev/css' // or one part: 'webui.dev/button.css'
-```
-
 ```html
+<script type="module" src="https://webui.dev"></script>
+<link rel="stylesheet" href="https://webui.dev">
+
 <body class="ui">
 ```
 
-It works in the latest Chrome, Edge, Firefox and Safari. Where one of them still lacks `command`, `closedby`, `focusgroup` or `interestfor`, a polyfill from the package loads by itself.
+The address knows who is asking: a script tag gets the script, a stylesheet link the styles, a person the page. With a bundler, from the first release on npm:
 
-The first version is not on npm yet.
+```js
+import 'webui.dev' // or one part: 'webui.dev/swipe/sheet'
+import 'webui.dev/index.css' // or one part: 'webui.dev/swipe/sheet.css'
+```
+
+It works in the latest Chrome, Edge, Firefox and Safari. Where one of them still lacks `command`, `closedby`, `focusgroup` or `interestfor`, a polyfill from the package loads by itself.
 
 ## Work on it
 
@@ -70,8 +75,9 @@ Node 24 and pnpm 12.
 | `pnpm build` | Builds `dist` and prints the weight of every module. Fails over budget   |
 | `pnpm test`  | Every example and behavior in Chromium. `BROWSERS=firefox,webkit` for more |
 | `pnpm check` | Format, lint, types, dead and copied code                                |
-| `pnpm site`  | The documentation in `site/out`, from the last build and test results    |
+| `pnpm site`  | The site in `site/out`, from the last build and test results             |
+| `pnpm serve` | Opens it on http://localhost:4000                                        |
 
-A module is one folder: `src/button` holds its script, styles, test and documentation page. How it is written is in [AGENTS.md](AGENTS.md).
+A module is four files side by side: script, styles, test and page, such as `src/press/button.*`. How they are written is in [AGENTS.md](AGENTS.md).
 
 [MIT](LICENSE)

@@ -1,0 +1,37 @@
+@layer ui {
+  :where(.ui) datalist:popover-open {
+    display: block;
+    overflow: auto;
+    box-sizing: border-box;
+    inline-size: anchor-size(inline);
+    max-inline-size: none;
+    max-block-size: min(20rem, 60dvh);
+    margin: 0.375rem 0;
+    padding: 0.375rem;
+    overscroll-behavior: contain;
+
+    option {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      min-block-size: calc(var(--control) - 0.125rem);
+      padding: 0.375rem 0.75rem;
+      border-radius: calc(var(--r) * 0.9);
+      corner-shape: squircle;
+      font: 400 1rem/1.4 var(--sans);
+
+      @media (hover: hover) {
+        &:hover {
+          background: color-mix(in oklab, transparent, var(--text) 4%);
+        }
+      }
+      &[aria-selected='true'] {
+        background: color-mix(in oklab, transparent, var(--text) 7%);
+      }
+      > small {
+        margin-inline-start: auto;
+        color: var(--muted);
+      }
+    }
+  }
+}

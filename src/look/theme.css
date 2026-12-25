@@ -1,0 +1,115 @@
+/* Everything in the library sits in one layer, so any CSS you write wins. */
+@layer ui {
+  /* Follows the system, unless something around it has decided. */
+  :where(.ui:not(:is(.ui, .light, .dark) *)) {
+    color-scheme: light dark;
+  }
+  /* Inputs, set on .ui or :root: --hue --chroma --radius --size --space --depth --font --mono.
+     They are only read here, never declared, so a nested class="ui" with its own --hue is a new theme. */
+  :where(.ui) {
+    --bg: light-dark(oklch(0.982 0.003 var(--hue, 281)), oklch(0.165 0.008 var(--hue, 281)));
+    --surface: light-dark(oklch(1 0 0), oklch(0.222 0.011 var(--hue, 281)));
+    --float: light-dark(oklch(1 0 0), oklch(0.262 0.013 var(--hue, 281)));
+    /* A place that holds something: a field, a track. A step quieter than what is around it. */
+    --well: light-dark(oklch(0.42 0.12 var(--hue, 281) / 0.06), oklch(1 0 0 / 0.07));
+    --scrim: light-dark(oklch(0.25 0.03 var(--hue, 281) / 0.32), oklch(0.05 0.01 var(--hue, 281) / 0.6));
+    /* A key takes a little of what is under it, so it is always lighter than its surface. */
+    --key: light-dark(oklch(1 0 0), oklch(1 0 0 / 0.1));
+    --text: light-dark(oklch(0.24 0.02 var(--hue, 281)), oklch(0.96 0.004 var(--hue, 281)));
+    --muted: light-dark(oklch(0.5 0.018 var(--hue, 281)), oklch(0.74 0.012 var(--hue, 281)));
+    --line: color-mix(in oklab, var(--text) 9%, transparent);
+    /* Edges are drawn with light, not lines. A line appears when the user asks for contrast. */
+    --edge: transparent;
+
+    --r: var(--radius, 0.75rem);
+    --control: var(--size, 2.5rem);
+    --gutter: var(--space, 1.25rem);
+    --sans: var(--font, system-ui, sans-serif);
+    --code: var(--mono, ui-monospace, 'SF Mono', Menlo, Consolas, monospace);
+
+    /* Light falls from above on something smooth: the lower half of a key turns away from it, and
+       the shadow under it is wide and barely there. --depth: 0 is flat. */
+    --shade-1: light-dark(
+      oklch(0.3 0.05 var(--hue, 281) / calc(var(--depth, 1) * 0.07)),
+      oklch(0 0 0 / calc(var(--depth, 1) * 0.25))
+    );
+    --shade-2: light-dark(
+      oklch(0.3 0.05 var(--hue, 281) / calc(var(--depth, 1) * 0.13)),
+      oklch(0 0 0 / calc(var(--depth, 1) * 0.5))
+    );
+    --sheen: linear-gradient(
+      light-dark(transparent, oklch(1 0 0 / calc(var(--depth, 1) * 0.04))),
+      light-dark(oklch(0.3 0.05 var(--hue, 281) / calc(var(--depth, 1) * 0.045)), transparent)
+    );
+    --raise-1: 0 1px 1px var(--shade-1), 0 2px 4px var(--shade-1), 0 6px 12px -3px var(--shade-1);
+    --raise-2: 0 1px 2px var(--shade-1), 0 8px 16px -4px var(--shade-1), 0 28px 56px -16px var(--shade-2);
+    --raise-3: 0 2px 4px var(--shade-1), 0 16px 32px -8px var(--shade-2), 0 48px 96px -24px var(--shade-2);
+
+    --fast: 0.15s;
+    --slow: 0.35s;
+    --spring: linear(0, 0.36 9%, 0.85 21%, 1.04 31%, 1.05 38%, 1 62%, 1);
+
+    /* Corners like those of a pebble. They look tighter than round ones, so they get more room. */
+    @supports (corner-shape: squircle) {
+      --r: calc(var(--radius, 0.75rem) * 1.5);
+    }
+    @media (pointer: coarse) {
+      --control: max(var(--size, 2.75rem), 2.75rem);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      --fast: 0s;
+      --slow: 0s;
+    }
+    @media (prefers-contrast: more) {
+      --muted: var(--text);
+      --line: currentColor;
+      --edge: var(--text);
+    }
+  }
+
+  :where(.light) {
+    color-scheme: light;
+  }
+  :where(.dark) {
+    color-scheme: dark;
+  }
+
+  /* A tone is one number, the hue. Put the class on a button, a badge, a card or a whole section. */
+  :where(.ui, .accent, .danger, .success, .warning, .neutral) {
+    --tone: var(--hue, 281);
+    --tone-chroma: var(--chroma, 0.21);
+    /* Greens and blues reach the eye brighter than reds, so they are taken a little darker, and
+       white text stays readable on every hue. */
+    --solid: oklch(
+      calc(0.535 + 0.26 * var(--tone-chroma) * cos((var(--tone) - 15) * 1deg)) var(--tone-chroma) var(--tone)
+    );
+    --on-solid: oklch(1 0 0);
+    /* The same light on a colored key, and the color it throws under itself. */
+    --gloss: linear-gradient(transparent, oklch(0.25 0.15 var(--tone) / calc(var(--depth, 1) * 0.24)));
+    --glow:
+      0 1px 2px oklch(from var(--solid) calc(l - 0.2) c h / calc(var(--depth, 1) * 0.3)),
+      0 8px 16px -6px oklch(from var(--solid) l c h / calc(var(--depth, 1) * 0.5));
+    --tint: light-dark(
+      oklch(0.45 var(--tone-chroma) var(--tone)),
+      oklch(0.82 calc(var(--tone-chroma) * 0.55) var(--tone))
+    );
+    --soft: light-dark(
+      oklch(0.93 calc(var(--tone-chroma) * 0.18) var(--tone)),
+      oklch(0.33 calc(var(--tone-chroma) * 0.35) var(--tone))
+    );
+  }
+  :where(.danger) {
+    --tone: 25;
+  }
+  :where(.success) {
+    --tone: 155;
+    --tone-chroma: 0.14;
+  }
+  :where(.warning) {
+    --tone: 65;
+    --tone-chroma: 0.13;
+  }
+  :where(.neutral) {
+    --tone-chroma: 0.015;
+  }
+}

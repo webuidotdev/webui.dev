@@ -5,7 +5,7 @@
     "moduleResolution": "bundler",
     "lib": ["esnext", "dom", "dom.iterable"],
     "types": ["node", "vite-plus/client"],
-    "paths": { "webui.dev": ["./src/webui.ts"] },
+    "paths": { "webui.dev": ["./src/index.ts"], "webui.dev/*": ["./src/*.ts"] },
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "noEmit": true,

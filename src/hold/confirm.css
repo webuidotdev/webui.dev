@@ -1,0 +1,38 @@
+@layer ui {
+  /* The button fills while it is held. When let go too early, it empties faster than it filled. */
+  :where(.ui [hold-confirm]) {
+    --hold: 1s;
+
+    overflow: clip;
+    touch-action: none;
+    -webkit-touch-callout: none;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: color-mix(in oklab, transparent, var(--ink) 20%);
+      transform: scaleX(0);
+      transform-origin: 0 0;
+      transition: transform 0.2s;
+    }
+    &:dir(rtl)::after {
+      transform-origin: 100% 0;
+    }
+    &[holding]::after {
+      transform: none;
+      transition: transform var(--hold) linear;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      &::after,
+      &[holding]::after {
+        transition: none;
+      }
+    }
+    /* The fill lies under the label and over the button. */
+    & {
+      isolation: isolate;
+    }
+  }
+}

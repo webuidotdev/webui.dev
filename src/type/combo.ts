@@ -1,0 +1,95 @@
+import { attribute } from '../build/attribute.ts'
+
+/**
+ * `<input list="cities">` with its `<datalist>`, as Open UI describes the customizable combobox: the
+ * datalist is a popover under the input, arrows move through the options, Enter picks one.
+ * `search` on the input says how to filter: `includes` (the default) or `startswith`.
+ * Runs inside `.ui`; elsewhere the browser's own list stays.
+ */
+attribute('list', (input, id) => {
+  const list = document.getElementById(id)
+  if (!(input instanceof HTMLInputElement) || !(list instanceof HTMLDataListElement) || !input.closest('.ui')) return
+
+  // The browser would open its own list on top of ours. The listeners below go away with the input.
+  input.removeAttribute('list')
+  input.role = 'combobox'
+  input.autocomplete = 'off'
+  input.ariaAutoComplete = 'list'
+  input.ariaExpanded = 'false'
+  input.setAttribute('aria-controls', id)
+  list.popover = 'manual'
+  list.role = 'listbox'
+  if (input.labels?.length) list.ariaLabelledByElements = [...input.labels]
+
+  /** The person is choosing, so the list may open and may be refilled by the app. */
+  let choosing = false
+  let active: HTMLOptionElement | undefined
+
+  const shown = () => [...list.options].filter((option) => !option.hidden)
+  const highlight = (option?: HTMLOptionElement) => {
+    if (active) active.ariaSelected = 'false'
+    active = option
+    if (!option) return input.removeAttribute('aria-activedescendant')
+    option.ariaSelected = 'true'
+    option.scrollIntoView({ block: 'nearest' })
+    input.setAttribute('aria-activedescendant', option.id)
+  }
+  const show = (query: string) => {
+    choosing = true
+    const wanted = query.trim().toLocaleLowerCase()
+    const start = input.getAttribute('search') === 'startswith'
+    for (const [i, option] of [...list.options].entries()) {
+      option.id ||= `${id}-${i}`
+      option.role = 'option'
+      if (!option.textContent) option.textContent = option.label || option.value
+      const at = option.textContent.trim().toLocaleLowerCase().indexOf(wanted)
+      option.hidden = start ? at !== 0 : at < 0
+    }
+    highlight()
+    const open = shown().length > 0 && !input.disabled && !input.readOnly
+    if (open !== list.matches(':popover-open')) {
+      if (open) list.showPopover({ source: input })
+      else list.hidePopover()
+    }
+    input.ariaExpanded = String(open)
+  }
+  const close = () => {
+    choosing = false
+    highlight()
+    list.hidePopover()
+    input.ariaExpanded = 'false'
+  }
+  const pick = (option: HTMLOptionElement) => {
+    input.value = option.value
+    close()
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    input.dispatchEvent(new Event('change', { bubbles: true }))
+  }
+
+  input.addEventListener('input', (event) => event.isTrusted && show(input.value))
+  input.addEventListener('click', () => show(''))
+  input.addEventListener('blur', close)
+  input.addEventListener('keydown', (event) => {
+    const open = list.matches(':popover-open')
+    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key]
+    if (step) {
+      if (!open) show('')
+      const options = shown()
+      const from = active ? options.indexOf(active) : step > 0 ? -1 : 0
+      highlight(options.at((from + step) % options.length))
+    } else if (event.key === 'Enter' && open && active) pick(active)
+    else if (event.key === 'Escape' && open) {
+      event.stopPropagation()
+      close()
+    } else return
+    event.preventDefault()
+  })
+  // The input keeps the focus while the list is pressed.
+  list.addEventListener('pointerdown', (event) => event.preventDefault())
+  list.addEventListener('click', ({ target }) => {
+    const option = (target as Element).closest('option')
+    if (option) pick(option)
+  })
+  // New options from a server appear while the person types.
+  new MutationObserver(() => choosing && show(input.value)).observe(list, { childList: true })
+})

@@ -26,26 +26,30 @@
   "unpkg": "./dist/webui.min.js",
   "jsdelivr": "./dist/webui.min.js",
   "exports": {
-    ".": "./dist/webui.js",
-    "./css": "./dist/webui.css",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "style": "./dist/index.css",
+      "default": "./dist/index.js"
+    },
     "./*.css": "./dist/*.css",
-    "./*": "./dist/*.js"
+    "./*": {
+      "types": "./dist/*.d.ts",
+      "style": "./dist/*.css",
+      "default": "./dist/*.js"
+    }
   },
   "scripts": {
-    "build": "vp pack && node site/bundle.ts",
+    "build": "vp pack && tsc -p tsconfig.build.json && node site/bundle.ts",
     "check": "vp check && fallow dead-code && fallow dupes",
     "test": "vp test run --reporter=default --reporter=json --outputFile.json=.vitest/report.json",
-    "site": "node site/build.ts"
+    "site": "node site/build.ts",
+    "serve": "node site/serve.ts"
   },
   "devDependencies": {
-    "@microsoft/focusgroup-polyfill": "^1.6.0",
     "@types/node": "^26.6.12",
     "@vitest/browser-playwright": "^5.1.2",
     "axe-core": "^4.14.1",
-    "dialog-closedby-polyfill": "^1.4.1",
     "fallow": "^3.59.1",
-    "interestfor": "^1.0.14",
-    "invokers-polyfill": "^1.0.5",
     "marked": "^18.4.4",
     "playwright": "^1.66.1",
     "typescript": "^7.1.2",

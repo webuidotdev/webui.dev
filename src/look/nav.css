@@ -1,0 +1,133 @@
+@layer ui {
+  /* A bar over the page: brand, links, actions. `sticky` keeps it at the top. */
+  :where(.ui .bar) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: calc(var(--control) + 1rem);
+    padding: 0.5rem max(1rem, env(safe-area-inset-right)) 0.5rem max(1rem, env(safe-area-inset-left));
+
+    &.sticky {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 10;
+      background: color-mix(in oklab, var(--bg) 80%, transparent);
+      backdrop-filter: blur(16px) saturate(1.4);
+    }
+    > :where(a:not([class])) {
+      padding: 0.5rem 0.75rem;
+      border-radius: var(--r);
+      corner-shape: squircle;
+      color: var(--muted);
+      font-weight: 500;
+      text-decoration: none;
+
+      &:hover {
+        color: var(--text);
+      }
+      &[aria-current] {
+        color: var(--text);
+        background: color-mix(in oklab, transparent, var(--text) 6%);
+      }
+    }
+  }
+
+  /* <ol class="crumbs">: the slashes are drawn, not read aloud. */
+  :where(.ui .crumbs) {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 0;
+    list-style: none;
+
+    > li {
+      color: var(--muted);
+
+      &:not(:last-child)::after {
+        content: '/' / '';
+        margin-inline: 0.5rem;
+        opacity: 0.6;
+      }
+      > a {
+        color: inherit;
+        text-decoration: none;
+
+        &:hover {
+          color: var(--text);
+          text-decoration: underline;
+        }
+        &[aria-current] {
+          color: var(--text);
+          font-weight: 500;
+        }
+      }
+    }
+  }
+
+  /* <ol class="pages">: numbered links, the current one is a raised key. */
+  :where(.ui .pages) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0;
+    list-style: none;
+
+    > li > a {
+      display: grid;
+      place-items: center;
+      min-inline-size: var(--control);
+      min-block-size: var(--control);
+      padding-inline: 0.625rem;
+      border-radius: var(--r);
+      corner-shape: squircle;
+      color: var(--muted);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      text-decoration: none;
+
+      &:hover {
+        color: var(--text);
+      }
+      &[aria-current='page'] {
+        border: 1px solid var(--edge);
+        background: var(--sheen), var(--key);
+        box-shadow: var(--raise-1);
+        color: var(--text);
+      }
+    }
+  }
+
+  /* <ol class="steps">: what is done, where you are, what is left. */
+  :where(.ui .steps) {
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+    counter-reset: ui-step;
+
+    > li {
+      display: grid;
+      gap: 0.5rem;
+      align-content: start;
+      counter-increment: ui-step;
+      font-weight: 500;
+
+      &::before {
+        content: '';
+        block-size: 0.25rem;
+        border-radius: 1rem;
+        background: var(--solid);
+      }
+      /* Everything after the current step. */
+      &[aria-current='step'] ~ li {
+        color: var(--muted);
+
+        &::before {
+          background: var(--well);
+        }
+      }
+    }
+  }
+}
