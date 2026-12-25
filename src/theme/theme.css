@@ -1,10 +1,12 @@
 /* Everything in the library sits in one layer, so any CSS you write wins. */
 @layer ui {
+  /* Follows the system, unless something around it has decided. */
+  :where(.ui:not(:is(.ui, .light, .dark) *)) {
+    color-scheme: light dark;
+  }
   /* Inputs, set on .ui or :root: --hue --chroma --radius --size --space --depth --font --mono.
      They are only read here, never declared, so a nested class="ui" with its own --hue is a new theme. */
   :where(.ui) {
-    color-scheme: light dark;
-
     --bg: light-dark(oklch(0.95 0.007 var(--hue, 281)), oklch(0.16 0.008 var(--hue, 281)));
     --surface: light-dark(oklch(1 0 0), oklch(0.235 0.01 var(--hue, 281)));
     --float: light-dark(oklch(1 0 0), oklch(0.285 0.012 var(--hue, 281)));

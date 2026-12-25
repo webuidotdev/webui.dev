@@ -10,7 +10,7 @@ const violations = async () => {
     rules: { 'document-title': { enabled: false }, 'html-has-lang': { enabled: false } },
     resultTypes: ['violations'],
   })
-  return violations.map(({ id, nodes }) => `${id}: ${nodes.map(({ html }) => html).join(' ')}`)
+  return violations.map(({ id, nodes }) => `${id}: ${nodes.map(({ html, failureSummary }) => `${html} ${failureSummary}`).join(' ')}`)
 }
 /** Resolves when transitions are over. Scroll-driven and endless animations don't count. */
 const still = () =>

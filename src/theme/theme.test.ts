@@ -69,6 +69,14 @@ test('a theme inside a theme has its own accent', () => {
   expect(getComputedStyle($('#b')).backgroundColor).not.toBe(getComputedStyle($('#a')).backgroundColor)
 })
 
+test('a theme inside a dark part is dark', () => {
+  const $ = stage(
+    '<div class="dark"><div class="ui" id="inner">A</div></div><div class="light"><div class="ui" id="light">A</div></div>',
+  )
+  expect(getComputedStyle($('#inner')).colorScheme).toBe('dark')
+  expect(getComputedStyle($('#light')).colorScheme).toBe('light')
+})
+
 test('nothing outside .ui changes', () => {
   document.body.className = ''
   const $ = stage('<button>A</button><iframe></iframe>')

@@ -11,13 +11,13 @@ const box = () => panel().getBoundingClientRect()
 /** Resolves when the panel stands still at this place. */
 const rests = async (where: (box: DOMRect) => boolean) => {
   let last = -1
+  let since = 0
   await until(() => {
     const now = box().top + box().left
-    const still = now === last
+    if (now !== last) since = performance.now()
     last = now
-    return still && where(box())
+    return performance.now() - since > 100 && where(box())
   })
-  await wait(50)
 }
 const atBottom = ({ bottom, height }: DOMRect) => height > 0 && Math.abs(bottom - innerHeight) < 2
 

@@ -1,6 +1,9 @@
 import '../src/webui.css'
 import '../src/webui.ts'
 import { beforeEach } from 'vite-plus/test'
+import { ready } from '../src/polyfills/polyfills.ts'
+
+await ready
 
 document.body.className = 'ui'
 beforeEach(() => {

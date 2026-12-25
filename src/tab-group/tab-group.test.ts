@@ -1,6 +1,6 @@
 import { expect, test } from 'vite-plus/test'
 import { userEvent } from 'vite-plus/test/browser'
-import { next, stage, until } from '../../test/stage.ts'
+import { next, stage, until, wait } from '../../test/stage.ts'
 import type { TabGroup } from './tab-group.ts'
 
 const tabs = () =>
@@ -20,6 +20,8 @@ test('a press opens a panel and says which', async () => {
 
 test('arrows move between tabs', async () => {
   const $ = tabs()
+  // A polyfilled focusgroup starts with the next frame.
+  await wait(50)
   $('button').focus()
   await userEvent.keyboard('{ArrowRight}')
   await until(() => open()[0] === 'Two')

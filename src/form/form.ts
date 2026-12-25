@@ -74,6 +74,15 @@ const mark = (form: HTMLFormElement, state: string) => {
   emit(form, 'autosave', { state })
 }
 
+/** Nothing where a private window or a sandboxed frame has no storage. */
+const storage = () => {
+  try {
+    return localStorage
+  } catch {
+    return
+  }
+}
+
 const timers = new WeakMap<HTMLFormElement, ReturnType<typeof setTimeout>>()
 on('input', ({ target }) => {
   const { form } = target as Field
@@ -82,8 +91,10 @@ on('input', ({ target }) => {
   timers.set(
     form,
     setTimeout(() => {
+      const store = storage()
+      if (!store) return
       const draft = drafts(form).map((field) => (checkable(field) ? field.checked : field.value))
-      localStorage.setItem(key(form), JSON.stringify(draft))
+      store.setItem(key(form), JSON.stringify(draft))
       mark(form, 'saved')
     }, 300),
   )
@@ -91,7 +102,7 @@ on('input', ({ target }) => {
 
 const restore = () => {
   for (const form of document.querySelectorAll<HTMLFormElement>('form[autosave]')) {
-    const draft = JSON.parse(localStorage.getItem(key(form)) ?? 'null') as (string | boolean)[] | null
+    const draft = JSON.parse(storage()?.getItem(key(form)) ?? 'null') as (string | boolean)[] | null
     if (draft?.length !== drafts(form).length) continue
     drafts(form).forEach((field, i) => {
       if (checkable(field)) field.checked = Boolean(draft[i])
@@ -106,7 +117,7 @@ else on('readystatechange', () => document.readyState === 'complete' && restore(
 const forget = (form: HTMLFormElement) => {
   if (!form.hasAttribute('autosave')) return
   clearTimeout(timers.get(form))
-  localStorage.removeItem(key(form))
+  storage()?.removeItem(key(form))
   mark(form, '')
 }
 on('reset', ({ target }) => forget(target as HTMLFormElement))
