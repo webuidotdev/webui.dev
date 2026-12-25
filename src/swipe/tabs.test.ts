@@ -48,3 +48,23 @@ test('find in page opens a closed panel', () => {
   $('p:last-child').dispatchEvent(new Event('beforematch'))
   expect(open()).toEqual(['Three'])
 })
+
+test('a swipe on the panel changes the tab', async () => {
+  const $ = tabs()
+  await wait(50)
+  const track = $('swipe-tabs').shadowRoot!.querySelector('[part="panels"]')!
+  const change = next('tabchange')
+  track.scrollTo({ left: track.scrollWidth, behavior: 'smooth' })
+  await until(() => open()[0] === 'Two')
+  expect((await change).detail).toEqual({ index: 2 })
+  expect(open()).toEqual(['Three'])
+})
+
+test('the open panel sets the height', async () => {
+  const $ = stage(`<swipe-tabs><div aria-label="T"><button>A</button><button>B</button></div>
+    <p style="block-size: 40px">One</p><p style="block-size: 400px">Two</p></swipe-tabs>`)
+  await wait(50)
+  expect($('swipe-tabs').offsetHeight).toBeLessThan(200)
+  await userEvent.click($('button:nth-child(2)'))
+  expect($('swipe-tabs').offsetHeight).toBeGreaterThan(400)
+})

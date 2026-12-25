@@ -25,6 +25,7 @@
     > [lifted] {
       z-index: 1;
       border-radius: var(--r);
+      corner-shape: squircle;
       background: var(--float);
       box-shadow: var(--raise-3);
     }

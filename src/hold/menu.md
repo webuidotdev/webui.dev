@@ -1,7 +1,10 @@
 ---
 title: Context menu
-summary: The same menu on a right click, a long press or Shift+F10. One attribute says whose it is.
+summary: Hold a finger on something and its menu opens right there. The same finger slides to an item and lets go on it.
 platform: contextmenu event, popover with a source, anchor positioning
+touch: Hold, slide to an item and let go
+cursor: Right click
+keyboard: Shift F10, then arrows
 ---
 
 ```html demo
@@ -22,6 +25,8 @@ platform: contextmenu event, popover with a source, anchor positioning
 
 | Attribute          | On          | What it does                                        |
 | ------------------ | ----------- | --------------------------------------------------- |
-| `hold-menu="id"` | any element | Opens the [menu](/press/menu) with that id at the pointer |
+| `hold-menu="id"`   | any element | Opens the [menu](/press/menu) with that id at the pointer |
 
-Keep a visible button for the same menu, as here: not everyone knows about the right click.
+The menu itself is an ordinary [menu](/press/menu). A finger that lets go without sliding leaves it open. A finger that moves before the menu opens scrolls the page.
+
+Keep a visible button for the same menu, as here: not everyone knows about holding.

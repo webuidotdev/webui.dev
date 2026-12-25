@@ -4,7 +4,8 @@
     padding: 0;
     overflow: clip;
     border: 1px solid var(--edge);
-    border-radius: calc(var(--r) * 1.6);
+    border-radius: calc(var(--r) * 1.75);
+    corner-shape: squircle;
     background: var(--surface);
     box-shadow: var(--raise-2);
     list-style: none;
@@ -35,14 +36,14 @@
       align-items: center;
       gap: 0.875rem;
       min-block-size: calc(var(--control) + 0.75rem);
-      padding: 0.625rem 1rem;
+      padding: 0.625rem 1.125rem;
       color: inherit;
       text-decoration: none;
     }
     > li > :where(a, label):only-child {
       @media (hover: hover) {
         &:hover {
-          background: color-mix(in oklab, transparent, var(--text) 4%);
+          background: color-mix(in oklab, transparent, var(--text) 3%);
         }
       }
       &:focus-visible {

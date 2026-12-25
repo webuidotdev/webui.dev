@@ -12,13 +12,14 @@
     gap: 0.5em;
     min-block-size: var(--control);
     margin: 0;
-    padding: 0.25rem 1rem;
+    padding: 0.25rem 1.125rem;
     border: 1px solid var(--edge);
     border-radius: var(--r);
+    corner-shape: squircle;
     background: var(--sheen), var(--fill);
     box-shadow: var(--lift);
     color: var(--ink);
-    font: 550 1rem/1.2 var(--sans);
+    font: 500 1rem/1.2 var(--sans);
     text-align: center;
     text-decoration: none;
     user-select: none;
@@ -31,24 +32,25 @@
 
     @media (hover: hover) {
       &:hover {
-        --fill: color-mix(in oklab, var(--key), var(--text) 5%);
+        --fill: color-mix(in oklab, var(--key), var(--text) 4%);
       }
     }
     /* The key goes down. */
     &:active {
       scale: 0.97;
-      box-shadow: none;
+      box-shadow: 0 1px 1px var(--shade-1);
     }
 
     &.solid {
       --fill: var(--solid);
       --ink: var(--on-solid);
+      --lift: var(--glow);
 
       background: var(--gloss), var(--fill);
 
       @media (hover: hover) {
         &:hover {
-          --fill: oklch(from var(--solid) calc(l - 0.04) c h);
+          --fill: oklch(from var(--solid) calc(l - 0.03) c h);
         }
       }
     }
@@ -56,6 +58,8 @@
       --fill: var(--soft);
       --ink: var(--tint);
       --lift: none;
+
+      background: var(--fill);
 
       @media (hover: hover) {
         &:hover {
@@ -71,7 +75,7 @@
 
       @media (hover: hover) {
         &:hover {
-          --fill: color-mix(in oklab, transparent, var(--text) 8%);
+          --fill: color-mix(in oklab, transparent, var(--text) 6%);
         }
       }
     }
@@ -81,7 +85,7 @@
 
     &.sm {
       min-block-size: calc(var(--control) - 0.5rem);
-      padding-inline: 0.75rem;
+      padding-inline: 0.875rem;
       font-size: 0.9375rem;
     }
     &.lg {
@@ -95,12 +99,15 @@
     }
     &.round {
       border-radius: 10rem;
+      corner-shape: round;
     }
 
     &[aria-pressed='true'] {
       --fill: var(--soft);
       --ink: var(--tint);
-      --lift: var(--sink);
+      --lift: none;
+
+      background: var(--fill);
     }
     &:is(:disabled, [aria-disabled='true']) {
       opacity: 0.5;

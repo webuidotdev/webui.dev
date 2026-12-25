@@ -1,16 +1,17 @@
 @layer ui {
   :where(.ui .card) {
-    padding: var(--gutter) calc(var(--gutter) * 1.125);
+    padding: var(--gutter);
     border: 1px solid var(--edge);
-    border-radius: calc(var(--r) * 1.6);
+    border-radius: calc(var(--r) * 1.75);
+    corner-shape: squircle;
     background: var(--surface);
     box-shadow: var(--raise-2);
     color: var(--text);
     text-decoration: none;
 
     &.sunken {
-      background: var(--sunken);
-      box-shadow: var(--sink);
+      background: light-dark(var(--well), oklch(0 0 0 / 0.3));
+      box-shadow: none;
     }
     &.soft {
       background: var(--soft);
@@ -35,10 +36,11 @@
     /* A picture bled to the edges as the first child. */
     > :where(img, video):first-child {
       display: block;
-      inline-size: calc(100% + var(--gutter) * 2.25);
+      inline-size: calc(100% + var(--gutter) * 2);
       max-inline-size: none;
-      margin: calc(var(--gutter) * -1) calc(var(--gutter) * -1.125) var(--gutter);
-      border-radius: calc(var(--r) * 1.6) calc(var(--r) * 1.6) 0 0;
+      margin: calc(var(--gutter) * -1) calc(var(--gutter) * -1) var(--gutter);
+      border-radius: calc(var(--r) * 1.75) calc(var(--r) * 1.75) 0 0;
+      corner-shape: squircle;
     }
   }
 }

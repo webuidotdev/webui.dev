@@ -8,8 +8,10 @@
     gap: 0.5rem;
     min-block-size: 8rem;
     padding: 1.25rem;
-    border: 2px dashed color-mix(in oklab, var(--text) 25%, transparent);
-    border-radius: calc(var(--r) * 1.6);
+    border: 1.5px dashed color-mix(in oklab, var(--text) 22%, transparent);
+    border-radius: calc(var(--r) * 1.75);
+    corner-shape: squircle;
+    background: var(--well);
     color: var(--muted);
     text-align: center;
 

@@ -4,5 +4,7 @@
 @import './type.css';
 @import './drag.css';
 @import './swipe.css';
+@import './hold.css';
+@import './pinch.css';
 @import './point.css';
 @import './tell.css';

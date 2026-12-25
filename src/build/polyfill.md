@@ -6,12 +6,12 @@ platform: dynamic import()
 
 | API                    | What for                                            | Native in                            | Elsewhere |
 | ---------------------- | --------------------------------------------------- | ------------------------------------ | --------- |
-| `command` `commandfor` | [Commands](/press/command), dialogs, sheets              | Chrome 135, Firefox 144, Safari 26.2 | 1.9 kB    |
-| `closedby`             | [Dialog](/press/dialog) that closes on a press outside    | Chrome 134, Firefox 141, Safari 27.3 | 1.9 kB    |
-| `focusgroup`           | Arrow keys in [menus](/press/menu) and [tabs](/swipe/tabs) | Chrome 150                           | 3.9 kB    |
-| `interestfor`          | [Hints](/point/hint)                                      | Chrome 142                           | 5.2 kB    |
+| `command` `commandfor` | [Commands](/press/command), dialogs, sheets              | Chrome 135, Firefox 144, Safari 26.2 | {{command.js}}    |
+| `closedby`             | [Dialog](/press/dialog) that closes on a press outside    | Chrome 134, Firefox 141, Safari 27.3 | {{closedby.js}}    |
+| `focusgroup`           | Arrow keys in [menus](/press/menu) and [tabs](/swipe/tabs) | Chrome 150                           | {{focusgroup.js}}    |
+| `interestfor`          | [Hints](/point/hint)                                      | Chrome 142                           | {{interestfor.js}}    |
 
-They come with the package, there is nothing to install or to call. When you need to wait for them:
+They are ours too, a few dozen lines each. They come with the package, there is nothing to install or to call. When you need to wait for them:
 
 ```js
 import { ready } from 'webui.dev/build/polyfill'

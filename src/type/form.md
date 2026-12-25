@@ -2,6 +2,9 @@
 title: Form
 summary: Sends without a reload, shows the result at once, can be undone, and keeps a draft. Four attributes.
 platform: FormData, fetch, localStorage, aria-errormessage
+touch: Tap Send
+cursor: Click
+keyboard: Enter
 ---
 
 ```html demo

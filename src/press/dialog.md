@@ -2,6 +2,9 @@
 title: Dialog
 summary: A question that waits for an answer, and a small panel that doesn't. Both are the browser's own.
 platform: dialog, popover, closedby, @starting-style
+touch: Tap outside to close
+cursor: Click outside to close
+keyboard: Escape closes, Tab stays inside
 knobs: --radius 0 1.5 0.05 rem 0.75
 ---
 

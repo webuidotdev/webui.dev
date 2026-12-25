@@ -1,3 +1,3 @@
-export * from './press/menu.ts'
-export * from './press/tool.ts'
+import './press/tool.ts'
 export * from './press/command.ts'
+import './press/menu.ts'

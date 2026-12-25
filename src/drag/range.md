@@ -1,7 +1,10 @@
 ---
 title: Range
-summary: A slider with a wide track, easy to grab with a thumb.
+summary: A thin line and a knob that is easy to grab.
 platform: input type="range", output
+touch: Drag the knob
+cursor: Drag, or click on the line
+keyboard: Arrows, Home, End
 ---
 
 ```html demo

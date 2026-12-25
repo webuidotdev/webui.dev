@@ -9,8 +9,8 @@
     border-radius: 10rem;
     background: var(--soft);
     color: var(--tint);
-    font-size: 0.9375rem;
-    font-weight: 550;
+    font-size: 0.875rem;
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
     line-height: 1.5;
     white-space: nowrap;
@@ -22,8 +22,8 @@
     /* A status dot before the words, so color is never the only sign. */
     &.dot::before {
       content: '';
-      inline-size: 0.5rem;
-      block-size: 0.5rem;
+      inline-size: 0.4375rem;
+      block-size: 0.4375rem;
       border-radius: 50%;
       background: currentColor;
     }

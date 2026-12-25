@@ -1,7 +1,10 @@
 ---
 title: Tabs
-summary: Buttons on top, one panel below. Arrows move between them, and a link to something inside opens the right one.
+summary: Buttons on top, one panel below. Swipe the panel, and the next one follows your finger.
 platform: hidden="until-found", focusgroup, anchor positioning
+touch: Swipe the panel, or tap a tab
+cursor: Click a tab, or scroll with two fingers
+keyboard: Arrows
 ---
 
 ```html demo
@@ -24,4 +27,4 @@ platform: hidden="until-found", focusgroup, anchor positioning
 | `selected="1"` | The open tab, from 0. Also a property                                          |
 | `tabchange`    | Event, `detail.index`                                                          |
 
-Find in page looks into closed panels and opens the right one.
+The panels lie side by side in a native scroller, so a swipe has the feel of the system. Find in page looks into closed panels and opens the right one, and so does a link to something inside.

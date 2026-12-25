@@ -1,32 +1,56 @@
 import { attribute } from '../build/attribute.ts'
+import { type Follow, hold } from '../build/gesture.ts'
 
 const MENU = '[focusgroup~="menu"]'
 const ITEM = `${MENU} > :is(button, a, label):not(:disabled, [aria-disabled="true"])`
 
 const items = (menu: Element) => [...menu.querySelectorAll<HTMLElement>(ITEM)]
-const popoverOf = (trigger: Element | null) => {
-  const id = trigger?.getAttribute('commandfor') ?? trigger?.getAttribute('popovertarget')
+const menuOf = (button: Element | null) => {
+  const id = button?.getAttribute('commandfor')
   const popover = id ? document.getElementById(id) : null
   return popover?.matches(`:has(> ${MENU})`) ? popover : null
 }
+const itemAt = ({ clientX, clientY }: PointerEvent) =>
+  document.elementFromPoint(clientX, clientY)?.closest<HTMLElement>(ITEM)
+
+/** Press, slide to an item and let go on it, as one move. For a pointer that is still down. */
+export const slide: Follow = {
+  move: (event) => itemAt(event)?.focus(),
+  end: (event) => itemAt(event)?.click(),
+}
+
+attribute('commandfor', (button, _id, signal) => {
+  const popover = menuOf(button)
+  if (!popover) return
+  const menu = popover.querySelector<HTMLElement>(MENU)!
+  button.ariaHasPopup = 'menu'
+  if (!menu.ariaLabel && !menu.hasAttribute('aria-labelledby') && !menu.ariaLabelledByElements?.length)
+    menu.ariaLabelledByElements = [button]
+
+  hold(
+    button,
+    {
+      // A mouse opens it on the way down, as system menus do. A finger may be about to scroll.
+      wait: ({ pointerType }) => (pointerType === 'mouse' ? 0 : 250),
+      press: () => !popover.matches(':popover-open'),
+      start(event) {
+        button.click()
+        // The browser closes a layer when a press that began outside ends outside.
+        if (event.isTrusted && popover.matches(':popover-open')) popover.setPointerCapture(event.pointerId)
+      },
+      ...slide,
+    },
+    signal,
+  )
+})
 
 /** The last thing the user did. A menu opened from the keyboard takes the focus, a clicked one does not. */
 let keyboard = false
 
-attribute('focusgroup', (menu, value) => {
-  const popover = menu.closest<HTMLElement>('[popover]')
-  if (!/\bmenu\b/.test(value) || !popover) return
-  const trigger = document.querySelector(
-    `:is([commandfor], [popovertarget])[aria-haspopup], :is([commandfor="${popover.id}"], [popovertarget="${popover.id}"])`,
-  )
-  if (popoverOf(trigger) !== popover) return
-  trigger!.ariaHasPopup = 'menu'
-  if (!menu.ariaLabel && !menu.hasAttribute('aria-labelledby')) menu.ariaLabelledByElements = [trigger!]
-})
+const on = globalThis.document?.addEventListener.bind(document) as Document['addEventListener'] | undefined
 
-globalThis.document?.addEventListener('pointerdown', () => (keyboard = false), true)
-
-globalThis.document?.addEventListener(
+on?.('pointerdown', () => (keyboard = false), true)
+on?.(
   'toggle',
   ({ target, newState }) => {
     if (newState === 'open' && keyboard && (target as Element).matches(`:has(> ${MENU})`))
@@ -35,12 +59,12 @@ globalThis.document?.addEventListener(
   true,
 )
 
-globalThis.document?.addEventListener(
+on?.(
   'keydown',
   (event) => {
     keyboard = true
     const target = event.target as HTMLElement
-    const closed = popoverOf(target.closest('button'))
+    const closed = menuOf(target.closest('button'))
     if (closed && event.key === 'ArrowDown') {
       event.preventDefault()
       if (closed.matches(':popover-open')) items(closed)[0]?.focus()
@@ -70,24 +94,18 @@ globalThis.document?.addEventListener(
 )
 
 // Hover and focus are one highlight, and a chosen command closes the menu.
-globalThis.document?.addEventListener('pointermove', ({ target, pointerType }) => {
-  const item = (target as Element).closest<HTMLElement>(ITEM)
+on?.('pointermove', ({ target, pointerType }) => {
+  const item = (target as Element).closest?.<HTMLElement>(ITEM)
   if (item && pointerType === 'mouse') item.focus()
 })
-globalThis.document?.addEventListener('click', (event) => {
+on?.('click', (event) => {
   const item = (event.target as Element).closest(ITEM)
   if (!item || event.defaultPrevented || item.matches('label, [role="menuitemcheckbox"], [role="menuitemradio"]'))
     return
   item.closest<HTMLElement>('[popover]')?.hidePopover()
 })
-globalThis.document?.addEventListener('focusout', ({ target, relatedTarget }) => {
+on?.('focusout', ({ target, relatedTarget }) => {
   const popover = (target as Element).closest?.(MENU)?.closest<HTMLElement>('[popover]')
-  if (
-    !popover ||
-    !relatedTarget ||
-    popover.contains(relatedTarget as Node) ||
-    popoverOf(relatedTarget as Element) === popover
-  )
-    return
-  popover.hidePopover()
+  if (!popover || !relatedTarget || popover.contains(relatedTarget as Node)) return
+  if (menuOf(relatedTarget as Element) !== popover) popover.hidePopover()
 })

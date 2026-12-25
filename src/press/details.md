@@ -2,6 +2,9 @@
 title: Details
 summary: A row that opens. Several with the same name take turns.
 platform: details name, ::details-content, interpolate-size
+touch: Tap
+cursor: Click
+keyboard: Enter or Space
 ---
 
 ```html demo

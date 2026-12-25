@@ -2,6 +2,9 @@
 title: Button
 summary: A key. It is raised, it goes down when you press it, and its look is one word.
 platform: :active, aria-pressed, aria-busy
+touch: Tap
+cursor: Click
+keyboard: Enter or Space
 knobs: --hue 0 360 1 "" 281; --radius 0 1.5 0.05 rem 0.75; --size 2 3.25 0.05 rem 2.5
 ---
 

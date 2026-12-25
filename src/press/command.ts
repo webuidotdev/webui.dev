@@ -1,3 +1,6 @@
+import { attribute } from '../build/attribute.ts'
+import { hold } from '../build/gesture.ts'
+
 type Run = (target: HTMLElement, value: string, source: HTMLButtonElement | null) => unknown
 
 /**
@@ -75,6 +78,19 @@ globalThis.document?.addEventListener(
   },
   true,
 )
+
+// + and − go on while they are held, as on any stepper.
+attribute('command', (button, command, signal) => {
+  if (!command.startsWith('--step-')) return
+  let timer: ReturnType<typeof setInterval>
+  const stop = () => clearInterval(timer)
+  const start = () => {
+    button.click()
+    timer = setInterval(() => (button.matches(':disabled') ? stop() : button.click()), 90)
+  }
+  hold(button, { wait: 400, start, end: stop, cancel: stop }, signal)
+  signal.addEventListener('abort', stop)
+})
 
 /** For two seconds the button says how it went, for CSS and for a `part="done"` inside it. */
 function flash(button: HTMLButtonElement | null, state: 'done' | 'failed') {

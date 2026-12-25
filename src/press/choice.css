@@ -1,6 +1,8 @@
 @layer ui {
   :where(.ui) :where(input:is([type='checkbox'], [type='radio'])) {
     --at: 0;
+    /* Darker than a field: here the shape is all there is to see. */
+    --hole: color-mix(in oklab, var(--text) 16%, transparent);
 
     appearance: none;
     position: relative;
@@ -11,9 +13,9 @@
     block-size: 1.375rem;
     margin: 0;
     border: 1px solid var(--edge);
-    border-radius: 0.45rem;
-    background: var(--sunken);
-    box-shadow: var(--sink);
+    border-radius: 0.625rem;
+    corner-shape: squircle;
+    background: var(--hole);
     vertical-align: middle;
     transition:
       background-color var(--fast),
@@ -31,14 +33,14 @@
     &:is(:checked, :indeterminate) {
       --at: 1;
 
-      background: var(--solid);
-      box-shadow: var(--raise-1);
+      background: var(--gloss), var(--solid);
+      box-shadow: var(--glow);
     }
     &:indeterminate::before {
       clip-path: inset(42% 8% round 2px);
     }
     &:user-invalid {
-      background-color: color-mix(in oklab, var(--sunken), oklch(0.6 0.2 25) 30%);
+      background-color: color-mix(in oklab, transparent, oklch(0.6 0.2 25) 40%);
     }
     &:disabled {
       opacity: 0.5;
@@ -46,6 +48,7 @@
 
     &[type='radio'] {
       border-radius: 50%;
+      corner-shape: round;
 
       &::before {
         inline-size: 0.5rem;
@@ -58,29 +61,32 @@
     /* <input type="checkbox" role="switch">: a key that slides in a track. */
     &[role='switch'] {
       justify-items: start;
-      inline-size: 2.75rem;
-      block-size: 1.625rem;
+      inline-size: 3rem;
+      block-size: 1.75rem;
       border-radius: 10rem;
+      corner-shape: round;
 
       &::before {
-        inline-size: 1.25rem;
-        block-size: 1.25rem;
+        inline-size: 1.375rem;
+        block-size: 1.375rem;
         margin-inline: 0.125rem;
         border-radius: 10rem;
-        background: white;
-        box-shadow: var(--raise-1);
+        background: linear-gradient(white, oklch(0.95 0.008 var(--hue, 281)));
+        box-shadow:
+          0 1px 2px oklch(0 0 0 / 0.18),
+          0 3px 6px oklch(0 0 0 / 0.14);
         clip-path: none;
         scale: none;
-        translate: calc(var(--at) * 1.125rem);
+        translate: calc(var(--at) * 1.25rem);
         transition:
           translate var(--slow) var(--spring),
           inline-size var(--fast);
       }
       &:dir(rtl)::before {
-        translate: calc(var(--at) * -1.125rem);
+        translate: calc(var(--at) * -1.25rem);
       }
       &:checked {
-        box-shadow: var(--sink);
+        box-shadow: none;
       }
     }
 
@@ -101,8 +107,10 @@
     min-block-size: var(--control);
   }
 
-  /* One of a few: a sunken track with a raised thumb. Also for <swipe-tabs> tabs and for links. */
+  /* One of a few: a quiet track with a raised thumb. Also for <swipe-tabs> tabs and for links. */
   :where(.ui .segmented) {
+    --thumb: light-dark(oklch(1 0 0), oklch(0.38 0.015 var(--hue, 281)));
+
     anchor-scope: --segment;
     position: relative;
     display: inline-grid;
@@ -113,8 +121,8 @@
     padding: 0.25rem;
     border: 1px solid var(--edge);
     border-radius: calc(var(--r) + 0.25rem);
-    background: var(--sunken);
-    box-shadow: var(--sink);
+    corner-shape: squircle;
+    background: var(--well);
 
     > :where(label, button, a) {
       position: relative;
@@ -126,10 +134,11 @@
       padding: 0.25rem 1rem;
       border: 0;
       border-radius: var(--r);
+      corner-shape: squircle;
       background: none;
       box-shadow: none;
       color: var(--muted);
-      font-weight: 550;
+      font-weight: 500;
       text-align: center;
       text-decoration: none;
       transition: color var(--fast);
@@ -160,7 +169,8 @@
       inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
       border: 1px solid var(--edge);
       border-radius: var(--r);
-      background: var(--sheen), var(--float);
+      corner-shape: squircle;
+      background: var(--sheen), var(--thumb);
       box-shadow: var(--raise-1);
       transition: inset var(--slow) var(--spring);
     }
@@ -192,7 +202,8 @@
       scale: 0.97;
     }
     &:has(:checked) {
-      background: var(--solid);
+      background: var(--gloss), var(--solid);
+      box-shadow: var(--glow);
       color: var(--on-solid);
     }
     &:has(:focus-visible) {

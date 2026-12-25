@@ -43,18 +43,4 @@ Native callbacks keep their names. There is no template language and no second c
 
 A form control is the same class with the platform's own `static formAssociated = true`.
 
-## A behavior for any element
-
-Often an attribute is enough. This is how `sortable`, `contextmenu` and `toolname` are made:
-
-```js
-import { attribute } from 'webui.dev'
-
-attribute('autoselect', (input, value, signal) => {
-  input.addEventListener('focus', () => input.select(), { signal })
-})
-```
-
-## Signals
-
-`Signal.State`, `Signal.Computed` and `effect` follow [the TC39 proposal](https://github.com/tc39/proposal-signals), so they can go when browsers have them.
+A behavior for any element is an [attribute](/build/attribute), and `effect` reads [signals](/build/signal).

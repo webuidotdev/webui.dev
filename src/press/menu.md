@@ -2,6 +2,9 @@
 title: Menu
 summary: A popover with commands. Arrows, first letters, Home, End and Escape work.
 platform: popover, focusgroup, anchor positioning, commands
+touch: Tap, or press, slide to an item and let go
+cursor: Click, or press, drag and let go
+keyboard: Arrows, first letters, Home, End, Escape
 ---
 
 ```html demo
@@ -17,7 +20,9 @@ platform: popover, focusgroup, anchor positioning, commands
 </div>
 ```
 
-The browser opens it, places it by the button, flips it at the screen edge and closes it on a press outside. The script adds what is missing: a menu opened from the keyboard takes the focus, letters jump to an item, and choosing one closes the menu.
+Press the button, slide to an item and let go, all in one move. Or press once, look, and press again.
+
+The browser opens the menu, places it by the button, flips it at the screen edge and closes it on a press outside. The script adds what is missing: the slide, the focus for a menu opened from the keyboard, letters that jump to an item, and closing after a choice.
 
 | Attribute                               | On                  | What it does                   |
 | --------------------------------------- | ------------------- | ------------------------------ |

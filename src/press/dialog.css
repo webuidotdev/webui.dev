@@ -5,12 +5,13 @@
     padding: 1.5rem;
     border: 1px solid var(--edge);
     border-radius: calc(var(--r) * 2);
+    corner-shape: squircle;
     background: var(--float);
     box-shadow: var(--raise-3);
     color: var(--text);
     overscroll-behavior: contain;
     opacity: 0;
-    scale: 0.96;
+    scale: 0.97;
     transition:
       opacity var(--fast),
       scale var(--slow) var(--spring),
@@ -23,7 +24,7 @@
 
       @starting-style {
         opacity: 0;
-        scale: 0.96;
+        scale: 0.97;
       }
     }
     &::backdrop {

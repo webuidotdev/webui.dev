@@ -4,7 +4,7 @@
     min-block-size: 100%;
     padding-inline: 1.25rem;
     border-radius: 0;
-    background: var(--solid);
+    background: var(--gloss), var(--solid);
     box-shadow: none;
     color: var(--on-solid);
     font-size: 0.9375rem;
@@ -33,7 +33,7 @@
       display: flex;
       align-items: center;
       gap: 0.875rem;
-      padding: 0.625rem 1rem;
+      padding: 0.625rem 1.125rem;
     }
   }
 }

@@ -1,6 +1,6 @@
 import { expect, test } from 'vite-plus/test'
 import { userEvent } from 'vite-plus/test/browser'
-import { stage, until } from '../../test/stage.ts'
+import { point, stage, until, wait } from '../../test/stage.ts'
 
 const area = () =>
   stage(`<div id="area" hold-menu="m" tabindex="0" style="block-size: 200px">Photo</div>
@@ -24,18 +24,35 @@ test('leaves nothing behind when it closes', async () => {
   await until(() => !$('#area').firstElementChild)
 })
 
-test('a long press opens it, a scroll does not', async () => {
+test('a finger holds, slides to an item and lets go on it', async () => {
   const $ = area()
-  const touch = (type: string, clientY = 60) =>
-    $('#area').dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: 'touch', clientX: 50, clientY }))
-  touch('pointerdown')
-  touch('pointermove', 90)
-  await new Promise((done) => setTimeout(done, 500))
-  touch('pointerup')
-  expect($('#m').matches(':popover-open')).toBe(false)
-
-  touch('pointerdown')
-  await new Promise((done) => setTimeout(done, 500))
-  touch('pointerup')
+  await wait(0)
+  const chosen: string[] = []
+  $('#m').addEventListener('click', ({ target }) => chosen.push((target as Element).textContent))
+  point('pointerdown', $('#area'))
   await until(() => $('#m').matches(':popover-open'))
+  point('pointermove', $('#m button'))
+  expect(document.activeElement).toBe($('#m button'))
+  point('pointerup', $('#m button'))
+  expect(chosen).toEqual(['Open'])
+  await until(() => !$('#m').matches(':popover-open'))
+})
+
+test('a finger that lets go without sliding leaves it open', async () => {
+  const $ = area()
+  await wait(0)
+  point('pointerdown', $('#area'), { y: -60 })
+  await until(() => $('#m').matches(':popover-open'))
+  point('pointerup', $('#area'), { y: -60 })
+  await wait(20)
+  expect($('#m').matches(':popover-open')).toBe(true)
+})
+
+test('a finger that moves first is a scroll', async () => {
+  const $ = area()
+  await wait(0)
+  point('pointerdown', $('#area'))
+  point('pointermove', $('#area'), { y: 30 })
+  await wait(500)
+  expect($('#m').matches(':popover-open')).toBe(false)
 })

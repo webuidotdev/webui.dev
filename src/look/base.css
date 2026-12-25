@@ -17,19 +17,19 @@
       margin: 0;
     }
     :where(h1, h2, h3, h4) {
-      font-weight: 650;
-      line-height: 1.2;
-      letter-spacing: -0.015em;
+      font-weight: 600;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
       text-wrap: balance;
     }
     :where(h1) {
-      font-size: 1.75rem;
+      font-size: 1.625rem;
     }
     :where(h2) {
-      font-size: 1.375rem;
+      font-size: 1.25rem;
     }
     :where(h3, h4) {
-      font-size: 1.125rem;
+      font-size: 1.0625rem;
     }
     :where(p, li, dd) {
       text-wrap: pretty;
@@ -63,10 +63,10 @@
     }
     :where(pre) {
       overflow: auto;
-      padding: 1rem 1.125rem;
+      padding: 1rem 1.25rem;
       border-radius: var(--r);
-      background: var(--sunken);
-      box-shadow: var(--sink);
+      corner-shape: squircle;
+      background: var(--well);
       line-height: 1.6;
     }
     :where(hr) {
@@ -103,7 +103,7 @@
     }
     :where(th) {
       color: var(--muted);
-      font-weight: 550;
+      font-weight: 500;
     }
     /* Closed is closed, whatever layout class the element has. */
     :where([hidden]:not([hidden='until-found']), [popover]:not(:popover-open, [open]), dialog:not([open], [popover])) {

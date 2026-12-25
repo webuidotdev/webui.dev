@@ -81,3 +81,17 @@ test('Tab reaches the actions', async () => {
   $('.danger').focus()
   await until(() => $('.danger').getBoundingClientRect().right <= $('#a').getBoundingClientRect().right + 1)
 })
+
+test('rows are closed after a hidden part of the page shows them again', async () => {
+  const $ = stage(
+    '<div id="tab"><swipe-actions>Row<button slot="leading">Pin</button><button slot="trailing">Delete</button></swipe-actions></div>',
+  )
+  await wait(50)
+  const row = () => $('swipe-actions').shadowRoot!.querySelector('[part="content"]')!.getBoundingClientRect().left
+  const at = row()
+  $('#tab').style.display = 'none'
+  await wait(50)
+  $('#tab').style.display = ''
+  await wait(50)
+  expect(row()).toBeCloseTo(at, 0)
+})

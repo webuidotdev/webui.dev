@@ -2,6 +2,9 @@
 title: Hint
 summary: A few words on hover, on focus or on a long press.
 platform: interestfor, popover="hint", anchor positioning
+touch: Hold a finger on it
+cursor: Rest on it
+keyboard: Focus it, Escape hides
 ---
 
 ```html demo

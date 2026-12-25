@@ -1,6 +1,6 @@
 import { expect, test } from 'vite-plus/test'
 import { userEvent } from 'vite-plus/test/browser'
-import { next, stage, until, wait } from '../../test/stage.ts'
+import { next, point, stage, until, wait } from '../../test/stage.ts'
 
 const menu = (items = '<button>Rename</button><button>Duplicate</button><button>Delete</button>') =>
   stage(`<button id="file" command="toggle-popover" commandfor="m">File</button>
@@ -56,4 +56,18 @@ test('the button says it opens a menu, and names it', async () => {
   const $ = menu()
   await until(() => $('#file').ariaHasPopup === 'menu')
   expect($('[focusgroup]').ariaLabelledByElements).toEqual([$('#file')])
+})
+
+test('press the button, slide to an item and let go on it, in one move', async () => {
+  const $ = menu()
+  const chosen: string[] = []
+  await until(() => $('#file').ariaHasPopup === 'menu')
+  $('#m').addEventListener('click', ({ target }) => chosen.push((target as Element).textContent))
+  point('pointerdown', $('#file'), { pointerType: 'mouse' })
+  expect($('#m').matches(':popover-open')).toBe(true)
+  point('pointermove', $('#m button:nth-child(2)'), { pointerType: 'mouse' })
+  expect(focused()).toBe('Duplicate')
+  point('pointerup', $('#m button:nth-child(2)'), { pointerType: 'mouse' })
+  expect(chosen).toEqual(['Duplicate'])
+  expect($('#m').matches(':popover-open')).toBe(false)
 })

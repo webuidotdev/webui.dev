@@ -39,6 +39,7 @@
       padding: 0.375rem 0.5rem 0.375rem 1.125rem;
       border: 1px solid var(--edge);
       border-radius: calc(var(--r) * 1.4);
+      corner-shape: squircle;
       background: var(--float);
       box-shadow: var(--raise-2);
 

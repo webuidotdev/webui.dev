@@ -2,6 +2,9 @@
 title: Field
 summary: A label, a control, help and an error. The error is the browser's own message, in the user's language.
 platform: base-select, field-sizing, :user-invalid, typed attr()
+touch: Tap and type
+cursor: Click and type
+keyboard: Tab and type
 ---
 
 ```html demo
@@ -36,17 +39,14 @@ platform: base-select, field-sizing, :user-invalid, typed attr()
 
 `<textarea>` grows with its text. `<select>` has our list where the browser allows it, and the system one elsewhere.
 
-## Code, files and numbers
+## A code from a message
 
 ```html demo
 <div class="stack" style="gap: 1.25rem; max-inline-size: 24rem">
   <label class="field">Code from the message
     <input class="code" maxlength="6" inputmode="numeric" autocomplete="one-time-code">
   </label>
-  <label class="drop">Drop a passport photo here, or press to choose
-    <input type="file" accept="image/*">
-  </label>
 </div>
 ```
 
-`class="code"` is one real field that looks like cells, so paste and autofill from a message just work. `class="drop"` is a file input as large as its label.
+`class="code"` is one real field that looks like cells, so paste and autofill from a message just work.

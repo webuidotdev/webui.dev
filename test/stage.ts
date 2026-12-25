@@ -60,3 +60,13 @@ export async function drag(element: Element, x: number, y: number, { drop = true
   send('pointermove', 1)
   if (drop) send('pointerup', 1)
 }
+
+/** One pointer event in the middle of an element, or beside it. */
+export function point(type: string, element: Element, { x = 0, y = 0, pointerType = 'touch' } = {}) {
+  const box = element.getBoundingClientRect()
+  const clientX = box.x + box.width / 2 + x
+  const clientY = box.y + box.height / 2 + y
+  element.dispatchEvent(
+    new PointerEvent(type, { bubbles: true, composed: true, cancelable: true, pointerType, clientX, clientY }),
+  )
+}

@@ -1,4 +1,4 @@
-import { existsSync, globSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { globSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { playwright } from '@vitest/browser-playwright'
 import { defineConfig } from 'vite-plus'
@@ -26,36 +26,13 @@ const inline = (file: string): string =>
 /** Every address answers a script and a stylesheet, even when it has only one of the two. */
 function writeStyles() {
   const [scripts, styles] = [addresses('ts'), addresses('css')]
-  for (const address of new Set([...scripts, ...styles])) {
+  // What lies deeper, like the polyfills, is a part of a module and has no look of its own.
+  for (const address of new Set([...scripts, ...styles].filter((each) => each.split('/').length < 3))) {
     mkdirSync(dirname(`dist/${address}`), { recursive: true })
     writeFileSync(`dist/${address}.css`, styles.includes(address) ? compact(inline(`src/${address}.css`)) : '')
     if (scripts.includes(address)) continue
     for (const extension of ['js', 'd.ts']) writeFileSync(`dist/${address}.${extension}`, 'export {}\n')
   }
-}
-
-/** One small file for each API, named after it. */
-const apis: Record<string, string> = {
-  'invokers-polyfill': 'command',
-  'dialog-closedby-polyfill': 'closedby',
-  'index-shadowless': 'focusgroup',
-  'interestfor.min': 'interestfor',
-}
-const polyfill = (end: string) => ({
-  chunkFileNames: ({ name }: { name: string }) => `polyfills/${apis[name] ?? name}${end}`,
-})
-/** Their licenses travel with them. */
-function writeLicenses() {
-  const { devDependencies } = JSON.parse(readFileSync('package.json', 'utf8'))
-  const texts = Object.keys(devDependencies)
-    .filter((name) => /polyfill|interestfor/.test(name))
-    .map((name) => {
-      const { version, license, author } = JSON.parse(readFileSync(`node_modules/${name}/package.json`, 'utf8'))
-      const file = `node_modules/${name}/LICENSE`
-      const text = existsSync(file) ? readFileSync(file, 'utf8') : `${license}, ${author?.name ?? author}`
-      return `${name} ${version}\n\n${text.trim()}\n`
-    })
-  writeFileSync('dist/polyfills/LICENSES.txt', texts.join('\n---\n\n'))
 }
 
 const browsers = (process.env.BROWSERS ?? 'chromium').split(',') as ('chromium' | 'firefox' | 'webkit')[]
@@ -69,10 +46,9 @@ export default defineConfig({
       platform: 'browser',
       target: 'esnext',
       fixedExtension: false,
-      dts: true,
+      dts: false,
       deps: { onlyBundle: false },
-      outputOptions: polyfill('.js'),
-      hooks: { 'build:done': () => (writeStyles(), writeLicenses()) },
+      hooks: { 'build:done': writeStyles },
     },
     // For a <script> tag: everything in one file. Polyfills stay separate and load only when missing.
     {
@@ -84,18 +60,10 @@ export default defineConfig({
       dts: false,
       clean: false,
       deps: { onlyBundle: false },
-      outputOptions: polyfill('.min.js'),
+      outputOptions: { chunkFileNames: 'build/polyfill/[name].min.js' },
     },
   ],
-  optimizeDeps: {
-    include: [
-      'axe-core',
-      'invokers-polyfill',
-      'interestfor',
-      'dialog-closedby-polyfill',
-      '@microsoft/focusgroup-polyfill/shadowless',
-    ],
-  },
+  optimizeDeps: { include: ['axe-core'] },
   test: {
     browser: {
       enabled: true,

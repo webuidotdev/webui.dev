@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vite-plus/test'
-import { stage, until } from '../../test/stage.ts'
+import { point, stage, until, wait } from '../../test/stage.ts'
 import { commands } from './command.ts'
 
 test('copies, says so, and goes back', async () => {
@@ -36,4 +36,17 @@ test('a command of yours is one line', () => {
   const $ = stage('<p id="p"></p><button command="--like" commandfor="p" value="liked">A</button>')
   $('button').click()
   expect($('p').className).toBe('liked')
+})
+
+test('a stepper goes on while it is held', async () => {
+  const $ = stage(
+    '<input id="n" type="number" value="1" aria-label="N"><button command="--step-up" commandfor="n">+</button>',
+  )
+  await wait(0)
+  point('pointerdown', $('button'))
+  await until(() => $<HTMLInputElement>('#n').valueAsNumber > 3)
+  point('pointerup', $('button'))
+  const { value } = $<HTMLInputElement>('#n')
+  await wait(200)
+  expect($<HTMLInputElement>('#n').value).toBe(value)
 })

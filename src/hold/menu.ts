@@ -1,21 +1,25 @@
 import { attribute } from '../build/attribute.ts'
+import { follow, hold } from '../build/gesture.ts'
+import { slide } from '../press/menu.ts'
 
 /**
- * `<li hold-menu="actions">`: the popover menu with that id opens where you right-click, where you
- * hold a finger, or at the focused element with Shift+F10. `event.source` tells it which one.
+ * `<li hold-menu="actions">`: the popover menu with that id opens under the finger that is held
+ * still, or at a right click, and the same finger slides to an item and lets go on it. Shift+F10
+ * opens it from the keyboard. `event.source` of the menu's `toggle` tells where it came from.
  */
 attribute('hold-menu', (element, id, signal) => {
-  let hold: ReturnType<typeof setTimeout> | undefined
-  let touch = false
+  let down: PointerEvent | undefined
 
-  const open = (x: number, y: number) => {
+  function open({ clientX, clientY }: MouseEvent, pointer?: PointerEvent) {
     const menu = document.getElementById(id)
-    if (!menu) return
+    if (!menu || menu.matches(':popover-open')) return
     // The point becomes the anchor, so the menu flips at the screen edges like any other.
     const point = document.createElement('span')
-    point.style.cssText = `position: fixed; left: ${x}px; top: ${y}px`
+    point.style.cssText = `position: fixed; left: ${clientX}px; top: ${clientY}px`
     element.append(point)
     menu.showPopover({ source: point })
+    // The browser closes a layer when a press that began outside ends outside. This one ends inside.
+    if (pointer?.isTrusted) menu.setPointerCapture(pointer.pointerId)
     menu.addEventListener('toggle', function closed({ newState }) {
       if (newState === 'open') return
       menu.removeEventListener('toggle', closed)
@@ -23,46 +27,22 @@ attribute('hold-menu', (element, id, signal) => {
     })
   }
 
+  // A mouse has a button for it.
+  hold(
+    element,
+    { press: ({ pointerType }) => pointerType !== 'mouse', start: (event) => open(event, event), ...slide },
+    signal,
+  )
+  element.addEventListener('pointerdown', (event) => (down = event), { signal })
   element.addEventListener(
     'contextmenu',
     (event) => {
       event.preventDefault()
-      clearTimeout(hold)
-      if (touch) return
-      const { clientX, clientY, buttons } = event
-      // Where the event comes on press, the release would close the menu again. Wait for it.
-      if (buttons) addEventListener('pointerup', () => setTimeout(open, 0, clientX, clientY), { once: true, signal })
-      else open(clientX, clientY)
-    },
-    { signal },
-  )
-
-  element.addEventListener(
-    'pointerdown',
-    ({ pointerType, clientX, clientY }) => {
-      touch = pointerType === 'touch'
-      if (!touch) return
-      const moved = new AbortController()
-      const cancel = () => (clearTimeout(hold), moved.abort())
-      hold = setTimeout(() => {
-        navigator.vibrate?.(8)
-        // The menu opens under the finger. The lift that follows must not press or close it.
-        addEventListener('pointerup', () => setTimeout(open, 0, clientX, clientY), { once: true, signal })
-        addEventListener('click', (click) => click.preventDefault(), {
-          once: true,
-          capture: true,
-          signal: AbortSignal.timeout(700),
-        })
-      }, 450)
-      element.addEventListener(
-        'pointermove',
-        (move) => {
-          if (Math.hypot(move.clientX - clientX, move.clientY - clientY) > 8) cancel()
-        },
-        { signal: moved.signal },
-      )
-      for (const type of ['pointerup', 'pointercancel', 'scroll'])
-        addEventListener(type, cancel, { signal: moved.signal })
+      if (down?.pointerType === 'touch' && event.isTrusted) return
+      // On a Mac it comes with the press, on Windows after it.
+      const pressed = event.buttons ? down : undefined
+      open(event, pressed)
+      if (pressed) follow(pressed, slide, signal)
     },
     { signal },
   )

@@ -18,6 +18,7 @@
     padding-block-end: max(calc(var(--gutter) * 1.25), env(safe-area-inset-bottom));
     border: 1px solid var(--edge);
     border-radius: calc(var(--r) * 2.2) calc(var(--r) * 2.2) 0 0;
+    corner-shape: squircle;
     background: var(--float);
     box-shadow: var(--raise-3);
     color: var(--text);
@@ -39,7 +40,7 @@
     inline-size: 2.25rem;
     block-size: 0.3125rem;
     border-radius: 1rem;
-    background: color-mix(in oklab, var(--text) 28%, transparent);
+    background: color-mix(in oklab, var(--text) 20%, transparent);
   }
 
   /* Other sides round their other corners. */

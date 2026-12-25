@@ -31,20 +31,21 @@ test.each(['light', 'dark'])('text is readable in every hue and tone, %s', (sche
       theme.className = `ui ${scheme} ${tone}`
       const pairs = [
         ['--text', '--bg'],
-        ['--text', '--sunken'],
+        ['--text', '--bg', '--well'],
         ['--muted', '--bg'],
         ['--muted', '--surface'],
         ['--muted', '--float'],
-        ['--muted', '--sunken'],
+        ['--muted', '--bg', '--well'],
+        ['--muted', '--surface', '--well'],
         ['--tint', '--bg'],
         ['--tint', '--surface'],
         ['--tint', '--float'],
         ['--tint', '--soft'],
-      ].map(([text, under]) => [text!, [`var(${under})`]] as const)
-      // On a solid key the gloss makes the top lighter. A pale key lies on a surface.
+      ].map(([text, ...under]) => [text!, under.map((color) => `var(${color})`)] as const)
+      // A pale key lies on a surface.
       const all = [
         ...pairs,
-        ['--on-solid', ['var(--solid)', 'oklch(1 0 0 / 0.07)']] as const,
+        ['--on-solid', ['var(--solid)']] as const,
         ['--text', ['var(--float)', 'var(--key)']] as const,
         ['--tint', ['var(--float)', 'var(--key)']] as const,
       ]

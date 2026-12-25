@@ -1,4 +1,5 @@
 import { attribute } from '../build/attribute.ts'
+import { follow } from '../build/gesture.ts'
 
 /**
  * `<ol drag-sort>`: drag an item by its `part="handle"`, or press the arrow keys on the handle.
@@ -57,8 +58,6 @@ attribute('drag-sort', (list, _value, signal) => {
       if (!handle || press.button || list.hasAttribute('sorting')) return
       const item = itemOf(handle)
       const from = items().indexOf(item)
-      const over = new AbortController()
-      const until = { signal: AbortSignal.any([signal, over.signal]) }
       let to = from
 
       handle.setPointerCapture(press.pointerId)
@@ -66,7 +65,6 @@ attribute('drag-sort', (list, _value, signal) => {
       item.setAttribute('lifted', '')
 
       const finish = (target: number) => {
-        over.abort()
         const lifted = item.getBoundingClientRect()
         for (const each of items()) each.style.translate = ''
         list.removeAttribute('sorting')
@@ -74,36 +72,38 @@ attribute('drag-sort', (list, _value, signal) => {
         move(item, target, lifted)
       }
 
-      handle.addEventListener(
-        'pointermove',
-        (event) => {
-          if (event.pointerId !== press.pointerId) return
-          const row = across()
-          const by = row ? event.clientX - press.clientX : event.clientY - press.clientY
-          item.style.translate = row ? `${by}px` : `0 ${by}px`
+      follow(
+        press,
+        {
+          move(event) {
+            const row = across()
+            const by = row ? event.clientX - press.clientX : event.clientY - press.clientY
+            item.style.translate = row ? `${by}px` : `0 ${by}px`
 
-          // Compare layout positions: they don't change while neighbors slide.
-          const middle = (each: HTMLElement) =>
-            row ? each.offsetLeft + each.offsetWidth / 2 : each.offsetTop + each.offsetHeight / 2
-          const reverse = row && list.matches(':dir(rtl)')
-          const size = row ? item.offsetWidth : item.offsetHeight
-          // A neighbor makes room once the item covers half of it.
-          const way = reverse ? -1 : 1
-          const at = (middle(item) + by) * way
-          to = items().filter((each, i) => i !== from && middle(each) * way < at + (i > from ? size : -size) / 2).length
+            // Compare layout positions: they don't change while neighbors slide.
+            const middle = (each: HTMLElement) =>
+              row ? each.offsetLeft + each.offsetWidth / 2 : each.offsetTop + each.offsetHeight / 2
+            const reverse = row && list.matches(':dir(rtl)')
+            const size = row ? item.offsetWidth : item.offsetHeight
+            // A neighbor makes room once the item covers half of it.
+            const way = reverse ? -1 : 1
+            const at = (middle(item) + by) * way
+            to = items().filter(
+              (each, i) => i !== from && middle(each) * way < at + (i > from ? size : -size) / 2,
+            ).length
 
-          items().forEach((each, i) => {
-            if (each === item) return
-            const shift = i > from && i <= to ? -size : i < from && i >= to ? size : 0
-            each.style.translate = shift ? (row ? `${shift * way}px` : `0 ${shift}px`) : ''
-          })
-          item.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+            items().forEach((each, i) => {
+              if (each === item) return
+              const shift = i > from && i <= to ? -size : i < from && i >= to ? size : 0
+              each.style.translate = shift ? (row ? `${shift * way}px` : `0 ${shift}px`) : ''
+            })
+            item.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+          },
+          end: () => finish(to),
+          cancel: () => finish(from),
         },
-        until,
+        signal,
       )
-      handle.addEventListener('pointerup', () => finish(to), until)
-      handle.addEventListener('pointercancel', () => finish(from), until)
-      addEventListener('keydown', (event) => event.key === 'Escape' && finish(from), until)
     },
     { signal },
   )

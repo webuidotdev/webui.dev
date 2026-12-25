@@ -2,6 +2,9 @@
 title: Commands
 summary: What a button does to another element, written on the button. No listeners, no wrapper elements.
 platform: command and commandfor, clipboard, share
+touch: Tap, hold + to go on
+cursor: Click, hold + to go on
+keyboard: Enter or Space
 ---
 
 ```html demo
@@ -31,7 +34,7 @@ platform: command and commandfor, clipboard, share
 | `--scroll-into-view`                 | Scrolls to the target                   |                        |
 | `--toggle-fullscreen` `--play-pause` | For video and audio                     |                        |
 
-The browser's own `show-modal`, `close`, `toggle-popover` and the rest work next to them. After a command the button has `command-state="done"` or `"failed"` for two seconds, and `<span part="done">` inside it takes the place of the label.
+The browser's own `show-modal`, `close`, `toggle-popover` and the rest work next to them. Hold a stepper button, and it goes on. After a command the button has `command-state="done"` or `"failed"` for two seconds, and `<span part="done">` inside it takes the place of the label.
 
 ## Your own
 
