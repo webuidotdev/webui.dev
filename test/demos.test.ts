@@ -10,16 +10,18 @@ const violations = async () => {
     rules: { 'document-title': { enabled: false }, 'html-has-lang': { enabled: false } },
     resultTypes: ['violations'],
   })
-  return violations.map(({ id, nodes }) => `${id}: ${nodes.map(({ html, failureSummary }) => `${html} ${failureSummary}`).join(' ')}`)
-}
-/** Resolves when transitions are over. Scroll-driven and endless animations don't count. */
-const still = () =>
-  Promise.allSettled(
-    document
-      .getAnimations()
-      .filter(({ timeline, effect }) => timeline === document.timeline && effect?.getTiming().iterations !== Infinity)
-      .map((animation) => animation.finished),
+  return violations.map(
+    ({ id, nodes }) => `${id}: ${nodes.map(({ html, failureSummary }) => `${html} ${failureSummary}`).join(' ')}`,
   )
+}
+/** Transitions on their way. Scroll-driven and endless animations don't count. */
+const moving = () =>
+  document
+    .getAnimations()
+    .filter(
+      ({ timeline, effect, playState }) =>
+        timeline === document.timeline && effect?.getTiming().iterations !== Infinity && playState !== 'finished',
+    )
 
 afterAll(() => page.viewport(414, 896))
 
@@ -38,7 +40,9 @@ describe.each(demos)('$name', ({ name, example, html }) => {
       if (layer.contains(button)) continue
       button.click()
       await until(() => layer.matches(':popover-open, [open]'))
-      await still()
+      // A browser may start the transition a frame later.
+      await wait(50)
+      await until(() => !moving().length)
       expect(await violations()).toEqual([])
       if (layer instanceof HTMLDialogElement) layer.close()
       else layer.hidePopover()

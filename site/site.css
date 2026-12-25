@@ -2,7 +2,7 @@
 :root {
   --font: Geologica, system-ui, sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, monospace;
-  scrollbar-gutter: stable;
+  overflow-y: scroll;
 }
 [data-theme='light'] body {
   color-scheme: light;

@@ -1,24 +1,26 @@
 import { expect, test } from 'vite-plus/test'
 import { userEvent } from 'vite-plus/test/browser'
-import { stage, until } from '../../test/stage.ts'
+import { next, stage, until } from '../../test/stage.ts'
 
 const menu = (items = '<button>Rename</button><button>Duplicate</button><button>Delete</button>') =>
   stage(`<button id="file" command="toggle-popover" commandfor="m">File</button>
     <div id="m" popover><div focusgroup="menu nomemory">${items}</div></div>`)
 const focused = () => document.activeElement?.textContent
-
-test('opens with the arrow down, on the first item', async () => {
-  const $ = menu()
+const open = async ($: ReturnType<typeof menu>) => {
+  const opened = next('toggle')
   $('#file').focus()
   await userEvent.keyboard('{ArrowDown}')
+  await opened
   await until(() => focused() === 'Rename')
+}
+
+test('opens with the arrow down, on the first item', async () => {
+  await open(menu())
 })
 
 test('arrows, Home, End and letters move', async () => {
   const $ = menu()
-  $('#file').focus()
-  await userEvent.keyboard('{ArrowDown}')
-  await until(() => focused() === 'Rename')
+  await open($)
   await userEvent.keyboard('{ArrowDown}')
   expect(focused()).toBe('Duplicate')
   await userEvent.keyboard('{End}')
@@ -33,9 +35,7 @@ test('arrows, Home, End and letters move', async () => {
 
 test('Escape closes it and gives the focus back', async () => {
   const $ = menu()
-  $('#file').focus()
-  await userEvent.keyboard('{ArrowDown}')
-  await until(() => focused() === 'Rename')
+  await open($)
   await userEvent.keyboard('{Escape}')
   await until(() => !$('#m').matches(':popover-open'))
   expect(document.activeElement).toBe($('#file'))

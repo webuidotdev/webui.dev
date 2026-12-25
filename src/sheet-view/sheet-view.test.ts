@@ -1,6 +1,6 @@
 import { expect, test } from 'vite-plus/test'
 import { page, userEvent } from 'vite-plus/test/browser'
-import { drag, next, stage, until, wait } from '../../test/stage.ts'
+import { drag, next, stage, until } from '../../test/stage.ts'
 import type { SheetView } from './sheet-view.ts'
 
 const sheet = (style = '', content = '<h2>Trip</h2><p>A</p>') =>
