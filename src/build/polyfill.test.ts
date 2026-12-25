@@ -6,6 +6,7 @@ import command from './polyfill/command.ts'
 import focusgroup from './polyfill/focusgroup.ts'
 import interestfor from './polyfill/interestfor.ts'
 import { ready } from './polyfill.ts'
+import { commands } from '../press/command.ts'
 
 // Under a name of their own they work in every browser, also in one that has the real thing.
 beforeAll(() => {
@@ -109,4 +110,16 @@ test('arrows move in a focusgroup of your own', async () => {
   $('button').focus()
   await userEvent.keyboard('{ArrowRight}')
   await until(() => document.activeElement === $('#b'))
+})
+
+test('a second copy of the library changes nothing', async () => {
+  const again: string = '../press/command.ts?copy'
+  const copy = (await import(/* @vite-ignore */ again)) as typeof import('../press/command.ts')
+  expect(copy.commands).toBe(commands)
+  const $ = stage(
+    '<input id="n" type="number" value="1" aria-label="N"><button command="--step-up" commandfor="n">+</button>',
+  )
+  $('button').click()
+  await wait(20)
+  expect($<HTMLInputElement>('#n').value).toBe('2')
 })

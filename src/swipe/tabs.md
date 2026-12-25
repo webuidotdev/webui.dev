@@ -1,6 +1,7 @@
 ---
 title: Tabs
 summary: Buttons on top, one panel below. Swipe the panel, and the next one follows your finger.
+also: pager
 platform: hidden="until-found", focusgroup, anchor positioning
 touch: Swipe the panel, or tap a tab
 cursor: Click a tab, or scroll with two fingers

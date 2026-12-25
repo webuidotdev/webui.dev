@@ -1,6 +1,7 @@
 ---
 title: Context menu
 summary: Hold a finger on something and its menu opens right there. The same finger slides to an item and lets go on it.
+also: right click, long press
 platform: contextmenu event, popover with a source, anchor positioning
 touch: Hold, slide to an item and let go
 cursor: Right click

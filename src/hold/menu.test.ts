@@ -56,3 +56,15 @@ test('a finger that moves first is a scroll', async () => {
   await wait(500)
   expect($('#m').matches(':popover-open')).toBe(false)
 })
+
+test('Shift+F10 opens it from the keyboard, on its first item', async () => {
+  const $ = area()
+  $('#area').focus()
+  await userEvent.keyboard('{Shift>}{F10}{/Shift}')
+  // Not every system has the key, and there the browser sends nothing.
+  await wait(100)
+  if (!$('#m').matches(':popover-open')) $('#area').dispatchEvent(new PointerEvent('contextmenu', { bubbles: true }))
+  await until(() => document.activeElement?.textContent === 'Open')
+  await userEvent.keyboard('{Escape}')
+  await until(() => document.activeElement === $('#area'))
+})

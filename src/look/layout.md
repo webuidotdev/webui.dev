@@ -1,6 +1,7 @@
 ---
 title: Layout
 summary: Four ways to place things. How much space is one CSS property, not another class.
+also: grid, stack, row, columns, container
 platform: flexbox, grid
 knobs: gap 0 3 0.25 rem 0.75; --min 6 24 1 rem 10
 ---

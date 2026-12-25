@@ -1,6 +1,7 @@
 ---
 title: Navigation
 summary: A bar, breadcrumbs, page numbers and steps. The current one is marked with aria-current, so everyone knows where they are.
+also: navbar, breadcrumbs, pagination, steps
 platform: aria-current, position: sticky, backdrop-filter
 ---
 

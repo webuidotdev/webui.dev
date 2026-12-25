@@ -1,4 +1,5 @@
 import { expect, test } from 'vite-plus/test'
+import { userEvent } from 'vite-plus/test/browser'
 import { drag, point, stage, until, wait } from '../../test/stage.ts'
 
 const row = (attributes = '', id = 'a') => `<swipe-actions id="${id}" ${attributes}>
@@ -98,7 +99,8 @@ test('leading and trailing swap in right to left', async () => {
 
 test('Tab reaches the actions', async () => {
   const $ = await mount()
-  $('.danger').focus()
+  for (let i = 0; i < 6 && document.activeElement !== $('.danger'); i++) await userEvent.tab()
+  expect(document.activeElement).toBe($('.danger'))
   await until(() => $('.danger').getBoundingClientRect().right <= $('#a').getBoundingClientRect().right + 1)
 })
 

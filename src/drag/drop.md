@@ -1,6 +1,7 @@
 ---
 title: Drop
 summary: A place to drop files on. It is a file input as large as its label.
+also: file upload, dropzone
 platform: input type="file"
 touch: Tap to choose
 cursor: Drop a file, or click to choose

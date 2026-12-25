@@ -1,5 +1,6 @@
 import { attribute } from '../build/attribute.ts'
 import { type Follow, hold } from '../build/gesture.ts'
+import { first } from '../build/polyfill.ts'
 
 const MENU = '[focusgroup~="menu"]'
 const ITEM = `${MENU} > :is(button, a, label):not(:disabled, [aria-disabled="true"])`
@@ -47,7 +48,7 @@ attribute('commandfor', (button, _id, signal) => {
 /** The last thing the user did. A menu opened from the keyboard takes the focus, a clicked one does not. */
 let keyboard = false
 
-const on = globalThis.document?.addEventListener.bind(document) as Document['addEventListener'] | undefined
+const on = first('press/menu') ? (document.addEventListener.bind(document) as Document['addEventListener']) : undefined
 
 on?.('pointerdown', () => (keyboard = false), true)
 on?.(

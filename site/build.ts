@@ -11,6 +11,8 @@ const at = (address: string) => docs.find((doc) => doc.address === address)!
 const home = at('')
 const lastOf = (address: string) => address.slice(address.lastIndexOf('/') + 1)
 const isGuide = ({ address }: Doc) => address.startsWith('docs')
+/** The page for an address that isn't there. */
+const isLost = (doc: Doc) => !docs.includes(doc)
 const part = (address: string) => parts.find((each) => each.address === address)!
 /** The files a browser downloads for one import. */
 const filesOf = (address: string) => {
@@ -29,9 +31,13 @@ interface Report {
   testResults: { name: string; assertionResults: { status: string; title: string }[] }[]
 }
 const report: Report = JSON.parse(readFileSync('.vitest/report.json', 'utf8'))
-const tests = report.testResults
-  .flatMap(({ name: file, assertionResults }) => assertionResults.map((result) => ({ file, ...result })))
-  .filter(({ status }) => status === 'passed')
+const results = report.testResults.flatMap(({ name: file, assertionResults }) =>
+  assertionResults.map((result) => ({ file, ...result })),
+)
+const tests = results.filter(({ status }) => status === 'passed')
+const violations = results.filter(
+  ({ title, status }) => title.includes('no accessibility violations') && status !== 'passed',
+)
 /** A module's own tests, and its examples in the shared ones, which are titled "press/button: …". */
 const testsOf = (address: string) =>
   tests
@@ -62,7 +68,7 @@ const current = (on: boolean) => (on ? ' aria-current="page"' : '')
 
 /** The heading is the address. Each word of it opens a menu with its neighbors, the last one what is under it. */
 const address = (doc: Doc) => {
-  const words = doc.address ? doc.address.split('/') : []
+  const words = doc.address && !isLost(doc) ? doc.address.split('/') : []
   const menus: string[] = []
   const menu = (parent: Doc, label: string) => {
     menus.push(
@@ -173,7 +179,7 @@ const map = () =>
     .map(
       (group) =>
         `<div><dt><a href="/${group}">${group}</a></dt><dd>${at(group)
-          .pages.map((page) => `<a href="/${page}">${lastOf(page)}</a>`)
+          .pages.map((page) => `<a href="/${page}" title="${at(page).also}">${lastOf(page)}</a>`)
           .join('')}</dd></div>`,
     )
     .join('')}</dl>`
@@ -194,7 +200,10 @@ const strip = () => {
 
 const facts = [
   [String(tests.length), 'checks passed'],
-  [String(docs.reduce((sum, { demos }) => sum + demos.length, 0)), 'live examples, 0 accessibility violations'],
+  [
+    String(docs.reduce((sum, { demos }) => sum + demos.length, 0)),
+    `live examples, ${violations.length} accessibility violations`,
+  ],
   [kB(total.js + total.css), 'for everything'],
   ['0', 'dependencies'],
 ]
@@ -288,7 +297,7 @@ const article = (doc: Doc) => {
     .split(/(?=<x-demo)|(?<=<\/x-demo>)/)
     .map((piece) => piece.replace(/<x-demo index="(\d+)"><\/x-demo>/, (_, index) => demo(doc, Number(index))))
   const first = doc.html.startsWith('<x-demo') ? pieces.shift()! : ''
-  const next = docs[docs.indexOf(doc) + 1]
+  const next = isLost(doc) ? undefined : docs[docs.indexOf(doc) + 1]
   return `<article>
   ${address(doc)}
   ${first}
@@ -310,12 +319,16 @@ const page = (doc: Doc) => `<!DOCTYPE html>
 <title>${doc === home ? 'WebUI, a complete UI library in plain HTML' : `${doc.title}, WebUI`}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="${fill(escape(doc.summary))}">
-<meta property="og:title" content="${doc === home ? 'WebUI' : `webui.dev/${doc.address}`}">
+<meta property="og:title" content="${doc === home || isLost(doc) ? 'WebUI' : `webui.dev/${doc.address}`}">
 <meta property="og:image" content="https://webui.dev/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/logo.svg">
-<link rel="canonical" href="https://webui.dev/${doc.address}">
-<link rel="alternate" type="text/markdown" href="/${file(doc)}.md">
+${
+  isLost(doc)
+    ? '<meta name="robots" content="noindex">'
+    : `<link rel="canonical" href="https://webui.dev/${doc.address}">
+<link rel="alternate" type="text/markdown" href="/${file(doc)}.md">`
+}
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/webui.css">
@@ -340,6 +353,7 @@ ${rail(doc)}
 <swipe-sheet id="all-pages" popover aria-label="All pages">
   <input type="search" placeholder="Find a page" aria-label="Find a page">
   ${map()}
+  <p class="muted" role="status"></p>
 </swipe-sheet>
 </body>
 </html>
@@ -376,9 +390,9 @@ write(
     ...home,
     address: 'docs',
     title: 'Not here',
-    summary: 'There is nothing at this address.',
+    summary: 'There is nothing at this address. This is everything there is:',
     demos: [],
-    html: '',
+    html: '{{map}}',
     pages: [],
     knobs: [],
     ways: [],

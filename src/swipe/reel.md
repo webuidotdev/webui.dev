@@ -1,6 +1,7 @@
 ---
 title: Reel
 summary: A row of things you swipe through. It has the momentum and the snapping of the system, because the browser scrolls it.
+also: carousel, slider, gallery
 platform: scroll snap, scroll markers
 touch: Swipe
 cursor: Scroll with two fingers, or Shift and the wheel

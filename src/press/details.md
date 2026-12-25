@@ -1,6 +1,7 @@
 ---
 title: Details
 summary: A row that opens. Several with the same name take turns.
+also: accordion, disclosure, collapse
 platform: details name, ::details-content, interpolate-size
 touch: Tap
 cursor: Click

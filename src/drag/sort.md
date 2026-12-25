@@ -1,6 +1,7 @@
 ---
 title: Sortable
 summary: Drag a row by its handle, or move it with the arrow keys. One attribute on a list.
+also: reorder, drag and drop
 platform: moveBefore(), pointer capture, Web Animations
 touch: Drag the handle
 cursor: Drag the handle

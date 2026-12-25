@@ -53,6 +53,7 @@ export default defineConfig({
     // For a <script> tag: everything in one file. Polyfills stay separate and load only when missing.
     {
       entry: { 'webui.min': 'src/index.ts' },
+      inputOptions: { preserveEntrySignatures: 'allow-extension' },
       platform: 'browser',
       target: 'esnext',
       fixedExtension: false,

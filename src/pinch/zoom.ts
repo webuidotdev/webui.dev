@@ -186,6 +186,9 @@ export class PinchZoom extends UIElement {
 PinchZoom.define('pinch-zoom')
 
 declare global {
+  interface HTMLElementEventMap {
+    zoomchange: CustomEvent<{ zoom: number }>
+  }
   interface HTMLElementTagNameMap {
     'pinch-zoom': PinchZoom
   }

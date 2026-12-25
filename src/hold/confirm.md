@@ -1,6 +1,7 @@
 ---
 title: Hold to confirm
 summary: For what can't be undone. The button fills while you hold it, and only a full one counts.
+also: delete, long press
 platform: pointer events, CSS transitions
 touch: Hold until it is full
 cursor: Press and hold

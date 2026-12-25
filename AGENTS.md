@@ -31,6 +31,7 @@ The starting point is the person's hand, not the component: a finger, a cursor, 
 - **One address.** `src/swipe/sheet.ts` is `import 'webui.dev/swipe/sheet'`, the page `webui.dev/swipe/sheet` and the element `<swipe-sheet>`. A behavior is an attribute with the same name: `src/drag/sort.ts` is `drag-sort`. The folder is the move, the file is what it moves. A page under `/docs` is the only one that can't be imported.
 - **A module is its files.** `src/<group>/<name>.{ts,css,md,test.ts}` lie together, because they change together. The build, the tests and the site find them by themselves. Add one line to `src/<group>.ts`, to `src/<group>.css`, and the name to `pages:` in `src/<group>.md`; the site doesn't build without the last one.
 - **One engine.** Every hold, slide, drag and throw goes through `src/build/gesture.ts`. Scrolling is the browser's own.
+- **A part works alone.** Someone imports only `webui.dev/press/menu`, or loads two copies on one page. `attribute()` and `UIElement` see to both. A listener on the document asks `first(name)` from `src/build/polyfill.ts` before it starts.
 - **Plain classes.** `class SwipeSheet extends UIElement`, native callbacks, `static formAssociated = true`. No mixins, wrappers or template language. Behavior for any element is `attribute(name, connect)`.
 - **Laconic, current TypeScript.** Types are inferred where they can be. Every listener ends with an `AbortSignal`. No code for old browsers or old versions of ourselves.
 - **CSS as written.** One layer, `@layer ui`, selectors in `:where()`, so any CSS of the author wins. Logical properties only. Nothing outside `.ui` changes. No values that the author can't override.
@@ -45,7 +46,7 @@ White porcelain in the light of a window: keys with a hint of volume, wide soft 
 
 ## Documentation
 
-`<name>.md` is the page. Its address is the heading. It opens with a live example, then a table of the API, then only what the example can't show. Name real things: a ferry ticket, a photo, a person. Examples run as tests, so copy from them safely.
+`<name>.md` is the page. Its address is the heading, and `also:` is what others call the thing, for the search. It opens with a live example, then a table of the API, then only what the example can't show. Name real things: a ferry ticket, a photo, a person. Examples run as tests, so copy from them safely.
 
 ## Quality
 
@@ -53,6 +54,6 @@ White porcelain in the light of a window: keys with a hint of volume, wide soft 
 
 The budget for script and styles is in `site/bundle.ts`. A polyfill is a separate file and loads only when the API is missing.
 
-Run `pnpm check`, `pnpm build`, `pnpm test` before a commit. `pnpm site` builds the site, `pnpm serve` opens it by the same rules as in production (`site/vercel.json`): one address answers a person with the page, a script tag with the script, a stylesheet link with the styles and an agent with Markdown. Commits follow Conventional Commits.
+Run `pnpm check`, `pnpm build`, `pnpm test` before a commit. `pnpm site` builds the site, `pnpm serve` opens it by the same rules as in production (`site/vercel.json`): one address answers a person with the page, a script tag with the script, a stylesheet link with the styles and an agent with Markdown. Commits follow Conventional Commits. A change that a user of the library can notice gets a line in `CHANGELOG.md`.
 
 A machine with its own Chromium names it in `CHROMIUM_PATH`.

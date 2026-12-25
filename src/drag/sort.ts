@@ -47,6 +47,8 @@ attribute('drag-sort', (list, _value, signal) => {
       const item = itemOf(handle)
       move(item, items().indexOf(item) + (event.key === back ? -1 : 1))
       handle.focus()
+      // A framework may put the row in again when it renders the new order.
+      requestAnimationFrame(() => document.activeElement === document.body && handle.focus())
     },
     { signal },
   )
@@ -108,3 +110,9 @@ attribute('drag-sort', (list, _value, signal) => {
     { signal },
   )
 })
+
+declare global {
+  interface HTMLElementEventMap {
+    reorder: CustomEvent<{ item: HTMLElement; from: number; to: number }>
+  }
+}

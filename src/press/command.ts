@@ -1,5 +1,6 @@
 import { attribute } from '../build/attribute.ts'
 import { hold } from '../build/gesture.ts'
+import { first, shared } from '../build/polyfill.ts'
 
 type Run = (target: HTMLElement, value: string, source: HTMLButtonElement | null) => unknown
 
@@ -8,26 +9,35 @@ type Run = (target: HTMLElement, value: string, source: HTMLButtonElement | null
  * It is a plain Map, so `commands.set('--like', (target, value, button) => …)` adds yours.
  * The names follow the commands Open UI plans to add to HTML.
  */
-export const commands = new Map<string, Run>([
-  ['--copy', (target, value) => navigator.clipboard.writeText(value || text(target))],
-  ['--share', share],
-  ['--step-up', (target, value) => step(target as HTMLInputElement, Number(value) || 1)],
-  ['--step-down', (target, value) => step(target as HTMLInputElement, -(Number(value) || 1))],
-  ['--clear', (target) => write(target as HTMLInputElement, '')],
-  ['--show-picker', (target) => (target as HTMLInputElement).showPicker()],
-  [
-    '--toggle-fullscreen',
-    (target) => (document.fullscreenElement ? document.exitFullscreen() : target.requestFullscreen()),
-  ],
-  [
-    '--play-pause',
-    (target) =>
-      (target as HTMLMediaElement).paused ? (target as HTMLMediaElement).play() : (target as HTMLMediaElement).pause(),
-  ],
-  ['--scroll-into-view', (target) => target.scrollIntoView({ block: 'nearest', inline: 'start', behavior: 'smooth' })],
-  ['--next', (target) => page(target, 1)],
-  ['--previous', (target) => page(target, -1)],
-])
+export const commands = shared(
+  'commands',
+  () =>
+    new Map<string, Run>([
+      ['--copy', (target, value) => navigator.clipboard.writeText(value || text(target))],
+      ['--share', share],
+      ['--step-up', (target, value) => step(target as HTMLInputElement, Number(value) || 1)],
+      ['--step-down', (target, value) => step(target as HTMLInputElement, -(Number(value) || 1))],
+      ['--clear', (target) => write(target as HTMLInputElement, '')],
+      ['--show-picker', (target) => (target as HTMLInputElement).showPicker()],
+      [
+        '--toggle-fullscreen',
+        (target) => (document.fullscreenElement ? document.exitFullscreen() : target.requestFullscreen()),
+      ],
+      [
+        '--play-pause',
+        (target) =>
+          (target as HTMLMediaElement).paused
+            ? (target as HTMLMediaElement).play()
+            : (target as HTMLMediaElement).pause(),
+      ],
+      [
+        '--scroll-into-view',
+        (target) => target.scrollIntoView({ block: 'nearest', inline: 'start', behavior: 'smooth' }),
+      ],
+      ['--next', (target) => page(target, 1)],
+      ['--previous', (target) => page(target, -1)],
+    ]),
+)
 
 const text = (target: HTMLElement) => (target instanceof HTMLInputElement ? target.value : target.innerText.trim())
 
@@ -63,21 +73,18 @@ function page(target: HTMLElement, by: number) {
 }
 
 // The event does not bubble, but it can be captured, so one listener serves the whole page.
-globalThis.document?.addEventListener(
-  'command',
-  async (event) => {
-    const run = commands.get(event.command)
-    if (!run) return
-    const button = event.source as HTMLButtonElement | null
-    try {
-      await run(event.target as HTMLElement, button?.value ?? '', button)
-      flash(button, 'done')
-    } catch {
-      flash(button, 'failed')
-    }
-  },
-  true,
-)
+async function answer(event: CommandEvent) {
+  const run = commands.get(event.command)
+  if (!run) return
+  const button = event.source as HTMLButtonElement | null
+  try {
+    await run(event.target as HTMLElement, button?.value ?? '', button)
+    flash(button, 'done')
+  } catch {
+    flash(button, 'failed')
+  }
+}
+if (first('press/command')) document.addEventListener('command', answer, true)
 
 // + and − go on while they are held, as on any stepper.
 attribute('command', (button, command, signal) => {

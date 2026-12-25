@@ -1,6 +1,7 @@
 ---
 title: Field
 summary: A label, a control, help and an error. The error is the browser's own message, in the user's language.
+also: input, textarea, select, date, password, code
 platform: base-select, field-sizing, :user-invalid, typed attr()
 touch: Tap and type
 cursor: Click and type

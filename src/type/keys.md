@@ -1,6 +1,7 @@
 ---
 title: Hotkeys
 summary: aria-keyshortcuts tells a screen reader about a shortcut. Here it also works.
+also: shortcuts, keyboard
 platform: aria-keyshortcuts
 keyboard: The keys you name
 ---

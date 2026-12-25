@@ -1,6 +1,7 @@
 ---
 title: Sound
 summary: Short tones for presses, switches and errors. Silent until your CSS gives them a volume.
+also: haptics, vibration
 platform: Web Audio, vibration
 ---
 

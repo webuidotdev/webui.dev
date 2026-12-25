@@ -1,11 +1,25 @@
 ---
 title: Roadmap
-summary: What is not here yet, and what has to happen first.
+summary: What you can count on, what is not here yet, and what has to happen first.
+also: version, stability, changelog
 ---
+
+## What you can count on
+
+This is an alpha. Until 1.0 a name can still change, but only when the middle number does, from 0.1 to 0.2. The [changelog](https://github.com/webuidotdev/webui.dev/blob/main/CHANGELOG.md) then says what to write instead. A fix never changes a name.
+
+| | |
+| --- | --- |
+| Settled | Addresses, tags, classes, custom properties, events, and attributes that begin with a move: `hold-menu`, `drag-sort`, `full-swipe` |
+| Follows HTML | `interestfor`, `focusgroup`, `toolname`, `search` on an input. When the standard changes, they change with it |
+| May change | `optimistic`, `undo` and `autosave` on a form, and everything in [build](/build) |
+
+## What comes later
 
 | Later | Why not now |
 | --- | --- |
-| The first version on npm | The names have to settle first. Types for JSX come with it |
+| The first version on npm | Everything is ready for it, it only has to be published |
+| Types for Vue templates and Svelte | They accept every tag as it is. React needed them first |
 | Submenus | The HTML proposal for menus ships in Chrome first. Its markup will be ours |
 | Swipe across the page for a drawer | Overscroll areas are in a trial in Chrome |
 | Pull to refresh | The same trial. Until then the browser has its own |

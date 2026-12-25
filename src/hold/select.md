@@ -1,6 +1,7 @@
 ---
 title: Hold to select
 summary: Hold a row, then slide over the others. The way you pick photos, for any list with checkboxes.
+also: multiselect, checkbox
 platform: pointer events, native checkboxes
 touch: Hold a row, slide over others
 cursor: Drag across the boxes, or Shift click

@@ -9,6 +9,8 @@ export type Doc = {
   address: string
   title: string
   summary: string
+  /** What others call it. People look for a drawer and find the sheet. */
+  also: string
   /** The browser features it stands on. */
   platform: string
   /** What a person does, by what they do it with: `['touch', 'Pull it']`. */
@@ -57,6 +59,7 @@ function readDoc(file: string): Doc {
     address,
     title: meta.title!,
     summary: meta.summary!,
+    also: meta.also ?? '',
     platform: meta.platform ?? '',
     ways: ['touch', 'cursor', 'keyboard', 'agent'].flatMap((way) => (meta[way] ? [[way, meta[way]]] : [])),
     pages: list(meta.pages, ', ').map((page) => join(address, page)),

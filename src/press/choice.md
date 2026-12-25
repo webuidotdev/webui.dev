@@ -1,6 +1,7 @@
 ---
 title: Choice
 summary: Checkboxes, radios, switches, segments and chips. All of them are real inputs in a form.
+also: checkbox, radio, switch, toggle, segmented control, chips
 platform: native inputs, :has(), anchor positioning
 touch: Tap, or slide across the segments
 cursor: Click

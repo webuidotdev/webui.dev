@@ -1,6 +1,7 @@
 ---
 title: Base
 summary: Plain HTML that already looks finished. No classes to learn before the first page.
+also: typography, table, reset
 platform: :where(), logical properties, text-wrap
 ---
 

@@ -43,8 +43,8 @@ Leave off the end and you get more: `webui.dev/swipe` is every swipe, `webui.dev
 - **type** field, combo, form, keys
 - **look** theme, base, layout, card, list, nav, avatar, scroll, pages
 - **tell** progress, badge, sound
-- **build** element, attribute, signal, gesture, polyfill
-- **docs** [controls](docs/controls.md), [grammar](docs/grammar.md), [design](docs/design.md), [bundle](docs/bundle.md), [quality](docs/quality.md), [roadmap](docs/roadmap.md)
+- **build** element, attribute, signal, gesture, polyfill, react
+- **docs** [use](docs/use.md), [controls](docs/controls.md), [grammar](docs/grammar.md), [design](docs/design.md), [bundle](docs/bundle.md), [quality](docs/quality.md), [roadmap](docs/roadmap.md)
 
 Each has a page with a live example, how it works by touch, cursor and keyboard, its weight, and the checks it passed.
 
@@ -57,14 +57,16 @@ Each has a page with a live example, how it works by touch, cursor and keyboard,
 <body class="ui">
 ```
 
-The address knows who is asking: a script tag gets the script, a stylesheet link the styles, a person the page. With a bundler, from the first release on npm:
+The address knows who is asking: a script tag gets the script, a stylesheet link the styles, a person the page. It is always the newest build, so it is for trying things out. With a bundler, from the first release on npm:
 
 ```js
 import 'webui.dev' // or one part: 'webui.dev/swipe/sheet'
 import 'webui.dev/index.css' // or one part: 'webui.dev/swipe/sheet.css'
 ```
 
-It works in the latest Chrome, Edge, Firefox and Safari. Where one of them still lacks `command`, `closedby`, `focusgroup` or `interestfor`, a polyfill from the package loads by itself.
+It works in the latest Chrome, Edge, Firefox and Safari. Where one of them still lacks `command`, `closedby`, `focusgroup` or `interestfor`, a polyfill from the package loads by itself, also when you import only one part.
+
+[In your project](docs/use.md) shows React, Vue, Svelte, pages made on a server, and how to stay on one version.
 
 ## Work on it
 
@@ -79,5 +81,11 @@ Node 24 and pnpm 12.
 | `pnpm serve` | Opens it on http://localhost:4000                                        |
 
 A module is four files side by side: script, styles, test and page, such as `src/press/button.*`. How they are written is in [AGENTS.md](AGENTS.md).
+
+## Release it
+
+- **The site** is static: `pnpm build && pnpm test && pnpm site` fills `site/out`, and Vercel serves it by the rules in `site/vercel.json`.
+- **The package** goes to npm when a tag such as `v0.1.0-alpha.0` is pushed, if it is the version in `package.json`. [release.yml](.github/workflows/release.yml) runs every check first.
+- **[The changelog](CHANGELOG.md)** gets a line with every change that a user of the library can notice.
 
 [MIT](LICENSE)

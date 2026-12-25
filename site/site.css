@@ -418,6 +418,7 @@ live-demo {
 /* Every address there is. */
 .map {
   display: grid;
+  align-content: start;
   gap: 0.25rem;
 
   > div {
@@ -439,9 +440,6 @@ live-demo {
     &:hover {
       background: var(--well);
       color: var(--text);
-    }
-    &.off {
-      opacity: 0.25;
     }
   }
   dt a {

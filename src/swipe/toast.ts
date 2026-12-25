@@ -23,6 +23,13 @@ export class SwipeToast extends UIElement {
     )
   }
 
+  /** The sheet it was in is gone, with everything in it. The region goes home and stays in use. */
+  disconnectedCallback() {
+    super.disconnectedCallback()
+    const lost = !this.isConnected && this.parentElement && this.parentElement !== this.#home
+    if (lost && this.#home?.isConnected) this.#rise(this.#home)
+  }
+
   /**
    * Shows a message. Resolves when it goes away, with the `value` of the button that was pressed
    * or `''`. A second argument picks `<template name="…">`.
@@ -66,6 +73,8 @@ export class SwipeToast extends UIElement {
         ({ animationName }) => animationName === 'ui-toast-life' && void close(),
         until,
       )
+      // Whoever waits for the answer gets it while the page can still send a request.
+      addEventListener('pagehide', () => void close(), until)
       toast.addEventListener(
         'scrollend',
         () => {
@@ -87,12 +96,13 @@ export class SwipeToast extends UIElement {
     this.#home ??= this.parentElement
     if (this.parentElement !== parent) {
       if (this.matches(':popover-open')) this.hidePopover()
-      if ('moveBefore' in parent) parent.moveBefore(this, null)
+      if ('moveBefore' in parent && this.isConnected) parent.moveBefore(this, null)
       else (parent as Element).append(this)
     }
-    if (!this.matches(':popover-open')) this.showPopover()
+    const toasts = this.querySelectorAll<HTMLElement>('[part="toast"]')
+    if (toasts.length && !this.matches(':popover-open')) this.showPopover()
     // Scroll offsets are lost while the region is hidden.
-    for (const toast of this.querySelectorAll<HTMLElement>('[part="toast"]')) toast.scrollLeft = this.#rest(toast)
+    for (const toast of toasts) toast.scrollLeft = this.#rest(toast)
   }
 
   #say(text: string) {

@@ -68,5 +68,13 @@
     &:disabled {
       opacity: 0.5;
     }
+    @media (forced-colors: active) {
+      &::-webkit-slider-thumb {
+        background: Highlight;
+      }
+      &::-moz-range-thumb {
+        background: Highlight;
+      }
+    }
   }
 }

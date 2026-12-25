@@ -97,6 +97,13 @@
       oklch(0.93 calc(var(--tone-chroma) * 0.18) var(--tone)),
       oklch(0.33 calc(var(--tone-chroma) * 0.35) var(--tone))
     );
+    /* A person has colors of their own: what is chosen or filled takes the one they have for a selection. */
+    @media (forced-colors: active) {
+      --solid: Highlight;
+      --on-solid: HighlightText;
+      --gloss: none;
+      --glow: none;
+    }
   }
   :where(.danger) {
     --tone: 25;
