@@ -26,10 +26,17 @@
   "unpkg": "./dist/webui.min.js",
   "jsdelivr": "./dist/webui.min.js",
   "exports": {
-    ".": "./dist/webui.js",
-    "./css": "./dist/webui.css",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "style": "./dist/index.css",
+      "default": "./dist/index.js"
+    },
     "./*.css": "./dist/*.css",
-    "./*": "./dist/*.js"
+    "./*": {
+      "types": "./dist/*.d.ts",
+      "style": "./dist/*.css",
+      "default": "./dist/*.js"
+    }
   },
   "scripts": {
     "build": "vp pack && node site/bundle.ts",

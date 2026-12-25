@@ -167,7 +167,7 @@ live-demo {
   > .field,
   > .card,
   > form,
-  > tab-group,
+  > swipe-tabs,
   > article {
     inline-size: 100%;
   }

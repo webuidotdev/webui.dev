@@ -1,0 +1,62 @@
+@layer ui {
+  /* A <dialog> in the middle, and a popover that hangs from the button that opened it. */
+  :where(.ui) :where(dialog, [popover]:not([popover='hint'], swipe-sheet, swipe-toast)) {
+    max-inline-size: min(28rem, 100vw - 2rem);
+    padding: 1.5rem;
+    border: 1px solid var(--edge);
+    border-radius: calc(var(--r) * 2);
+    background: var(--float);
+    box-shadow: var(--raise-3);
+    color: var(--text);
+    overscroll-behavior: contain;
+    opacity: 0;
+    scale: 0.96;
+    transition:
+      opacity var(--fast),
+      scale var(--slow) var(--spring),
+      overlay var(--fast) allow-discrete,
+      display var(--fast) allow-discrete;
+
+    &:is([open], :popover-open) {
+      opacity: 1;
+      scale: 1;
+
+      @starting-style {
+        opacity: 0;
+        scale: 0.96;
+      }
+    }
+    &::backdrop {
+      overflow: hidden;
+      overscroll-behavior: contain;
+      background: var(--scrim);
+      opacity: 0;
+      transition:
+        opacity var(--slow),
+        overlay var(--slow) allow-discrete,
+        display var(--slow) allow-discrete;
+    }
+    &:modal::backdrop {
+      opacity: 1;
+
+      @starting-style {
+        opacity: 0;
+      }
+    }
+  }
+
+  /* The browser knows which button opened it and uses that button as the anchor. */
+  @supports (position-area: block-end) {
+    :where(.ui) :where([popover]:not([popover='hint'], swipe-sheet, swipe-toast)) {
+      inset: auto;
+      margin: 0.375rem 0;
+      padding: 1rem;
+      border-radius: calc(var(--r) * 1.4);
+      position-area: block-end span-inline-end;
+      position-try-fallbacks:
+        flip-block,
+        flip-inline,
+        flip-block flip-inline;
+    }
+  }
+}

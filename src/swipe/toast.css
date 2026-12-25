@@ -1,0 +1,61 @@
+@layer ui {
+  :where(.ui) swipe-toast {
+    position: fixed;
+    inset: auto 0 0;
+    inline-size: min(26rem, 100%);
+    max-block-size: 100dvh;
+    margin: 0 auto;
+    padding: 0 0 max(0.5rem, env(safe-area-inset-bottom));
+    border: 0;
+    background: none;
+    color: var(--text);
+    overflow: hidden;
+
+    > [part='toast'] {
+      display: grid;
+      grid-template-columns: 100% 100% 100%;
+      overflow: auto hidden;
+      overscroll-behavior-x: none;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      animation:
+        ui-toast-in var(--slow) var(--spring),
+        ui-toast-life var(--toast-duration, 6s) linear;
+
+      > * {
+        scroll-snap-align: center;
+      }
+    }
+    &:is(:hover, :focus-within) > [part='toast'] {
+      animation-play-state: running, paused;
+    }
+    [part='card'] {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-block-size: calc(var(--control) + 0.75rem);
+      /* The margin is room for the shadow inside the scroller. */
+      margin: 0.5rem 1rem 1rem;
+      padding: 0.375rem 0.5rem 0.375rem 1.125rem;
+      border: 1px solid var(--edge);
+      border-radius: calc(var(--r) * 1.4);
+      background: var(--float);
+      box-shadow: var(--raise-2);
+
+      > p {
+        flex: 1;
+      }
+    }
+  }
+  @keyframes ui-toast-in {
+    from {
+      opacity: 0;
+      translate: 0 1rem;
+    }
+  }
+  @keyframes ui-toast-life {
+    to {
+      --toast: done;
+    }
+  }
+}

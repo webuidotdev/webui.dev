@@ -10,11 +10,11 @@ const groups = {
   Look: { hue: 262, pages: ['theme', 'base', 'layout', 'card', 'list', 'nav', 'badge', 'avatar', 'scroll', 'pages'] },
   Press: {
     hue: 281,
-    pages: ['button', 'menu', 'context-menu', 'dialog', 'tab-group', 'details', 'hint', 'commands', 'hotkeys'],
+    pages: ['button', 'menu', 'context-menu', 'dialog', 'swipe-tabs', 'details', 'hint', 'commands', 'hotkeys'],
   },
   Type: { hue: 330, pages: ['field', 'choice', 'range', 'combo', 'form'] },
-  Swipe: { hue: 172, pages: ['sheet-view', 'swipe-actions', 'sortable', 'drag'] },
-  Tell: { hue: 38, pages: ['toast-region', 'progress', 'sound', 'tools'] },
+  Swipe: { hue: 172, pages: ['swipe-sheet', 'swipe-actions', 'sortable', 'drag'] },
+  Tell: { hue: 38, pages: ['swipe-toast', 'progress', 'sound', 'tools'] },
   Build: { hue: 228, pages: ['element', 'polyfills'] },
 }
 const guide = groups.Guide.pages.map((name) => readDoc(`site/pages/${name}.md`))
@@ -141,7 +141,7 @@ const values: Record<string, () => string> = {
   js: () => kB(total.js),
   css: () => kB(total.css),
   'button.css': () => kB(part('button').css),
-  'sheet-view.all': () => kB(all('sheet-view')),
+  'swipe-sheet.all': () => kB(all('swipe-sheet')),
   strip,
   score,
   browsers: () =>

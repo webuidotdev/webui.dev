@@ -1,7 +1,7 @@
-import '../src/webui.css'
-import '../src/webui.ts'
+import '../src/index.css'
+import '../src/index.ts'
 import { beforeEach } from 'vite-plus/test'
-import { ready } from '../src/polyfills/polyfills.ts'
+import { ready } from '../src/build/polyfill.ts'
 
 await ready
 

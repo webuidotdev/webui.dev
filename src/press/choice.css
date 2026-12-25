@@ -1,0 +1,203 @@
+@layer ui {
+  :where(.ui) :where(input:is([type='checkbox'], [type='radio'])) {
+    --at: 0;
+
+    appearance: none;
+    position: relative;
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1.375rem;
+    block-size: 1.375rem;
+    margin: 0;
+    border: 1px solid var(--edge);
+    border-radius: 0.45rem;
+    background: var(--sunken);
+    box-shadow: var(--sink);
+    vertical-align: middle;
+    transition:
+      background-color var(--fast),
+      box-shadow var(--fast);
+
+    &::before {
+      content: '';
+      inline-size: 0.75rem;
+      block-size: 0.75rem;
+      background: var(--on-solid);
+      clip-path: polygon(14% 46%, 4% 58%, 38% 90%, 98% 22%, 86% 11%, 37% 66%);
+      scale: var(--at);
+      transition: scale var(--slow) var(--spring);
+    }
+    &:is(:checked, :indeterminate) {
+      --at: 1;
+
+      background: var(--solid);
+      box-shadow: var(--raise-1);
+    }
+    &:indeterminate::before {
+      clip-path: inset(42% 8% round 2px);
+    }
+    &:user-invalid {
+      background-color: color-mix(in oklab, var(--sunken), oklch(0.6 0.2 25) 30%);
+    }
+    &:disabled {
+      opacity: 0.5;
+    }
+
+    &[type='radio'] {
+      border-radius: 50%;
+
+      &::before {
+        inline-size: 0.5rem;
+        block-size: 0.5rem;
+        border-radius: 50%;
+        clip-path: none;
+      }
+    }
+
+    /* <input type="checkbox" role="switch">: a key that slides in a track. */
+    &[role='switch'] {
+      justify-items: start;
+      inline-size: 2.75rem;
+      block-size: 1.625rem;
+      border-radius: 10rem;
+
+      &::before {
+        inline-size: 1.25rem;
+        block-size: 1.25rem;
+        margin-inline: 0.125rem;
+        border-radius: 10rem;
+        background: white;
+        box-shadow: var(--raise-1);
+        clip-path: none;
+        scale: none;
+        translate: calc(var(--at) * 1.125rem);
+        transition:
+          translate var(--slow) var(--spring),
+          inline-size var(--fast);
+      }
+      &:dir(rtl)::before {
+        translate: calc(var(--at) * -1.125rem);
+      }
+      &:checked {
+        box-shadow: var(--sink);
+      }
+    }
+
+    @media (forced-colors: active) {
+      appearance: auto;
+
+      &::before {
+        display: none;
+      }
+    }
+  }
+
+  /* The whole line is the target, not only the box. */
+  :where(.ui label:has(> input:is([type='checkbox'], [type='radio']))) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-block-size: var(--control);
+  }
+
+  /* One of a few: a sunken track with a raised thumb. Also for <swipe-tabs> tabs and for links. */
+  :where(.ui .segmented) {
+    anchor-scope: --segment;
+    position: relative;
+    display: inline-grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    gap: 0;
+    max-inline-size: 100%;
+    padding: 0.25rem;
+    border: 1px solid var(--edge);
+    border-radius: calc(var(--r) + 0.25rem);
+    background: var(--sunken);
+    box-shadow: var(--sink);
+
+    > :where(label, button, a) {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-block-size: calc(var(--control) - 0.375rem);
+      padding: 0.25rem 1rem;
+      border: 0;
+      border-radius: var(--r);
+      background: none;
+      box-shadow: none;
+      color: var(--muted);
+      font-weight: 550;
+      text-align: center;
+      text-decoration: none;
+      transition: color var(--fast);
+
+      > input {
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        opacity: 0;
+      }
+      &:has(:focus-visible) {
+        outline: 2px solid var(--tint);
+      }
+      &:active {
+        scale: none;
+      }
+      &:is(:has(:checked), [aria-selected='true'], [aria-current]) {
+        anchor-name: --segment;
+        color: var(--text);
+      }
+    }
+    /* The thumb is tied to the chosen segment and slides to the next one. */
+    &::before {
+      content: '';
+      position: absolute;
+      position-anchor: --segment;
+      inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
+      border: 1px solid var(--edge);
+      border-radius: var(--r);
+      background: var(--sheen), var(--float);
+      box-shadow: var(--raise-1);
+      transition: inset var(--slow) var(--spring);
+    }
+  }
+
+  /* Any of many: <label class="chip"><input type="checkbox"> Vegan</label> */
+  :where(.ui .chip) {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: calc(var(--control) - 0.25rem);
+    padding: 0.25rem 1rem;
+    border: 1px solid var(--edge);
+    border-radius: 10rem;
+    background: var(--sheen), var(--key);
+    box-shadow: var(--raise-1);
+    font-weight: 500;
+    transition: scale var(--fast);
+
+    > :where(input) {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      opacity: 0;
+    }
+    &:active {
+      scale: 0.97;
+    }
+    &:has(:checked) {
+      background: var(--solid);
+      color: var(--on-solid);
+    }
+    &:has(:focus-visible) {
+      outline: 2px solid var(--tint);
+      outline-offset: 2px;
+    }
+  }
+}
