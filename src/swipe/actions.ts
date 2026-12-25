@@ -76,11 +76,16 @@ export class SwipeActions extends UIElement {
     // At rest the content fills the row, also after the row was hidden, resized or got new actions.
     const rest = () => {
       for (const side of ['leading', 'trailing'] as const) this.state(side, this.#actions(side).length > 0)
-      if (!this.matches(':state(open)')) this.#scroll(this.#at(this.#content), 'instant')
+      if (!this.#asked && !this.matches(':state(open)')) this.#scroll(this.#at(this.#content), 'instant')
     }
+    let width = 0
     const resize = new ResizeObserver(() => {
-      this.#asked = false
-      this.state('far', false)
+      // The first call only says how wide it is. After that a new width ends a swipe.
+      if (width && width !== this.#track.clientWidth) {
+        this.#asked = false
+        this.state('far', false)
+      }
+      width = this.#track.clientWidth
       rest()
     })
     resize.observe(this.#track)

@@ -16,7 +16,7 @@ export class SwipeTabs extends UIElement {
     /* Room for the shadows of the panels, which the scroller would cut. */
     [part="panels"] {
       display: grid; grid-auto-flow: column; grid-auto-columns: 100%; gap: 2.5rem;
-      margin: -1.5rem -1rem -3.5rem; padding: 1.5rem 1rem 3.5rem; scroll-padding-inline: 1rem;
+      margin: -1.5rem -1rem -4.75rem; padding: 1.5rem 1rem 4.75rem; scroll-padding-inline: 1rem;
       overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
     }
     ::slotted(:not([slot])) { scroll-snap-align: start; scroll-snap-stop: always; min-inline-size: 0; align-self: start; }
