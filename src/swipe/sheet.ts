@@ -76,8 +76,10 @@ export class SwipeSheet extends UIElement {
   #layer: HTMLElement | null = null
   #setup = ''
   #detents: string[] = []
-  /** The detent it rests at, or -1 on its way in. */
+  /** The detent it rests at or goes to, -1 before it sets off. */
   #index = -1
+  /** Opened, and not at a detent yet. */
+  #arriving = false
   #closing = false
   #returnValue = ''
 
@@ -204,6 +206,7 @@ export class SwipeSheet extends UIElement {
   #enter() {
     this.#read()
     this.#index = -1
+    this.#arriving = true
     this.#closing = false
     this.#track.scrollTo({ [this.#vertical ? 'top' : 'left']: this.#sign * this.#stops()[0]!, behavior: 'instant' })
     this.state('ready', true)
@@ -218,6 +221,9 @@ export class SwipeSheet extends UIElement {
     const stops = this.#stops()
     const distance = (stop: number) => Math.abs(stop - this.#position)
     const nearest = stops.reduce((best, stop, i) => (distance(stop) < distance(stops[best]!) ? i : best), 0)
+    // The jump to the start may end late, or cut the way in short. It is not a wish to close.
+    if (!nearest && this.#arriving && !this.#closing && distance(stops[1]!) > 2) return this.#go(0)
+    this.#arriving = false
     if (!nearest) return this.#leave()
     this.state('expanded', nearest === stops.length - 1)
     if (this.#index === nearest - 1) return

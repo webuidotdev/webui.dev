@@ -30,6 +30,18 @@ test('slides in from the bottom, and back out when closed', async () => {
   await until(() => !$('#s').matches(':popover-open'))
 })
 
+test('a scroll that ends late does not close it on its way in', async () => {
+  const $ = sheet()
+  const opened = next('toggle')
+  $('#open').click()
+  await opened
+  // Two frames later it has just set off.
+  for (let frame = 0; frame < 2; frame++) await new Promise(requestAnimationFrame)
+  panel().parentElement!.dispatchEvent(new Event('scrollend'))
+  await rests(atBottom)
+  expect($('#s').matches(':popover-open')).toBe(true)
+})
+
 test('Escape closes it and gives the focus back', async () => {
   const $ = sheet()
   $('#open').focus()

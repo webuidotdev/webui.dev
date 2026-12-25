@@ -92,7 +92,7 @@ test('leading and trailing swap in right to left', async () => {
   const $ = await mount()
   await drag($('p'), 150, 0)
   await until(() => open($('#a')))
-  expect($('.danger').getBoundingClientRect().left).toBeCloseTo($('#a').getBoundingClientRect().left, 0)
+  await until(() => Math.abs($('.danger').getBoundingClientRect().left - $('#a').getBoundingClientRect().left) < 0.5)
 })
 
 test('Tab reaches the actions', async () => {
