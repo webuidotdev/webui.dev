@@ -1,12 +1,14 @@
 import { expect, test } from 'vite-plus/test'
 import { userEvent } from 'vite-plus/test/browser'
-import { next, stage, until } from '../../test/stage.ts'
+import { next, stage, until, wait } from '../../test/stage.ts'
 
 const menu = (items = '<button>Rename</button><button>Duplicate</button><button>Delete</button>') =>
   stage(`<button id="file" command="toggle-popover" commandfor="m">File</button>
     <div id="m" popover><div focusgroup="menu nomemory">${items}</div></div>`)
 const focused = () => document.activeElement?.textContent
 const open = async ($: ReturnType<typeof menu>) => {
+  // The focusgroup polyfill sees new markup a frame later.
+  await wait(50)
   const opened = next('toggle')
   $('#file').focus()
   await userEvent.keyboard('{ArrowDown}')

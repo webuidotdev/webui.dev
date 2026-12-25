@@ -122,15 +122,14 @@ const strip = () => {
 </div>`
 }
 
-const score = () => {
-  const facts = [
-    [String(tests.filter(({ passed }) => passed).length), 'checks passed'],
-    [String(modules.reduce((sum, { demos }) => sum + demos.length, 0)), 'live examples, 0 accessibility violations'],
-    [kB(total.js + total.css), 'for everything'],
-    ['0', 'dependencies'],
-  ]
-  return `<dl class="score">${facts.map(([number, words]) => `<div><dt>${words}</dt><dd>${number}</dd></div>`).join('')}</dl>`
-}
+const facts = [
+  [String(tests.filter(({ passed }) => passed).length), 'checks passed'],
+  [String(modules.reduce((sum, { demos }) => sum + demos.length, 0)), 'live examples, 0 accessibility violations'],
+  [kB(total.js + total.css), 'for everything'],
+  ['0', 'dependencies'],
+]
+const score = () =>
+  `<dl class="score">${facts.map(([number, words]) => `<div><dt>${words}</dt><dd>${number}</dd></div>`).join('')}</dl>`
 
 const apis: Record<string, string> = {
   command: '<code>command</code>, <code>commandfor</code>',
@@ -150,10 +149,19 @@ const values: Record<string, () => string> = {
   polyfills: () =>
     `<table><tbody>${polyfills.map(({ name, js }) => `<tr><td>${apis[name]}</td><td>${kB(js)}</td></tr>`).join('')}</tbody></table>`,
 }
-const fill = (text: string) =>
+/** The same values where nobody sees pictures: in the Markdown that agents read. */
+const plain: typeof values = {
+  ...values,
+  score: () => facts.map(([number, words]) => `- ${number} ${words}`).join('\n'),
+  strip: () =>
+    ['| Module | Script | Styles |', '| --- | --- | --- |']
+      .concat(parts.map(({ name, js, css }) => `| ${name} | ${js ? kB(js) : ''} | ${css ? kB(css) : ''} |`))
+      .join('\n'),
+}
+const fill = (text: string, from = values) =>
   text.replace(/(?:<p>)?\{\{([\w.-]+)\}\}(?:<\/p>)?/g, (_, key) => {
-    if (!values[key]) throw new Error(`No value for {{${key}}}`)
-    return values[key]()
+    if (!from[key]) throw new Error(`No value for {{${key}}}`)
+    return from[key]()
   })
 
 /* ── The page ──────────────────────────────────────────────────────────────────────────────── */
@@ -233,8 +241,10 @@ for (const file of ['site.css', 'logo.svg']) cpSync(`site/${file}`, `${out}/${fi
 for (const file of ['webui.css', 'webui.min.js', 'drag.js', 'polyfills'])
   cpSync(`dist/${file}`, `${out}/${file}`, { recursive: true })
 // The same text for agents and editors: /button.md, and all of it in one file.
-for (const { name, group } of order)
-  cpSync(`${group === 'Guide' ? 'site/pages' : `src/${name}`}/${name}.md`, `${out}/${name}.md`)
+for (const { name, group } of order) {
+  const text = readFileSync(`${group === 'Guide' ? 'site/pages' : `src/${name}`}/${name}.md`, 'utf8')
+  writeFileSync(`${out}/${name}.md`, fill(text, plain))
+}
 writeFileSync(
   `${out}/llms.txt`,
   order.map(({ name, doc }) => `- [${doc.title}](${name}.md): ${fill(doc.summary)}`).join('\n'),
