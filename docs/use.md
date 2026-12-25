@@ -1,6 +1,7 @@
 ---
 title: In your project
 summary: A page without a build, a bundler, React, Vue, Svelte, and pages made on a server.
+for: Put it into your project
 also: install, npm, React, Vue, Svelte, SSR, CDN
 ---
 

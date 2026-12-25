@@ -143,8 +143,9 @@
     white-space: nowrap;
   }
 
-  /* Small to look at, not to touch: on a touch screen the place that answers grows to 44 px. */
-  @media (pointer: coarse) {
+  /* Small to look at, not to touch: the place that answers grows to 44 px wherever a finger can
+     come, also on a laptop that has a touch screen beside its trackpad. */
+  @media (any-pointer: coarse) {
     :where(.ui) :where(.sm, .chip, .segmented > *, .stepper > button, .bar > a, .crumbs a) {
       position: relative;
 

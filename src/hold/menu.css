@@ -1,6 +1,7 @@
 @layer ui {
   /* The finger belongs to the menu, not to the system's selection and callout. */
   [hold-menu] {
+    cursor: default;
     -webkit-touch-callout: none;
 
     @media (pointer: coarse) {

@@ -1,4 +1,4 @@
-import { drag } from '../build/gesture.ts'
+import { drag, glide } from '../build/gesture.ts'
 import { UIElement, part } from '../build/element.ts'
 
 /**
@@ -59,7 +59,6 @@ export class SwipeSheet extends UIElement {
         inline-size: min(var(--sheet-size, 20rem), 100cqi - 3.5rem); block-size: 100cqb; max-block-size: none;
         overflow: hidden auto;
       }
-      [part="handle"] { display: none; }
     }
     @container style(--sheet-side: start) {
       [part="track"] { grid-template-columns: auto 100cqi; animation-direction: reverse; }
@@ -79,8 +78,6 @@ export class SwipeSheet extends UIElement {
   #detents: string[] = []
   /** The detent it rests at or goes to, -1 before it sets off. */
   #index = -1
-  /** Opened, and not at a detent yet. */
-  #arriving = false
   #closing = false
   #returnValue = ''
 
@@ -170,7 +167,6 @@ export class SwipeSheet extends UIElement {
     const upright = side === 'bottom' || side === 'top'
     this.#detents = upright ? detents.split(/\s+/) : ['content']
     this.#index = Math.min(this.#index, this.#detents.length - 1)
-    this.state('steps', this.#detents.length > 1)
 
     // One snap point for each detent below the last. The last is the panel's own edge.
     const share = (detent = '') => String(Number.parseFloat(detent) / 100 || '')
@@ -187,7 +183,7 @@ export class SwipeSheet extends UIElement {
   /** A media query may move the sheet to another side while it is open. It stays at its detent. */
   #moved() {
     const moved = this.#read()
-    if (moved) this.#scroll(this.#stops()[this.#index + 1]!, 'instant')
+    if (moved) this.#scroll(this.#stops()[this.#index + 1]!, true)
     return moved
   }
 
@@ -209,11 +205,8 @@ export class SwipeSheet extends UIElement {
     return /^(top|start)/.test(this.#setup) ? [end, ...between, 0] : [0, ...between, end]
   }
 
-  #scroll(to: number, behavior?: ScrollBehavior) {
-    behavior ??= matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
-    const still = Math.abs(this.#position - to) < 2
-    this.#track.scrollTo({ [this.#vertical ? 'top' : 'left']: this.#sign * to, behavior })
-    if (still) this.#settle()
+  #scroll(to: number, jump = false) {
+    glide(this.#track, this.#sign * to, { jump })
   }
   #go(index: number) {
     const stop = this.#stops()[index + 1]
@@ -223,15 +216,11 @@ export class SwipeSheet extends UIElement {
   #enter() {
     this.#name()
     this.#read()
-    this.#index = -1
-    this.#arriving = true
+    this.#index = 0
     this.#closing = false
-    this.#track.scrollTo({ [this.#vertical ? 'top' : 'left']: this.#sign * this.#stops()[0]!, behavior: 'instant' })
+    this.#scroll(this.#stops()[0]!, true)
     this.state('ready', true)
-    requestAnimationFrame(() => {
-      this.#index = 0
-      this.#go(0)
-    })
+    this.#go(0)
   }
 
   #settle() {
@@ -239,9 +228,6 @@ export class SwipeSheet extends UIElement {
     const stops = this.#stops()
     const distance = (stop: number) => Math.abs(stop - this.#position)
     const nearest = stops.reduce((best, stop, i) => (distance(stop) < distance(stops[best]!) ? i : best), 0)
-    // The jump to the start may end late, or cut the way in short. It is not a wish to close.
-    if (!nearest && this.#arriving && !this.#closing && distance(stops[1]!) > 2) return this.#go(0)
-    this.#arriving = false
     if (!nearest) return this.#leave()
     // Focus that came back inside, or a finger, stopped it on its way out.
     this.#closing = false

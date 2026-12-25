@@ -1,6 +1,8 @@
 ---
 title: Zoom
 summary: A photo, a map or a plan you can look into. The place between your fingers stays between them.
+for: See the details of a photo or a map
+is: <pinch-zoom>
 also: image, map, gallery
 platform: touch events, native scrolling, ElementInternals
 touch: Pinch, or tap twice

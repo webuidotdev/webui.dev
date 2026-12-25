@@ -1,6 +1,8 @@
 ---
 title: Tabs
 summary: Buttons on top, one panel below. Swipe the panel, and the next one follows your finger.
+for: Switch between views of one thing
+is: <swipe-tabs>
 also: pager
 platform: hidden="until-found", focusgroup, anchor positioning
 touch: Swipe the panel, or tap a tab
@@ -23,7 +25,7 @@ keyboard: Arrows
 
 |                |                                                                                |
 | -------------- | ------------------------------------------------------------------------------ |
-| First child    | Holds the buttons. `class="segmented"` makes them a [segmented track](/press/choice) |
+| First child    | Holds the buttons. `class="segmented"` makes them a [segmented track](/input/choice) |
 | Other children | Panels, in the same order                                                      |
 | `selected="1"` | The open tab, from 0. Also a property                                          |
 | `tabchange`    | Event, `detail.index`                                                          |

@@ -1,6 +1,8 @@
 ---
 title: Your own element
 summary: HTMLElement with typed attributes, commands and listeners that clean up after themselves. The library's own elements are built on it.
+for: A part with its own insides
+is: extends UIElement
 platform: HTMLElement, ElementInternals, AbortSignal, custom states
 ---
 

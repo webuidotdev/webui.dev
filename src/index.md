@@ -5,7 +5,7 @@ touch: Swipe, hold, drag, tap
 cursor: The same, or a trackpad
 keyboard: A key for each of them
 knobs: --hue 0 360 1 "" 281; --radius 0 1.5 0.05 rem 0.75; --depth 0 2 0.1 "" 1
-pages: point, press, hold, swipe, drag, pinch, type, look, tell, build, docs
+pages: point, press, hold, swipe, drag, pinch, input, look, feedback, build, docs
 ---
 
 ```html demo
@@ -14,7 +14,7 @@ pages: point, press, hold, swipe, drag, pinch, type, look, tell, build, docs
     <swipe-actions id="row" full-swipe>
       <button slot="leading" class="success">Keep</button>
       <span class="grow">Swipe this row</span>
-      <button class="icon plain" command="--reveal" commandfor="row" aria-label="Actions">⋯</button>
+      <button class="icon plain" command="--reveal" commandfor="row" aria-label="Show actions">←</button>
       <button slot="trailing" class="danger">Delete</button>
     </swipe-actions>
   </li>
@@ -49,6 +49,10 @@ pages: point, press, hold, swipe, drag, pinch, type, look, tell, build, docs
 
 The code on every page is live. Change it, and the example changes.
 
+{{map}}
+
+[What each hand does](/docs/controls), for every part, is on one page.
+
 ## One address for everything
 
 The page you read, the import, the file and the name in HTML are the same words:
@@ -61,14 +65,6 @@ The page you read, the import, the file and the name in HTML are the same words:
 | In HTML | `<swipe-sheet>` |
 
 Leave off the end and you get more: `webui.dev/swipe` is every swipe, `webui.dev` is everything, {{js}} of script and {{css}} of styles.
-
-{{map}}
-
-## One move, three ways
-
-{{controls.home}}
-
-[All of them](/docs/controls) are on one page.
 
 ## Add it
 

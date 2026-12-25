@@ -1,6 +1,8 @@
 ---
 title: Context menu
 summary: Hold something and its menu opens right there. Without letting go, slide to an item and let go on it.
+for: Everything you can do with one thing
+is: hold-menu="actions"
 also: right click, long press
 platform: contextmenu event, popover with a source, anchor positioning
 touch: Hold, slide to an item and let go

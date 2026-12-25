@@ -1,6 +1,7 @@
 ---
 title: Your design
 summary: Four steps from a new color to a new look. You never fight the library, because any CSS of yours wins.
+for: Make it look like yours
 also: customize, style
 knobs: --hue 0 360 1 "" 155; --radius 0 1.5 0.05 rem 1.2; --depth 0 2 0.1 "" 0
 ---

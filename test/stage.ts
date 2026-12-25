@@ -38,8 +38,8 @@ export async function until(condition: () => unknown, limit = 10_000) {
   }
 }
 
-/** A mouse drag from the middle of an element, in steps, as pointer events. */
-export async function drag(element: Element, x: number, y: number, { drop = true } = {}) {
+/** A mouse or pen drag from the middle of an element, in steps, as pointer events. */
+export async function drag(element: Element, x: number, y: number, { drop = true, pointerType = 'mouse' } = {}) {
   const box = element.getBoundingClientRect()
   const start = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
   const send = (type: string, share: number) =>
@@ -48,7 +48,7 @@ export async function drag(element: Element, x: number, y: number, { drop = true
         bubbles: true,
         composed: true,
         cancelable: true,
-        pointerType: 'mouse',
+        pointerType,
         clientX: start.x + x * share,
         clientY: start.y + y * share,
       }),

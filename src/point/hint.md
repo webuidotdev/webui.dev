@@ -1,6 +1,8 @@
 ---
 title: Hint
 summary: A few words on hover, on focus or on a long press.
+for: Explain a button in a few words
+is: interestfor="tip"
 also: tooltip
 platform: interestfor, popover="hint", anchor positioning
 touch: Hold a finger on it

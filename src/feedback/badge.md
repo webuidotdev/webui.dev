@@ -1,6 +1,8 @@
 ---
 title: Badge
 summary: A word or a number about the thing next to it.
+for: Show a state or a number
+is: class="badge"
 also: tag, label, status
 platform: color tokens
 ---

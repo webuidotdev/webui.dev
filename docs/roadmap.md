@@ -1,6 +1,7 @@
 ---
 title: Roadmap
 summary: What you can count on, what is not here yet, and what has to happen first.
+for: Know what to count on
 also: version, stability, changelog
 ---
 
@@ -30,6 +31,6 @@ This is an alpha. Until 1.0 a name can still change, but only when the middle nu
 The best code is the code browsers take over. Each of these leaves the package on the day it is native everywhere:
 
 - the four [polyfills](/build/polyfill),
-- the [combo box](/type/combo) script, when `<input list>` can be styled,
+- the [combo box](/input/combo) script, when `<input list>` can be styled,
 - keyboard focus and letters in the [menu](/press/menu),
 - `Signal` in [your own element](/build/signal).

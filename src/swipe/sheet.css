@@ -25,15 +25,12 @@
   }
   /* A small pill to look at, a wide strip to grab. */
   swipe-sheet::part(handle) {
-    display: none;
+    display: flex;
     flex: none;
     justify-content: center;
     align-items: center;
     block-size: 1.5rem;
     margin-block: -0.875rem -0.25rem;
-  }
-  swipe-sheet:state(steps)::part(handle) {
-    display: flex;
   }
   swipe-sheet::part(handle)::before {
     content: '';
@@ -52,6 +49,9 @@
   @container style(--sheet-side: start) or style(--sheet-side: end) {
     swipe-sheet::part(panel) {
       border-radius: 0;
+    }
+    swipe-sheet::part(handle) {
+      display: none;
     }
   }
 

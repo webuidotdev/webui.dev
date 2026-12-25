@@ -1,4 +1,5 @@
 import { UIElement, part } from '../build/element.ts'
+import { glide } from '../build/gesture.ts'
 
 /**
  * Tabs you can swipe between. The first child holds the buttons, every other child is a panel, in
@@ -98,14 +99,14 @@ export class SwipeTabs extends UIElement {
 
     const track = this.#panels
     const nearest = () => Math.round(Math.abs(track.scrollLeft) / this.#step)
-    const place = (index: number, behavior: ScrollBehavior = 'instant') => {
+    const place = (index: number, jump = true) => {
       const left = (track.matches(':dir(rtl)') ? -index : index) * this.#step
       const there = Math.abs(left - track.scrollLeft) < 1
       if (there && !this.#moving) return
       // Already there, it only has to stop a move to somewhere else.
       this.#moving = there ? undefined : 'to tab'
       this.state('moving', !there)
-      track.scrollTo({ left, behavior })
+      glide(track, left, { jump })
     }
 
     // The tab changes when its panel is more than halfway in, before the finger lets go.
@@ -118,6 +119,7 @@ export class SwipeTabs extends UIElement {
       this.selected = nearest()
     })
     this.on(track, 'scrollend', () => {
+      if (track.style.scrollSnapType) return
       const byHand = this.#moving === 'by hand'
       this.selected = nearest()
       this.#moving = undefined
@@ -139,8 +141,7 @@ export class SwipeTabs extends UIElement {
         if (on) list!.scrollTo({ left: tab.offsetLeft - (list!.clientWidth - tab.offsetWidth) / 2, behavior: 'smooth' })
       })
       if (this.#moving === 'by hand') return
-      const smooth = shown && !matchMedia('(prefers-reduced-motion: reduce)').matches
-      place(selected, smooth ? 'smooth' : 'instant')
+      place(selected, !shown)
     }
     this.#name()
     this.effect(show)

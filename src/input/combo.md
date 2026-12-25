@@ -1,6 +1,8 @@
 ---
 title: Combo box
 summary: Type to filter, or open and choose. An input with a datalist, the way Open UI describes it.
+for: Find one in a long list
+is: <input list="ports">
 also: autocomplete, search, select
 platform: datalist as a popover, aria-activedescendant, anchor-size()
 touch: Type, tap one

@@ -1,6 +1,8 @@
 ---
 title: Your own gesture
-summary: Hold, follow and throw: three functions under every pattern here.
+summary: Hold, follow, drag and glide: four functions under every pattern here.
+for: A move of your own
+is: hold(), drag(), glide()
 platform: pointer events, scroll snap
 ---
 
@@ -24,7 +26,7 @@ platform: pointer events, scroll snap
 
 ## drag
 
-Lets a mouse throw what a finger already can. The sheet, the swipe row and the toast use it.
+Lets a mouse or a pen throw what a finger already can. The sheet, the swipe row and the toast use it.
 
 | Argument   |                                                              |
 | ---------- | ------------------------------------------------------------ |
@@ -32,7 +34,11 @@ Lets a mouse throw what a finger already can. The sheet, the swipe row and the t
 | `stops`    | A function that returns the scroll offsets where it may rest |
 | `signal`   | Stops it                                                     |
 
-Touch, pens and trackpads scroll natively, so it leaves them alone. A drag ends with a throw to the nearest stop, and the click after it is not a press.
+Touch and trackpads scroll natively, so it leaves them alone. Where the browser scrolls with a pen too, it gives way. A drag ends with a throw to the nearest stop, and the click after it is not a press. Give the scroller `cursor: grab` and dragging it never selects text.
+
+## glide
+
+`glide(scroller, to, { speed })` takes a scroller to an offset on a spring and ends with `scrollend`. Every browser has its own smooth scrolling, and this one is the same in all of them. It keeps the speed of a throw, and a touch or a drag catches it on the way. With `jump` it is there at once.
 
 ## hold
 

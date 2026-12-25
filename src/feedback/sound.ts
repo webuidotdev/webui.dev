@@ -38,7 +38,7 @@ export function play(name: string, element: Element = document.documentElement) 
 }
 
 // Only what a person does makes a sound, never a script or an agent.
-const mine = first('tell/sound')
+const mine = first('feedback/sound')
 const listen = (type: string, run: (target: HTMLInputElement) => void) => {
   if (mine) document.addEventListener(type, (event) => event.isTrusted && run(event.target as HTMLInputElement), true)
 }

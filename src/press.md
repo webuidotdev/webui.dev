@@ -1,5 +1,9 @@
 ---
 title: Press
 summary: One tap, one click, one key.
-pages: button, choice, details, dialog, menu, command, tool
+for: Do it now
+touch: Tap
+cursor: Click
+keyboard: Enter or Space
+pages: button, menu, dialog, details, command, keys, tool
 ---

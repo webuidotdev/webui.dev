@@ -1,6 +1,8 @@
 ---
 title: Polyfills
 summary: The newest HTML in every current browser. Each file loads only where the browser can't do it yet.
+for: New HTML in every browser
+is: await ready
 platform: dynamic import()
 ---
 

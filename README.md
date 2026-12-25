@@ -34,15 +34,17 @@ This is the whole code of a sheet that follows the finger, stops halfway, closes
 
 Leave off the end and you get more: `webui.dev/swipe` is every swipe, `webui.dev` is everything.
 
+The first six are moves, what a hand does with things on the screen. Then comes what has a value and goes into a form, what it looks like, what it answers, and how to make your own.
+
 - **point** hint
-- **press** button, choice, details, dialog, menu, command, tool
+- **press** button, menu, dialog, details, command, keys, tool
 - **hold** menu, select, confirm
 - **swipe** sheet, actions, tabs, toast, reel
-- **drag** sort, range, drop
+- **drag** sort
 - **pinch** zoom
-- **type** field, combo, form, keys
+- **input** field, choice, range, combo, file, form
 - **look** theme, base, layout, card, list, nav, avatar, scroll, pages
-- **tell** progress, badge, sound
+- **feedback** progress, badge, sound
 - **build** element, attribute, signal, gesture, polyfill, react
 - **docs** [use](docs/use.md), [controls](docs/controls.md), [grammar](docs/grammar.md), [design](docs/design.md), [bundle](docs/bundle.md), [quality](docs/quality.md), [roadmap](docs/roadmap.md)
 

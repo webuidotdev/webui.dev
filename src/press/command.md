@@ -1,6 +1,8 @@
 ---
 title: Commands
 summary: What a button does to another element, written on the button. No listeners, no wrapper elements.
+for: Let a button act on something else
+is: command="--copy"
 also: copy, share, stepper, invoker
 platform: command and commandfor, clipboard, share
 touch: Tap, hold + to go on

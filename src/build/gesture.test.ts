@@ -1,6 +1,6 @@
 import { expect, test } from 'vite-plus/test'
-import { drag as pull, stage, until, wait } from '../../test/stage.ts'
-import { drag } from './gesture.ts'
+import { drag as pull, point, stage, until, wait } from '../../test/stage.ts'
+import { drag, glide } from './gesture.ts'
 
 const reel = () => {
   const $ = stage(
@@ -31,4 +31,42 @@ test('the click that ends a drag is not a press', async () => {
   $('a').addEventListener('click', (event) => event.preventDefault())
   $('a').click()
   expect(clicks).toBe(1)
+})
+
+test('a pen drags as a mouse does, until the browser scrolls with it', async () => {
+  const $ = reel()
+  const { left } = $('a').getBoundingClientRect()
+  await pull($('.reel'), -230, 0, { pointerType: 'pen' })
+  await until(() => !$('.reel').style.scrollSnapType)
+  expect($('a:nth-child(2)').getBoundingClientRect().left).toBeCloseTo(left, 0)
+
+  await pull($('.reel'), -60, 0, { pointerType: 'pen', drop: false })
+  expect($('.reel').style.scrollSnapType).toBe('none')
+  point('pointercancel', $('.reel'), { pointerType: 'pen' })
+  expect($('.reel').style.scrollSnapType).toBe('')
+  expect($('.reel').style.cursor).toBe('')
+})
+
+test('a hand cursor means there is no text to select', async () => {
+  const $ = reel()
+  const selects = () => $('a').dispatchEvent(new Event('selectstart', { bubbles: true, cancelable: true }))
+  point('pointerdown', $('a'), { pointerType: 'mouse' })
+  expect(selects()).toBe(true)
+  point('pointerup', $('a'), { pointerType: 'mouse' })
+  $('a').style.cursor = 'grab'
+  point('pointerdown', $('a'), { pointerType: 'mouse' })
+  expect($('.reel').style.cursor).toBe('grabbing')
+  expect(selects()).toBe(false)
+  point('pointerup', $('a'), { pointerType: 'mouse' })
+  expect(selects()).toBe(true)
+})
+
+test('a glide arrives, whatever scrolls the page on its way', async () => {
+  const $ = reel()
+  const stop = $('a:nth-child(3)').offsetLeft - $('a').offsetLeft
+  glide($('.reel'), stop)
+  await until(() => $('.reel').scrollLeft > 20)
+  $('a').focus()
+  await until(() => !$('.reel').style.scrollSnapType)
+  expect($('.reel').scrollLeft).toBeCloseTo(stop, 0)
 })

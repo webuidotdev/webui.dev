@@ -1,6 +1,8 @@
 ---
 title: Types for React
 summary: The tags and attributes of the library in JSX, checked and completed by your editor.
+for: Tags and attributes in JSX
+is: JSX
 platform: @types/react 19
 ---
 

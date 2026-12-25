@@ -1,6 +1,8 @@
 ---
 title: Choice
 summary: Checkboxes, radios, switches, segments and chips. All of them are real inputs in a form.
+for: Pick one, or switch something on
+is: <input role="switch">
 also: checkbox, radio, switch, toggle, segmented control, chips
 platform: native inputs, :has(), anchor positioning
 touch: Tap, or slide across the segments

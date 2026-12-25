@@ -3,6 +3,7 @@ import { stripTypeScriptTypes } from 'node:module'
 import { basename, dirname, join } from 'node:path'
 import { budget, kB, parts, polyfills, total } from './bundle.ts'
 import { type Doc, escape, readDocs } from './docs.ts'
+import { scene } from './scenes.ts'
 
 // The site: a page for every address, made from the Markdown next to each module, the sizes of the
 // built files and the results of the last test run. Nothing on it is typed in by hand twice.
@@ -11,6 +12,9 @@ const at = (address: string) => docs.find((doc) => doc.address === address)!
 const home = at('')
 const lastOf = (address: string) => address.slice(address.lastIndexOf('/') + 1)
 const isGuide = ({ address }: Doc) => address.startsWith('docs')
+/** A group with a way to do it by touch, cursor and keyboard is a move. The others say what they are about. */
+const isMove = (group: string) => at(group).ways.length > 0
+const moves = home.pages.filter(isMove)
 /** The page for an address that isn't there. */
 const isLost = (doc: Doc) => !docs.includes(doc)
 const part = (address: string) => parts.find((each) => each.address === address)!
@@ -160,12 +164,12 @@ const made = (doc: Doc) => {
 </aside>`
 }
 
-/** A group: what is under this address, each a link. */
-const members = (doc: Doc) => `<ul class="members">${doc.pages
-  .map(
-    (page) =>
-      `<li><a href="/${page}"><b>${lastOf(page)}</b><span>${fill(escape(at(page).summary))}</span>${part(page) ? `<small>${kB(weight(page))}</small>` : ''}</a></li>`,
-  )
+/** A group: what is under this address, what each is for, and its move in a small picture. */
+const members = (doc: Doc) => `<ul class="${scene(doc.pages[0]!) ? 'tiles' : 'members'}">${doc.pages
+  .map((page) => {
+    const { purpose, markup, summary } = at(page)
+    return `<li>${scene(page)}<a href="/${page}"><b>${lastOf(page)}</b><span>${purpose ? escape(purpose) : fill(escape(summary))}</span>${markup ? `<code>${escape(markup)}</code>` : ''}</a></li>`
+  })
   .join('')}</ul>
 ${
   isGuide(doc)
@@ -173,16 +177,40 @@ ${
     : `<pre><code data-language="js">${escape(`import 'webui.dev/${doc.address}'${doc.pages.length > 1 ? ` // all ${doc.pages.length}` : ''}\nimport 'webui.dev/${doc.pages[0]}' // or one`)}</code></pre>`
 }`
 
-/** Everything there is, by address. */
-const map = () =>
-  `<dl class="map">${home.pages
-    .map(
-      (group) =>
-        `<div><dt><a href="/${group}">${group}</a></dt><dd>${at(group)
-          .pages.map((page) => `<a href="/${page}" title="${at(page).also}">${lastOf(page)}</a>`)
-          .join('')}</dd></div>`,
-    )
-    .join('')}</dl>`
+/** Everything there is: the moves first, then the rest, and what each thing is for. */
+const map = (pictures = false) => {
+  const entry = (group: string) => {
+    const { pages, purpose, ways } = at(group)
+    const how = ways.map(([way, move]) => `<span class="${way}">${escape(move)}</span>`).join('')
+    return `<section>${pictures && isMove(group) ? scene(faces[group] ?? pages[0]!) : ''}
+      <h3><a href="/${group}">${group}</a></h3><p>${escape(purpose)}</p>${pictures && how ? `<p class="how">${how}</p>` : ''}
+      <ul>${pages
+        .map(
+          (page) =>
+            `<li><a href="/${page}" title="${at(page).also}"><b>${lastOf(page)}</b> <span>${escape(at(page).purpose || at(page).title)}</span></a></li>`,
+        )
+        .join('')}</ul></section>`
+  }
+  const rest = home.pages.filter((group) => !isMove(group))
+  return `<div class="map${pictures ? ' pictures' : ''}">
+    <header><h2>Moves</h2><p>What a hand does with things on the screen.</p>${pictures ? hands : ''}</header>
+    <div>${moves.map(entry).join('')}</div>
+    <header><h2>Everything else</h2><p>What the hand gives, what the eye sees, and how it is made.</p></header>
+    <div>${rest.map(entry).join('')}</div>
+  </div>`
+}
+/** The part that shows a move best. */
+const faces: Record<string, string> = { press: 'press/button', swipe: 'swipe/actions' }
+/** "I have a phone. What can I do?" */
+const hands = `<fieldset class="segmented" hold-select><legend class="visually-hidden">What is in your hand</legend>${[
+  ['touch', 'Finger'],
+  ['cursor', 'Cursor'],
+  ['keyboard', 'Keyboard'],
+]
+  .map(
+    ([way, label], i) => `<label><input type="radio" name="hand" value="${way}"${i ? '' : ' checked'}>${label}</label>`,
+  )
+  .join('')}</fieldset>`
 
 /** The whole bundle as two bars. Every piece is a link to its page. */
 const strip = () => {
@@ -214,24 +242,23 @@ const apis: Record<string, string> = {
   focusgroup: '<code>focusgroup</code>',
   interestfor: '<code>interestfor</code>',
 }
-const controls = (from: Doc[]) =>
-  `<div class="scroll" tabindex="0" role="region" aria-label="Controls"><table class="controls"><thead><tr><th>Move</th><th>Touch</th><th>Cursor</th><th>Keyboard</th></tr></thead><tbody>${from
+const interactive = docs.filter(({ address, ways }) => address.includes('/') && ways.length)
+const controls = () =>
+  `<div class="scroll" tabindex="0" role="region" aria-label="Controls"><table class="controls"><thead><tr><th>Move</th><th>Touch</th><th>Cursor</th><th>Keyboard</th></tr></thead><tbody>${interactive
     .map(({ address, ways }) => {
       const by = Object.fromEntries(ways)
       return `<tr><td><a href="/${address}">${address}</a></td>${['touch', 'cursor', 'keyboard'].map((way) => `<td>${escape(by[way] ?? '')}</td>`).join('')}</tr>`
     })
     .join('')}</tbody></table></div>`
-const interactive = docs.filter(({ address, ways }) => address && ways.length)
 
 const values: Record<string, () => string> = {
   js: () => kB(total.js),
   css: () => kB(total.css),
   'budget.js': () => `${budget.js / 1000} kB`,
   'budget.css': () => `${budget.css / 1000} kB`,
-  map,
+  map: () => map(true),
   strip,
-  controls: () => controls(interactive),
-  'controls.home': () => controls(interactive.filter(({ address }) => /^(hold|swipe|drag|pinch)/.test(address))),
+  controls,
   score: () =>
     `<dl class="score">${facts.map(([number, words]) => `<div><dt>${words}</dt><dd>${number}</dd></div>`).join('')}</dl>`,
   browsers: () =>
@@ -249,10 +276,10 @@ for (const { address, js, css } of parts) {
 /** The same values where nobody sees pictures: in the Markdown that agents read. */
 const table = (head: string[], rows: string[][]) =>
   [head, head.map(() => '---'), ...rows].map((row) => `| ${row.join(' | ')} |`).join('\n')
-const controlsText = (from: Doc[]) =>
+const controlsText = () =>
   table(
     ['Move', 'Touch', 'Cursor', 'Keyboard'],
-    from.map(({ address, ways }) => {
+    interactive.map(({ address, ways }) => {
       const by = Object.fromEntries(ways)
       return [`[${address}](/${address})`, by.touch ?? '', by.cursor ?? '', by.keyboard ?? '']
     }),
@@ -260,9 +287,16 @@ const controlsText = (from: Doc[]) =>
 const plain: typeof values = {
   ...values,
   score: () => facts.map(([number, words]) => `- ${number} ${words}`).join('\n'),
-  map: () => home.pages.map((group) => `- ${group}: ${at(group).pages.map(lastOf).join(', ')}`).join('\n'),
-  controls: () => controlsText(interactive),
-  'controls.home': () => controlsText(interactive.filter(({ address }) => /^(hold|swipe|drag|pinch)/.test(address))),
+  map: () =>
+    home.pages
+      .map((group) =>
+        [
+          `- [${group}](/${group}): ${at(group).purpose}`,
+          ...at(group).pages.map((page) => `  - [${lastOf(page)}](/${page}): ${at(page).purpose || at(page).title}`),
+        ].join('\n'),
+      )
+      .join('\n'),
+  controls: controlsText,
   polyfills: () => polyfills.map(({ name, js }) => `- \`${name}\`, ${kB(js)}`).join('\n'),
   strip: () =>
     table(
@@ -280,17 +314,24 @@ const fill = (text: string, from = values) =>
 
 /** The tree at the side of a wide screen. Only the group you are in is open. */
 const rail = (doc: Doc) =>
-  `<nav class="rail" aria-label="Pages"><ul>${home.pages
-    .map((group) => {
-      const open = doc.address === group || doc.address.startsWith(`${group}/`)
-      const under = open
-        ? `<ul>${at(group)
-            .pages.map((page) => `<li><a href="/${page}"${current(page === doc.address)}>${lastOf(page)}</a></li>`)
-            .join('')}</ul>`
-        : ''
-      return `<li${open ? ' class="open"' : ''}><a href="/${group}"${current(group === doc.address)}>${group}</a>${under}</li>`
-    })
-    .join('')}</ul></nav>`
+  `<nav class="rail" aria-label="Pages"><p id="moves">Moves</p>${[moves, home.pages.filter((group) => !isMove(group))]
+    .map(
+      (groups, i) =>
+        `<ul${i ? '' : ' aria-labelledby="moves"'}>${groups
+          .map((group) => {
+            const open = doc.address === group || doc.address.startsWith(`${group}/`)
+            const under = open
+              ? `<ul>${at(group)
+                  .pages.map(
+                    (page) => `<li><a href="/${page}"${current(page === doc.address)}>${lastOf(page)}</a></li>`,
+                  )
+                  .join('')}</ul>`
+              : ''
+            return `<li${open ? ' class="open"' : ''}><a href="/${group}"${current(group === doc.address)}>${group}</a>${under}</li>`
+          })
+          .join('')}</ul>`,
+    )
+    .join('')}</nav>`
 
 const article = (doc: Doc) => {
   const pieces = fill(doc.html)
@@ -342,16 +383,16 @@ ${
 </head>
 <body class="ui">
 <header class="top">
-  <a href="/" class="logo"><img src="/logo.svg" alt="" width="32" height="32"> WebUI</a>
-  <button commandfor="all-pages" command="show-popover" aria-keyshortcuts="/">Browse <kbd>/</kbd></button>
+  <a href="/" class="logo"><img src="/logo.svg" alt="" width="32" height="32"> <span>WebUI</span></a>
+  <button commandfor="all-pages" command="show-popover" aria-keyshortcuts="/">All components <kbd>/</kbd></button>
   <a href="https://github.com/webuidotdev/webui.dev">GitHub</a>
 </header>
 <div class="shell">
 ${rail(doc)}
 <main>${article(doc)}</main>
 </div>
-<swipe-sheet id="all-pages" popover aria-label="All pages">
-  <input type="search" placeholder="Find a page" aria-label="Find a page">
+<swipe-sheet id="all-pages" popover aria-label="All components">
+  <input type="search" placeholder="Drawer, dropdown, upload…" aria-label="Find a component">
   ${map()}
   <p class="muted" role="status"></p>
 </swipe-sheet>

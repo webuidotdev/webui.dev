@@ -1,6 +1,8 @@
 ---
 title: Dialog
 summary: A question that waits for an answer, and a small panel that doesn't. Both are the browser's own.
+for: Ask, and wait for the answer
+is: <dialog>
 also: modal, popover, alert
 platform: dialog, popover, closedby, @starting-style
 touch: Tap outside to close
