@@ -23,8 +23,8 @@ export class SwipeActions extends UIElement {
     :host(:not(:state(leading))) [part="leading"], :host(:not(:state(trailing))) [part="trailing"] { display: none; }
     /* A full swipe moves the row away, and the outermost action fills the place. */
     :host([full-swipe]) :is([part="leading"], [part="trailing"]) { min-inline-size: 100cqi; }
-    :host([full-swipe]) [part="leading"] { scroll-snap-align: end; }
-    :host([full-swipe]) [part="trailing"] { scroll-snap-align: start; }
+    :host(:state(far)) [part="leading"] { scroll-snap-align: end; }
+    :host(:state(far)) [part="trailing"] { scroll-snap-align: start; }
     :host([full-swipe]) ::slotted([slot="leading"]:first-child) {
       margin-inline-start: -100cqi !important; padding-inline-start: calc(100cqi + 1.25rem) !important;
     }
@@ -33,6 +33,8 @@ export class SwipeActions extends UIElement {
     }
   `
 
+  /** Somebody has touched, focused or revealed the row since it last came to rest. */
+  #asked = false
   #slots = {
     leading: Object.assign(document.createElement('slot'), { name: 'leading' }),
     trailing: Object.assign(document.createElement('slot'), { name: 'trailing' }),
@@ -50,6 +52,8 @@ export class SwipeActions extends UIElement {
   connectedCallback() {
     super.connectedCallback()
     this.on(this.#track, 'scrollend', () => this.#settle())
+    for (const type of ['pointerdown', 'wheel', 'focusin'] as const)
+      this.on(this.#track, type, () => (this.#asked = true))
     this.on(this, 'focusout', ({ relatedTarget }) => {
       if (!this.contains(relatedTarget as Node | null)) this.close()
     })
@@ -60,14 +64,25 @@ export class SwipeActions extends UIElement {
       if (this.matches(':state(open)')) this.close()
       else this.reveal(side === 'leading' ? 'leading' : 'trailing')
     })
-    drag(this.#track, () => this.#stops().map(({ at }) => at), this.signal)
+    for (const type of ['touchmove', 'wheel'] as const) {
+      this.#track.addEventListener(type, () => this.#reach(), { passive: true, signal: this.signal })
+    }
+    const stops = () => {
+      this.#reach()
+      return this.#stops().map(({ at }) => at)
+    }
+    drag(this.#track, stops, this.signal)
 
     // At rest the content fills the row, also after the row was hidden, resized or got new actions.
     const rest = () => {
       for (const side of ['leading', 'trailing'] as const) this.state(side, this.#actions(side).length > 0)
       if (!this.matches(':state(open)')) this.#scroll(this.#at(this.#content), 'instant')
     }
-    const resize = new ResizeObserver(rest)
+    const resize = new ResizeObserver(() => {
+      this.#asked = false
+      this.state('far', false)
+      rest()
+    })
     resize.observe(this.#track)
     this.on(this.shadowRoot!, 'slotchange' as 'change', rest)
     this.signal.addEventListener('abort', () => resize.disconnect())
@@ -76,7 +91,9 @@ export class SwipeActions extends UIElement {
   /** Slides the actions of one side in. */
   reveal(side: Side = 'trailing') {
     const stop = this.#stops().find(({ name }) => name === side)
-    if (stop) this.#scroll(stop.at)
+    if (!stop) return
+    this.#asked = true
+    this.#scroll(stop.at)
   }
   /** Slides the row back over its actions. */
   close() {
@@ -96,7 +113,7 @@ export class SwipeActions extends UIElement {
   }
 
   #stops() {
-    const full = this.hasAttribute('full-swipe')
+    const full = this.matches(':state(far)')
     const stops: { name: string; at: number }[] = [{ name: 'content', at: this.#at(this.#content) }]
     if (this.#actions('leading').length) {
       stops.push({ name: 'leading', at: this.#at(this.#slots.leading) })
@@ -109,6 +126,12 @@ export class SwipeActions extends UIElement {
     return stops
   }
 
+  /** With `full-swipe`, half of the row is the line. A hand has to cross it, a quick flick doesn't. */
+  #reach() {
+    const moved = Math.abs(this.#track.scrollLeft - this.#at(this.#content))
+    this.state('far', this.hasAttribute('full-swipe') && moved > this.#track.clientWidth / 2)
+  }
+
   #scroll(left: number, behavior?: ScrollBehavior) {
     behavior ??= matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
     this.#track.scrollTo({ left, behavior })
@@ -117,8 +140,15 @@ export class SwipeActions extends UIElement {
   #settle() {
     if (this.#track.style.scrollSnapType || !this.checkVisibility()) return
     const now = this.#track.scrollLeft
-    const { name } = this.#stops().reduce((a, b) => (Math.abs(b.at - now) < Math.abs(a.at - now) ? b : a))
+    const [content, ...sides] = this.#stops()
+    // After a new layout a browser may snap to another place. That is not a swipe.
+    const stops = this.#asked || this.matches(':state(open)') ? sides : []
+    const { name, at } = stops.reduce((a, b) => (Math.abs(b.at - now) < Math.abs(a.at - now) ? b : a), content!)
+    if (Math.abs(at - now) > 1) return this.#scroll(at, this.#asked ? undefined : 'instant')
+
+    this.#asked = false
     this.state('open', name !== 'content')
+    if (!name.startsWith('full')) this.state('far', false)
     if (name === 'content') return
 
     // One open row at a time.

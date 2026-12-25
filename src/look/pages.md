@@ -5,8 +5,8 @@ platform: cross-document view transitions, navigation.activation
 ---
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/webui.dev/dist/pages.css">
-<script type="module" src="https://cdn.jsdelivr.net/npm/webui.dev/dist/pages.js"></script>
+<link rel="stylesheet" href="https://webui.dev/look/pages">
+<script type="module" src="https://webui.dev/look/pages"></script>
 ```
 
 Add them to both pages. The next page comes in from the right, and Back plays it in reverse. An element with the same `view-transition-name` on both pages flies from its old place to the new one:

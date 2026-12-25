@@ -40,6 +40,6 @@ swipe-actions:state(open) { outline: 2px solid var(--tint) }
 
 ## Not all of it
 
-Leave a module out and nothing else breaks. Import `webui.dev/theme.css`, `webui.dev/base.css` and the parts you use. Keep the scripts and drop all the styles, and the behaviors still work.
+Leave a module out and nothing else breaks. Import `webui.dev/look/theme.css`, `webui.dev/look/base.css` and the parts you use. Keep the scripts and drop all the styles, and the behaviors still work.
 
-To change a part more than CSS allows, copy its folder from `src`. A component is one short file of script and one of styles.
+To change a part more than CSS allows, copy it from `src`. It is one short file of script and one of styles with the same name.

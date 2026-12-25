@@ -1,5 +1,5 @@
 import { expect, test } from 'vite-plus/test'
-import { drag, stage, until, wait } from '../../test/stage.ts'
+import { drag, point, stage, until, wait } from '../../test/stage.ts'
 
 const row = (attributes = '', id = 'a') => `<swipe-actions id="${id}" ${attributes}>
   <button slot="leading" class="success">Read</button>
@@ -48,6 +48,25 @@ test('a full swipe presses the outermost action once', async () => {
   await wait(400)
   expect(pressed).toBe(1)
   await until(() => !open($('#a')))
+  await wait(400)
+  expect(open($('#a'))).toBe(false)
+})
+
+test('a quick flick shows the actions and presses nothing', async () => {
+  const $ = await mount('full-swipe')
+  let pressed = 0
+  $('.danger').addEventListener('click', () => pressed++)
+  point('pointerdown', $('p'), { pointerType: 'mouse' })
+  const { left } = $('p').getBoundingClientRect()
+  for (const x of [-30, -60]) {
+    await new Promise(requestAnimationFrame)
+    // The paragraph moves with the pointer, so the place on the screen is counted from where it was.
+    point('pointermove', $('p'), { pointerType: 'mouse', x: x + left - $('p').getBoundingClientRect().left })
+  }
+  point('pointerup', $('p'), { pointerType: 'mouse' })
+  await until(() => open($('#a')))
+  await wait(100)
+  expect(pressed).toBe(0)
 })
 
 test('without full-swipe a long drag only reveals', async () => {
@@ -94,4 +113,20 @@ test('rows are closed after a hidden part of the page shows them again', async (
   $('#tab').style.display = ''
   await wait(50)
   expect(row()).toBeCloseTo(at, 0)
+})
+
+test('a new width leaves the row closed and presses nothing', async () => {
+  const $ = stage(`<div style="inline-size: 280px">${row('full-swipe')}</div>`)
+  const pressed: Event[] = []
+  $('#a').addEventListener('click', (event) => pressed.push(event))
+  await wait(50)
+  const track = $('#a').shadowRoot!.querySelector('[part="track"]')!
+  $('div').style.inlineSize = '420px'
+  await wait(200)
+  expect(track.scrollLeft).toBe(420)
+  // What a browser does when it loses the place.
+  track.scrollTo({ left: 0, behavior: 'instant' })
+  await until(() => track.scrollLeft === 420)
+  expect(pressed).toHaveLength(0)
+  expect($('#a').matches(':state(open)')).toBe(false)
 })

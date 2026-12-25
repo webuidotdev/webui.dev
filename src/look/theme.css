@@ -11,7 +11,7 @@
     --surface: light-dark(oklch(1 0 0), oklch(0.222 0.011 var(--hue, 281)));
     --float: light-dark(oklch(1 0 0), oklch(0.262 0.013 var(--hue, 281)));
     /* A place that holds something: a field, a track. A step quieter than what is around it. */
-    --well: light-dark(oklch(0.3 0.03 var(--hue, 281) / 0.055), oklch(1 0 0 / 0.07));
+    --well: light-dark(oklch(0.42 0.12 var(--hue, 281) / 0.06), oklch(1 0 0 / 0.07));
     --scrim: light-dark(oklch(0.25 0.03 var(--hue, 281) / 0.32), oklch(0.05 0.01 var(--hue, 281) / 0.6));
     /* A key takes a little of what is under it, so it is always lighter than its surface. */
     --key: light-dark(oklch(1 0 0), oklch(1 0 0 / 0.1));

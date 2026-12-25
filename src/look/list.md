@@ -26,4 +26,4 @@ platform: interpolate-size, allow-discrete transitions
 </ul>
 ```
 
-A row with the `hidden` attribute folds away. [Swipe actions](/swipe/actions) and [sortable](/drag/sort) work inside it.
+A row with the `hidden` attribute folds away. [Swipe actions](/swipe/actions), [sorting](/drag/sort) and [hold to select](/hold/select) work inside it.

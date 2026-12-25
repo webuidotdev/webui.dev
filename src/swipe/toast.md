@@ -8,7 +8,10 @@ keyboard: Tab to its buttons
 ---
 
 ```html demo
-<button command="--toast" commandfor="messages" value="Ticket saved to your phone">Save ticket</button>
+<div class="card row" style="max-inline-size: 22rem">
+  <span class="grow"><strong>Ticket 2041</strong><br><small class="muted">Uno to Naoshima, 9:22</small></span>
+  <button class="solid" command="--toast" commandfor="messages" value="Ticket saved to your phone">Save</button>
+</div>
 <swipe-toast id="messages" popover="manual" aria-label="Notifications">
   <template>
     <p></p>

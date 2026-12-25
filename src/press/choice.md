@@ -8,7 +8,7 @@ keyboard: Space, arrows between radios
 ---
 
 ```html demo
-<form class="stack" style="gap: 1.25rem">
+<form class="stack" style="gap: 1.25rem; max-inline-size: 24rem">
   <fieldset class="segmented" hold-select>
     <legend class="visually-hidden">Trip</legend>
     <label><input type="radio" name="trip" value="one" checked>One way</label>

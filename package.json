@@ -42,7 +42,8 @@
     "build": "vp pack && tsc -p tsconfig.build.json && node site/bundle.ts",
     "check": "vp check && fallow dead-code && fallow dupes",
     "test": "vp test run --reporter=default --reporter=json --outputFile.json=.vitest/report.json",
-    "site": "node site/build.ts"
+    "site": "node site/build.ts",
+    "serve": "node site/serve.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

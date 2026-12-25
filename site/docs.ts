@@ -1,29 +1,39 @@
-import { existsSync, globSync, readFileSync } from 'node:fs'
-import { basename, dirname } from 'node:path'
+import { globSync, readFileSync } from 'node:fs'
+import { join } from 'node:path/posix'
 import { Marked } from 'marked'
+import { addresses } from '../vite.config.ts'
 
 export type Knob = { property: string; min: string; max: string; step: string; unit: string; value: string }
 export type Doc = {
-  name: string
-  group: string
+  /** `swipe/sheet`: the path on the site, the import, the file in src. The home page has an empty one. */
+  address: string
   title: string
   summary: string
   /** The browser features it stands on. */
   platform: string
+  /** What a person does, by what they do it with: `['touch', 'Pull it']`. */
+  ways: [way: string, move: string][]
+  /** Addresses of the pages under this one, in reading order. */
+  pages: string[]
   knobs: Knob[]
   /** The markup of every ```html demo block: shown live, shown as code, and used as the fixture in tests. */
   demos: string[]
   html: string
+  /** The page as Markdown. */
+  text: string
 }
 
-const escape = (text: string) => text.replace(/[&<>"]/g, (char) => `&#${char.charCodeAt(0)};`)
+export const escape = (text: string) => text.replace(/[&<>"]/g, (char) => `&#${char.charCodeAt(0)};`)
 
-/** One module's page, read from the Markdown that lives next to its code. */
-export function readDoc(file: string): Doc {
-  const [, head = '', body = ''] = /^---\n([^]*?)\n---\n([^]*)$/.exec(readFileSync(file, 'utf8')) ?? []
+/** One page, read from the Markdown that lies next to the code. */
+function readDoc(file: string): Doc {
+  const text = readFileSync(file, 'utf8')
+  const address = file.replace(/^src\/|\.md$/g, '').replace(/(^|\/)index$/, '')
+  const [, head = '', body = ''] = /^---\n([^]*?)\n---\n([^]*)$/.exec(text) ?? []
   const meta = Object.fromEntries(
     head.split('\n').map((line) => [line.slice(0, line.indexOf(':')), line.slice(line.indexOf(':') + 1).trim()]),
   )
+  const list = (value: string | undefined, separator: string) => (value ? value.split(separator) : [])
   const demos: string[] = []
 
   const marked = new Marked({
@@ -44,34 +54,50 @@ export function readDoc(file: string): Doc {
   })
 
   return {
-    name: basename(file, '.md'),
-    group: meta.group!,
+    address,
     title: meta.title!,
     summary: meta.summary!,
     platform: meta.platform ?? '',
-    knobs: (meta.knobs ?? '')
-      .split(';')
-      .filter(Boolean)
-      .map((knob) => {
-        const [property, min, max, step, unit, value] = knob.trim().split(' ') as [
-          string,
-          string,
-          string,
-          string,
-          string,
-          string,
-        ]
-        return { property, min, max, step, unit: unit.replaceAll('"', ''), value }
-      }),
+    ways: ['touch', 'cursor', 'keyboard', 'agent'].flatMap((way) => (meta[way] ? [[way, meta[way]]] : [])),
+    pages: list(meta.pages, ', ').map((page) => join(address, page)),
+    knobs: list(meta.knobs, '; ').map((knob) => {
+      const [property, min, max, step, unit, value] = knob.split(' ') as [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+      ]
+      return { property, min, max, step, unit: unit.replaceAll('"', ''), value }
+    }),
     html: marked.parse(body, { async: false }),
     demos,
+    text,
   }
 }
 
-/** Every module in src. The folder is the list. */
-export const readDocs = () =>
-  globSync('src/*/').map((folder) => {
-    const file = `${folder}/${basename(folder)}.md`
-    if (!existsSync(file)) throw new Error(`${dirname(file)} has no ${basename(file)}: every module is documented`)
-    return readDoc(file)
-  })
+/** Every page in reading order, from the home page down. A page names the ones under it. */
+export function readDocs(): Doc[] {
+  const left = new Map(
+    globSync('{src,docs}/**/*.md')
+      .map((file) => [file, readDoc(file)] as const)
+      .map(([, doc]) => [doc.address, doc]),
+  )
+  const walk = (address: string): Doc[] => {
+    const doc = left.get(address)
+    if (!doc) throw new Error(`webui.dev/${address} has no page`)
+    left.delete(address)
+    return [doc, ...doc.pages.flatMap(walk)]
+  }
+  const docs = walk('')
+  if (left.size) throw new Error(`No page leads to ${[...left.keys()].join(', ')}`)
+
+  const known = new Set(docs.map(({ address }) => address))
+  for (const address of [...addresses('ts'), ...addresses('css')]) {
+    // What lies deeper is a part of a module.
+    if (address !== 'index' && address.split('/').length < 3 && !known.has(address))
+      throw new Error(`webui.dev/${address} can be imported, but has no page`)
+  }
+  return docs
+}

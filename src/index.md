@@ -1,57 +1,91 @@
 ---
 title: WebUI
-summary: A complete UI library in plain HTML. {{js}} of script, {{css}} of styles, no dependencies.
+summary: A complete UI library in plain HTML, made for a finger, a cursor and a keyboard alike.
+touch: Swipe, hold, drag, tap
+cursor: The same, or a trackpad
+keyboard: A key for each of them
 knobs: --hue 0 360 1 "" 281; --radius 0 1.5 0.05 rem 0.75; --depth 0 2 0.1 "" 1
+pages: point, press, hold, swipe, drag, pinch, type, look, tell, build, docs
 ---
 
 ```html demo
-<section class="card stack" style="inline-size: min(24rem, 100%)">
-  <div class="row">
-    <strong class="grow">Uno to Naoshima</strong>
-    <span class="badge dot success">On time</span>
+<ol class="list" drag-sort aria-label="Try each row" style="inline-size: min(25rem, 100%)">
+  <li>
+    <swipe-actions id="row" full-swipe>
+      <button slot="leading" class="success">Keep</button>
+      <span class="grow">Swipe this row</span>
+      <button class="icon plain" command="--reveal" commandfor="row" aria-label="Actions">⋯</button>
+      <button slot="trailing" class="danger">Delete</button>
+    </swipe-actions>
+  </li>
+  <li hold-menu="more">
+    <span class="grow">Hold this one, slide and let go</span>
+    <button class="icon plain" commandfor="more" command="toggle-popover" aria-label="More">⋯</button>
+  </li>
+  <li>
+    <span class="grow">Drag this one by its handle</span>
+    <button class="icon plain" part="handle" aria-label="Move">⠿</button>
+  </li>
+  <li>
+    <span class="grow">Press for a sheet</span>
+    <button class="solid sm" commandfor="sheet" command="show-popover">Open</button>
+  </li>
+</ol>
+
+<div id="more" popover>
+  <div focusgroup="menu">
+    <button>Copy</button>
+    <button>Move</button>
+    <button class="danger">Delete</button>
   </div>
-  <fieldset class="segmented">
-    <legend class="visually-hidden">Departure</legend>
-    <label><input type="radio" name="boat" checked>9:22</label>
-    <label><input type="radio" name="boat">10:30</label>
-    <label><input type="radio" name="boat">11:00</label>
-  </fieldset>
-  <label><input type="checkbox" role="switch" checked> With a bicycle</label>
-  <button class="solid" commandfor="ticket" command="show-popover">Book for ¥600</button>
-</section>
+</div>
 
-<swipe-sheet id="ticket" popover>
-  <h2>Two tickets, 9:22</h2>
-  <p class="muted">Pull this sheet down to change your mind.</p>
-  <button class="solid" toolname="pay" command="--toast" commandfor="news" value="Tickets are on your phone">Pay ¥600</button>
+<swipe-sheet id="sheet" popover>
+  <h2>Pull it down to close</h2>
+  <p class="muted">Or throw it with the mouse, or press Escape.</p>
+  <button class="solid" commandfor="sheet" command="hide-popover">Done</button>
 </swipe-sheet>
-
-<swipe-toast id="news" popover="manual" aria-label="Notifications">
-  <template><p></p><button class="plain">Close</button></template>
-</swipe-toast>
 ```
 
 The code on every page is live. Change it, and the example changes.
 
+## One address for everything
+
+The page you read, the import, the file and the name in HTML are the same words:
+
+| | |
+| --- | --- |
+| Page | `https://webui.dev/swipe/sheet` |
+| Import | `import 'webui.dev/swipe/sheet'` |
+| File | `src/swipe/sheet.ts` |
+| In HTML | `<swipe-sheet>` |
+
+Leave off the end and you get more: `webui.dev/swipe` is every swipe, `webui.dev` is everything, {{js}} of script and {{css}} of styles.
+
+{{map}}
+
+## One move, three ways
+
+{{controls.home}}
+
+[All of them](/docs/controls) are on one page.
+
 ## Add it
 
-```sh
-npm install webui.dev
-```
-
-```js
-import 'webui.dev'
-import 'webui.dev/css'
-```
-
 ```html
+<script type="module" src="https://webui.dev"></script>
+<link rel="stylesheet" href="https://webui.dev">
+
 <body class="ui">
 ```
 
-Without a build it is two tags, `dist/webui.css` and `dist/webui.min.js`. The first version is not on npm yet.
+There is nothing to start and nothing to call. The address knows who is asking: a script tag gets the script, a stylesheet link the styles, a person this page, and an agent the page as Markdown.
 
-There is nothing to start and nothing to call. To take one part, import it alone: `webui.dev/swipe-sheet` with `webui.dev/swipe-sheet.css`.
+With a bundler it will be `npm install webui.dev`, from the first release:
 
-## Where to look
+```js
+import 'webui.dev'
+import 'webui.dev/index.css'
+```
 
-You already know most of it: it is HTML. [Grammar](/docs/grammar) shows on one page how the rest is named. The groups above follow what a person does: looks, presses, types, swipes, and is told something.
+Most of it you already know, because it is HTML. [Grammar](/docs/grammar) shows how the rest is named.

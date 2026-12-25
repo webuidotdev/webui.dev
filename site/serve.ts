@@ -1,0 +1,36 @@
+import { readFile } from 'node:fs/promises'
+import { createServer } from 'node:http'
+import { extname } from 'node:path'
+import config from './vercel.json' with { type: 'json' }
+
+// The site on this machine, by the same rules as on Vercel: a file first, then the rewrites.
+const types: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.svg': 'image/svg+xml',
+  '.md': 'text/markdown; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
+}
+const port = Number(process.env.PORT ?? 4000)
+
+createServer(async ({ url, headers }, response) => {
+  const { pathname } = new URL(url!, 'http://localhost')
+  const rule = config.rewrites.find(
+    ({ source, has }) =>
+      new RegExp(`^${source}$`).test(pathname) &&
+      (has ?? []).every(({ key, value }) => new RegExp(`^${value}$`).test(String(headers[key] ?? ''))),
+  )
+  const rewritten = rule?.destination.replace('$1', pathname.slice(1)) ?? '/404.html'
+  for (const { key, value } of config.headers[0]!.headers) response.setHeader(key, value)
+  for (const [status, file] of [
+    [200, pathname],
+    [200, rewritten],
+    [404, '/404.html'],
+  ] as const) {
+    const body = await readFile(`site/out${file}`).catch(() => null)
+    if (!body) continue
+    response.writeHead(status, { 'content-type': types[extname(file)] ?? 'application/octet-stream' }).end(body)
+    return
+  }
+}).listen(port, () => console.log(`http://localhost:${port}`))

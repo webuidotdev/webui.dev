@@ -9,9 +9,12 @@ knobs: --hold 0.4 3 0.1 s 1
 ---
 
 ```html demo
-<button class="solid danger" hold-confirm command="--toast" commandfor="done" value="The trip is cancelled">
-  Hold to cancel the trip
-</button>
+<div class="card stack" style="max-inline-size: 22rem">
+  <span><strong>Cancel the trip?</strong><br><small class="muted">You get ¥600 back on the same card</small></span>
+  <button class="solid danger" hold-confirm command="--toast" commandfor="done" value="The trip is cancelled">
+    Hold to cancel
+  </button>
+</div>
 
 <swipe-toast id="done" popover="manual" aria-label="Notifications">
   <template><p></p><button class="plain">Close</button></template>

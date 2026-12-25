@@ -10,7 +10,7 @@ const words: [kind: string, names: RegExp][] = [
   ['agent', /^tool(name|description)$/],
   [
     'behavior',
-    /^(popover|focusgroup|contextmenu|sortable|full-swipe|closedby|list|search|async|optimistic|undo|autosave|selected|aria-keyshortcuts|aria-errormessage)$/,
+    /^(popover|focusgroup|drag-sort|hold-menu|hold-select|hold-confirm|full-swipe|closedby|list|search|async|optimistic|undo|autosave|selected|aria-keyshortcuts|aria-errormessage)$/,
   ],
 ]
 
@@ -64,6 +64,7 @@ const events = [
   'actionstart',
   'actionend',
   'autosave',
+  'zoomchange',
   'change',
 ]
 
@@ -71,8 +72,8 @@ class LiveDemo extends UIElement {
   connectedCallback() {
     super.connectedCallback()
     const play = this.querySelector<HTMLElement>('.play')!
-    const code = this.querySelector('code')!
-    const said = this.querySelector('output')!
+    const code = this.querySelector<HTMLElement>('.source code')!
+    const said = this.querySelector<HTMLOutputElement>('.stage > output')!
     let typing: ReturnType<typeof setTimeout>
 
     const tune = (knob: HTMLInputElement) => {
@@ -89,33 +90,25 @@ class LiveDemo extends UIElement {
         const script = Object.assign(document.createElement('script'), { type: old.type, textContent: old.textContent })
         old.replaceWith(script)
       }
-      this.querySelectorAll<HTMLInputElement>('.knob input').forEach(
+      this.querySelectorAll<HTMLInputElement>('.knobs input').forEach(
         (knob) => knob.value !== knob.defaultValue && tune(knob),
       )
     }
-    // Only the page in view is alive.
-    const sync = () => {
-      if (!this.checkVisibility()) play.replaceChildren()
-      else if (!play.firstChild) run()
-    }
-
     paint(code)
-    const resize = new ResizeObserver(sync)
-    resize.observe(this)
-    this.signal.addEventListener('abort', () => resize.disconnect())
+    run()
     this.on(code, 'input', () => {
       paint(code)
       clearTimeout(typing)
       typing = setTimeout(run, 300)
     })
     this.on(this, 'input', ({ target }) => {
-      if ((target as Element).matches('.knob input')) tune(target as HTMLInputElement)
+      if ((target as Element).matches('.knobs input')) tune(target as HTMLInputElement)
     })
 
     const switches: Record<string, (on: boolean) => void> = {
       dark: (on) => play.parentElement!.classList.toggle('dark', on),
       rtl: (on) => (play.dir = on ? 'rtl' : ''),
-      narrow: (on) => play.classList.toggle('narrow', on),
+      phone: (on) => play.classList.toggle('phone', on),
     }
     this.on(this.querySelector('.tools')!, 'click', ({ target }) => {
       const button = (target as Element).closest('button')
@@ -154,24 +147,39 @@ class LiveDemo extends UIElement {
 document.querySelectorAll('pre code:not(live-demo code)').forEach(paint)
 LiveDemo.define('live-demo')
 
+/* ── The way in use lights up: a finger, a cursor or the keyboard ─────────────────────────── */
+
+const way = (name: string) => (document.documentElement.dataset.way = name)
+way(matchMedia('(pointer: coarse)').matches ? 'touch' : 'cursor')
+for (const type of ['pointerdown', 'pointermove'] as const)
+  addEventListener(type, ({ pointerType }) => way(pointerType === 'mouse' ? 'cursor' : 'touch'), true)
+addEventListener('keydown', () => way('keyboard'), true)
+
 /* ── Find a page ───────────────────────────────────────────────────────────────────────────── */
 
-const find = document.querySelector<HTMLInputElement>('#find')!
-find.addEventListener('change', () => {
-  if (!document.getElementById(find.value)) return
-  location.hash = find.value
-  find.value = ''
-  find.blur()
+const map = document.querySelector<HTMLElement>('#all-pages')!
+const find = map.querySelector('input')!
+const links = [...map.querySelectorAll<HTMLAnchorElement>('.map a')]
+map.addEventListener('toggle', ({ newState }) => {
+  // On a phone the keyboard would cover the pages.
+  if (newState === 'open' && matchMedia('(pointer: fine)').matches) find.focus()
 })
-// On a phone the current page may be past the edge of the picker.
-const reach = () => {
-  for (const link of document.querySelectorAll<HTMLElement>('main > :target nav [aria-current]')) {
-    const row = link.parentElement!
-    row.scrollLeft += link.getBoundingClientRect().right + 48 - row.getBoundingClientRect().right
-  }
+const found = () => {
+  const text = find.value
+    .trim()
+    .toLowerCase()
+    .replace(/^webui\.dev\//, '')
+  // What begins with the letters comes before what only has them somewhere.
+  const starts = ({ pathname }: HTMLAnchorElement) => pathname.includes(`/${text}`)
+  return links.filter(({ pathname }) => pathname.includes(text)).toSorted((a, b) => +starts(b) - +starts(a))
 }
-addEventListener('hashchange', reach)
-addEventListener('load', reach)
+find.addEventListener('input', () => {
+  const pages = new Set(found())
+  for (const link of links) link.classList.toggle('off', !pages.has(link))
+})
+find.addEventListener('keydown', ({ key }) => {
+  if (key === 'Enter') found()[0]?.click()
+})
 
 // Requests of the examples stay in the page.
 const request = globalThis.fetch

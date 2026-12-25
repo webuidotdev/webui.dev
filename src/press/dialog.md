@@ -9,9 +9,12 @@ knobs: --radius 0 1.5 0.05 rem 0.75
 ---
 
 ```html demo
-<div class="row">
-  <button class="danger" commandfor="cancel-trip" command="show-modal">Cancel trip</button>
-  <button commandfor="trip-info" command="toggle-popover">Details</button>
+<div class="card stack" style="max-inline-size: 22rem">
+  <span><strong>Uno to Naoshima</strong><br><small class="muted">Tomorrow at 9:22</small></span>
+  <div class="row">
+    <button class="grow" commandfor="trip-info" command="toggle-popover">Details</button>
+    <button class="danger" commandfor="cancel-trip" command="show-modal">Cancel trip</button>
+  </div>
 </div>
 <dialog id="cancel-trip" closedby="any" aria-labelledby="cancel-title">
   <form method="dialog" class="stack">

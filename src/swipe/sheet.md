@@ -8,10 +8,15 @@ keyboard: Escape closes
 ---
 
 ```html demo
-<div class="row">
-  <button class="solid" commandfor="trip-sheet" command="show-popover">Trip details</button>
-  <button commandfor="side-menu" command="show-popover">Menu</button>
-  <button commandfor="pay" command="show-modal">Pay</button>
+<div class="card stack" style="max-inline-size: 22rem">
+  <div class="row">
+    <span class="grow"><strong>Uno to Naoshima</strong><br><small class="muted">Two seats at 9:22</small></span>
+    <button class="icon plain" commandfor="side-menu" command="show-popover" aria-label="Menu">☰</button>
+  </div>
+  <div class="row">
+    <button class="solid grow" commandfor="trip-sheet" command="show-popover">Trip details</button>
+    <button commandfor="pay" command="show-modal">Pay</button>
+  </div>
 </div>
 
 <swipe-sheet id="trip-sheet" popover style="--sheet-detents: 45% 100%">

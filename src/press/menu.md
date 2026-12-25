@@ -8,7 +8,10 @@ keyboard: Arrows, first letters, Home, End, Escape
 ---
 
 ```html demo
-<button commandfor="file-menu" command="toggle-popover">File</button>
+<div class="card row" style="max-inline-size: 22rem">
+  <span class="grow"><strong>Trip plan</strong><br><small class="muted">Edited today</small></span>
+  <button commandfor="file-menu" command="toggle-popover">File</button>
+</div>
 <div id="file-menu" popover>
   <div focusgroup="menu nomemory">
     <button>Rename <kbd>F2</kbd></button>
