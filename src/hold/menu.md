@@ -1,10 +1,10 @@
 ---
 title: Context menu
-summary: Hold a finger on something and its menu opens right there. The same finger slides to an item and lets go on it.
+summary: Hold something and its menu opens right there. Without letting go, slide to an item and let go on it.
 also: right click, long press
 platform: contextmenu event, popover with a source, anchor positioning
 touch: Hold, slide to an item and let go
-cursor: Right click
+cursor: Right click, or hold, slide and let go
 keyboard: Shift F10, then arrows
 ---
 
@@ -28,6 +28,6 @@ keyboard: Shift F10, then arrows
 | ------------------ | ----------- | --------------------------------------------------- |
 | `hold-menu="id"`   | any element | Opens the [menu](/press/menu) with that id at the pointer |
 
-The menu itself is an ordinary [menu](/press/menu). A finger that lets go without sliding leaves it open. A finger that moves before the menu opens scrolls the page.
+The menu itself is an ordinary [menu](/press/menu). Let go without sliding and it stays open. A finger that moves before the menu opens scrolls the page, a mouse selects text. A press on a field, a handle or a button with its own `commandfor` belongs to them.
 
 Keep a visible button for the same menu, as here: not everyone knows about holding.
