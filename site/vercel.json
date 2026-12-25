@@ -20,14 +20,14 @@
     {
       "source": "/",
       "has": [{ "type": "header", "key": "sec-fetch-dest", "value": "style" }],
-      "destination": "/index.css"
+      "destination": "/webui.css"
     },
     {
       "source": "/",
       "has": [{ "type": "header", "key": "accept", "value": ".*text/markdown.*" }],
-      "destination": "/index.md"
+      "destination": "/webui.md"
     },
-    { "source": "/", "destination": "/pages/index.html" },
+    { "source": "/", "destination": "/pages/webui.html" },
     {
       "source": "/(.*)",
       "has": [{ "type": "header", "key": "sec-fetch-dest", "value": "script" }],

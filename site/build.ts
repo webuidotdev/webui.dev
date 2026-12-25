@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { stripTypeScriptTypes } from 'node:module'
 import { basename, dirname, join } from 'node:path'
 import { budget, kB, parts, polyfills, total } from './bundle.ts'
@@ -300,6 +300,9 @@ const article = (doc: Doc) => {
 </article>`
 }
 
+/** No file at the root is called index: Vercel would answer / with it before it looks at who is asking. */
+const file = (doc: Doc) => doc.address || 'webui'
+
 const page = (doc: Doc) => `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -312,10 +315,10 @@ const page = (doc: Doc) => `<!DOCTYPE html>
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/logo.svg">
 <link rel="canonical" href="https://webui.dev/${doc.address}">
-<link rel="alternate" type="text/markdown" href="/${doc.address || 'index'}.md">
+<link rel="alternate" type="text/markdown" href="/${file(doc)}.md">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/index.css">
+<link rel="stylesheet" href="/webui.css">
 <link rel="stylesheet" href="/look/pages.css">
 <link rel="stylesheet" href="/site.css">
 <script type="importmap">{ "imports": { "webui.dev": "/webui.min.js", "webui.dev/build/gesture": "/build/gesture.js" } }</script>
@@ -343,29 +346,29 @@ ${rail(doc)}
 `
 
 const out = 'site/out'
-const write = (file: string, text: string) => {
-  mkdirSync(dirname(`${out}/${file}`), { recursive: true })
-  writeFileSync(`${out}/${file}`, text)
+const write = (path: string, text: string) => {
+  mkdirSync(dirname(`${out}/${path}`), { recursive: true })
+  writeFileSync(`${out}/${path}`, text)
 }
 rmSync(out, { recursive: true, force: true })
-cpSync('dist', out, { recursive: true, filter: (file) => !file.endsWith('.d.ts') })
+cpSync('dist', out, { recursive: true, filter: (path) => !path.endsWith('.d.ts') })
+for (const type of ['js', 'css']) renameSync(`${out}/index.${type}`, `${out}/${file(home)}.${type}`)
 write('site.js', stripTypeScriptTypes(readFileSync('site/site.ts', 'utf8')))
-for (const file of [
+for (const path of [
   'site/site.css',
   'site/vercel.json',
   '.github/assets/logo.svg',
   '.github/assets/social-preview.png',
 ])
-  cpSync(file, `${out}/${basename(file)}`)
+  cpSync(path, `${out}/${basename(path)}`)
 
 for (const doc of docs) {
-  const name = doc.address || 'index'
   // An address alone has no file. vercel.json looks at who is asking: a person gets the page, a script
   // tag this one line, so that a module loaded by two addresses still runs once.
-  write(`pages/${name}.html`, page(doc))
-  if (!isGuide(doc)) write(`pages/${name}.js`, `export * from '/${name}.js'\n`)
+  write(`pages/${file(doc)}.html`, page(doc))
+  if (!isGuide(doc)) write(`pages/${file(doc)}.js`, `export * from '/${file(doc)}.js'\n`)
   // The same text for agents and editors: /press/button.md, and a list of all of them.
-  write(`${name}.md`, fill(doc.text, plain))
+  write(`${file(doc)}.md`, fill(doc.text, plain))
 }
 write(
   '404.html',
@@ -383,7 +386,7 @@ write(
 )
 write(
   'llms.txt',
-  `# WebUI\n\n${docs.map(({ address, title, summary }) => `- [${title}](https://webui.dev/${address || 'index'}.md): ${fill(summary, plain)}`).join('\n')}\n`,
+  `# WebUI\n\n${docs.map((doc) => `- [${doc.title}](https://webui.dev/${file(doc)}.md): ${fill(doc.summary, plain)}`).join('\n')}\n`,
 )
 write('robots.txt', 'User-agent: *\nAllow: /\nSitemap: https://webui.dev/sitemap.txt\n')
 write('sitemap.txt', docs.map(({ address }) => `https://webui.dev/${address}\n`).join(''))
