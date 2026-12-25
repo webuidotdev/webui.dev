@@ -1,6 +1,8 @@
 ---
 title: Base
 summary: Plain HTML that already looks finished. No classes to learn before the first page.
+for: Headings, text, links and tables
+is: <body class="ui">
 also: typography, table, reset
 platform: :where(), logical properties, text-wrap
 ---

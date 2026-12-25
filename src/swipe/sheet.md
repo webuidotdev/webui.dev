@@ -1,6 +1,8 @@
 ---
 title: Sheet
 summary: A sheet or a drawer from any edge. You pull it with a finger, throw it with a mouse, and it stops where you say.
+for: Show more without leaving the page
+is: <swipe-sheet>
 also: drawer, bottom sheet, modal, sidebar
 platform: scroll snap, popover, dialog, scroll-driven animations, style queries
 touch: Pull it
@@ -77,7 +79,7 @@ They are CSS, so a media query makes a bottom sheet on a phone a drawer on a des
 | -------- | ------------------------------------------------------------------------------------- |
 | Commands | `--detent` with `value="100%"`. `close`, `hide-popover` and Escape slide it out first |
 | Event    | `detentchange`, `detail.detent`                                                       |
-| States   | `:state(expanded)`, `:state(steps)`                                                   |
+| States   | `:state(expanded)`                                                                    |
 | Parts    | `panel`, `handle`, `track`, `space`                                                   |
 
 The gesture is the browser's own scrolling, so it follows the finger even when the page is busy.

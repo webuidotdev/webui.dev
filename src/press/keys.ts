@@ -33,4 +33,4 @@ function press(event: KeyboardEvent) {
     return
   }
 }
-if (first('type/keys')) document.addEventListener('keydown', press)
+if (first('press/keys')) document.addEventListener('keydown', press)

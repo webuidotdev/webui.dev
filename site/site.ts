@@ -151,6 +151,15 @@ LiveDemo.define('live-demo')
 
 const way = (name: string) => (document.documentElement.dataset.way = name)
 way(matchMedia('(pointer: coarse)').matches ? 'touch' : 'cursor')
+// The map of the home page starts with what is in the hand, and the person can look at the others.
+const now = document.querySelector<HTMLInputElement>(`[name="hand"][value="${document.documentElement.dataset.way}"]`)
+if (now) now.checked = true
+// A finger can't rest on a picture, so a tap plays it. Safari sends no click for a tap on a picture,
+// and a finger that scrolls the page ends in pointercancel.
+document.addEventListener('pointerup', ({ target }) => {
+  for (const scene of document.querySelectorAll('.scene'))
+    scene.classList.toggle('play', scene.contains(target as Node))
+})
 for (const type of ['pointerdown', 'pointermove'] as const)
   addEventListener(type, ({ pointerType }) => way(pointerType === 'mouse' ? 'cursor' : 'touch'), true)
 addEventListener('keydown', () => way('keyboard'), true)
@@ -179,12 +188,14 @@ find.addEventListener('input', () => {
   // The sheet keeps its height, so nothing jumps under the finger.
   const list = map.querySelector<HTMLElement>('.map')!
   list.style.minBlockSize ||= `${list.offsetHeight}px`
-  for (const group of list.children) {
-    const under = [...group.querySelectorAll<HTMLElement>('a')]
-    ;(group as HTMLElement).hidden = !under.some((link) => pages.has(link as HTMLAnchorElement))
-    for (const link of under.slice(1)) link.hidden = !pages.has(link as HTMLAnchorElement)
+  for (const group of list.querySelectorAll<HTMLElement>('section')) {
+    const [own, ...under] = group.querySelectorAll<HTMLAnchorElement>('a')
+    for (const link of under) link.parentElement!.hidden = !pages.has(link)
+    group.hidden = ![own!, ...under].some((link) => pages.has(link))
   }
-  map.querySelector('[role="status"]')!.textContent = pages.size ? '' : 'There is no page for this'
+  for (const heading of list.querySelectorAll<HTMLElement>('header'))
+    heading.hidden = !heading.nextElementSibling!.querySelector('section:not([hidden])')
+  map.querySelector('[role="status"]')!.textContent = pages.size ? '' : 'There is nothing like this yet'
 })
 find.addEventListener('keydown', ({ key }) => {
   if (key === 'Enter') found()[0]?.click()

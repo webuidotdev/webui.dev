@@ -1,6 +1,8 @@
 ---
 title: Swipe actions
 summary: Swipe a row to see what you can do with it. Swipe all the way to do it.
+for: Archive or delete a row
+is: <swipe-actions>
 also: list row, delete
 platform: scroll snap, slots
 touch: Swipe the row
@@ -40,4 +42,4 @@ keyboard: Tab slides them in
 | `reveal(side)` `close()`           | The same from script                                               |
 | `:state(open)`                     | The actions are in view                                            |
 
-An action is a real button. In a [form](/type/form) a full swipe submits it. Tab reaches the actions and slides them in, and only one row is open at a time.
+An action is a real button. In a [form](/input/form) a full swipe submits it. Tab reaches the actions and slides them in, and only one row is open at a time.

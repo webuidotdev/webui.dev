@@ -1,6 +1,8 @@
 ---
 title: Progress
 summary: How far, how full, or just wait. The numbers stay in HTML.
+for: Show how long to wait
+is: <progress>
 also: spinner, loader, skeleton
 platform: progress, meter, typed attr(), conic-gradient()
 ---

@@ -1,4 +1,5 @@
 import './press/tool.ts'
 export * from './press/command.ts'
+export * from './press/keys.ts'
 import './press/dialog.ts'
 import './press/menu.ts'

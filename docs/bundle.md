@@ -1,6 +1,7 @@
 ---
 title: Bundle
 summary: Everything together is {{js}} of script and {{css}} of styles, compressed. This is what it is made of.
+for: See what it weighs, and why
 also: size, weight
 ---
 

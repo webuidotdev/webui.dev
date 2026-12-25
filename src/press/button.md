@@ -1,6 +1,8 @@
 ---
 title: Button
 summary: A key. It is raised, it goes down when you press it, and its look is one word.
+for: Do one thing
+is: <button class="solid">
 platform: :active, aria-pressed, aria-busy
 touch: Tap
 cursor: Click

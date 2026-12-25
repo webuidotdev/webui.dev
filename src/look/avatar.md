@@ -1,6 +1,8 @@
 ---
 title: Avatar
 summary: A person, from a photo or two letters.
+for: Show a person
+is: class="avatar"
 platform: CSS mask
 knobs: --size 1.5 5 0.25 rem 3
 ---

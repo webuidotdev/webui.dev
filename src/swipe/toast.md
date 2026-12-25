@@ -1,6 +1,8 @@
 ---
 title: Toast
 summary: A short message that goes away by itself. It waits while you point at it, and you can throw it aside.
+for: Say it is done, and offer to undo it
+is: <swipe-toast>
 also: notification, snackbar, alert
 platform: popover="manual", ariaNotify(), template, scroll snap
 touch: Swipe it away

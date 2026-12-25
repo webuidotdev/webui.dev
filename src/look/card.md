@@ -1,6 +1,8 @@
 ---
 title: Card
 summary: A surface raised from the page. On a link it lifts under the cursor and goes down when pressed.
+for: Set one thing apart
+is: class="card"
 platform: :is(), hover media query
 knobs: --space 0.5 2 0.05 rem 1; --depth 0 2 0.1 "" 1; --radius 0 1.5 0.05 rem 0.75
 ---

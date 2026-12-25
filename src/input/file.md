@@ -1,6 +1,8 @@
 ---
-title: Drop
-summary: A place to drop files on. It is a file input as large as its label.
+title: File
+summary: A place to drop a file on. It is a file input as large as its label.
+for: Hand over a file
+is: <label class="drop">
 also: file upload, dropzone
 platform: input type="file"
 touch: Tap to choose

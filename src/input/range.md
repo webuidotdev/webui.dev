@@ -1,6 +1,8 @@
 ---
 title: Range
 summary: A thin line and a knob that is easy to grab.
+for: Set an amount by eye
+is: <input type="range">
 also: slider
 platform: input type="range", output
 touch: Drag the knob

@@ -1,10 +1,10 @@
 /* Everything, in the order it cascades. */
 @import './look.css';
 @import './press.css';
-@import './type.css';
+@import './input.css';
 @import './drag.css';
 @import './swipe.css';
 @import './hold.css';
 @import './pinch.css';
 @import './point.css';
-@import './tell.css';
+@import './feedback.css';

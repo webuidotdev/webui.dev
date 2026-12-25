@@ -9,6 +9,10 @@ export type Doc = {
   address: string
   title: string
   summary: string
+  /** What a person wants when they need it, in a few words. */
+  purpose: string
+  /** What it is in the page: a tag, an attribute, a class. Not everything needs to be an element. */
+  markup: string
   /** What others call it. People look for a drawer and find the sheet. */
   also: string
   /** The browser features it stands on. */
@@ -59,6 +63,8 @@ function readDoc(file: string): Doc {
     address,
     title: meta.title!,
     summary: meta.summary!,
+    purpose: meta.for ?? '',
+    markup: meta.is ?? '',
     also: meta.also ?? '',
     platform: meta.platform ?? '',
     ways: ['touch', 'cursor', 'keyboard', 'agent'].flatMap((way) => (meta[way] ? [[way, meta[way]]] : [])),

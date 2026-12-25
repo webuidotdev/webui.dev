@@ -26,6 +26,19 @@ test('arrow keys on the handle move a row and keep the focus', async () => {
   expect(order()).toBe('BACD')
 })
 
+test('a button moves a row without dragging', async () => {
+  const $ = await list()
+  $('#B').insertAdjacentHTML('beforeend', '<button class="down" command="--move-down" commandfor="B">Down</button>')
+  $('#B').insertAdjacentHTML('beforeend', '<button class="up" command="--move-up" commandfor="B">Up</button>')
+  $('.down').click()
+  expect(order()).toBe('ACBD')
+  expect(document.activeElement).toBe($('.down'))
+  $('.up').click()
+  $('.up').click()
+  $('.up').click()
+  expect(order()).toBe('BACD')
+})
+
 test('a drag moves a row to where it is dropped', async () => {
   const $ = await list()
   const { height } = $('#A').getBoundingClientRect()

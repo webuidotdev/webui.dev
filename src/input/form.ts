@@ -12,7 +12,7 @@ export interface ActionResult {
 
 type Field = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
 
-const mine = first('type/form')
+const mine = first('input/form')
 const on = <K extends keyof DocumentEventMap>(type: K, run: (event: DocumentEventMap[K]) => void, capture = false) => {
   if (mine) document.addEventListener(type, run, capture)
 }

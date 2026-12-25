@@ -1,6 +1,8 @@
 ---
 title: Your own attribute
 summary: A behavior for any element, now and later. Most of the library is made this way.
+for: A behavior for any element
+is: attribute()
 platform: MutationObserver, AbortSignal
 ---
 

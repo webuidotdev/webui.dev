@@ -1,6 +1,8 @@
 ---
 title: Signals
 summary: A value that knows who reads it. The form follows the proposal for JavaScript itself.
+for: A value that updates the page
+is: signal()
 platform: the TC39 Signals proposal
 ---
 

@@ -3,6 +3,7 @@ import { follow } from '../build/gesture.ts'
 
 /**
  * `<ol drag-sort>`: drag an item by its `part="handle"`, or press the arrow keys on the handle.
+ * A button does it without dragging: `<button command="--move-up" commandfor="item">`.
  * The item itself moves with moveBefore(), so inputs and videos inside keep their state.
  * After a move the list fires `reorder` with `{ item, from, to }`.
  */
@@ -51,6 +52,18 @@ attribute('drag-sort', (list, _value, signal) => {
       requestAnimationFrame(() => document.activeElement === document.body && handle.focus())
     },
     { signal },
+  )
+
+  // The event doesn't bubble from the item, so it is caught on its way there.
+  list.addEventListener(
+    'command',
+    ({ command, target, source }) => {
+      const by = { '--move-up': -1, '--move-down': 1 }[command]
+      if (!by || (target as Element).parentElement !== list) return
+      move(target as HTMLElement, items().indexOf(target as HTMLElement) + by)
+      ;(source as HTMLElement | null)?.focus()
+    },
+    { capture: true, signal },
   )
 
   list.addEventListener(

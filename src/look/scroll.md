@@ -1,6 +1,8 @@
 ---
 title: Scroll
 summary: An area whose edges fade while there is more, and things that come in as they enter the screen. No script.
+for: Fit something long in a small place
+is: class="scroll"
 platform: scroll-driven animations, mask-image
 ---
 

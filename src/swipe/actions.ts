@@ -1,4 +1,4 @@
-import { drag } from '../build/gesture.ts'
+import { drag, glide } from '../build/gesture.ts'
 import { UIElement, part } from '../build/element.ts'
 
 type Side = 'leading' | 'trailing'
@@ -9,7 +9,11 @@ type Side = 'leading' | 'trailing'
  */
 export class SwipeActions extends UIElement {
   static styles = `
-    :host { display: block; min-inline-size: 0; container-type: inline-size; }
+    /* The whole row is a handle: the cursor says so, and a drag selects no text. */
+    :host {
+      display: block; min-inline-size: 0; container-type: inline-size;
+      cursor: grab; -webkit-user-select: none; user-select: none;
+    }
     [part="track"] {
       display: grid; grid-auto-flow: column; grid-auto-columns: auto; inline-size: 100%;
       overflow: auto clip; overscroll-behavior-x: none; scrollbar-width: none; scroll-snap-type: x mandatory;
@@ -76,7 +80,7 @@ export class SwipeActions extends UIElement {
     // At rest the content fills the row, also after the row was hidden, resized or got new actions.
     const rest = () => {
       for (const side of ['leading', 'trailing'] as const) this.state(side, this.#actions(side).length > 0)
-      if (!this.#asked && !this.matches(':state(open)')) this.#scroll(this.#at(this.#content), 'instant')
+      if (!this.#asked && !this.matches(':state(open)')) this.#scroll(this.#at(this.#content), true)
     }
     let width = 0
     const resize = new ResizeObserver(() => {
@@ -137,9 +141,8 @@ export class SwipeActions extends UIElement {
     this.state('far', this.hasAttribute('full-swipe') && moved > this.#track.clientWidth / 2)
   }
 
-  #scroll(left: number, behavior?: ScrollBehavior) {
-    behavior ??= matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
-    this.#track.scrollTo({ left, behavior })
+  #scroll(left: number, jump = false) {
+    glide(this.#track, left, { jump })
   }
 
   #settle() {
@@ -149,7 +152,7 @@ export class SwipeActions extends UIElement {
     // After a new layout a browser may snap to another place. That is not a swipe.
     const stops = this.#asked || this.matches(':state(open)') ? sides : []
     const { name, at } = stops.reduce((a, b) => (Math.abs(b.at - now) < Math.abs(a.at - now) ? b : a), content!)
-    if (Math.abs(at - now) > 1) return this.#scroll(at, this.#asked ? undefined : 'instant')
+    if (Math.abs(at - now) > 1) return this.#scroll(at, !this.#asked)
 
     this.#asked = false
     this.state('open', name !== 'content')

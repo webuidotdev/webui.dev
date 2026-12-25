@@ -1,6 +1,8 @@
 ---
 title: List
 summary: Rows with a thumb-sized target. The row is a link, a label or plain content.
+for: Go through rows
+is: class="list"
 platform: interpolate-size, allow-discrete transitions
 ---
 
