@@ -1,6 +1,7 @@
 ---
 title: Range
 summary: A thin line and a knob that is easy to grab.
+also: slider
 platform: input type="range", output
 touch: Drag the knob
 cursor: Drag, or click on the line

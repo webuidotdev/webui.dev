@@ -103,3 +103,42 @@ test('your own words stay, and sending moves the focus to the field', async () =
   expect($('#error').textContent).toBe('We need it for the ticket')
   expect(document.activeElement).toBe($('input'))
 })
+
+test('what waits for undo is sent when the person leaves the page', async () => {
+  const fetch = answer(true)
+  const $ = row('undo="Returned"')
+  $('li button').click()
+  await wait(50)
+  expect(fetch).not.toHaveBeenCalled()
+  dispatchEvent(new PageTransitionEvent('pagehide'))
+  await Promise.resolve()
+  await until(() => fetch.mock.calls.length === 1)
+  expect(fetch.mock.calls[0]![1]!.keepalive).toBe(true)
+})
+
+test('a photo is sent too, and fields may be called action and method', async () => {
+  const fetch = answer(true)
+  const $ =
+    stage(`<form method="post" action="/photo" async><input name="action" value="add"><input name="method" value="m">
+    <input type="file" name="photo"><button>Send</button></form>`)
+  const files = new DataTransfer()
+  files.items.add(new File([new Uint8Array(100_000)], 'uno.jpg'))
+  $<HTMLInputElement>('[type="file"]').files = files.files
+  $('button').click()
+  await until(() => fetch.mock.calls.length)
+  const [url, { method, keepalive }] = fetch.mock.calls[0] as [string, RequestInit]
+  // A browser refuses to keep a request of more than 64 kB alive.
+  expect({ url, method, keepalive }).toEqual({ url: '/photo', method: 'post', keepalive: false })
+})
+
+test('a draft comes back in a form that arrives later', async () => {
+  const html = '<form id="late" autosave><input name="text" aria-label="T"></form>'
+  const $ = stage(html)
+  await userEvent.fill($('input'), 'Good trip')
+  await until(() => $('form').getAttribute('autosave') === 'saved')
+  document.body.replaceChildren()
+  await wait(20)
+  document.body.innerHTML = html
+  await until(() => $<HTMLInputElement>('input').value === 'Good trip')
+  expect($('form').getAttribute('autosave')).toBe('restored')
+})

@@ -2,10 +2,13 @@ import { attribute } from '../build/attribute.ts'
 import { follow, hold } from '../build/gesture.ts'
 import { slide } from '../press/menu.ts'
 
+/** Things in a row that have their own answer to a press that lasts. */
+const OWN = 'input, select, textarea, [commandfor], [part~="handle"]'
+
 /**
- * `<li hold-menu="actions">`: the popover menu with that id opens under the finger that is held
- * still, or at a right click, and the same finger slides to an item and lets go on it. Shift+F10
- * opens it from the keyboard. `event.source` of the menu's `toggle` tells where it came from.
+ * `<li hold-menu="actions">`: the popover menu with that id opens under the finger or the mouse that
+ * is held still, or at a right click, and the same press slides to an item and lets go on it.
+ * Shift+F10 opens it from the keyboard. `event.source` of the menu's `toggle` tells where it came from.
  */
 attribute('hold-menu', (element, id, signal) => {
   let down: PointerEvent | undefined
@@ -27,12 +30,13 @@ attribute('hold-menu', (element, id, signal) => {
     })
   }
 
-  // A mouse has a button for it.
-  hold(
-    element,
-    { press: ({ pointerType }) => pointerType !== 'mouse', start: (event) => open(event, event), ...slide },
-    signal,
-  )
+  function press({ target, ctrlKey }: PointerEvent) {
+    const own = (target as Element).closest(OWN)
+    // On a Mac, Control makes it a right click, and that one comes by itself.
+    return !ctrlKey && (!own || own.contains(element))
+  }
+
+  hold(element, { press, start: (event) => open(event, event), ...slide }, signal)
   element.addEventListener('pointerdown', (event) => (down = event), { signal })
   element.addEventListener(
     'contextmenu',

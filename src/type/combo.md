@@ -1,6 +1,7 @@
 ---
 title: Combo box
 summary: Type to filter, or open and choose. An input with a datalist, the way Open UI describes it.
+also: autocomplete, search, select
 platform: datalist as a popover, aria-activedescendant, anchor-size()
 touch: Type, tap one
 cursor: Type, click one

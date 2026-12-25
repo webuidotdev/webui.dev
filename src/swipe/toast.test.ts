@@ -1,4 +1,5 @@
 import { expect, test } from 'vite-plus/test'
+import { userEvent } from 'vite-plus/test/browser'
 import { drag, stage, until, wait } from '../../test/stage.ts'
 import type { SwipeToast } from './toast.ts'
 
@@ -69,4 +70,30 @@ test('shows above an open dialog, and comes back after it', async () => {
   $<HTMLDialogElement>('#d').close()
   await until(() => $('#t').parentElement === document.body)
   expect(toasts()).toHaveLength(1)
+})
+
+test('a sheet that is removed with it gives it back', async () => {
+  const $ = region('<swipe-sheet id="s" popover><h2>S</h2></swipe-sheet>')
+  $('#s').showPopover()
+  void $<SwipeToast>('#t').show('Saved')
+  expect($('#t').parentElement).toBe($('#s'))
+  $('#s').remove()
+  expect($('#t').parentElement).toBe(document.body)
+  expect(toasts()).toHaveLength(1)
+  expect($('#t').matches(':popover-open')).toBe(true)
+  // Removed on purpose, it stays away.
+  $('#t').remove()
+  expect($('#t')).toBe(null)
+})
+
+test('the keyboard reaches its button', async () => {
+  const $ = region()
+  $('#save').focus()
+  await userEvent.keyboard('{Enter}')
+  await until(() => toasts().length === 1)
+  const button = $('[part="card"] button')
+  for (let i = 0; i < 3 && document.activeElement !== button; i++) await userEvent.tab({ shift: true })
+  expect(document.activeElement).toBe(button)
+  await userEvent.keyboard('{Enter}')
+  await until(() => toasts().length === 0)
 })

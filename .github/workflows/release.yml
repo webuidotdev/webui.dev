@@ -34,5 +34,6 @@ jobs:
         run: |
           version=${GITHUB_REF_NAME#v}
           test "$version" = "$(node -p "require('./package.json').version")"
-          case "$version" in 0.*|*-*) tag=next ;; *) tag=latest ;; esac
+          # Until 1.0 the newest version is the one people should get from `npm install webui.dev`.
+          case "$version" in [1-9]*-*) tag=next ;; *) tag=latest ;; esac
           npm publish --provenance --access public --tag "$tag"

@@ -1,6 +1,7 @@
 ---
 title: Agent tools
 summary: An AI agent in the browser can press the same buttons as a person. Two attributes tell it which, and why.
+also: WebMCP, AI
 platform: WebMCP
 touch: Tap
 cursor: Click

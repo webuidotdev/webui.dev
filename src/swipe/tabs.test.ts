@@ -68,3 +68,39 @@ test('the open panel sets the height', async () => {
   await userEvent.click($('button:nth-child(2)'))
   expect($('swipe-tabs').offsetHeight).toBeGreaterThan(400)
 })
+
+test('tabs come and go, and the open one stays open', async () => {
+  const $ = tabs()
+  $<SwipeTabs>('swipe-tabs').selected = 1
+  await wait(20)
+  $('swipe-tabs > div').prepend(Object.assign(document.createElement('button'), { textContent: 'New' }))
+  $('swipe-tabs > div').after(Object.assign(document.createElement('p'), { textContent: 'Zero' }))
+  await until(() => $('button').role === 'tab')
+  await wait(500)
+  expect(open()).toEqual(['Two'])
+  expect($<SwipeTabs>('swipe-tabs').selected).toBe(2)
+  await userEvent.click($('button'))
+  expect(open()).toEqual(['Zero'])
+
+  // The open one goes, its neighbor takes its place.
+  $('button').remove()
+  $('swipe-tabs p').remove()
+  await until(() => open()[0] === 'One')
+
+  // A new one that the app opens at once.
+  $<SwipeTabs>('swipe-tabs').selected = 1
+  $('swipe-tabs > div').prepend(document.createElement('button'))
+  $('swipe-tabs > div').after(Object.assign(document.createElement('p'), { textContent: 'New' }))
+  await until(() => $('button').role === 'tab')
+  expect(open()).toEqual(['One'])
+  // It stays so when the panels have come to rest.
+  await wait(500)
+  expect(open()).toEqual(['One'])
+})
+
+test('an empty one waits for its tabs', async () => {
+  const $ = stage('<swipe-tabs selected="1"></swipe-tabs>')
+  await wait(20)
+  $('swipe-tabs').innerHTML = '<div aria-label="T"><button>A</button><button>B</button></div><p>One</p><p>Two</p>'
+  await until(() => open()[0] === 'Two' && open().length === 1)
+})

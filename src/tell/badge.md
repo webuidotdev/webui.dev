@@ -1,6 +1,7 @@
 ---
 title: Badge
 summary: A word or a number about the thing next to it.
+also: tag, label, status
 platform: color tokens
 ---
 

@@ -38,6 +38,45 @@ test('a finger holds, slides to an item and lets go on it', async () => {
   await until(() => !$('#m').matches(':popover-open'))
 })
 
+test('a mouse does the same with its main button, and selects no text on the way', async () => {
+  const $ = area()
+  await wait(0)
+  const chosen: string[] = []
+  const selects = () =>
+    $('#area').firstChild!.dispatchEvent(new Event('selectstart', { bubbles: true, cancelable: true }))
+  // What a real press leaves behind.
+  getSelection()!.collapse($('#area').firstChild, 2)
+  $('#m').addEventListener('click', ({ target }) => chosen.push((target as Element).textContent))
+  point('pointerdown', $('#area'), { pointerType: 'mouse' })
+  expect(selects()).toBe(true)
+  await until(() => $('#m').matches(':popover-open'))
+  expect(getSelection()!.rangeCount).toBe(0)
+  expect(selects()).toBe(false)
+  point('pointermove', $('#m button'), { pointerType: 'mouse' })
+  point('pointerup', $('#m button'), { pointerType: 'mouse' })
+  expect(chosen).toEqual(['Open'])
+  expect(selects()).toBe(true)
+})
+
+test('a button with its own menu in the row answers once', async () => {
+  const $ =
+    stage(`<div hold-menu="m" style="block-size: 200px">Photo <button id="more" commandfor="m" command="toggle-popover">⋯</button></div>
+    <div id="m" popover><div focusgroup="menu nomemory"><button>Open</button></div></div>`)
+  await wait(0)
+  const chosen: string[] = []
+  $('#m').addEventListener('click', ({ target }) => chosen.push((target as Element).textContent))
+  for (const pointerType of ['touch', 'mouse']) {
+    point('pointerdown', $('#more'), { pointerType })
+    await until(() => $('#m').matches(':popover-open'))
+    await wait(500)
+    point('pointerup', $('#m button'), { pointerType })
+    await until(() => !$('#m').checkVisibility())
+    // The click that ended the gesture is swallowed until the next task.
+    await wait(0)
+  }
+  expect(chosen).toEqual(['Open', 'Open'])
+})
+
 test('a finger that lets go without sliding leaves it open', async () => {
   const $ = area()
   await wait(0)
@@ -55,4 +94,16 @@ test('a finger that moves first is a scroll', async () => {
   point('pointermove', $('#area'), { y: 30 })
   await wait(500)
   expect($('#m').matches(':popover-open')).toBe(false)
+})
+
+test('Shift+F10 opens it from the keyboard, on its first item', async () => {
+  const $ = area()
+  $('#area').focus()
+  await userEvent.keyboard('{Shift>}{F10}{/Shift}')
+  // Not every system has the key, and there the browser sends nothing.
+  await wait(100)
+  if (!$('#m').matches(':popover-open')) $('#area').dispatchEvent(new PointerEvent('contextmenu', { bubbles: true }))
+  await until(() => document.activeElement?.textContent === 'Open')
+  await userEvent.keyboard('{Escape}')
+  await until(() => document.activeElement === $('#area'))
 })

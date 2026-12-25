@@ -1,6 +1,7 @@
 ---
 title: Zoom
 summary: A photo, a map or a plan you can look into. The place between your fingers stays between them.
+also: image, map, gallery
 platform: touch events, native scrolling, ElementInternals
 touch: Pinch, or tap twice
 cursor: Ctrl and the wheel, a trackpad pinch, or double click

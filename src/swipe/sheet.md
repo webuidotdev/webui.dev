@@ -1,6 +1,7 @@
 ---
 title: Sheet
 summary: A sheet or a drawer from any edge. You pull it with a finger, throw it with a mouse, and it stops where you say.
+also: drawer, bottom sheet, modal, sidebar
 platform: scroll snap, popover, dialog, scroll-driven animations, style queries
 touch: Pull it
 cursor: Drag, scroll, or click outside

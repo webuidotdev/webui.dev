@@ -70,7 +70,8 @@ export class SwipeSheet extends UIElement {
 
   #space = part('space')
   #handle = part('handle')
-  #panel = part('panel', this.#handle, document.createElement('slot'))
+  #content = document.createElement('slot')
+  #panel = part('panel', this.#handle, this.#content)
   #track = part('track', this.#space, this.#panel)
   /** What opens and closes: the sheet itself as a popover, or the <dialog> around it. */
   #layer: HTMLElement | null = null
@@ -93,11 +94,8 @@ export class SwipeSheet extends UIElement {
     const layer = (this.#layer = this.hasAttribute('popover') ? this : this.closest('dialog'))
     if (!layer) return
 
-    // The first heading names it, unless the author did.
-    const heading = this.querySelector('h1, h2, h3, h4')
-    const names = layer === this ? this.internals : layer
     if (layer === this) this.internals.role = 'dialog'
-    if (heading && !layer.matches('[aria-label], [aria-labelledby]')) names.ariaLabelledByElements = [heading]
+    this.on(this.#content, 'slotchange' as 'change', () => this.#name())
 
     this.on(layer, 'toggle', (event) => {
       if (event.target !== layer) return
@@ -115,9 +113,19 @@ export class SwipeSheet extends UIElement {
       event.preventDefault()
       this.close()
     })
-    // The page under a popover sheet is covered, so focus that goes there closes the sheet.
+    // A form that only chooses something closes the sheet, as it closes a dialog.
+    this.on(layer, 'submit', (event) => {
+      const { submitter } = event as SubmitEvent
+      if (event.defaultPrevented || (event.target as Element).getAttribute('method') !== 'dialog') return
+      event.preventDefault()
+      this.close((submitter as HTMLButtonElement | null)?.value)
+    })
+    // The page under a popover sheet is covered, so focus that goes there closes the sheet. A menu or
+    // a hint that lies above the sheet is not the page, wherever it is in the document.
     this.on(document, 'focusin', ({ target }) => {
-      if (layer === this && this.#open && !this.contains(target as Node)) this.close()
+      if (layer !== this || !this.#open || this.contains(target as Node)) return
+      const above = (target as Element).closest(':popover-open, dialog[open]')
+      if (!above || above.contains(this)) this.close()
     })
 
     this.command('--detent', (value) => this.#go(this.#detents.indexOf(value)))
@@ -141,6 +149,15 @@ export class SwipeSheet extends UIElement {
 
   get #open() {
     return this.#layer?.matches(':popover-open, dialog[open]') ?? false
+  }
+
+  /** The first heading names it, unless the author did. It may arrive late or change. */
+  #name() {
+    const layer = this.#layer!
+    const heading = this.querySelector('h1, h2, h3, h4')
+    // Our own link shows up as an empty attribute.
+    if (!heading || layer.matches('[aria-label], [aria-labelledby]:not([aria-labelledby=""])')) return
+    ;(layer === this ? this.internals : layer).ariaLabelledByElements = [heading]
   }
 
   /** Side and detents come from CSS. Returns true when they changed. */
@@ -204,6 +221,7 @@ export class SwipeSheet extends UIElement {
   }
 
   #enter() {
+    this.#name()
     this.#read()
     this.#index = -1
     this.#arriving = true
@@ -225,6 +243,8 @@ export class SwipeSheet extends UIElement {
     if (!nearest && this.#arriving && !this.#closing && distance(stops[1]!) > 2) return this.#go(0)
     this.#arriving = false
     if (!nearest) return this.#leave()
+    // Focus that came back inside, or a finger, stopped it on its way out.
+    this.#closing = false
     this.state('expanded', nearest === stops.length - 1)
     if (this.#index === nearest - 1) return
     this.#index = nearest - 1
@@ -250,6 +270,9 @@ export class SwipeSheet extends UIElement {
 SwipeSheet.define('swipe-sheet')
 
 declare global {
+  interface HTMLElementEventMap {
+    detentchange: CustomEvent<{ detent: string }>
+  }
   interface HTMLElementTagNameMap {
     'swipe-sheet': SwipeSheet
   }

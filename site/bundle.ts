@@ -60,6 +60,7 @@ if (import.meta.main) {
 
   // Importing it on a server must not need a browser.
   await import(pathToFileURL('dist/index.js').href)
+  if (/from\s*"\./.test(read('dist/webui.min.js'))) throw new Error('dist/webui.min.js is not one file')
   if (total.js > budget.js || total.css > budget.css) {
     throw new Error(`Over budget: ${kB(budget.js)} of script and ${kB(budget.css)} of styles`)
   }

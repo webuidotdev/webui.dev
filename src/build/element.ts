@@ -1,3 +1,4 @@
+import './polyfill.ts'
 import { Signal, effect } from './signal.ts'
 
 type Type = StringConstructor | NumberConstructor | BooleanConstructor

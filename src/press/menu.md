@@ -1,6 +1,7 @@
 ---
 title: Menu
 summary: A popover with commands. Arrows, first letters, Home, End and Escape work.
+also: dropdown
 platform: popover, focusgroup, anchor positioning, commands
 touch: Tap, or press, slide to an item and let go
 cursor: Click, or press, drag and let go

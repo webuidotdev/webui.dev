@@ -1,6 +1,6 @@
 import { expect, test } from 'vite-plus/test'
 import { page, userEvent } from 'vite-plus/test/browser'
-import { drag, next, stage, until } from '../../test/stage.ts'
+import { drag, next, stage, until, wait } from '../../test/stage.ts'
 import type { SwipeSheet } from './sheet.ts'
 
 const sheet = (style = '', content = '<h2>Trip</h2><p>A</p>') =>
@@ -147,4 +147,54 @@ test('a media query moves it to another side while it is open', async () => {
   await rests(({ right, top }) => Math.abs(right - innerWidth) < 2 && top < 2)
   document.getElementById('mq')!.remove()
   await page.viewport(414, 896)
+})
+
+test('focus that comes back while it leaves keeps it open, and it still closes', async () => {
+  const $ = sheet('--sheet-detents: 45% 100%')
+  $('#open').click()
+  await rests(({ top }) => Math.abs(top - innerHeight * 0.55) < 60)
+  $('#close').focus()
+  // Out to the page and back, before it has slid away.
+  $('#open').focus()
+  await wait(100)
+  $('#close').focus()
+  await wait(700)
+  if ($('#s').matches(':popover-open')) $('#close').click()
+  await until(() => !$('#s').matches(':popover-open'))
+})
+
+test('a menu that lies above it is not the page under it', async () => {
+  const $ = stage(`<button id="out">Out</button><swipe-sheet id="s" popover><h2>Trip</h2>
+    <button id="more" command="toggle-popover" commandfor="m">More</button></swipe-sheet>
+    <div id="m" popover><div focusgroup="menu"><button>Share</button></div></div>`)
+  $('#s').showPopover()
+  await rests(atBottom)
+  $('#more').focus()
+  $('#more').click()
+  $('#m button').focus()
+  await wait(400)
+  expect($('#m').matches(':popover-open')).toBe(true)
+  expect($('#s').matches(':popover-open')).toBe(true)
+  $('#out').focus()
+  await until(() => !$('#s').matches(':popover-open'))
+})
+
+test('a heading that arrives late names it', async () => {
+  const $ = stage('<dialog id="d"><swipe-sheet><p>…</p></swipe-sheet></dialog>')
+  $<HTMLDialogElement>('#d').showModal()
+  const heading = Object.assign(document.createElement('h2'), { textContent: 'Trip' })
+  $('swipe-sheet').replaceChildren(heading)
+  await until(() => $('#d').ariaLabelledByElements?.[0] === heading)
+})
+
+test('a form with method="dialog" slides it out and leaves its answer', async () => {
+  const $ =
+    stage(`<dialog id="d" aria-label="D"><swipe-sheet><form method="dialog"><button value="yes">Yes</button></form>
+    </swipe-sheet></dialog>`)
+  $<HTMLDialogElement>('#d').showModal()
+  await rests(atBottom)
+  $('#d button').click()
+  expect($<HTMLDialogElement>('#d').open).toBe(true)
+  await until(() => !$<HTMLDialogElement>('#d').open)
+  expect($<HTMLDialogElement>('#d').returnValue).toBe('yes')
 })

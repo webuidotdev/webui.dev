@@ -54,6 +54,9 @@ export function hold(target: HTMLElement, { wait = 450, press, start, move, end,
       const begin = () => {
         held = true
         if (down.pointerType === 'touch') navigator.vibrate?.(8)
+        // The press of a mouse has put a caret into the text, ready to select from there.
+        const caret = getSelection()
+        if (caret?.isCollapsed && target.contains(caret.anchorNode)) caret.removeAllRanges()
         start(down)
       }
       const time = typeof wait === 'number' ? wait : wait(down)
@@ -73,6 +76,8 @@ export function hold(target: HTMLElement, { wait = 450, press, start, move, end,
             if (!held) return drop()
             end?.(event)
             swallowClick()
+            // A finger still has its touchend to come.
+            if (down.pointerType === 'mouse') held = false
           },
           cancel: drop,
         },
@@ -85,7 +90,9 @@ export function hold(target: HTMLElement, { wait = 450, press, start, move, end,
   // A finger scrolls the page and calls up the system menu, unless it's told not to.
   const mine = (event: Event) => held && event.cancelable && event.preventDefault()
   for (const type of ['touchmove', 'touchend'] as const) target.addEventListener(type, mine, { signal, passive: false })
-  target.addEventListener('contextmenu', mine, { signal })
+  // A mouse selects the text it slides over and drags links and images away.
+  for (const type of ['contextmenu', 'selectstart', 'dragstart'] as const)
+    target.addEventListener(type, mine, { signal })
 }
 
 /**

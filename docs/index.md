@@ -1,5 +1,5 @@
 ---
 title: Documentation
 summary: How it is thought out. These are the only pages you can't import.
-pages: controls, grammar, design, bundle, quality, roadmap
+pages: use, controls, grammar, design, bundle, quality, roadmap
 ---

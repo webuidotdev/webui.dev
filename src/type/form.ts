@@ -1,3 +1,5 @@
+import { attribute } from '../build/attribute.ts'
+import { first } from '../build/polyfill.ts'
 import type { SwipeToast } from '../swipe/toast.ts'
 
 /** What the `actionend` event says about a request. */
@@ -10,8 +12,10 @@ export interface ActionResult {
 
 type Field = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
 
-const on = <K extends keyof DocumentEventMap>(type: K, run: (event: DocumentEventMap[K]) => void, capture = false) =>
-  globalThis.document?.addEventListener(type, run, capture)
+const mine = first('type/form')
+const on = <K extends keyof DocumentEventMap>(type: K, run: (event: DocumentEventMap[K]) => void, capture = false) => {
+  if (mine) document.addEventListener(type, run, capture)
+}
 const emit = (form: Element, type: string, detail: object) =>
   form.dispatchEvent(new CustomEvent(type, { bubbles: true, detail }))
 
@@ -26,8 +30,10 @@ on('submit', (event) => {
 
 async function send(form: HTMLFormElement, button: HTMLButtonElement | null) {
   const body = new FormData(form, button)
-  const url = button?.hasAttribute('formaction') ? button.formAction : form.action
-  const method = button?.formMethod || form.method
+  // Read from the attributes: a field called "action" or "method" hides the property of the form.
+  const say = (name: string) => button?.getAttribute(`form${name}`) ?? form.getAttribute(name)
+  const url = say('action') ?? ''
+  const method = say('method')?.toLowerCase() ?? 'get'
   const row =
     form.getAttribute('optimistic') === 'remove' ? (button ?? form).closest<HTMLElement>('li, tr, article') : null
   const end = (result: ActionResult) => {
@@ -41,17 +47,22 @@ async function send(form: HTMLFormElement, button: HTMLButtonElement | null) {
   else form.ariaBusy = button ? (button.ariaBusy = 'true') : 'true'
   emit(form, 'actionstart', { body })
 
-  // With `undo` the request waits until the toast goes away.
+  // With `undo` the request waits until the toast goes away, which it also does when the person leaves the page.
   const message = form.getAttribute('undo')
   if (message && (await document.querySelector<SwipeToast>('swipe-toast')?.show(message, 'undo')) === 'undo') {
     return end({ ok: false, undone: true })
   }
   try {
     const get = method === 'get'
+    // The request outlives the page. Browsers refuse that to a large one, such as a photo.
+    const size = [...body.values()].reduce(
+      (sum, value) => sum + (typeof value === 'string' ? value.length : value.size),
+      0,
+    )
     const query = new URLSearchParams(
       [...body].map(([name, value]) => [name, typeof value === 'string' ? value : value.name]),
     )
-    const response = await fetch(get ? `${url}?${query}` : url, get ? {} : { method, body, keepalive: true })
+    const response = await fetch(get ? `${url}?${query}` : url, get ? {} : { method, body, keepalive: size < 20_000 })
     end({ ok: response.ok, response })
   } catch (error) {
     end({ ok: false, error })
@@ -60,7 +71,10 @@ async function send(form: HTMLFormElement, button: HTMLButtonElement | null) {
 
 /* ── autosave: a draft on this device ──────────────────────────────────────────────────────── */
 
-const key = (form: HTMLFormElement) => `autosave:${location.pathname}:${form.id || form.getAttribute('name')}`
+const key = (form: HTMLFormElement) => {
+  const names = ['id', 'name', 'action'].map((name) => form.getAttribute(name))
+  return `autosave:${location.pathname}:${names.find(Boolean) ?? ''}`
+}
 const drafts = (form: HTMLFormElement) =>
   ([...form.elements] as Field[]).filter(
     ({ name, type, autocomplete }) =>
@@ -100,19 +114,22 @@ on('input', ({ target }) => {
   )
 })
 
-const restore = () => {
-  for (const form of document.querySelectorAll<HTMLFormElement>('form[autosave]')) {
+// The attribute says how it went, so only an empty one is a form that has just arrived.
+attribute('autosave', (form, state, signal) => {
+  if (state || !(form instanceof HTMLFormElement)) return
+  const restore = () => {
     const draft = JSON.parse(storage()?.getItem(key(form)) ?? 'null') as (string | boolean)[] | null
-    if (draft?.length !== drafts(form).length) continue
+    if (draft?.length !== drafts(form).length) return
     drafts(form).forEach((field, i) => {
       if (checkable(field)) field.checked = Boolean(draft[i])
       else field.value = String(draft[i])
     })
     mark(form, 'restored')
   }
-}
-if (globalThis.document?.readyState === 'complete') restore()
-else on('readystatechange', () => document.readyState === 'complete' && restore())
+  // Until the page has loaded, the browser may still put back values of its own.
+  if (document.readyState === 'complete') restore()
+  else addEventListener('load', restore, { signal })
+})
 
 const forget = (form: HTMLFormElement) => {
   if (!form.hasAttribute('autosave')) return
@@ -168,3 +185,11 @@ on('input', ({ target }) => {
       .querySelectorAll<HTMLOutputElement>(`output[for~="${CSS.escape(id)}"]`)
       .forEach((output) => (output.value = value))
 })
+
+declare global {
+  interface HTMLElementEventMap {
+    actionstart: CustomEvent<{ body: FormData }>
+    actionend: CustomEvent<ActionResult>
+    autosave: CustomEvent<{ state: '' | 'saved' | 'restored' }>
+  }
+}

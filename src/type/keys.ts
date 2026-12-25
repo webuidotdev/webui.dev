@@ -1,3 +1,5 @@
+import { first } from '../build/polyfill.ts'
+
 const apple = /Mac|iP/.test(globalThis.navigator?.platform ?? '')
 
 /** `Meta` is the command key: ⌘ on Apple devices, Ctrl on the others. */
@@ -16,7 +18,7 @@ const matches = (shortcut: string, event: KeyboardEvent) => {
 }
 
 // `aria-keyshortcuts` already tells a screen reader about the shortcut. This makes it work.
-globalThis.document?.addEventListener('keydown', (event) => {
+function press(event: KeyboardEvent) {
   if (event.defaultPrevented || event.repeat || event.isComposing) return
   const typing = (event.target as Element).closest?.('input, textarea, select, [contenteditable]')
   if (typing && !event.ctrlKey && !event.metaKey && !event.altKey) return
@@ -30,6 +32,5 @@ globalThis.document?.addEventListener('keydown', (event) => {
     else element.click()
     return
   }
-})
-
-export {}
+}
+if (first('type/keys')) document.addEventListener('keydown', press)

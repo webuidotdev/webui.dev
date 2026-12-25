@@ -1,6 +1,7 @@
 ---
 title: Form
 summary: Sends without a reload, shows the result at once, can be undone, and keeps a draft. Four attributes.
+also: validation, error, draft, optimistic, undo
 platform: FormData, fetch, localStorage, aria-errormessage
 touch: Tap Send
 cursor: Click

@@ -6,6 +6,7 @@
     font: 400 1rem/1.5 var(--sans);
     -webkit-font-smoothing: antialiased;
     text-size-adjust: none;
+    overflow-wrap: break-word;
 
     &,
     *,
@@ -33,6 +34,10 @@
     }
     :where(p, li, dd) {
       text-wrap: pretty;
+    }
+    /* A long word breaks before it makes a card or a column wider than the screen. */
+    :where(h1, h2, h3, h4, p, dt, dd, figcaption, blockquote) {
+      overflow-wrap: anywhere;
     }
     :where(small, .small) {
       font-size: 0.9375rem;
@@ -108,6 +113,19 @@
     /* Closed is closed, whatever layout class the element has. */
     :where([hidden]:not([hidden='until-found']), [popover]:not(:popover-open, [open]), dialog:not([open], [popover])) {
       display: none !important;
+    }
+    @media (forced-colors: active) {
+      .chip:has(:checked),
+      .solid,
+      [aria-pressed='true'],
+      nav [aria-current] {
+        --soft: Highlight;
+        --tint: HighlightText;
+
+        forced-color-adjust: none;
+        background: Highlight;
+        color: HighlightText;
+      }
     }
     :where(:focus-visible) {
       outline: 2px solid var(--tint);

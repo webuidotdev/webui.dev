@@ -1,6 +1,7 @@
 ---
 title: Quality
 summary: What the library holds itself to, and how each promise is checked on every change.
+also: accessibility, browsers, tests
 ---
 
 {{score}}

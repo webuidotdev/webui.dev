@@ -169,13 +169,22 @@ const found = () => {
     .trim()
     .toLowerCase()
     .replace(/^webui\.dev\//, '')
-  // What begins with the letters comes before what only has them somewhere.
-  const starts = ({ pathname }: HTMLAnchorElement) => pathname.includes(`/${text}`)
-  return links.filter(({ pathname }) => pathname.includes(text)).toSorted((a, b) => +starts(b) - +starts(a))
+  // Its own name comes first, then what others call it.
+  const at = ({ pathname, title }: HTMLAnchorElement) =>
+    [pathname.includes(`/${text}`), pathname.includes(text), title.toLowerCase().includes(text)].indexOf(true)
+  return links.filter((link) => at(link) >= 0).toSorted((a, b) => at(a) - at(b))
 }
 find.addEventListener('input', () => {
   const pages = new Set(found())
-  for (const link of links) link.classList.toggle('off', !pages.has(link))
+  // The sheet keeps its height, so nothing jumps under the finger.
+  const list = map.querySelector<HTMLElement>('.map')!
+  list.style.minBlockSize ||= `${list.offsetHeight}px`
+  for (const group of list.children) {
+    const under = [...group.querySelectorAll<HTMLElement>('a')]
+    ;(group as HTMLElement).hidden = !under.some((link) => pages.has(link as HTMLAnchorElement))
+    for (const link of under.slice(1)) link.hidden = !pages.has(link as HTMLAnchorElement)
+  }
+  map.querySelector('[role="status"]')!.textContent = pages.size ? '' : 'There is no page for this'
 })
 find.addEventListener('keydown', ({ key }) => {
   if (key === 'Enter') found()[0]?.click()

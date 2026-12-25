@@ -1,6 +1,7 @@
 ---
 title: Toast
 summary: A short message that goes away by itself. It waits while you point at it, and you can throw it aside.
+also: notification, snackbar, alert
 platform: popover="manual", ariaNotify(), template, scroll snap
 touch: Swipe it away
 cursor: Drag it away, rest on it to keep it

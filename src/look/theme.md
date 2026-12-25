@@ -1,6 +1,7 @@
 ---
 title: Theme
 summary: One hue, one radius, one depth. Every color, shadow and corner in the library is computed from them.
+also: colors, dark mode, tokens, radius
 platform: oklch(), light-dark(), color-mix(), cascade layers
 knobs: --hue 0 360 1 "" 281; --chroma 0 0.24 0.01 "" 0.21; --radius 0 1.5 0.05 rem 0.75; --size 2 3.25 0.05 rem 2.5; --depth 0 2 0.1 "" 1
 ---

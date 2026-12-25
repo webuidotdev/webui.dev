@@ -1,6 +1,7 @@
 ---
 title: Swipe actions
 summary: Swipe a row to see what you can do with it. Swipe all the way to do it.
+also: list row, delete
 platform: scroll snap, slots
 touch: Swipe the row
 cursor: Drag it, or scroll with two fingers

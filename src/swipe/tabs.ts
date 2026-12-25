@@ -37,16 +37,28 @@ export class SwipeTabs extends UIElement {
     this.shadowRoot!.append(Object.assign(document.createElement('slot'), { name: 'tabs' }), this.#panels)
   }
 
-  connectedCallback() {
-    super.connectedCallback()
-    const list = this.firstElementChild as HTMLElement
-    const tabs = [...list.children] as HTMLButtonElement[]
-    const panels = [...this.children].slice(1) as HTMLElement[]
+  /** The open tab, to find it again when others come or go. */
+  #open: Element | undefined
 
+  /** The first child and what is in it. */
+  get #list() {
+    return this.firstElementChild as HTMLElement | null
+  }
+  get #tabs() {
+    return [...(this.#list?.children ?? [])] as HTMLButtonElement[]
+  }
+  get #contents() {
+    return [...this.children].slice(1) as HTMLElement[]
+  }
+
+  /** Roles and links, for the tabs that are here now. */
+  #name() {
+    const [list, panels] = [this.#list, this.#contents]
+    if (!list) return
     list.slot = 'tabs'
     list.role = 'tablist'
     if (!list.hasAttribute('focusgroup')) list.setAttribute('focusgroup', 'tablist nomemory')
-    tabs.forEach((tab, i) => {
+    this.#tabs.forEach((tab, i) => {
       tab.type = 'button'
       tab.role = 'tab'
       const panel = panels[i]
@@ -54,21 +66,31 @@ export class SwipeTabs extends UIElement {
       panel.role = 'tabpanel'
       panel.ariaLabelledByElements = [tab]
       if (!panel.querySelector('a[href], button, input, select, textarea, [tabindex]')) panel.tabIndex = 0
-      this.on(panel, 'beforematch' as 'focus', () => (this.selected = i))
     })
+  }
+
+  connectedCallback() {
+    super.connectedCallback()
+    const indexIn = (all: Element[], place: EventTarget | null) => all.findIndex((each) => each.contains(place as Node))
 
     const choose = ({ target }: Event) => {
-      const index = tabs.findIndex((tab) => tab.contains(target as Node))
+      const index = indexIn(this.#tabs, target)
       if (index < 0 || index === this.selected) return
       this.selected = index
       this.emit('tabchange', { index })
     }
-    this.on(list, 'click', choose)
-    this.on(list, 'focusin', choose)
+    this.on(this, 'click', choose)
+    this.on(this, 'focusin', choose)
+    // The browser found a word in a closed panel.
+    const find = ({ target }: Event) => {
+      const index = indexIn(this.#contents, target)
+      if (index >= 0) this.selected = index
+    }
+    this.on(this, 'beforematch' as 'focus', find, { capture: true })
 
     const follow = () => {
       const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)))
-      const index = panels.findIndex((panel) => target && panel.contains(target))
+      const index = target ? indexIn(this.#contents, target) : -1
       if (index >= 0) this.selected = index
     }
     this.on(window, 'hashchange' as 'change', follow)
@@ -78,9 +100,11 @@ export class SwipeTabs extends UIElement {
     const nearest = () => Math.round(Math.abs(track.scrollLeft) / this.#step)
     const place = (index: number, behavior: ScrollBehavior = 'instant') => {
       const left = (track.matches(':dir(rtl)') ? -index : index) * this.#step
-      if (Math.abs(left - track.scrollLeft) < 1) return
-      this.#moving = 'to tab'
-      this.state('moving', true)
+      const there = Math.abs(left - track.scrollLeft) < 1
+      if (there && !this.#moving) return
+      // Already there, it only has to stop a move to somewhere else.
+      this.#moving = there ? undefined : 'to tab'
+      this.state('moving', !there)
       track.scrollTo({ left, behavior })
     }
 
@@ -102,20 +126,48 @@ export class SwipeTabs extends UIElement {
     })
 
     let shown = false
-    this.effect(() => {
+    const show = () => {
       const { selected } = this
+      const [list, tabs, panels] = [this.#list, this.#tabs, this.#contents]
+      this.#open = tabs[selected]
       tabs.forEach((tab, i) => {
         const on = i === selected
         tab.ariaSelected = String(on)
         tab.toggleAttribute('focusgroupstart', on)
         if (on) panels[i]?.removeAttribute('hidden')
         else panels[i]?.setAttribute('hidden', 'until-found')
-        if (on) list.scrollTo({ left: tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2, behavior: 'smooth' })
+        if (on) list!.scrollTo({ left: tab.offsetLeft - (list!.clientWidth - tab.offsetWidth) / 2, behavior: 'smooth' })
       })
       if (this.#moving === 'by hand') return
       const smooth = shown && !matchMedia('(prefers-reduced-motion: reduce)').matches
       place(selected, smooth ? 'smooth' : 'instant')
+    }
+    this.#name()
+    this.effect(show)
+
+    // An app adds and removes tabs. The open one stays open, or its neighbor takes its place, unless
+    // the app has chosen another one with the same change.
+    const changed = new MutationObserver((records) => {
+      const types = records.map(({ type }) => type)
+      if (!types.includes('childList')) return
+      const tabs = this.#tabs
+      let index = tabs.indexOf(this.#open as HTMLButtonElement)
+      if (types.includes('attributes') || !this.#open) index = this.selected
+      else if (index < 0) index = Math.max(0, Math.min(this.selected, tabs.length - 1))
+      this.#name()
+      watch()
+      const moved = index !== this.selected
+      shown = false
+      if (moved) this.selected = index
+      else show()
+      shown = track.clientWidth > 0
+      if (moved) this.emit('tabchange', { index })
     })
+    const watch = () => {
+      changed.observe(this, { childList: true, attributeFilter: ['selected'] })
+      if (this.#list) changed.observe(this.#list, { childList: true })
+    }
+    watch()
 
     // After the first layout, a resize or coming back from display: none, the open panel is in view.
     const resize = new ResizeObserver(() => {
@@ -123,7 +175,7 @@ export class SwipeTabs extends UIElement {
       shown = track.clientWidth > 0
     })
     resize.observe(track)
-    this.signal.addEventListener('abort', () => resize.disconnect())
+    this.signal.addEventListener('abort', () => (resize.disconnect(), changed.disconnect()))
   }
 
   /** From the start of one panel to the start of the next. */
@@ -136,6 +188,9 @@ export class SwipeTabs extends UIElement {
 SwipeTabs.define('swipe-tabs')
 
 declare global {
+  interface HTMLElementEventMap {
+    tabchange: CustomEvent<{ index: number }>
+  }
   interface HTMLElementTagNameMap {
     'swipe-tabs': SwipeTabs
   }

@@ -1,12 +1,14 @@
+import { first, shared } from '../build/polyfill.ts'
+
 type Tone = [from: number, to: number, ms: number]
 
 /** Short tones, synthesized, so there are no files to load. Change them or add yours. */
-export const tones: Record<string, Tone> = {
+export const tones = shared('tones', (): Record<string, Tone> => ({
   press: [1400, 1400, 20],
   on: [660, 990, 70],
   off: [520, 330, 70],
   error: [220, 170, 140],
-}
+}))
 
 let context: AudioContext | undefined
 
@@ -36,8 +38,10 @@ export function play(name: string, element: Element = document.documentElement) 
 }
 
 // Only what a person does makes a sound, never a script or an agent.
-const listen = (type: string, run: (target: HTMLInputElement) => void) =>
-  globalThis.document?.addEventListener(type, (event) => event.isTrusted && run(event.target as HTMLInputElement), true)
+const mine = first('tell/sound')
+const listen = (type: string, run: (target: HTMLInputElement) => void) => {
+  if (mine) document.addEventListener(type, (event) => event.isTrusted && run(event.target as HTMLInputElement), true)
+}
 
 listen('click', (target) => {
   const button = target.closest('button, a, summary')

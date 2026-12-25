@@ -62,3 +62,15 @@ test.skipIf(!pretend)('touch: every target is 44 px', async () => {
   }
   expect([...small]).toEqual([])
 })
+
+test.skipIf(!pretend)('forced colors: what is chosen still looks chosen', async () => {
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] })
+  expect(matchMedia('(forced-colors: active)').matches).toBe(true)
+  const $ = stage(`<button aria-pressed="true">A</button><button id="b" aria-pressed="false">B</button>
+    <label class="chip"><input type="checkbox" checked>C</label><label class="chip" id="d"><input type="checkbox">D</label>
+    <nav class="bar"><a href="#" aria-current="page">E</a><a href="#" id="f">F</a></nav>`)
+  const color = (selector: string) => getComputedStyle($(selector)).backgroundColor
+  expect(color('button')).not.toBe(color('#b'))
+  expect(color('.chip')).not.toBe(color('#d'))
+  expect(color('a')).not.toBe(color('#f'))
+})

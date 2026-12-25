@@ -199,6 +199,7 @@
      <div class="field"><label for>…<input>…  or  <label class="field">Name <input></label> */
   :where(.ui .field) {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.375rem;
     align-content: start;
     font-weight: 500;

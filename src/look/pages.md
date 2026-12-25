@@ -1,6 +1,7 @@
 ---
 title: Page transitions
 summary: Pages of an ordinary site slide like screens of an app. Two files, no router.
+also: router, view transition
 platform: cross-document view transitions, navigation.activation
 ---
 
