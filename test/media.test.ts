@@ -1,0 +1,64 @@
+import { afterEach, expect, test } from 'vite-plus/test'
+import { cdp, server } from 'vite-plus/test/browser'
+import { demos } from './demos.ts'
+import { stage } from './stage.ts'
+
+// What a person asks for in the settings of a phone. Only Chromium lets a test pretend.
+const pretend = server.browser === 'chromium'
+const send = (method: string, params?: object) =>
+  (cdp() as unknown as { send(method: string, params?: object): Promise<unknown> }).send(method, params)
+
+afterEach(async () => {
+  if (!pretend) return
+  await send('Emulation.setEmulatedMedia', { features: [] })
+  await send('Emulation.setTouchEmulationEnabled', { enabled: false })
+})
+
+test.skipIf(!pretend)('less motion: every transition takes no time', async () => {
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
+  expect(matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true)
+  const moving = new Set<string>()
+  for (const { name, html } of demos) {
+    stage(html)
+    for (const element of document.querySelectorAll('main *')) {
+      for (const style of [null, '::before', '::after'].map((pseudo) => getComputedStyle(element, pseudo))) {
+        const { transitionDuration, animationName, animationTimeline } = style
+        if (transitionDuration.split(', ').some((time) => Number.parseFloat(time) > 0))
+          moving.add(`${name}: ${element.localName}`)
+        // Fading is not moving.
+        if (!/none|ui-breathe/.test(animationName) && animationTimeline === 'auto')
+          moving.add(`${name}: ${animationName}`)
+      }
+    }
+  }
+  expect([...moving]).toEqual([])
+})
+
+test.skipIf(!pretend)('touch: every target is 44 px', async () => {
+  await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 })
+  expect(matchMedia('(pointer: coarse)').matches).toBe(true)
+  const small = new Set<string>()
+  for (const { name, html } of demos) {
+    stage(html)
+    for (const element of document.querySelectorAll('main :is(button, a, input, select, summary):not([aria-busy])')) {
+      if (!element.checkVisibility() || element.closest('p')) continue
+      element.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' })
+      // The label around a control is its target too.
+      const target = element.closest('label') ?? element
+      const box = target.getBoundingClientRect()
+      const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+      const answers = ([left, top]: number[]) => target.contains(document.elementFromPoint(x + left!, y + top!))
+      if (
+        ![
+          [0, 0],
+          [0, -21],
+          [0, 21],
+          [-21, 0],
+          [21, 0],
+        ].every(answers)
+      )
+        small.add(`${name}: ${element.outerHTML.slice(0, 90)}`)
+    }
+  }
+  expect([...small]).toEqual([])
+})

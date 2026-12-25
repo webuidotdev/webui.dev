@@ -1,0 +1,31 @@
+@layer ui {
+  :where(.ui .badge) {
+    display: inline-flex;
+    inline-size: fit-content;
+    align-items: center;
+    gap: 0.375em;
+    padding: 0.125rem 0.625rem;
+    border: 1px solid var(--edge);
+    border-radius: 10rem;
+    background: var(--soft);
+    color: var(--tint);
+    font-size: 0.9375rem;
+    font-weight: 550;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+    white-space: nowrap;
+
+    &.solid {
+      background: var(--solid);
+      color: var(--on-solid);
+    }
+    /* A status dot before the words, so color is never the only sign. */
+    &.dot::before {
+      content: '';
+      inline-size: 0.5rem;
+      block-size: 0.5rem;
+      border-radius: 50%;
+      background: currentColor;
+    }
+  }
+}

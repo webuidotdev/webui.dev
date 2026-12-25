@@ -1,0 +1,32 @@
+@layer ui {
+  /* <img class="avatar"> or <span class="avatar">SR</span>, any size through --size. */
+  :where(.ui .avatar) {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    overflow: hidden;
+    inline-size: var(--size, 2.5rem);
+    block-size: var(--size, 2.5rem);
+    border: 1px solid var(--edge);
+    border-radius: 50%;
+    background: var(--soft);
+    color: var(--tint);
+    font-size: calc(var(--size, 2.5rem) * 0.36);
+    font-weight: 600;
+    line-height: 1;
+    object-fit: cover;
+  }
+  /* Several people, one behind another. */
+  :where(.ui .avatars) {
+    display: flex;
+
+    > .avatar + .avatar {
+      margin-inline-start: calc(var(--size, 2.5rem) * -0.2);
+      mask: radial-gradient(
+        circle at calc(var(--size, 2.5rem) * -0.3) 50%,
+        transparent calc(var(--size, 2.5rem) * 0.54),
+        #000 calc(var(--size, 2.5rem) * 0.55)
+      );
+    }
+  }
+}

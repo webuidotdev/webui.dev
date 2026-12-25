@@ -1,0 +1,59 @@
+import '../src/webui.css'
+import '../src/webui.ts'
+import { beforeEach } from 'vite-plus/test'
+
+document.body.className = 'ui'
+beforeEach(() => {
+  document.body.replaceChildren()
+  document.documentElement.removeAttribute('dir')
+  localStorage.clear()
+})
+
+/** Puts markup on the page and gives back a way to find things in it. */
+export function stage(html: string) {
+  document.body.innerHTML = html
+  return <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!
+}
+
+/** The next event of this type, wherever it happens. */
+export const next = <T extends Event = CustomEvent>(type: string, target: EventTarget = document) =>
+  new Promise<T>((resolve) =>
+    target.addEventListener(type, (event) => resolve(event as T), { once: true, capture: true }),
+  )
+
+export const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+/** Resolves when the condition holds, so a test never sleeps longer than it must. */
+export async function until(condition: () => unknown, limit = 3000) {
+  const end = performance.now() + limit
+  while (!condition()) {
+    if (performance.now() > end) throw new Error(`Never happened: ${String(condition)}`)
+    await new Promise(requestAnimationFrame)
+  }
+}
+
+/** A mouse drag from the middle of an element, in steps, as pointer events. */
+export async function drag(element: Element, x: number, y: number, { drop = true } = {}) {
+  const box = element.getBoundingClientRect()
+  const start = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+  const send = (type: string, share: number) =>
+    element.dispatchEvent(
+      new PointerEvent(type, {
+        bubbles: true,
+        composed: true,
+        cancelable: true,
+        pointerType: 'mouse',
+        clientX: start.x + x * share,
+        clientY: start.y + y * share,
+      }),
+    )
+  send('pointerdown', 0)
+  for (let step = 1; step <= 6; step++) {
+    send('pointermove', step / 6)
+    await new Promise(requestAnimationFrame)
+  }
+  // Holding still before letting go: a drag, not a throw.
+  await wait(60)
+  send('pointermove', 1)
+  if (drop) send('pointerup', 1)
+}

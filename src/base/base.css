@@ -1,0 +1,155 @@
+@layer ui {
+  /* What plain HTML looks like inside .ui. Outside it, nothing on your page changes. */
+  :where(.ui) {
+    background-color: var(--bg);
+    color: var(--text);
+    font: 400 1rem/1.5 var(--sans);
+    -webkit-font-smoothing: antialiased;
+    text-size-adjust: none;
+
+    &,
+    *,
+    ::before,
+    ::after {
+      box-sizing: border-box;
+    }
+    :where(h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote, pre, fieldset, menu) {
+      margin: 0;
+    }
+    :where(h1, h2, h3, h4) {
+      font-weight: 650;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+      text-wrap: balance;
+    }
+    :where(h1) {
+      font-size: 1.75rem;
+    }
+    :where(h2) {
+      font-size: 1.375rem;
+    }
+    :where(h3, h4) {
+      font-size: 1.125rem;
+    }
+    :where(p, li, dd) {
+      text-wrap: pretty;
+    }
+    :where(small, .small) {
+      font-size: 0.9375rem;
+    }
+    :where(.muted) {
+      color: var(--muted);
+    }
+    :where(a:not([class])) {
+      color: var(--tint);
+      text-underline-offset: 0.2em;
+      text-decoration-thickness: from-font;
+
+      &:hover {
+        text-decoration-thickness: 2px;
+      }
+    }
+    :where(code, kbd, samp, pre) {
+      font-family: var(--code);
+      font-size: 0.9375em;
+    }
+    :where(kbd) {
+      padding: 0.1em 0.45em;
+      border: 1px solid var(--edge);
+      border-radius: 0.4em;
+      background: var(--sheen), var(--key);
+      box-shadow: var(--raise-1);
+      font-size: 0.875em;
+    }
+    :where(pre) {
+      overflow: auto;
+      padding: 1rem 1.125rem;
+      border-radius: var(--r);
+      background: var(--sunken);
+      box-shadow: var(--sink);
+      line-height: 1.6;
+    }
+    :where(hr) {
+      inline-size: 100%;
+      margin: 0;
+      border: 0;
+      border-block-start: 1px solid var(--line);
+    }
+    :where(img, svg, video) {
+      max-inline-size: 100%;
+      vertical-align: middle;
+    }
+    :where(img, video) {
+      block-size: auto;
+    }
+    :where(fieldset) {
+      min-inline-size: 0;
+      padding: 0;
+      border: 0;
+    }
+    :where(legend) {
+      padding: 0;
+    }
+    :where(table) {
+      inline-size: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+      text-align: start;
+    }
+    :where(th, td) {
+      padding: 0.625rem 0.75rem;
+      border-block-end: 1px solid var(--line);
+      text-align: start;
+    }
+    :where(th) {
+      color: var(--muted);
+      font-weight: 550;
+    }
+    /* Closed is closed, whatever layout class the element has. */
+    :where([hidden]:not([hidden='until-found']), [popover]:not(:popover-open, [open]), dialog:not([open], [popover])) {
+      display: none !important;
+    }
+    :where(:focus-visible) {
+      outline: 2px solid var(--tint);
+      outline-offset: 2px;
+    }
+  }
+
+  /* Text for screen readers only: the name of an icon button, a table caption. */
+  :where(.ui .visually-hidden:not(:focus-within, :active)) {
+    position: absolute;
+    overflow: hidden;
+    inline-size: 1px;
+    block-size: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Small to look at, not to touch: on a touch screen the place that answers grows to 44 px. */
+  @media (pointer: coarse) {
+    :where(.ui) :where(.sm, .chip, .segmented > *, .stepper > button, .bar > a, .crumbs a) {
+      position: relative;
+
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 50% auto auto 50%;
+        inline-size: max(100%, 2.75rem);
+        block-size: max(100%, 2.75rem);
+        translate: -50% -50%;
+      }
+    }
+  }
+
+  @keyframes ui-spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+  /* Instead of anything that travels or spins, for people who asked for less motion. */
+  @keyframes ui-breathe {
+    to {
+      opacity: 0.5;
+    }
+  }
+}

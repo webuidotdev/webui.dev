@@ -1,0 +1,39 @@
+@layer ui {
+  :where(.ui) swipe-actions > :where([slot='leading'], [slot='trailing']) {
+    min-inline-size: 5.5rem;
+    min-block-size: 100%;
+    padding-inline: 1.25rem;
+    border-radius: 0;
+    background: var(--solid);
+    box-shadow: none;
+    color: var(--on-solid);
+    font-size: 0.9375rem;
+
+    &:active {
+      scale: none;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--on-solid);
+      outline-offset: -5px;
+    }
+    /* The label stays by the row while the rest of the button stretches away. */
+    &[slot='leading']:first-child {
+      justify-content: end;
+    }
+    &[slot='trailing']:last-child {
+      justify-content: start;
+    }
+  }
+  /* In a list the padding of a row moves inside, so the actions reach its edges. */
+  :where(.ui .list > li) > swipe-actions {
+    &::part(track) {
+      min-block-size: calc(var(--control) + 0.75rem);
+    }
+    &::part(content) {
+      display: flex;
+      align-items: center;
+      gap: 0.875rem;
+      padding: 0.625rem 1rem;
+    }
+  }
+}

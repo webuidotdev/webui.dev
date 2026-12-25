@@ -1,0 +1,48 @@
+import { expect, test } from 'vite-plus/test'
+import { userEvent } from 'vite-plus/test/browser'
+import { next, stage, until } from '../../test/stage.ts'
+import type { TabGroup } from './tab-group.ts'
+
+const tabs = () =>
+  stage(`<tab-group><div aria-label="T"><button>A</button><button>B</button><button>C</button></div>
+    <p>One</p><p>Two</p><p><a id="deep" href="#x">Three</a></p></tab-group>`)
+const open = () =>
+  [...document.querySelectorAll('p')].filter((panel) => !panel.hidden).map((panel) => panel.textContent)
+
+test('a press opens a panel and says which', async () => {
+  const $ = tabs()
+  const change = next('tabchange')
+  await userEvent.click($('button:nth-child(2)'))
+  expect((await change).detail).toEqual({ index: 1 })
+  expect(open()).toEqual(['Two'])
+  expect($('tab-group').getAttribute('selected')).toBe('1')
+})
+
+test('arrows move between tabs', async () => {
+  const $ = tabs()
+  $('button').focus()
+  await userEvent.keyboard('{ArrowRight}')
+  await until(() => open()[0] === 'Two')
+})
+
+test('the attribute and the property are one', () => {
+  const $ = tabs()
+  $<TabGroup>('tab-group').selected = 2
+  expect(open()).toEqual(['Three'])
+  $('tab-group').setAttribute('selected', '0')
+  expect(open()).toEqual(['One'])
+})
+
+test('a link to something inside opens its tab', async () => {
+  tabs()
+  location.hash = 'deep'
+  await until(() => open()[0] === 'Three')
+  location.hash = ''
+})
+
+test('find in page opens a closed panel', () => {
+  const $ = tabs()
+  expect($('p:last-child').getAttribute('hidden')).toBe('until-found')
+  $('p:last-child').dispatchEvent(new Event('beforematch'))
+  expect(open()).toEqual(['Three'])
+})
