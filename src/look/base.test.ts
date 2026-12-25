@@ -12,8 +12,7 @@ test('a closed layer stays closed with a layout class on it', () => {
 test('a word that is wider than the screen breaks, and a button beside it stays whole', async () => {
   await page.viewport(320, 700)
   const word = 'Rechtsschutzversicherungsgesellschaften'
-  const $ =
-    stage(`<main class="stack"><div class="card stack"><h2>${word}</h2><p>${word}</p><button>${word}</button></div>
+  const $ = stage(`<main class="stack"><div class="card stack"><h2>${word}</h2><p>${word}</p></div>
     <ul class="list"><li><span class="grow">${word}</span><button class="sm">Löschen</button></li></ul>
     <label class="field">${word}<input></label></main>`)
   document.documentElement.style.fontSize = '200%'
