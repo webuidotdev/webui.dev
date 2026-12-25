@@ -11,7 +11,7 @@ knobs: --hue 0 360 1 "" 155; --radius 0 1.5 0.05 rem 1.2; --depth 0 2 0.1 "" 0
   .shop .card { border: 2px solid var(--text) }
 </style>
 <div class="shop ui" style="padding: 1.25rem; border-radius: 1.5rem">
-  <article class="card stack" style="inline-size: 17rem">
+  <article class="card stack" style="max-inline-size: 17rem">
     <strong>Matcha from Uji</strong>
     <p class="muted">Stone ground, 40 g</p>
     <div class="row">
