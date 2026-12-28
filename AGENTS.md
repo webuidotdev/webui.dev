@@ -55,6 +55,6 @@ White porcelain in the light of a window: keys with a hint of volume, wide soft 
 
 The budget for script and styles is in `site/bundle.ts`. A polyfill is a separate file and loads only when the API is missing.
 
-Run `pnpm check`, `pnpm build`, `pnpm test` before a commit. `pnpm site` builds the site, `pnpm serve` opens it by the same rules as in production (`site/vercel.json`): one address answers a person with the page, a script tag with the script, a stylesheet link with the styles and an agent with Markdown. Commits follow Conventional Commits. A change that a user of the library can notice gets a line in `CHANGELOG.md`.
+Run `pnpm check`, `pnpm build`, `pnpm test` before a commit. `pnpm site` builds the site, `pnpm serve` opens it by the same rules as in production (`site/vercel.json`): one address answers a person with the page, a script tag with the script, a stylesheet link with the styles and an agent with Markdown. `pnpm visit` opens every built page as a slow phone and measures Core Web Vitals, accessibility and errors. Commits follow Conventional Commits. A change that a user of the library can notice gets a line in `CHANGELOG.md`.
 
 A machine with its own Chromium names it in `CHROMIUM_PATH`.

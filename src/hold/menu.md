@@ -39,7 +39,7 @@ photo.addEventListener('toggle', ({ source }) => {
 
 | Press on | Whose it is |
 | --- | --- |
-| A field, a handle, a button with its own `commandfor` | Theirs |
+| A field, a handle, a button with its own `commandfor` or `hold-confirm` | Theirs |
 | A link, with the right button | The browser's: only there can you open it in a new tab |
 | A row with two menus | Nobody knows which one you mean, so only the buttons open them |
 | Anything outside a list or a table | The browser's, so the text of an article can be selected |

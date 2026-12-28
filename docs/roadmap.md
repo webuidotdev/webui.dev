@@ -7,7 +7,7 @@ also: version, stability, changelog
 
 ## What you can count on
 
-This is an alpha. Until 1.0 a name can still change, but only when the middle number does, from 0.1 to 0.2. The [changelog](https://github.com/webuidotdev/webui.dev/blob/main/CHANGELOG.md) then says what to write instead. A fix never changes a name.
+This is an alpha. Until 1.0 a name can still change, but only when the middle number does, from 0.1 to 0.2. The alphas of 0.1.0 come before that promise, so there it can happen in any of them. The [changelog](https://github.com/webuidotdev/webui.dev/blob/main/CHANGELOG.md) then says what to write instead. A fix never changes a name.
 
 | | |
 | --- | --- |

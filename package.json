@@ -1,6 +1,6 @@
 {
   "name": "webui.dev",
-  "version": "0.1.0-alpha.0",
+  "version": "0.1.0-alpha.1",
   "description": "A complete web-native UI library: theme, layouts, components, elements, forms, gestures and agent tools, in plain HTML.",
   "keywords": [
     "css",
@@ -43,9 +43,12 @@
     "check": "vp check && fallow dead-code && fallow dupes",
     "test": "vp test run --reporter=default --reporter=json --outputFile.json=.vitest/report.json",
     "site": "node site/build.ts",
-    "serve": "node site/serve.ts"
+    "serve": "node site/serve.ts",
+    "visit": "node site/visit.ts"
   },
   "devDependencies": {
+    "@fontsource-variable/geist-mono": "^6.0.1",
+    "@fontsource-variable/hanken-grotesk": "^6.0.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@vitest/browser-playwright": "^5.1.2",

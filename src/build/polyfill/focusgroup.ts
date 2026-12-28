@@ -1,4 +1,5 @@
-import { attribute as each } from '../attribute.ts'
+// It imports nothing: a page with <script src="https://webui.dev"> would download the whole library a
+// second time, by the name of its file.
 
 /** What each behavior means: its roles, the arrows that move, and whether the ends meet. */
 const behaviors: Record<string, { item?: string; axis?: 'inline' | 'block'; wrap?: true }> = {
@@ -13,6 +14,7 @@ const FOCUSABLE = ':is(a[href], button, input, select, textarea, summary, [tabin
 
 /** `<div focusgroup="toolbar | tablist | menu … wrap nowrap inline block nomemory">`: one stop for Tab, arrows inside. */
 export default function install(attribute = 'focusgroup') {
+  const GROUP = `[${attribute}]:not([${attribute}="none"])`
   const remembered = new WeakMap<Element, Element>()
   const words = (group: Element) => group.getAttribute(attribute)!.split(/\s+/)
 
@@ -34,35 +36,47 @@ export default function install(attribute = 'focusgroup') {
     for (const item of all) if (item.tabIndex !== (item === stop ? 0 : -1)) item.tabIndex = item === stop ? 0 : -1
   }
 
-  each(attribute, (group, value, signal) => {
-    if (value === 'none') return
+  const update = (group: Element) => {
     const role = words(group).find((word) => word in behaviors)
     const { item: itemRole } = behaviors[role!] ?? {}
     if (role && !group.role) group.role = role
-    const update = () => {
-      if (itemRole) for (const item of items(group)) if (item.localName === 'button') item.role ??= itemRole
-      sync(group)
+    if (itemRole) for (const item of items(group)) if (item.localName === 'button') item.role ??= itemRole
+    sync(group)
+  }
+
+  // Groups that came, and those in which something came, went or was disabled.
+  new MutationObserver((records) => {
+    const changed = new Set<Element>()
+    for (const { target, addedNodes } of records) {
+      const around = (target as Element).closest?.(GROUP)
+      if (around) changed.add(around)
+      for (const node of addedNodes) {
+        if (!(node instanceof Element)) continue
+        if (node.matches(GROUP)) changed.add(node)
+        node.querySelectorAll(GROUP).forEach((group) => changed.add(group))
+      }
     }
-    update()
-    const watch = new MutationObserver(update)
-    watch.observe(group, { childList: true, subtree: true, attributeFilter: [`${attribute}start`, 'disabled'] })
-    signal.addEventListener('abort', () => watch.disconnect())
-    for (const type of ['focusin', 'focusout'] as const)
-      group.addEventListener(
-        type,
-        ({ target }) => {
-          if (type === 'focusin') remembered.set(group, target as Element)
-          // After the focus has arrived at its new place.
-          queueMicrotask(() => group.isConnected && sync(group))
-        },
-        { signal },
-      )
+    changed.forEach(update)
+  }).observe(document, {
+    subtree: true,
+    childList: true,
+    attributeFilter: [attribute, `${attribute}start`, 'disabled'],
   })
+  document.querySelectorAll(GROUP).forEach(update)
+
+  for (const type of ['focusin', 'focusout'] as const)
+    document.addEventListener(type, ({ target }) => {
+      const group = (target as Element).closest?.(GROUP)
+      if (!group) return
+      if (type === 'focusin') remembered.set(group, target as Element)
+      // After the focus has arrived at its new place.
+      queueMicrotask(() => group.isConnected && sync(group))
+    })
 
   document.addEventListener('keydown', (event) => {
     const { target, key, defaultPrevented, ctrlKey, metaKey, altKey, shiftKey } = event
     const group = (target as Element).closest?.(`[${attribute}]`)
-    if (!group || defaultPrevented || ctrlKey || metaKey || altKey || shiftKey) return
+    if (!group?.matches(GROUP) || defaultPrevented || ctrlKey || metaKey || altKey || shiftKey) return
     // Arrows belong to the text inside a field.
     if (
       (target as Element).matches('input:not([type="checkbox"], [type="button"]), textarea, select, [contenteditable]')

@@ -24,12 +24,25 @@
       justify-content: start;
     }
   }
+  /* Until the script arrives the row lies over its actions already, so nothing jumps when it does. */
+  @media (scripting) {
+    :where(.ui) swipe-actions:not(:defined) {
+      display: block;
+
+      > :where([slot]) {
+        display: none;
+      }
+    }
+  }
   /* In a list the padding of a row moves inside, so the actions reach its edges. */
   :where(.ui .list > li) > swipe-actions {
-    &::part(track) {
+    &::part(track),
+    &:not(:defined) {
+      box-sizing: border-box;
       min-block-size: calc(var(--control) + 0.75rem);
     }
-    &::part(content) {
+    &::part(content),
+    &:not(:defined) {
       display: flex;
       align-items: center;
       gap: 0.875rem;

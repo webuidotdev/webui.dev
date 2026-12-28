@@ -56,8 +56,7 @@ export class SwipeActions extends UIElement {
   connectedCallback() {
     super.connectedCallback()
     this.on(this.#track, 'scrollend', () => this.#settle())
-    for (const type of ['pointerdown', 'wheel', 'focusin'] as const)
-      this.on(this.#track, type, () => (this.#asked = true))
+    for (const type of ['pointerdown', 'focusin'] as const) this.on(this.#track, type, () => (this.#asked = true))
     this.on(this, 'focusout', ({ relatedTarget }) => {
       if (!this.contains(relatedTarget as Node | null)) this.close()
     })
@@ -77,23 +76,29 @@ export class SwipeActions extends UIElement {
     }
     drag(this.#track, stops, this.signal)
 
-    // At rest the content fills the row, also after the row was hidden, resized or got new actions.
-    const rest = () => {
-      for (const side of ['leading', 'trailing'] as const) this.state(side, this.#actions(side).length > 0)
-      if (!this.#asked && !this.matches(':state(open)')) this.#scroll(this.#at(this.#content), true)
-    }
+    // At rest the content fills the row, also after the row was hidden, resized or got new actions. The
+    // observer looks after the layout and before the frame, so a thousand rows are laid out once.
     let width = 0
     const resize = new ResizeObserver(() => {
       // The first call only says how wide it is. After that a new width ends a swipe.
-      if (width && width !== this.#track.clientWidth) {
+      const resized = width && width !== this.#track.clientWidth
+      width = this.#track.clientWidth
+      if (resized) {
         this.#asked = false
         this.state('far', false)
       }
-      width = this.#track.clientWidth
-      rest()
+      if (this.#asked || this.matches(':state(open)')) return
+      const at = this.#at(this.#content)
+      if (resized || Math.abs(at - this.#track.scrollLeft) > 1) this.#scroll(at, true)
     })
-    resize.observe(this.#track)
-    this.on(this.shadowRoot!, 'slotchange' as 'change', rest)
+    const fill = () => {
+      for (const side of ['leading', 'trailing'] as const) this.state(side, this.#actions(side).length > 0)
+      // A new look, also at a width it has seen: browsers ignore observe() for what they observe already.
+      resize.unobserve(this.#track)
+      resize.observe(this.#track)
+    }
+    fill()
+    this.on(this.shadowRoot!, 'slotchange' as 'change', fill)
     this.signal.addEventListener('abort', () => resize.disconnect())
   }
 
@@ -135,8 +140,10 @@ export class SwipeActions extends UIElement {
     return stops
   }
 
-  /** With `full-swipe`, half of the row is the line. A hand has to cross it, a quick flick doesn't. */
+  /** A hand moves the row. With `full-swipe`, half of it is the line that a hand has to cross and a flick doesn't. */
   #reach() {
+    // Also when the row came to rest between the press and the move.
+    this.#asked = true
     const moved = Math.abs(this.#track.scrollLeft - this.#at(this.#content))
     this.state('far', this.hasAttribute('full-swipe') && moved > this.#track.clientWidth / 2)
   }
