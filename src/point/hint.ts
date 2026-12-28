@@ -1,6 +1,11 @@
 import { attribute } from '../build/attribute.ts'
 
-const words = (node: Element | null) => (node?.ariaLabel ?? node?.textContent ?? '').replace(/\s+/g, ' ').trim()
+/** What it says, without the shortcut in a <kbd>, which a screen reader knows from `aria-keyshortcuts`. */
+const words = (node: Element | null) => {
+  const copy = node?.cloneNode(true) as Element | undefined
+  copy?.querySelectorAll('kbd').forEach((kbd) => kbd.remove())
+  return (copy?.ariaLabel ?? copy?.textContent ?? '').replace(/\s+/g, ' ').trim()
+}
 
 // Browsers don't yet tell screen readers about hints in the same way, so the link is explicit:
 // a hint names a button that has no name, and describes one that has.

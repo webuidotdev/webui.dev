@@ -65,6 +65,9 @@
       background: var(--sheen), var(--key);
       box-shadow: var(--raise-1);
       font-size: 0.875em;
+      /* Keys stand in the same order in every language. */
+      direction: ltr;
+      unicode-bidi: isolate;
     }
     :where(pre) {
       overflow: auto;

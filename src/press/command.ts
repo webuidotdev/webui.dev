@@ -1,5 +1,5 @@
 import { attribute } from '../build/attribute.ts'
-import { hold } from '../build/gesture.ts'
+import { calm, hold } from '../build/gesture.ts'
 import { first, shared } from '../build/polyfill.ts'
 
 type Run = (target: HTMLElement, value: string, source: HTMLButtonElement | null) => unknown
@@ -32,7 +32,8 @@ export const commands = shared(
       ],
       [
         '--scroll-into-view',
-        (target) => target.scrollIntoView({ block: 'nearest', inline: 'start', behavior: 'smooth' }),
+        (target) =>
+          target.scrollIntoView({ block: 'nearest', inline: 'start', behavior: calm() ? 'instant' : 'smooth' }),
       ],
       ['--next', (target) => page(target, 1)],
       ['--previous', (target) => page(target, -1)],
@@ -69,7 +70,7 @@ function step(input: HTMLInputElement, by: number) {
 /** Moves a horizontal scroller by one screenful. Snapping puts it on an item. */
 function page(target: HTMLElement, by: number) {
   const direction = target.matches(':dir(rtl)') ? -by : by
-  target.scrollBy({ left: direction * target.clientWidth * 0.9, behavior: 'smooth' })
+  target.scrollBy({ left: direction * target.clientWidth * 0.9, behavior: calm() ? 'instant' : 'smooth' })
 }
 
 // The event does not bubble, but it can be captured, so one listener serves the whole page.

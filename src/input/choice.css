@@ -118,6 +118,9 @@
     grid-auto-flow: column;
     gap: 0;
     max-inline-size: 100%;
+    /* Large text and long words don't fit a phone, so it scrolls, like tabs do. */
+    overflow: auto hidden;
+    scrollbar-width: none;
     padding: 0.25rem;
     border: 1px solid var(--edge);
     border-radius: calc(var(--r) + 0.25rem);

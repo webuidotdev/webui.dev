@@ -9,7 +9,8 @@
     corner-shape: squircle;
     background: var(--surface);
     box-shadow: var(--raise-2);
-    list-style: none;
+    /* No bullets. With `none` Safari would not call it a list any more. */
+    list-style: '';
 
     > :where(li) {
       interpolate-size: allow-keywords;

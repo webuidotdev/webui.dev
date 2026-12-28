@@ -1,4 +1,32 @@
 @layer ui {
+  /* <a class="skip" href="#content">: the first thing Tab finds on a page, and nobody else sees. */
+  :where(.ui .skip) {
+    position: fixed;
+    z-index: 20;
+    inset-block-start: 0.5rem;
+    inset-inline-start: 0.5rem;
+    padding: 0.625rem 1rem;
+    border-radius: var(--r);
+    corner-shape: squircle;
+    background: var(--float);
+    box-shadow: var(--raise-3);
+    color: var(--text);
+    font-weight: 500;
+    text-decoration: none;
+
+    &:not(:focus) {
+      translate: 0 -200%;
+    }
+  }
+  /* It leads to the whole content, and a ring around everything would point at nothing. */
+  :where(.ui main:focus-visible) {
+    outline: none;
+  }
+  /* What gets the focus, or is behind a link to it, stops below the bar and not under it. */
+  :where(.ui:has(.bar.sticky)) :where(:focus-visible, :target):not(.bar *) {
+    scroll-margin-block-start: calc(var(--control) + 2rem);
+  }
+
   /* A bar over the page: brand, links, actions. `sticky` keeps it at the top. */
   :where(.ui .bar) {
     display: flex;
@@ -14,6 +42,11 @@
       z-index: 10;
       background: color-mix(in oklab, var(--bg) 80%, transparent);
       backdrop-filter: blur(16px) saturate(1.4);
+
+      @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+        background: var(--bg);
+        backdrop-filter: none;
+      }
     }
     > :where(a:not([class])) {
       padding: 0.5rem 0.75rem;
@@ -100,7 +133,7 @@
   /* <ol class="steps">: what is done, where you are, what is left. */
   :where(.ui .steps) {
     display: grid;
-    grid-auto-columns: 1fr;
+    grid-auto-columns: minmax(0, 1fr);
     grid-auto-flow: column;
     gap: 0.5rem;
     padding: 0;
@@ -113,6 +146,8 @@
       align-content: start;
       counter-increment: ui-step;
       font-weight: 500;
+      hyphens: auto;
+      overflow-wrap: anywhere;
 
       &::before {
         content: '';

@@ -22,3 +22,14 @@ test('a popover hangs under its button and stays on screen', async () => {
   expect(panel.top).toBeGreaterThanOrEqual(key.bottom)
   expect(panel.top - key.bottom).toBeLessThan(12)
 })
+
+test('its first heading names it, unless it has a name', async () => {
+  const $ = stage(`<dialog id="a"><h2>Cancel the trip?</h2><button>No</button></dialog>
+    <dialog id="b" aria-label="Seats"><h2>Row 4</h2><button>OK</button></dialog>`)
+  for (const id of ['a', 'b']) {
+    $<HTMLDialogElement>(`#${id}`).showModal()
+    await until(() => $(`#${id}`).matches(':modal'))
+  }
+  await until(() => $('#a').ariaLabelledByElements?.[0] === $('#a h2'))
+  expect($('#b').ariaLabelledByElements?.length).toBeFalsy()
+})

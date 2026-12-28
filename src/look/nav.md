@@ -43,3 +43,14 @@ platform: aria-current, position: sticky, backdrop-filter
 | `crumbs` | `<ol>`                                              | `aria-current="page"` |
 | `pages`  | `<ol>`                                              | `aria-current="page"` |
 | `steps`  | `<ol>`                                              | `aria-current="step"` |
+| `skip`   | `<a>`, the first thing in `<body>`                  |                       |
+
+Under a sticky bar the page stops in time: what has the focus or what a link leads to is never covered.
+
+`skip` is a link that only the keyboard sees. The first Tab shows it, and Enter goes past the navigation:
+
+```html
+<a class="skip" href="#content">To the content</a>
+<nav class="bar sticky" aria-label="Main">…</nav>
+<main id="content" tabindex="-1">…</main>
+```

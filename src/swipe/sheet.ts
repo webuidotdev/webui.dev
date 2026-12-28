@@ -1,4 +1,5 @@
 import { drag, glide } from '../build/gesture.ts'
+import { nameByHeading } from '../press/dialog.ts'
 import { UIElement, part } from '../build/element.ts'
 
 /**
@@ -148,13 +149,10 @@ export class SwipeSheet extends UIElement {
     return this.#layer?.matches(':popover-open, dialog[open]') ?? false
   }
 
-  /** The first heading names it, unless the author did. It may arrive late or change. */
+  /** The heading may arrive late or change. */
   #name() {
     const layer = this.#layer!
-    const heading = this.querySelector('h1, h2, h3, h4')
-    // Our own link shows up as an empty attribute.
-    if (!heading || layer.matches('[aria-label], [aria-labelledby]:not([aria-labelledby=""])')) return
-    ;(layer === this ? this.internals : layer).ariaLabelledByElements = [heading]
+    nameByHeading(layer, layer === this ? this.internals : layer)
   }
 
   /** Side and detents come from CSS. Returns true when they changed. */

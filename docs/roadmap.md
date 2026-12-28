@@ -23,6 +23,7 @@ This is an alpha. Until 1.0 a name can still change, but only when the middle nu
 | Types for Vue templates and Svelte | They accept every tag as it is. React needed them first |
 | `<menulist>`, `<menuitem>` and submenus | The new menu elements of HTML are on their way to Chrome 162. Safari and Firefox have not answered yet, and React 19 throws an error at a `<menuitem>` with text in it. The shape is the same already, so two tags will change and the moves will stay |
 | Swipe across the page for a drawer | Overscroll areas are in a trial in Chrome |
+| Keys one after another, such as G then I | `aria-keyshortcuts` has no way to write them, so a screen reader couldn't tell |
 | Pull to refresh | The same trial. Until then the browser has its own |
 | Mini player, chat, calendar | They are built from these parts, so they come as examples to copy, not as elements |
 

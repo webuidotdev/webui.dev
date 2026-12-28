@@ -359,6 +359,7 @@ const page = (doc: Doc) => `<!DOCTYPE html>
 <meta charset="utf-8">
 <title>${doc === home ? 'WebUI, a complete UI library in plain HTML' : `${doc.title}, WebUI`}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="text-scale" content="scale">
 <meta name="description" content="${fill(escape(doc.summary))}">
 <meta property="og:title" content="${doc === home || isLost(doc) ? 'WebUI' : `webui.dev/${doc.address}`}">
 <meta property="og:image" content="https://webui.dev/social-preview.png">
@@ -382,14 +383,15 @@ ${
 <script type="module" src="/site.js"></script>
 </head>
 <body class="ui">
+<a class="skip" href="#content">To the content</a>
 <header class="top">
   <a href="/" class="logo"><img src="/logo.svg" alt="" width="32" height="32"> <span>WebUI</span></a>
-  <button commandfor="all-pages" command="show-popover" aria-keyshortcuts="/">All components <kbd>/</kbd></button>
+  <button commandfor="all-pages" command="show-popover" aria-keyshortcuts="/">All components <kbd aria-hidden="true">/</kbd></button>
   <a href="https://github.com/webuidotdev/webui.dev">GitHub</a>
 </header>
 <div class="shell">
 ${rail(doc)}
-<main>${article(doc)}</main>
+<main id="content" tabindex="-1">${article(doc)}</main>
 </div>
 <swipe-sheet id="all-pages" popover aria-label="All components">
   <input type="search" placeholder="Drawer, dropdown, upload…" aria-label="Find a component">

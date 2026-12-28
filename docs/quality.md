@@ -10,8 +10,10 @@ also: accessibility, browsers, tests
 | Promise | Checked how |
 | --- | --- |
 | **Three ways in.** Every swipe, hold, drag and pinch also has a key or a button that does the same | A test moves a pointer and presses the keys in each interactive module |
+| **A key works on every keyboard.** Also in another alphabet, with Option on a Mac, on French digits, and never while someone types | A test types on each of them |
 | **Works with a screen reader.** Roles, names and states are right | axe-core on every example, in light and dark, closed and open |
 | **Readable.** Text has a contrast of 4.5 : 1 or more | Computed for all hues in steps of 15°, every tone, both themes |
+| **Large text.** Text twice as large, or with more space between lines, words and letters, still fits a phone, and none of it is cut off | Every example is measured again at 390 px with each |
 | **Right to left.** Sides, swipes and arrows mirror | Every example is laid out again with `dir="rtl"` |
 | **Small screens.** Nothing is wider than 320 px, targets are 44 px on touch | Every example is measured at 320 px, and every target is touched 21 px from its middle |
 | **Calm.** Nothing moves when a person asks for less motion | Transitions of every example are read back as zero, and loaders fade instead of spinning |
@@ -25,6 +27,8 @@ also: accessibility, browsers, tests
 ## Browsers
 
 The latest versions of Chrome, Edge, Firefox and Safari, on desktop and phones. [Polyfills](/build/polyfill) add what one of them is still missing. {{browsers}}
+
+What all this means for a person, and what is left to you, is in [accessibility](/docs/access).
 
 ## Not checked by a machine
 

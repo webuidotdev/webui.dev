@@ -10,4 +10,6 @@ The first version of the library as one package.
 - Six moves, `point`, `press`, `hold`, `swipe`, `drag` and `pinch`, each by touch, cursor, pen and keyboard, and each with a button that does the same.
 - One address for the page, the import, the file and the element: `webui.dev/swipe/sheet`.
 - Polyfills for `command`, `closedby`, `focusgroup` and `interestfor`. They load only where the browser needs them.
+- Hotkeys from `aria-keyshortcuts`: in any alphabet, for the items of a closed menu too, with `--single-keys: 0` to turn off single letters. An empty `<kbd>` shows ⌘K on a Mac and Ctrl+K elsewhere.
+- Accessibility as a list of promises with tests: keyboard, screen reader, text twice as large, less motion, more contrast, less transparency, forced colors, right to left.
 - Nothing in common with `webui.dev@0.0.1` from 2025, which was an experiment with Vue.
