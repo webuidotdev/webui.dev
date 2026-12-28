@@ -77,5 +77,5 @@ body:has(#sounds:checked) { --sound: 0.3 }
 
 - **Never sound alone.** What is heard is also seen, or said by a screen reader. Many people have the sound off.
 - **Only for a person.** A script or an agent that presses a button is silent. A finger that only scrolls is silent too.
-- **In time or not at all.** The recordings load when the page has a volume, {{feedback/sound/player.js}} of script and {{feedback/sound/recordings.js}} of sound. A page without `--sound` downloads neither.
+- **In time or not at all.** The recordings load when the page has a volume, {{feedback/sound/player.js}} of script and {{feedback/sound/recordings.js}} of sound. A page without `--sound` downloads neither. Set `--sound` on `body` or above it: a volume or a file set deeper loads when the hand comes near, and on a phone the first touch stays silent.
 - **Polite.** On an iPhone it follows the silent switch and doesn't stop the music.
