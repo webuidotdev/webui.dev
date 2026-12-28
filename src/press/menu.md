@@ -15,25 +15,25 @@ keyboard: Arrows, first letters, Home, End, Escape
   <span class="grow"><strong>Trip plan</strong><br><small class="muted">Edited today</small></span>
   <button commandfor="file-menu" command="toggle-popover">File</button>
 </div>
-<div id="file-menu" popover>
-  <div focusgroup="menu nomemory">
-    <button>Rename <kbd>F2</kbd></button>
-    <button>Duplicate</button>
-    <button>Move to…</button>
-    <hr>
-    <button class="danger">Delete</button>
-  </div>
+<div id="file-menu" popover focusgroup="menu">
+  <button>Rename <kbd>F2</kbd></button>
+  <button>Duplicate</button>
+  <button>Move to…</button>
+  <hr>
+  <button class="danger">Delete</button>
 </div>
 ```
 
-Press the button, slide to an item and let go, all in one move. Or press once, look, and press again.
+Press the button, slide to an item and let go, all in one move. Or press once, look, and press again. Every menu does both, with a mouse and with a finger, and there is nothing to turn on.
 
 The browser opens the menu, places it by the button, flips it at the screen edge and closes it on a press outside. The script adds what is missing: the slide, the focus for a menu opened from the keyboard, letters that jump to an item, and closing after a choice.
 
-| Attribute                               | On                  | What it does                   |
-| --------------------------------------- | ------------------- | ------------------------------ |
-| `commandfor` `command="toggle-popover"` | the button          | Opens the popover with that id |
-| `popover`                               | the panel           | A layer above the page         |
-| `focusgroup="menu nomemory"`            | the group inside it | Menu roles and arrow keys      |
+| Attribute                               | On         | What it does                   |
+| --------------------------------------- | ---------- | ------------------------------ |
+| `commandfor` `command="toggle-popover"` | the button | Opens the popover with that id |
+| `popover`                               | the menu   | A layer above the page         |
+| `focusgroup="menu"`                     | the menu   | Menu roles and arrow keys      |
 
 Items are buttons for actions and links for places. `role="menuitemcheckbox"` keeps the menu open.
+
+In a row of a list or a table the same menu opens [from anywhere in the row](/hold/menu). On a phone it can be a [sheet](/swipe/sheet), with a heading and the menu inside: `<swipe-sheet popover><h2>…</h2><div focusgroup="menu">`.

@@ -3,10 +3,15 @@ import { first } from './polyfill.ts'
 /**
  * Gives an attribute a behavior. `connect` runs for every element that has the attribute, now and
  * later, and again when its value changes. `signal` aborts when the element leaves or loses it.
- * A name is taken once, as with a tag, so a second copy of the library changes nothing.
+ * A name is taken once, as with a tag, so a second copy of the library changes nothing. `part` tells
+ * two behaviors of one attribute apart.
  */
-export function attribute(name: string, connect: (element: HTMLElement, value: string, signal: AbortSignal) => void) {
-  if (!first(`[${name}]`)) return
+export function attribute(
+  name: string,
+  connect: (element: HTMLElement, value: string, signal: AbortSignal) => void,
+  part = '',
+) {
+  if (!first(`[${name}]${part}`)) return
   const live = new WeakMap<Element, AbortController>()
 
   const sync = (element: HTMLElement) => {

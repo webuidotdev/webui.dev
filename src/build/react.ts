@@ -14,7 +14,7 @@ type Tag<Element, Props = object, Type extends keyof HTMLElementEventMap = never
 
 declare module 'react' {
   // What HTML has and React's types don't know yet, and what the library adds. An attribute with a
-  // hyphen, such as `hold-menu`, needs no type.
+  // hyphen, such as `drag-sort`, needs no type.
   interface HTMLAttributes<T> {
     focusgroup?: string
     interestfor?: string

@@ -28,7 +28,7 @@ The starting point is the person's hand, not the component: a finger, a cursor, 
 
 ## Code
 
-- **One address.** `src/swipe/sheet.ts` is `import 'webui.dev/swipe/sheet'`, the page `webui.dev/swipe/sheet` and the element `<swipe-sheet>`. A behavior is an attribute with the same name: `src/drag/sort.ts` is `drag-sort`. The folder is the move, the file is what it moves. A page under `/docs` is the only one that can't be imported.
+- **One address.** `src/swipe/sheet.ts` is `import 'webui.dev/swipe/sheet'`, the page `webui.dev/swipe/sheet` and the element `<swipe-sheet>`. A behavior is an attribute with the same name: `src/drag/sort.ts` is `drag-sort`. When the markup says it already, there is no name: `src/hold/menu.ts` works on any row with a menu button. The folder is the move, the file is what it moves. A page under `/docs` is the only one that can't be imported.
 - **Moves and the rest.** `point`, `press`, `hold`, `swipe`, `drag` and `pinch` are moves: what a hand does with things. What has a value that a form sends is `input`, also when it is dragged. Then `look` for CSS alone, `feedback` for what the app says back, and `build`.
 - **A module is its files.** `src/<group>/<name>.{ts,css,md,test.ts}` lie together, because they change together. The build, the tests and the site find them by themselves. Add one line to `src/<group>.ts`, to `src/<group>.css`, and the name to `pages:` in `src/<group>.md`; the site doesn't build without the last one.
 - **One engine.** Every hold, slide, drag and throw goes through `src/build/gesture.ts`. Scrolling is the browser's own.

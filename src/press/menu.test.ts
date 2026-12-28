@@ -4,7 +4,7 @@ import { next, point, stage, until, wait } from '../../test/stage.ts'
 
 const menu = (items = '<button>Rename</button><button>Duplicate</button><button>Delete</button>') =>
   stage(`<button id="file" command="toggle-popover" commandfor="m">File</button>
-    <div id="m" popover><div focusgroup="menu nomemory">${items}</div></div>`)
+    <div id="m" popover focusgroup="menu">${items}</div>`)
 const focused = () => document.activeElement?.textContent
 const open = async ($: ReturnType<typeof menu>) => {
   // The focusgroup polyfill sees new markup a frame later.
@@ -55,7 +55,7 @@ test('choosing an item closes it, a checkbox item keeps it open', async () => {
 test('the button says it opens a menu, and names it', async () => {
   const $ = menu()
   await until(() => $('#file').ariaHasPopup === 'menu')
-  expect($('[focusgroup]').ariaLabelledByElements).toEqual([$('#file')])
+  expect($('#m').ariaLabelledByElements).toEqual([$('#file')])
 })
 
 test('press the button, slide to an item and let go on it, in one move', async () => {
@@ -70,4 +70,35 @@ test('press the button, slide to an item and let go on it, in one move', async (
   point('pointerup', $('#m button:nth-child(2)'), { pointerType: 'mouse' })
   expect(chosen).toEqual(['Duplicate'])
   expect($('#m').matches(':popover-open')).toBe(false)
+})
+
+test('a finger does the same after a short stay, and a quick tap leaves it open', async () => {
+  const $ = menu()
+  const chosen: string[] = []
+  await until(() => $('#file').ariaHasPopup === 'menu')
+  $('#m').addEventListener('click', ({ target }) => chosen.push((target as Element).textContent))
+  point('pointerdown', $('#file'))
+  await until(() => $('#m').matches(':popover-open'))
+  point('pointermove', $('#m button:nth-child(3)'))
+  point('pointerup', $('#m button:nth-child(3)'))
+  expect(chosen).toEqual(['Delete'])
+  await wait(0)
+  point('pointerdown', $('#file'))
+  point('pointerup', $('#file'))
+  $('#file').click()
+  await wait(300)
+  expect($('#m').matches(':popover-open')).toBe(true)
+})
+
+test('in a sheet it is a list of actions from edge to edge', async () => {
+  const $ = stage(`<button id="file" command="toggle-popover" commandfor="m">File</button>
+    <swipe-sheet id="m" popover><h2>File</h2><div focusgroup="menu"><button>Rename</button></div></swipe-sheet>`)
+  // The click that ended the last gesture is swallowed until the next task.
+  await wait(0)
+  $('#file').click()
+  const panel = $('#m').shadowRoot!.querySelector('[part="panel"]')!
+  await until(() => Math.abs(panel.getBoundingClientRect().bottom - innerHeight) < 2)
+  expect(panel.getBoundingClientRect().width).toBe(Math.min(innerWidth, 640))
+  $('#m button').click()
+  await until(() => !$('#m').matches(':popover-open'))
 })

@@ -76,9 +76,9 @@ const address = (doc: Doc) => {
   const menus: string[] = []
   const menu = (parent: Doc, label: string) => {
     menus.push(
-      `<div id="at-${menus.length}" popover><div focusgroup="menu" aria-label="${label}">${parent.pages
+      `<div id="at-${menus.length}" popover focusgroup="menu" aria-label="${label}">${parent.pages
         .map((page) => `<a href="/${page}"${current(page === doc.address)}>${lastOf(page)}</a>`)
-        .join('')}</div></div>`,
+        .join('')}</div>`,
     )
     return `commandfor="at-${menus.length - 1}" command="toggle-popover"`
   }
