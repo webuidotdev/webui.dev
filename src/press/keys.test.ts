@@ -130,8 +130,8 @@ test('Enter and the arrows stay with what has the focus', () => {
 
 const menu = (button: string) =>
   stage(`<div>${button}</div>
-    <div id="m" popover><div focusgroup="menu"><button id="rename" aria-keyshortcuts="F2">Rename <kbd></kbd></button>
-    <button id="off" aria-keyshortcuts="F3" disabled>Off</button></div></div>`)
+    <div id="m" popover focusgroup="menu"><button id="rename" aria-keyshortcuts="F2">Rename <kbd></kbd></button>
+    <button id="off" aria-keyshortcuts="F3" disabled>Off</button></div>`)
 
 test('an item of a closed menu works, as in every app on a computer', () => {
   const $ = menu('<button commandfor="m" command="toggle-popover">File</button>')

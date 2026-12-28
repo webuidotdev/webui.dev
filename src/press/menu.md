@@ -16,7 +16,7 @@ keyboard: Arrows, first letters, Home, End, Escape
   <button commandfor="file-menu" command="toggle-popover">File</button>
 </div>
 <div id="file-menu" popover focusgroup="menu">
-  <button>Rename <kbd>F2</kbd></button>
+  <button aria-keyshortcuts="F2">Rename <kbd></kbd></button>
   <button>Duplicate</button>
   <button>Move to…</button>
   <hr>
@@ -34,6 +34,6 @@ The browser opens the menu, places it by the button, flips it at the screen edge
 | `popover`                               | the menu   | A layer above the page         |
 | `focusgroup="menu"`                     | the menu   | Menu roles and arrow keys      |
 
-Items are buttons for actions and links for places. `role="menuitemcheckbox"` keeps the menu open.
+Items are buttons for actions and links for places. `role="menuitemcheckbox"` keeps the menu open. A [key of its own](/press/keys) works while the menu is closed, too.
 
 In a row of a list or a table the same menu opens [from anywhere in the row](/hold/menu). On a phone it can be a [sheet](/swipe/sheet), with a heading and the menu inside: `<swipe-sheet popover><h2>…</h2><div focusgroup="menu">`.
