@@ -23,6 +23,7 @@ This is an alpha. Until 1.0 a name can still change, but only when the middle nu
 | Types for Vue templates and Svelte | They accept every tag as it is. React needed them first |
 | Submenus | The HTML proposal for menus ships in Chrome first. Its markup will be ours |
 | Swipe across the page for a drawer | Overscroll areas are in a trial in Chrome |
+| Keys one after another, such as G then I | `aria-keyshortcuts` has no way to write them, so a screen reader couldn't tell |
 | Pull to refresh | The same trial. Until then the browser has its own |
 | Mini player, chat, calendar | They are built from these parts, so they come as examples to copy, not as elements |
 

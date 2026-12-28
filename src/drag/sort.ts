@@ -1,5 +1,5 @@
 import { attribute } from '../build/attribute.ts'
-import { follow } from '../build/gesture.ts'
+import { calm, follow } from '../build/gesture.ts'
 
 /**
  * `<ol drag-sort>`: drag an item by its `part="handle"`, or press the arrow keys on the handle.
@@ -26,7 +26,7 @@ attribute('drag-sort', (list, _value, signal) => {
       else (list as HTMLElement).insertBefore(item, next)
     }
     // Every item travels from where it was to where it is.
-    const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 200
+    const duration = calm() ? 0 : 200
     for (const [each, old] of before) {
       const now = each.getBoundingClientRect()
       if (old.x === now.x && old.y === now.y) continue

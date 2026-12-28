@@ -1,5 +1,5 @@
 import { UIElement, part } from '../build/element.ts'
-import { glide } from '../build/gesture.ts'
+import { calm, glide } from '../build/gesture.ts'
 
 /**
  * Tabs you can swipe between. The first child holds the buttons, every other child is a panel, in
@@ -138,7 +138,9 @@ export class SwipeTabs extends UIElement {
         tab.toggleAttribute('focusgroupstart', on)
         if (on) panels[i]?.removeAttribute('hidden')
         else panels[i]?.setAttribute('hidden', 'until-found')
-        if (on) list!.scrollTo({ left: tab.offsetLeft - (list!.clientWidth - tab.offsetWidth) / 2, behavior: 'smooth' })
+        if (!on) return
+        const left = tab.offsetLeft - (list!.clientWidth - tab.offsetWidth) / 2
+        list!.scrollTo({ left, behavior: calm() ? 'instant' : 'smooth' })
       })
       if (this.#moving === 'by hand') return
       place(selected, !shown)

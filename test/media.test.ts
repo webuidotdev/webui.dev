@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'vite-plus/test'
 import { cdp, server } from 'vite-plus/test/browser'
 import { demos } from './demos.ts'
-import { stage } from './stage.ts'
+import { stage, wait } from './stage.ts'
 
 // What a person asks for in the settings of a phone. Only Chromium lets a test pretend.
 const pretend = server.browser === 'chromium'
@@ -32,6 +32,19 @@ test.skipIf(!pretend)('less motion: every transition takes no time', async () =>
     }
   }
   expect([...moving]).toEqual([])
+})
+
+test.skipIf(!pretend)('less motion: a button that scrolls is there at once', async () => {
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
+  const $ = stage(`<div class="reel" id="r" style="inline-size: 200px" tabindex="0" role="region" aria-label="R">
+      ${'<div class="card" style="inline-size: 150px">A</div>'.repeat(9)}</div>
+    <button command="--next" commandfor="r">Next</button>`)
+  $('button').click()
+  await new Promise(requestAnimationFrame)
+  const at = $('#r').scrollLeft
+  expect(at).toBeGreaterThan(100)
+  await wait(100)
+  expect($('#r').scrollLeft).toBe(at)
 })
 
 test.skipIf(!pretend)('touch: every target is 44 px', async () => {

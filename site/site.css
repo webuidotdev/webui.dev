@@ -339,6 +339,7 @@ live-demo {
 
 .about {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 3rem;
   margin-block: 3rem;
 }
@@ -491,11 +492,14 @@ live-demo {
 /* Every address there is, and what each is for. */
 .map {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 1.25rem;
 
   > header {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
     gap: 0.125rem;
 
     &:not(:first-child) {
@@ -514,6 +518,7 @@ live-demo {
   }
   section {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
 
     > p {
@@ -541,7 +546,7 @@ live-demo {
   }
   li a {
     display: grid;
-    grid-template-columns: 5.5rem 1fr;
+    grid-template-columns: minmax(auto, 5.5rem) minmax(0, 1fr);
     align-items: baseline;
     gap: 0.75rem;
     padding: 0.4375rem 0.75rem;
@@ -1025,6 +1030,7 @@ live-demo {
 /* What an import weighs, file by file. */
 .made {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   align-content: start;
   font-size: 0.9375rem;
@@ -1040,8 +1046,9 @@ live-demo {
   }
   > ul > li {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 0.375rem;
+    overflow-wrap: anywhere;
 
     span {
       color: var(--muted);
@@ -1302,5 +1309,20 @@ live-demo {
   .top .logo span {
     position: absolute;
     clip-path: inset(50%);
+  }
+}
+
+/* No screen is so narrow. It is a phone whose text is twice as large. */
+@media (max-width: 18rem) {
+  .top {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+  }
+  .map.pictures section:has(> .scene) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .map.pictures .scene {
+    grid-row: auto;
+    inline-size: 100%;
   }
 }

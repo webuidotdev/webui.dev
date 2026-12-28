@@ -7,7 +7,7 @@
 <p align="center">
   <b>Feels native. It's just HTML.</b><br>
   A complete UI library, made for a finger, a cursor and a keyboard alike.<br>
-  15 kB of script, 9 kB of styles, no dependencies.
+  17 kB of script, 9 kB of styles, no dependencies.
 </p>
 
 ```html
@@ -46,7 +46,7 @@ The first six are moves, what a hand does with things on the screen. Then comes 
 - **look** theme, base, layout, card, list, nav, avatar, scroll, pages
 - **feedback** progress, badge, sound
 - **build** element, attribute, signal, gesture, polyfill, react
-- **docs** [use](docs/use.md), [controls](docs/controls.md), [grammar](docs/grammar.md), [design](docs/design.md), [bundle](docs/bundle.md), [quality](docs/quality.md), [roadmap](docs/roadmap.md)
+- **docs** [use](docs/use.md), [controls](docs/controls.md), [access](docs/access.md), [grammar](docs/grammar.md), [design](docs/design.md), [bundle](docs/bundle.md), [quality](docs/quality.md), [roadmap](docs/roadmap.md)
 
 Each has a page with a live example, how it works by touch, cursor and keyboard, its weight, and the checks it passed.
 

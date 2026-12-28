@@ -1,5 +1,5 @@
 import { UIElement, part } from '../build/element.ts'
-import { follow } from '../build/gesture.ts'
+import { calm, follow } from '../build/gesture.ts'
 
 type Point = { clientX: number; clientY: number }
 
@@ -141,7 +141,7 @@ export class PinchZoom extends UIElement {
     const from = this.#now
     const to = this.#limit(zoom)
     const began = performance.now()
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const still = calm()
     cancelAnimationFrame(this.#frame)
     const step = () => {
       const share = still ? 1 : Math.min(1, (performance.now() - began) / 220)

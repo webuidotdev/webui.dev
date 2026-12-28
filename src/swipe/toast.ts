@@ -1,4 +1,4 @@
-import { drag } from '../build/gesture.ts'
+import { calm, drag } from '../build/gesture.ts'
 import { UIElement, part } from '../build/element.ts'
 
 /**
@@ -53,8 +53,7 @@ export class SwipeToast extends UIElement {
         if (gone.signal.aborted) return
         gone.abort()
         resolve(value)
-        const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-        await toast.animate({ opacity: 0, scale: 0.95 }, { duration: still ? 0 : 150 }).finished
+        await toast.animate({ opacity: 0, scale: 0.95 }, { duration: calm() ? 0 : 150 }).finished
         toast.remove()
         if (!this.querySelector('[part="toast"]') && this.matches(':popover-open')) this.hidePopover()
       }

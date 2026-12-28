@@ -95,6 +95,9 @@ export function hold(target: HTMLElement, { wait = 450, press, start, move, end,
     target.addEventListener(type, mine, { signal })
 }
 
+/** The person asked for less motion, so things are at their place at once. */
+export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
 /** How hard the spring pulls. Nine tenths of the way take a quarter of a second. */
 const PULL = 15
 
@@ -133,7 +136,7 @@ export function glide(scroller: HTMLElement, to: number, { speed, jump }: { spee
   let rush = (speed ?? before?.speed ?? 0) + PULL * way
   // Thrown harder than the way is long, it would fly past.
   if (rush * way < 0) rush = 0
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const still = calm()
   const over = new AbortController()
   const self: Glide = { speed: 0, stop: () => (over.abort(), glides.delete(scroller)) }
   glides.set(scroller, self)

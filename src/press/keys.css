@@ -1,0 +1,22 @@
+@layer ui {
+  /* The script fills an empty <kbd>. Until then, and without it, there is no key to show. */
+  :where(.ui kbd:empty) {
+    display: none;
+  }
+  /* On a key and in a hint it is a quiet word, not a second key. */
+  :where(.ui) :where(button, .button, [popover='hint']) > kbd {
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: inherit;
+    font-family: inherit;
+    font-weight: 400;
+  }
+  /* A phone has no such keys. */
+  @media not (any-pointer: fine) {
+    :where(.ui kbd[aria-hidden]) {
+      display: none;
+    }
+  }
+}

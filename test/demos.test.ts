@@ -1,5 +1,5 @@
 import axe from 'axe-core'
-import { afterAll, describe, expect, test } from 'vite-plus/test'
+import { afterAll, afterEach, describe, expect, test } from 'vite-plus/test'
 import { page } from 'vite-plus/test/browser'
 import { demos } from './demos.ts'
 import { stage, until, wait } from './stage.ts'
@@ -23,6 +23,25 @@ const moving = () =>
         timeline === document.timeline && effect?.getTiming().iterations !== Infinity && playState !== 'finished',
     )
 
+/** What a person changes about text: twice the size, or more space for easier reading (WCAG 1.4.4 and 1.4.12). */
+const reading = document.head.appendChild(document.createElement('style'))
+const twice = 'html { font-size: 200% }'
+const loose = `* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important }
+  p { margin-block-end: 2em !important }`
+/** Text that no longer fits its box and can't be scrolled to. */
+const cut = () =>
+  [...document.querySelectorAll('main *:not(input, textarea, .visually-hidden, [hidden], [hidden] *)')]
+    .filter((element) => {
+      const { overflowX, overflowY } = getComputedStyle(element)
+      return (
+        element.checkVisibility() &&
+        ((/hidden|clip/.test(overflowX) && element.scrollWidth > element.clientWidth + 1) ||
+          (/hidden|clip/.test(overflowY) && element.scrollHeight > element.clientHeight + 1))
+      )
+    })
+    .map((element) => element.outerHTML.slice(0, 90))
+
+afterEach(() => reading.replaceChildren())
 afterAll(() => page.viewport(414, 896))
 
 describe.each(demos)('$name', ({ name, example, html }) => {
@@ -57,6 +76,16 @@ describe.each(demos)('$name', ({ name, example, html }) => {
     document.body.style.margin = '1rem'
     await wait(50)
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(320)
+  })
+
+  test.each([twice, loose])(`${name}: ${example} fits a phone with %s`, async (text) => {
+    await page.viewport(390, 800)
+    reading.textContent = text
+    stage(html)
+    document.body.style.margin = '1rem'
+    await wait(50)
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(390)
+    expect(cut()).toEqual([])
   })
 })
 
