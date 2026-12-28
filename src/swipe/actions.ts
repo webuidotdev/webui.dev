@@ -56,8 +56,7 @@ export class SwipeActions extends UIElement {
   connectedCallback() {
     super.connectedCallback()
     this.on(this.#track, 'scrollend', () => this.#settle())
-    for (const type of ['pointerdown', 'wheel', 'focusin'] as const)
-      this.on(this.#track, type, () => (this.#asked = true))
+    for (const type of ['pointerdown', 'focusin'] as const) this.on(this.#track, type, () => (this.#asked = true))
     this.on(this, 'focusout', ({ relatedTarget }) => {
       if (!this.contains(relatedTarget as Node | null)) this.close()
     })
@@ -94,7 +93,8 @@ export class SwipeActions extends UIElement {
     })
     const fill = () => {
       for (const side of ['leading', 'trailing'] as const) this.state(side, this.#actions(side).length > 0)
-      // Observing it again makes it look once more.
+      // A new look, also at a width it has seen: browsers ignore observe() for what they observe already.
+      resize.unobserve(this.#track)
       resize.observe(this.#track)
     }
     fill()
@@ -140,8 +140,10 @@ export class SwipeActions extends UIElement {
     return stops
   }
 
-  /** With `full-swipe`, half of the row is the line. A hand has to cross it, a quick flick doesn't. */
+  /** A hand moves the row. With `full-swipe`, half of it is the line that a hand has to cross and a flick doesn't. */
   #reach() {
+    // Also when the row came to rest between the press and the move.
+    this.#asked = true
     const moved = Math.abs(this.#track.scrollLeft - this.#at(this.#content))
     this.state('far', this.hasAttribute('full-swipe') && moved > this.#track.clientWidth / 2)
   }

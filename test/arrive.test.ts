@@ -16,10 +16,13 @@ const places = (page: Document) =>
       return { element, y, height }
     })
 
+/** What comes in with the scroll moves because the page scrolls, not because of the script. */
+const still = '* { animation: none !important }'
+
 async function jumps({ name, html }: (typeof demos)[number]) {
   const frame = document.createElement('iframe')
   frame.style.cssText = 'position: absolute; inline-size: 390px; block-size: 800px; border: 0'
-  frame.srcdoc = `<!DOCTYPE html><html lang="en"><style>${css}</style><body class="ui">${html}</body></html>`
+  frame.srcdoc = `<!DOCTYPE html><html lang="en"><style>${css}${still}</style><body class="ui">${html}</body></html>`
   document.body.append(frame)
   await new Promise((done) => (frame.onload = done))
   const page = frame.contentDocument!
