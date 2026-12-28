@@ -83,6 +83,7 @@ class LiveDemo extends UIElement {
       if (knob.name.startsWith('--')) play.style.setProperty(knob.name, value)
       for (const element of play.children) (element as HTMLElement).style.setProperty(knob.name, value)
     }
+    // The page came with the example in it, so this is only for code that was changed.
     const run = () => {
       play.innerHTML = code.textContent
       // Scripts put in as text don't run, a new element does.
@@ -95,7 +96,6 @@ class LiveDemo extends UIElement {
       )
     }
     paint(code)
-    run()
     this.on(code, 'input', () => {
       paint(code)
       clearTimeout(typing)

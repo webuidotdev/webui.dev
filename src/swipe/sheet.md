@@ -66,7 +66,7 @@ keyboard: Escape closes
 
 ## Every screen gets its own place
 
-| Markup                  | On a phone | From `40rem` on                                              |
+| Sheet                   | On a phone | From `40rem` on                                              |
 | ----------------------- | ---------- | ------------------------------------------------------------ |
 | `<swipe-sheet popover>` | `bottom`   | `near`, at the button that opened it. No button, no place: then `center` |
 | `<dialog><swipe-sheet>` | `bottom`   | `center`                                                     |

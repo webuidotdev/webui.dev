@@ -16,7 +16,10 @@ also: accessibility, browsers, tests
 | **Large text.** Text twice as large, or with more space between lines, words and letters, still fits a phone, and none of it is cut off | Every example is measured again at 390 px with each |
 | **Right to left.** Sides, swipes and arrows mirror | Every example is laid out again with `dir="rtl"` |
 | **Small screens.** Nothing is wider than 320 px, targets are 44 px on touch | Every example is measured at 320 px, and every target is touched 21 px from its middle |
+| **Fast.** The largest thing on a page is there within 2.5 s, and no frame takes longer than 200 ms | `pnpm visit` opens every page of this site as a phone with a slow processor on slow 4G |
+| **Nothing jumps.** What is on the screen before the script arrives stays at its place | Every example is shown without the script and measured again with it |
 | **Calm.** Nothing moves when a person asks for less motion | Transitions of every example are read back as zero, and loaders fade instead of spinning |
+| **Quiet.** Nothing is heard until your CSS asks for it, and never because of a script or an agent | Every sound that a press, a key, a scroll and a script starts is counted |
 | **Any language.** The library has no words of its own | You write them all. Errors are the browser's, in the user's language |
 | **On a server.** Importing it needs no browser | Imported in Node after each build |
 | **Small.** {{budget.js}} of script, {{budget.css}} of styles at most | The build fails over budget |

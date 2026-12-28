@@ -11,9 +11,12 @@ const row = (attributes = '', id = 'a') => `<swipe-actions id="${id}" ${attribut
 </swipe-actions>`
 const mount = async (attributes = '') => {
   const $ = stage(`<div style="inline-size: 360px">${row(attributes)}</div>`)
-  await wait(50)
+  await covered($('#a'))
   return $
 }
+/** The row lies over its actions. It does from the first frame on, whenever the browser draws that. */
+const covered = (row: Element) =>
+  until(() => Math.abs(row.querySelector('p')!.getBoundingClientRect().left - row.getBoundingClientRect().left) < 1)
 const open = (element: Element) => element.matches(':state(open)')
 
 test('at rest the row covers its actions', async () => {
@@ -70,6 +73,17 @@ test('a quick flick shows the actions and presses nothing', async () => {
   expect(pressed).toBe(0)
 })
 
+test('a row that is caught as it comes to rest still follows the hand', async () => {
+  const $ = await mount()
+  point('pointerdown', $('p'), { pointerType: 'mouse' })
+  $('#a').shadowRoot!.querySelector('[part="track"]')!.dispatchEvent(new Event('scrollend'))
+  point('pointermove', $('p'), { pointerType: 'mouse', x: -150 })
+  await wait(50)
+  point('pointermove', $('p'), { pointerType: 'mouse' })
+  point('pointerup', $('p'), { pointerType: 'mouse' })
+  await until(() => open($('#a')), 3000)
+})
+
 test('without full-swipe a long drag only reveals', async () => {
   const $ = await mount()
   let pressed = 0
@@ -81,7 +95,7 @@ test('without full-swipe a long drag only reveals', async () => {
 
 test('one row is open at a time', async () => {
   const $ = stage(`<div style="inline-size: 360px">${row()}${row('', 'b')}</div>`)
-  await wait(50)
+  await covered($('#b'))
   $('#a .more').click()
   await until(() => open($('#a')))
   $('#b .more').click()
@@ -102,6 +116,17 @@ test('Tab reaches the actions', async () => {
   for (let i = 0; i < 6 && document.activeElement !== $('.danger'); i++) await userEvent.tab()
   expect(document.activeElement).toBe($('.danger'))
   await until(() => $('.danger').getBoundingClientRect().right <= $('#a').getBoundingClientRect().right + 1)
+})
+
+test('actions that come later wait under the row too', async () => {
+  const $ = stage('<div style="inline-size: 360px"><swipe-actions id="a"><p>Maya Chen</p></swipe-actions></div>')
+  await wait(50)
+  $('#a').insertAdjacentHTML('afterbegin', '<button slot="leading" class="success">Read</button>')
+  $('#a').insertAdjacentHTML('beforeend', '<button slot="trailing" class="danger">Delete</button>')
+  await until(() => $('.success').checkVisibility())
+  await covered($('#a'))
+  await wait(50)
+  await covered($('#a'))
 })
 
 test('rows are closed after a hidden part of the page shows them again', async () => {

@@ -53,6 +53,9 @@ jobs:
       # The documentation shows the results of this very run.
       - if: matrix.browser == 'chromium'
         run: pnpm build && pnpm site
+      # Core Web Vitals, accessibility and errors of every page.
+      - if: matrix.browser == 'chromium'
+        run: pnpm visit
       - if: matrix.browser == 'chromium'
         uses: actions/upload-artifact@v4
         with:

@@ -59,8 +59,11 @@ test.skipIf(!pretend)('touch: every target is 44 px', async () => {
       // The label around a control is its target too.
       const target = element.closest('label') ?? element
       const box = target.getBoundingClientRect()
-      const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
-      const answers = ([left, top]: number[]) => target.contains(document.elementFromPoint(x + left!, y + top!))
+      // The outermost action of a row is longer than what you see of it, for a swipe all the way.
+      const row = element.closest('swipe-actions')?.getBoundingClientRect() ?? box
+      const [left, right] = [Math.max(box.left, row.left), Math.min(box.right, row.right)]
+      const [x, y] = [(left + right) / 2, box.y + box.height / 2]
+      const answers = ([dx, dy]: number[]) => target.contains(document.elementFromPoint(x + dx!, y + dy!))
       if (
         ![
           [0, 0],

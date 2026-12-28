@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, globSync, readFileSync } from 'node:fs'
 import { posix } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
@@ -44,9 +44,11 @@ export const parts: Part[] = all
     needs: imports(address),
   }))
 
-export const polyfills = all
-  .filter((address) => address.startsWith('build/polyfill/'))
-  .map((address) => ({ name: address.split('/')[2]!, js: script(address) }))
+/** What a browser downloads only when a page needs it. */
+export const later = all
+  .filter((address) => address.split('/').length === 3)
+  .map((address) => ({ address, name: address.split('/')[2]!, js: script(address) }))
+export const polyfills = later.filter(({ address }) => address.startsWith('build/polyfill/'))
 
 export const total = { js: gzip(read('dist/webui.min.js')), css: gzip(read('dist/index.css')) }
 
@@ -60,7 +62,10 @@ if (import.meta.main) {
 
   // Importing it on a server must not need a browser.
   await import(pathToFileURL('dist/index.js').href)
-  if (/from\s*"\./.test(read('dist/webui.min.js'))) throw new Error('dist/webui.min.js is not one file')
+  // Whatever address it came by, no file asks for the library again.
+  for (const file of globSync('dist/**/*.min.js')) {
+    if (/(?:from|import)\s*["'`]\./.test(read(file))) throw new Error(`${file} imports another file`)
+  }
   if (total.js > budget.js || total.css > budget.css) {
     throw new Error(`Over budget: ${kB(budget.js)} of script and ${kB(budget.css)} of styles`)
   }

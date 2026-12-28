@@ -49,9 +49,16 @@ function readDoc(file: string): Doc {
         return `<pre><code data-language="${lang}">${escape(text)}</code></pre>`
       },
       table(token) {
-        const cells = (row: typeof token.header, tag: string) =>
-          `<tr>${row.map((cell) => `<${tag}>${this.parser.parseInline(cell.tokens)}</${tag}>`).join('')}</tr>`
         const named = token.header.some((cell) => cell.text)
+        // Without a row of names the first cell of each row is the name.
+        const cells = (row: typeof token.header, tag: string) =>
+          `<tr>${row
+            .map(({ tokens }, i) => {
+              const text = this.parser.parseInline(tokens)
+              if (!text) return '<td></td>'
+              return named || i ? `<${tag}>${text}</${tag}>` : `<th scope="row">${text}</th>`
+            })
+            .join('')}</tr>`
         return `<div class="scroll" tabindex="0" role="region" aria-label="${escape(token.header[0]?.text || meta.title!)}"><table>${
           named ? `<thead>${cells(token.header, 'th')}</thead>` : ''
         }<tbody>${token.rows.map((row) => cells(row, 'td')).join('')}</tbody></table></div>`
