@@ -1,5 +1,5 @@
 import { globSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, relative } from 'node:path'
 import { playwright } from '@vitest/browser-playwright'
 import { defineConfig } from 'vite-plus'
 
@@ -35,6 +35,13 @@ function writeStyles() {
   }
 }
 
+/** A recording is a script with its bytes, so every bundler can carry it and there is no address to get wrong. */
+const recordings = {
+  name: 'recordings',
+  enforce: 'pre' as const,
+  load: (file: string) => (file.endsWith('.mp3') ? `export default '${readFileSync(file, 'base64')}'` : undefined),
+}
+
 const browsers = (process.env.BROWSERS ?? 'chromium').split(',') as ('chromium' | 'firefox' | 'webkit')[]
 
 export default defineConfig({
@@ -44,26 +51,33 @@ export default defineConfig({
       entry: Object.fromEntries(addresses('ts').map((address) => [address, `src/${address}.ts`])),
       inputOptions: { preserveEntrySignatures: 'allow-extension' },
       platform: 'browser',
+      plugins: [recordings],
       target: 'esnext',
       fixedExtension: false,
       dts: false,
       deps: { onlyBundle: false },
       hooks: { 'build:done': writeStyles },
     },
-    // For a <script> tag: everything in one file. Polyfills stay separate and load only when missing.
+    // For a <script> tag: everything in one file. Polyfills stay separate and load only when missing,
+    // sound only when there is something to hear.
     {
       entry: { 'webui.min': 'src/index.ts' },
       inputOptions: { preserveEntrySignatures: 'allow-extension' },
       platform: 'browser',
+      plugins: [recordings],
       target: 'esnext',
       fixedExtension: false,
       minify: true,
       dts: false,
       clean: false,
       deps: { onlyBundle: false },
-      outputOptions: { chunkFileNames: 'build/polyfill/[name].min.js' },
+      outputOptions: {
+        chunkFileNames: ({ facadeModuleId }) =>
+          `${relative('src', facadeModuleId!).replaceAll('\\', '/').slice(0, -3)}.min.js`,
+      },
     },
   ],
+  plugins: [recordings],
   optimizeDeps: { include: ['axe-core'] },
   test: {
     browser: {
