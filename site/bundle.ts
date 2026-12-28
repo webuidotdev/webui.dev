@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, globSync, readFileSync } from 'node:fs'
 import { posix } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
@@ -62,7 +62,10 @@ if (import.meta.main) {
 
   // Importing it on a server must not need a browser.
   await import(pathToFileURL('dist/index.js').href)
-  if (/from\s*"\./.test(read('dist/webui.min.js'))) throw new Error('dist/webui.min.js is not one file')
+  // Whatever address it came by, no file asks for the library again.
+  for (const file of globSync('dist/**/*.min.js')) {
+    if (/(?:from|import)\s*["'`]\./.test(read(file))) throw new Error(`${file} imports another file`)
+  }
   if (total.js > budget.js || total.css > budget.css) {
     throw new Error(`Over budget: ${kB(budget.js)} of script and ${kB(budget.css)} of styles`)
   }

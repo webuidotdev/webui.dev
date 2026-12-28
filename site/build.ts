@@ -116,10 +116,12 @@ const tools = [
 
 const demo = (doc: Doc, index: number) => `
 <live-demo${index ? '' : ' class="first"'}>
-  <div class="stage"><div class="play ui"></div><output></output><div class="tools">${tools}</div></div>
+  <div class="stage"><div class="play ui">
+${doc.demos[index]!}
+</div><output></output><div class="tools">${tools}</div></div>
   ${index ? '' : ways(doc)}
   ${index ? '' : knobs(doc)}
-  <pre class="source"><code data-language="html" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Code of the example, change it">${escape(doc.demos[index]!)}</code></pre>
+  <pre class="source"><code data-language="html" contenteditable="plaintext-only" tabindex="0" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Code of the example, change it">${escape(doc.demos[index]!)}</code></pre>
 </live-demo>`
 
 /** The same thing by touch, cursor and keyboard. The one in use lights up. */
@@ -315,7 +317,7 @@ const fill = (text: string, from = values) =>
 
 /** The tree at the side of a wide screen. Only the group you are in is open. */
 const rail = (doc: Doc) =>
-  `<nav class="rail" aria-label="Pages"><p id="moves">Moves</p>${[moves, home.pages.filter((group) => !isMove(group))]
+  `<nav class="rail" aria-label="WebUI"><p id="moves">Moves</p>${[moves, home.pages.filter((group) => !isMove(group))]
     .map(
       (groups, i) =>
         `<ul${i ? '' : ' aria-labelledby="moves"'}>${groups
@@ -354,6 +356,11 @@ const article = (doc: Doc) => {
 /** No file at the root is called index: Vercel would answer / with it before it looks at who is asking. */
 const file = (doc: Doc) => doc.address || 'webui'
 
+/** Ours to send, so no other server slows down the first look or learns who is reading. OFL license. */
+const fonts = ['hanken-grotesk', 'geist-mono'].map(
+  (name) => `node_modules/@fontsource-variable/${name}/files/${name}-latin-wght-normal.woff2`,
+)
+
 const page = (doc: Doc) => `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -372,8 +379,7 @@ ${
     : `<link rel="canonical" href="https://webui.dev/${doc.address}">
 <link rel="alternate" type="text/markdown" href="/${file(doc)}.md">`
 }
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600&display=swap">
+${fonts.map((path) => `<link rel="preload" href="/fonts/${basename(path)}" as="font" type="font/woff2" crossorigin>`).join('')}
 <link rel="stylesheet" href="/webui.css">
 <link rel="stylesheet" href="/look/pages.css">
 <link rel="stylesheet" href="/site.css">
@@ -412,6 +418,7 @@ rmSync(out, { recursive: true, force: true })
 cpSync('dist', out, { recursive: true, filter: (path) => !path.endsWith('.d.ts') })
 for (const type of ['js', 'css']) renameSync(`${out}/index.${type}`, `${out}/${file(home)}.${type}`)
 write('site.js', stripTypeScriptTypes(readFileSync('site/site.ts', 'utf8')))
+for (const path of fonts) cpSync(path, `${out}/fonts/${basename(path)}`)
 for (const path of [
   'site/site.css',
   'site/vercel.json',
