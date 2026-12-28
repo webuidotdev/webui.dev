@@ -20,3 +20,9 @@ test('the whole label is the target', async () => {
   await until(() => document.querySelectorAll(':checked').length === 2)
   expect($('.chip').getBoundingClientRect().height).toBeGreaterThanOrEqual(36)
 })
+
+test('a segment or a chip that is off does not show the box under its label', () => {
+  stage(`<div class="segmented"><label><input type="radio" disabled>Week</label></div>
+    <label class="chip"><input type="checkbox" disabled>Dog</label>`)
+  for (const input of document.querySelectorAll('input')) expect(getComputedStyle(input).opacity).toBe('0')
+})

@@ -20,8 +20,19 @@ test('leaves nothing behind when it closes', async () => {
   const $ = area()
   await userEvent.click($('#area'), { button: 'right' })
   await until(() => $('#m').matches(':popover-open'))
+  expect(document.body.childElementCount).toBe(3)
   $('#m').hidePopover()
-  await until(() => !$('#area').firstElementChild)
+  await until(() => document.body.childElementCount === 2)
+})
+
+test('in a sheet it opens above the sheet, which stays open', async () => {
+  const $ = stage(`<swipe-sheet id="s" popover><div id="area" hold-menu="m">Photo</div></swipe-sheet>
+    <div id="m" popover><div focusgroup="menu nomemory"><button>Open</button></div></div>`)
+  await wait(0)
+  $('#s').showPopover()
+  $('#area').dispatchEvent(new PointerEvent('contextmenu', { bubbles: true, cancelable: true }))
+  await until(() => $('#m').matches(':popover-open'))
+  expect($('#s').matches(':popover-open')).toBe(true)
 })
 
 test('a finger holds, slides to an item and lets go on it', async () => {
@@ -56,6 +67,24 @@ test('a mouse does the same with its main button, and selects no text on the way
   point('pointerup', $('#m button'), { pointerType: 'mouse' })
   expect(chosen).toEqual(['Open'])
   expect(selects()).toBe(true)
+})
+
+test('a mouse that holds a swipe row and slides to an item leaves the row where it is', async () => {
+  const $ = stage(`<ul class="list" style="inline-size: 360px"><li id="row" hold-menu="m"><swipe-actions>
+      <span class="grow">Maya Chen</span><button slot="trailing">Delete</button></swipe-actions></li></ul>
+    <div id="m" popover><div focusgroup="menu nomemory"><button>Open</button></div></div>`)
+  await wait(50)
+  const chosen: string[] = []
+  $('#m').addEventListener('click', ({ target }) => chosen.push((target as Element).textContent))
+  point('pointerdown', $('.grow'), { pointerType: 'mouse' })
+  const { width } = $('swipe-actions').getBoundingClientRect()
+  await until(() => $('#m').matches(':popover-open'))
+  expect($('swipe-actions').getBoundingClientRect().width).toBe(width)
+  for (const x of [-60, -30, 0]) point('pointermove', $('#m button'), { pointerType: 'mouse', x })
+  point('pointerup', $('#m button'), { pointerType: 'mouse' })
+  expect(chosen).toEqual(['Open'])
+  await wait(300)
+  expect($('swipe-actions').matches(':state(open)')).toBe(false)
 })
 
 test('a button with its own menu in the row answers once', async () => {

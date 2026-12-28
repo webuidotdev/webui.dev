@@ -19,7 +19,9 @@ attribute('hold-menu', (element, id, signal) => {
     // The point becomes the anchor, so the menu flips at the screen edges like any other.
     const point = document.createElement('span')
     point.style.cssText = `position: fixed; left: ${clientX}px; top: ${clientY}px`
-    element.append(point)
+    // In the same layer, so the menu opens above an open sheet and doesn't close it. Not in the
+    // element: one more child there could change its layout.
+    ;(element.closest('[popover], dialog') ?? document.body).append(point)
     menu.showPopover({ source: point })
     // The browser closes a layer when a press that began outside ends outside. This one ends inside.
     if (pointer?.isTrusted) menu.setPointerCapture(pointer.pointerId)

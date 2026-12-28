@@ -71,3 +71,16 @@ test('press the button, slide to an item and let go on it, in one move', async (
   expect(chosen).toEqual(['Duplicate'])
   expect($('#m').matches(':popover-open')).toBe(false)
 })
+
+test('in a sheet it is a list of actions from edge to edge', async () => {
+  const $ = stage(`<button id="file" command="toggle-popover" commandfor="m">File</button>
+    <swipe-sheet id="m" popover><div focusgroup="menu nomemory"><button>Rename</button></div></swipe-sheet>`)
+  // The click that ended the last gesture is swallowed until the next task.
+  await wait(0)
+  $('#file').click()
+  const panel = $('#m').shadowRoot!.querySelector('[part="panel"]')!
+  await until(() => Math.abs(panel.getBoundingClientRect().bottom - innerHeight) < 2)
+  expect(panel.getBoundingClientRect().width).toBe(Math.min(innerWidth, 640))
+  $('#m button').click()
+  await until(() => !$('#m').matches(':popover-open'))
+})

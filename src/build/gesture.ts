@@ -1,5 +1,8 @@
 const never = new AbortController().signal
 
+/** Presses that a hold has answered. One press has one answer, so nothing else moves with it. */
+const answered = new WeakSet<PointerEvent>()
+
 export interface Follow {
   move?: (event: PointerEvent) => void
   /** Let go. */
@@ -53,6 +56,7 @@ export function hold(target: HTMLElement, { wait = 450, press, start, move, end,
       if (down.button || press?.(down) === false) return
       const begin = () => {
         held = true
+        answered.add(down)
         if (down.pointerType === 'touch') navigator.vibrate?.(8)
         // The press of a mouse has put a caret into the text, ready to select from there.
         const caret = getSelection()
@@ -208,7 +212,7 @@ export function drag(scroller: HTMLElement, stops: () => number[], signal = neve
       down,
       {
         move(event) {
-          if (!dragging && Math.abs(at(event) - at(down)) < 5) return
+          if (!dragging && (answered.has(down) || Math.abs(at(event) - at(down)) < 5)) return
           if (!dragging) {
             dragging = true
             axisOf(scroller)
