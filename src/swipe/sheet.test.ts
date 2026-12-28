@@ -198,3 +198,44 @@ test('a form with method="dialog" slides it out and leaves its answer', async ()
   await until(() => !$<HTMLDialogElement>('#d').open)
   expect($<HTMLDialogElement>('#d').returnValue).toBe('yes')
 })
+
+test('on a wide screen a popover hangs from its button, and comes from below when it gets narrow', async () => {
+  await page.viewport(900, 700)
+  const $ = sheet()
+  const button = () => $('#open').getBoundingClientRect()
+  $('#open').click()
+  await rests(({ top, height }) => height > 0 && Math.abs(top - button().bottom) < 12)
+  expect(getComputedStyle($('#s')).opacity).toBe('1')
+  await page.viewport(414, 896)
+  await rests(atBottom)
+  expect($('#s').matches(':popover-open')).toBe(true)
+})
+
+test('in a dialog it is in the middle, and closes with the value of the button', async () => {
+  await page.viewport(900, 700)
+  const $ = stage(`<dialog id="d"><swipe-sheet><h2>Pay ¥600</h2>
+    <button command="close" commandfor="d" value="paid">Pay</button></swipe-sheet></dialog>`)
+  const dialog = $<HTMLDialogElement>('#d')
+  dialog.showModal()
+  await rests(({ top, bottom, height }) => height > 0 && Math.abs(top - (innerHeight - bottom)) < 2)
+  $('button').click()
+  await until(() => !dialog.open)
+  expect(dialog.returnValue).toBe('paid')
+  await page.viewport(414, 896)
+})
+
+test('a side that the author chose stays on every screen', async () => {
+  await page.viewport(900, 700)
+  const $ = sheet('--sheet-side: bottom')
+  $('#open').click()
+  await rests(atBottom)
+  await page.viewport(414, 896)
+})
+
+test('opened by a script it has no button to hang from, so it is in the middle', async () => {
+  await page.viewport(900, 700)
+  const $ = sheet()
+  $('#s').showPopover()
+  await rests(({ top, bottom, height }) => height > 0 && Math.abs(top - (innerHeight - bottom)) < 2)
+  await page.viewport(414, 896)
+})

@@ -8,6 +8,7 @@ The first version of the library as one package.
 
 - Sheet, swipe actions, tabs, toast, reel, sortable list, menus that open from their button and from anywhere in their row, hold to confirm, hold to select, pinch zoom, combo box, forms with undo and drafts, theme, layouts, and everything else on [webui.dev](https://webui.dev).
 - Six moves, `point`, `press`, `hold`, `swipe`, `drag` and `pinch`, each by touch, cursor, pen and keyboard, and each with a button that does the same.
+- A sheet finds its place by the width of the screen: from below on a phone, at its button or in the middle on a desktop. `--sheet-side` overrides it.
 - One address for the page, the import, the file and the element: `webui.dev/swipe/sheet`.
 - Polyfills for `command`, `closedby`, `focusgroup` and `interestfor`. They load only where the browser needs them.
 - Hotkeys from `aria-keyshortcuts`: in any alphabet, for the items of a closed menu too, with `--single-keys: 0` to turn off single letters. An empty `<kbd>` shows ⌘K on a Mac and Ctrl+K elsewhere.

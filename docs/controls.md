@@ -14,6 +14,7 @@ for: See what each hand can do
 - **Nothing is hidden in a gesture.** Every swipe and hold has a button you can see and a key you can press.
 - **A pen is a mouse with a better tip.** It drags, holds and draws a selection, and on a tablet it scrolls.
 - **Nobody has to drag.** What a drag does, a button does as well: `--reveal` for a swipe row and `--move-up` for a list.
+- **Every screen gets its own place.** A [sheet](/swipe/sheet) comes from below on a phone and is at its button on a desktop. A menu stays at the finger, so that one move still reaches it.
 - **Scrolling comes first.** A finger that moves at once scrolls the page. It has to stay for a moment to hold something.
 
 All of it runs on one small [gesture engine](/build/gesture), and scrolling is the browser's own.

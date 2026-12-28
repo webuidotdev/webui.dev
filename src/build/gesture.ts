@@ -184,6 +184,8 @@ export function drag(scroller: HTMLElement, stops: () => number[], signal = neve
     const target = down.composedPath()[0] as Element
     if (down.pointerType === 'touch' || down.button || target.closest('input, select, textarea, [contenteditable]'))
       return
+    // It fits, so there is nowhere to drag it.
+    if (scroller.scrollWidth <= scroller.clientWidth && scroller.scrollHeight <= scroller.clientHeight) return
 
     const at = ({ clientX, clientY }: PointerEvent) => (axisOf(scroller) === 'top' ? clientY : clientX)
     // What is still on its way is caught in the hand.

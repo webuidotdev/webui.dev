@@ -616,6 +616,7 @@ live-demo {
   display: none;
 }
 #all-pages {
+  --sheet-side: bottom;
   --sheet-size: 46rem;
 
   > input {

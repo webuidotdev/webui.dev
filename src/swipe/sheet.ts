@@ -5,8 +5,9 @@ import { UIElement, part } from '../build/element.ts'
 /**
  * A sheet or a drawer from any edge. The gesture is native scrolling: a full-screen scroller with
  * one snap point per stop and one for "closed". The script only starts and ends the travel.
+ * On a wide screen there is nothing to pull: a popover hangs from its button, a dialog is in the middle.
  *
- * --sheet-side     bottom | top | start | end
+ * --sheet-side     bottom | top | start | end | near | center
  * --sheet-detents  content, or heights such as 50% 100%
  */
 export class SwipeSheet extends UIElement {
@@ -81,6 +82,7 @@ export class SwipeSheet extends UIElement {
   #index = -1
   #closing = false
   #returnValue = ''
+  #button: Element | null = null
 
   constructor() {
     super()
@@ -95,6 +97,10 @@ export class SwipeSheet extends UIElement {
     if (layer === this) this.internals.role = 'dialog'
     this.on(this.#content, 'slotchange' as 'change', () => this.#name())
 
+    // Where it goes has to be known before it is there.
+    this.on(layer, 'beforetoggle' as 'toggle', (event) => {
+      if (event.target === layer && event.newState === 'open') this.#read(event.source)
+    })
     this.on(layer, 'toggle', (event) => {
       if (event.target !== layer) return
       this.state('ready', false)
@@ -132,9 +138,7 @@ export class SwipeSheet extends UIElement {
     this.on(this.#track, 'scrollend', () => this.#settle())
     drag(this.#track, () => this.#stops().map((stop) => this.#sign * stop), this.signal)
 
-    const resize = new ResizeObserver(() => this.#open && this.#moved())
-    resize.observe(this)
-    this.signal.addEventListener('abort', () => resize.disconnect())
+    this.on(window, 'resize' as 'change', () => this.#open && this.#moved())
   }
 
   /** Slides out, then closes the popover or the dialog. */
@@ -142,7 +146,8 @@ export class SwipeSheet extends UIElement {
     if (!this.#open || this.#closing) return
     this.#closing = true
     this.#returnValue = returnValue
-    this.#scroll(this.#stops()[0]!)
+    if (this.#still) void this.#fade()
+    else this.#scroll(this.#stops()[0]!)
   }
 
   get #open() {
@@ -156,12 +161,17 @@ export class SwipeSheet extends UIElement {
   }
 
   /** Side and detents come from CSS. Returns true when they changed. */
-  #read() {
+  #read(source?: Element | null) {
     const style = getComputedStyle(this)
-    const side = style.getPropertyValue('--sheet-side').trim() || 'bottom'
+    const asked = style.getPropertyValue('--sheet-side').trim() || 'bottom'
+    // A script opened it, so there is no button to be near to.
+    if (source !== undefined) this.#button = source
+    const side = asked === 'near' && !this.#button ? 'center' : asked
     const detents = style.getPropertyValue('--sheet-detents').trim() || 'content'
     if (this.#setup === `${side} ${detents}`) return false
     this.#setup = `${side} ${detents}`
+    this.state('near', side === 'near')
+    this.state('center', side === 'center')
     const upright = side === 'bottom' || side === 'top'
     this.#detents = upright ? detents.split(/\s+/) : ['content']
     this.#index = Math.min(this.#index, this.#detents.length - 1)
@@ -181,8 +191,13 @@ export class SwipeSheet extends UIElement {
   /** A media query may move the sheet to another side while it is open. It stays at its detent. */
   #moved() {
     const moved = this.#read()
-    if (moved) this.#scroll(this.#stops()[this.#index + 1]!, true)
+    if (moved && !this.#still) this.#scroll(this.#stops()[this.#index + 1]!, true)
     return moved
+  }
+
+  /** On a wide screen it doesn't travel. */
+  get #still() {
+    return /^(near|center)/.test(this.#setup)
   }
 
   get #vertical() {
@@ -216,13 +231,19 @@ export class SwipeSheet extends UIElement {
     this.#read()
     this.#index = 0
     this.#closing = false
-    this.#scroll(this.#stops()[0]!, true)
+    if (!this.#still) this.#scroll(this.#stops()[0]!, true)
     this.state('ready', true)
-    this.#go(0)
+    if (!this.#still) this.#go(0)
+  }
+
+  async #fade() {
+    this.state('ready', false)
+    await Promise.allSettled(this.#track.getAnimations().map(({ finished }) => finished))
+    if (this.#closing) this.#leave()
   }
 
   #settle() {
-    if (!this.#open || this.#index < 0 || this.#track.style.scrollSnapType || this.#moved()) return
+    if (this.#still || !this.#open || this.#index < 0 || this.#track.style.scrollSnapType || this.#moved()) return
     const stops = this.#stops()
     const distance = (stop: number) => Math.abs(stop - this.#position)
     const nearest = stops.reduce((best, stop, i) => (distance(stop) < distance(stops[best]!) ? i : best), 0)
@@ -237,7 +258,6 @@ export class SwipeSheet extends UIElement {
 
   #leave() {
     this.#closing = false
-    this.state('expanded', false)
     if (this.#layer instanceof HTMLDialogElement) this.#layer.close(this.#returnValue)
     else this.hidePopover()
   }

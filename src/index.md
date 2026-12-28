@@ -38,7 +38,7 @@ pages: point, press, hold, swipe, drag, pinch, input, look, feedback, build, doc
   <button class="danger">Delete</button>
 </div>
 
-<swipe-sheet id="sheet" popover>
+<swipe-sheet id="sheet" popover style="--sheet-side: bottom">
   <h2>Pull it down to close</h2>
   <p class="muted">Or throw it with the mouse, or press Escape.</p>
   <button class="solid" commandfor="sheet" command="hide-popover">Done</button>

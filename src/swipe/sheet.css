@@ -1,6 +1,6 @@
 /* Where it comes from. Registered, so a style query in the element can match it. */
 @property --sheet-side {
-  syntax: 'bottom | top | start | end';
+  syntax: 'bottom | top | start | end | near | center';
   inherits: true;
   initial-value: bottom;
 }
@@ -10,6 +10,16 @@
 }
 
 @layer ui {
+  /* A thumb reaches the bottom of a phone. A cursor is already at the button. */
+  @media (width >= 40rem) {
+    :where(swipe-sheet[popover]) {
+      --sheet-side: near;
+    }
+    :where(dialog > swipe-sheet) {
+      --sheet-side: center;
+    }
+  }
+
   swipe-sheet::part(panel) {
     display: flex;
     flex-direction: column;
@@ -51,6 +61,54 @@
       border-radius: 0;
     }
     swipe-sheet::part(handle) {
+      display: none;
+    }
+  }
+
+  /* With a cursor there is nothing to pull: a box as big as what is in it. */
+  swipe-sheet:is(:state(near), :state(center)) {
+    overflow: visible;
+    container-type: normal;
+    inline-size: max-content;
+    max-inline-size: min(var(--sheet-size, 24rem), 100vw - 2rem);
+    block-size: max-content;
+    margin: auto;
+
+    &::part(track) {
+      display: block;
+      block-size: auto;
+      overflow: visible;
+      animation: none;
+      transition: opacity var(--fast);
+    }
+    &::part(space) {
+      position: fixed;
+      inset: 0;
+      background: var(--sheet-scrim, var(--scrim));
+    }
+    &::part(panel) {
+      inline-size: auto;
+      min-inline-size: 16rem;
+      block-size: auto;
+      max-block-size: min(80vb, 40rem);
+      overflow: hidden auto;
+      padding: calc(var(--gutter) * 1.25);
+      border-radius: calc(var(--r) * 1.8);
+    }
+    &::part(handle) {
+      display: none;
+    }
+  }
+  swipe-sheet:state(near) {
+    inset: auto;
+    margin: 0.375rem 0;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline;
+
+    &::part(space) {
       display: none;
     }
   }
