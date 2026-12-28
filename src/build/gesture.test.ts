@@ -20,17 +20,20 @@ test('a mouse drag rests on the nearest stop', async () => {
   expect($('a:nth-child(2)').getBoundingClientRect().left).toBeCloseTo(left, 0)
 })
 
-test('the click that ends a drag is not a press', async () => {
+test('the click that ends a drag is not a press, one from a key or a script is', async () => {
   const $ = reel()
   let clicks = 0
-  $('.reel').addEventListener('click', () => clicks++)
+  $('a').addEventListener('click', (event) => (event.preventDefault(), clicks++))
+  // A pointer counts its clicks, a key and a script don't.
+  const release = () => $('a').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }))
   await pull($('a'), -100, 0)
   $('a').click()
-  expect(clicks).toBe(0)
-  await wait(20)
-  $('a').addEventListener('click', (event) => event.preventDefault())
-  $('a').click()
   expect(clicks).toBe(1)
+  release()
+  expect(clicks).toBe(1)
+  await wait(20)
+  release()
+  expect(clicks).toBe(2)
 })
 
 test('a pen drags as a mouse does, until the browser scrolls with it', async () => {

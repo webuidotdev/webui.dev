@@ -27,6 +27,7 @@ Until 1.0 a name can change only when the middle number does, from 0.1 to 0.2, a
 - Rows with swipe actions, tabs and buttons with a key are at their place before the script arrives, so nothing jumps when it does.
 - A list of 1000 rows with swipe actions is ready three times sooner.
 - A row with swipe actions that you catch while it comes to rest follows your hand. It could jump back.
+- A key or a script that presses something right after a drag does press it. The press could get lost.
 - A button with `hold-confirm` in a row keeps its hold. The menu of the row opened over it.
 - The polyfill for `focusgroup` no longer downloads the library a second time in a page that loads it with `<script src="https://webui.dev">`.
 
