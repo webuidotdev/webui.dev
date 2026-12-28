@@ -193,6 +193,18 @@ test('in a list where a hold selects, it selects', async () => {
   await wait(0)
 })
 
+test('a button that is held to confirm keeps its hold', async () => {
+  const $ = list(`Photo <button id="delete" hold-confirm style="--hold: 600ms">Delete</button>${more}`)
+  await wait(0)
+  let pressed = 0
+  $('#delete').addEventListener('click', () => pressed++)
+  point('pointerdown', $('#delete'))
+  await until(() => pressed)
+  expect(isOpen($)).toBe(false)
+  point('pointerup', $('#delete'))
+  await wait(0)
+})
+
 test('a finger that lets go without sliding leaves it open', async () => {
   const $ = list()
   await wait(0)

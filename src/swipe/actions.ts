@@ -77,23 +77,28 @@ export class SwipeActions extends UIElement {
     }
     drag(this.#track, stops, this.signal)
 
-    // At rest the content fills the row, also after the row was hidden, resized or got new actions.
-    const rest = () => {
-      for (const side of ['leading', 'trailing'] as const) this.state(side, this.#actions(side).length > 0)
-      if (!this.#asked && !this.matches(':state(open)')) this.#scroll(this.#at(this.#content), true)
-    }
+    // At rest the content fills the row, also after the row was hidden, resized or got new actions. The
+    // observer looks after the layout and before the frame, so a thousand rows are laid out once.
     let width = 0
     const resize = new ResizeObserver(() => {
       // The first call only says how wide it is. After that a new width ends a swipe.
-      if (width && width !== this.#track.clientWidth) {
+      const resized = width && width !== this.#track.clientWidth
+      width = this.#track.clientWidth
+      if (resized) {
         this.#asked = false
         this.state('far', false)
       }
-      width = this.#track.clientWidth
-      rest()
+      if (this.#asked || this.matches(':state(open)')) return
+      const at = this.#at(this.#content)
+      if (resized || Math.abs(at - this.#track.scrollLeft) > 1) this.#scroll(at, true)
     })
-    resize.observe(this.#track)
-    this.on(this.shadowRoot!, 'slotchange' as 'change', rest)
+    const fill = () => {
+      for (const side of ['leading', 'trailing'] as const) this.state(side, this.#actions(side).length > 0)
+      // Observing it again makes it look once more.
+      resize.observe(this.#track)
+    }
+    fill()
+    this.on(this.shadowRoot!, 'slotchange' as 'change', fill)
     this.signal.addEventListener('abort', () => resize.disconnect())
   }
 

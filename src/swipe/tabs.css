@@ -1,4 +1,19 @@
 @layer ui {
+  /* Until the script arrives there is one panel already, so nothing jumps when it does. */
+  @media (scripting) {
+    :where(.ui) swipe-tabs:not(:defined) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--space, 1.25rem);
+
+      > :where(:first-child) {
+        justify-self: start;
+      }
+      > :where(:nth-child(n + 3)) {
+        display: none;
+      }
+    }
+  }
   :where(.ui) swipe-tabs {
     > :where(:first-child:not(.segmented)) {
       anchor-scope: --tab;
