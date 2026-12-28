@@ -25,11 +25,9 @@ keyboard: The keys you name
     <button commandfor="seats-menu" command="toggle-popover">Change</button>
   </div>
 </div>
-<div id="seats-menu" popover>
-  <div focusgroup="menu" aria-label="Seats">
-    <button aria-keyshortcuts="Alt+ArrowUp" command="--step-up" commandfor="seats">One more <kbd></kbd></button>
-    <button aria-keyshortcuts="Alt+ArrowDown" command="--step-down" commandfor="seats">One less <kbd></kbd></button>
-  </div>
+<div id="seats-menu" popover focusgroup="menu" aria-label="Seats">
+  <button aria-keyshortcuts="Alt+ArrowUp" command="--step-up" commandfor="seats">One more <kbd></kbd></button>
+  <button aria-keyshortcuts="Alt+ArrowDown" command="--step-down" commandfor="seats">One less <kbd></kbd></button>
 </div>
 ```
 
