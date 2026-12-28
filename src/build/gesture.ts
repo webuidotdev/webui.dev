@@ -55,6 +55,7 @@ export function hold(target: HTMLElement, { wait = 450, press, start, move, end,
       held = false
       if (down.button || press?.(down) === false) return
       const begin = () => {
+        if (answered.has(down)) return
         held = true
         answered.add(down)
         if (down.pointerType === 'touch') navigator.vibrate?.(8)

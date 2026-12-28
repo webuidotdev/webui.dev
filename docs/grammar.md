@@ -39,4 +39,6 @@ There are five elements of our own: `swipe-sheet`, `swipe-actions`, `swipe-tabs`
 
 ## Where the names come from
 
-A name is a move and what it moves: `swipe-sheet`, `drag-sort`, `hold-menu`. It is also the address, with a slash for the dash: `webui.dev/drag/sort`.
+A name is a move and what it moves: `swipe-sheet`, `drag-sort`, `hold-select`. It is also the address, with a slash for the dash: `webui.dev/drag/sort`.
+
+A name is there only when the markup doesn't say it already. A [menu](/hold/menu) opens when you hold its row, because the row has the button that opens it.

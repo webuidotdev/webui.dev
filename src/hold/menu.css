@@ -1,7 +1,6 @@
 @layer ui {
-  /* The finger belongs to the menu, not to the system's selection and callout. */
-  [hold-menu] {
-    cursor: default;
+  /* A finger that holds a row gets the row's menu, not the system's selection and callout. */
+  :where(li, tr):has(button[aria-haspopup='menu']) {
     -webkit-touch-callout: none;
 
     @media (pointer: coarse) {

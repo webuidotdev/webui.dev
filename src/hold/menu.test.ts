@@ -1,66 +1,106 @@
 import { expect, test } from 'vite-plus/test'
 import { userEvent } from 'vite-plus/test/browser'
-import { point, stage, until, wait } from '../../test/stage.ts'
+import { next, point, stage, until, wait } from '../../test/stage.ts'
 
-const area = () =>
-  stage(`<div id="area" hold-menu="m" tabindex="0" style="block-size: 200px">Photo</div>
-    <div id="m" popover><div focusgroup="menu nomemory"><button>Open</button></div></div>`)
+const more = '<button class="more" commandfor="m" command="toggle-popover">⋯</button>'
+const popover = '<div id="m" popover focusgroup="menu"><button>Open</button></div>'
+const list = (row = `<span class="grow">Photo</span>${more}`) =>
+  stage(`<ul class="list" style="inline-size: 360px"><li id="row" style="block-size: 160px">${row}</li></ul>${popover}`)
+const isOpen = ($: ReturnType<typeof stage>) => $('#m').matches(':popover-open')
+const rightClick = (on: Element) =>
+  on.dispatchEvent(new PointerEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 60, clientY: 80 }))
+const choices = ($: ReturnType<typeof stage>) => {
+  const chosen: string[] = []
+  $('#m').addEventListener('click', ({ target }) => chosen.push((target as Element).textContent))
+  return chosen
+}
 
-test('a right click opens the menu at the pointer', async () => {
-  const $ = area()
-  await userEvent.click($('#area'), { button: 'right', position: { x: 60, y: 80 } })
-  await until(() => $('#m').matches(':popover-open'))
-  const box = $('#area').getBoundingClientRect()
+test('a right click in the row opens the menu of its button, at the pointer', async () => {
+  const $ = list()
+  await wait(0)
+  await userEvent.click($('#row'), { button: 'right', position: { x: 60, y: 80 } })
+  await until(() => isOpen($))
+  const box = $('#row').getBoundingClientRect()
   const menu = $('#m').getBoundingClientRect()
   expect(Math.abs(menu.left - box.left - 60)).toBeLessThan(12)
   expect(Math.abs(menu.top - box.top - 80)).toBeLessThan(12)
 })
 
-test('leaves nothing behind when it closes', async () => {
-  const $ = area()
-  await userEvent.click($('#area'), { button: 'right' })
-  await until(() => $('#m').matches(':popover-open'))
+test('it is a press of the button: the same command, the same source', async () => {
+  const $ = list()
+  await wait(0)
+  const command = next<CommandEvent>('command')
+  const toggle = next<ToggleEvent>('toggle')
+  rightClick($('#row'))
+  expect((await command).source).toBe($('.more'))
+  expect((await toggle).source).toBe($('.more'))
+})
+
+test('leaves nothing behind when it closes, and the button opens it at the button again', async () => {
+  const $ = list()
+  await wait(0)
+  rightClick($('#row'))
+  await until(() => isOpen($))
   expect(document.body.childElementCount).toBe(3)
   $('#m').hidePopover()
   await until(() => document.body.childElementCount === 2)
+  $('.more').click()
+  // Under the button, as soon as it is drawn.
+  await until(() => Math.abs($('#m').getBoundingClientRect().top - $('.more').getBoundingClientRect().bottom) < 12)
+})
+
+test('a row of a table does the same', async () => {
+  const $ = stage(`<table><tr id="row"><td>Photo</td><td>${more}</td></tr></table>${popover}`)
+  await wait(0)
+  rightClick($('td'))
+  await until(() => isOpen($))
 })
 
 test('in a sheet it opens above the sheet, which stays open', async () => {
-  const $ = stage(`<swipe-sheet id="s" popover><div id="area" hold-menu="m">Photo</div></swipe-sheet>
-    <div id="m" popover><div focusgroup="menu nomemory"><button>Open</button></div></div>`)
+  const $ = stage(`<swipe-sheet id="s" popover><ul class="list"><li id="row">Photo ${more}</li></ul></swipe-sheet>
+    ${popover}`)
   await wait(0)
   $('#s').showPopover()
-  $('#area').dispatchEvent(new PointerEvent('contextmenu', { bubbles: true, cancelable: true }))
-  await until(() => $('#m').matches(':popover-open'))
+  rightClick($('#row'))
+  await until(() => isOpen($))
   expect($('#s').matches(':popover-open')).toBe(true)
 })
 
-test('a finger holds, slides to an item and lets go on it', async () => {
-  const $ = area()
+test('in a dialog it opens at the pointer too', async () => {
+  const $ = stage(`<dialog id="d"><ul class="list"><li id="row">Photo ${more}</li></ul>${popover}</dialog>`)
   await wait(0)
-  const chosen: string[] = []
-  $('#m').addEventListener('click', ({ target }) => chosen.push((target as Element).textContent))
-  point('pointerdown', $('#area'))
-  await until(() => $('#m').matches(':popover-open'))
+  ;($('#d') as HTMLDialogElement).showModal()
+  rightClick($('#row'))
+  await until(() => isOpen($))
+  const { left, top } = $('#m').getBoundingClientRect()
+  expect(Math.abs(left - 60)).toBeLessThan(12)
+  expect(Math.abs(top - 80)).toBeLessThan(12)
+})
+
+test('a finger holds, slides to an item and lets go on it', async () => {
+  const $ = list()
+  await wait(0)
+  const chosen = choices($)
+  point('pointerdown', $('#row'))
+  await until(() => isOpen($))
   point('pointermove', $('#m button'))
   expect(document.activeElement).toBe($('#m button'))
   point('pointerup', $('#m button'))
   expect(chosen).toEqual(['Open'])
-  await until(() => !$('#m').matches(':popover-open'))
+  await until(() => !isOpen($))
 })
 
 test('a mouse does the same with its main button, and selects no text on the way', async () => {
-  const $ = area()
+  const $ = list()
   await wait(0)
-  const chosen: string[] = []
-  const selects = () =>
-    $('#area').firstChild!.dispatchEvent(new Event('selectstart', { bubbles: true, cancelable: true }))
+  const chosen = choices($)
+  const text = $('.grow').firstChild!
+  const selects = () => text.dispatchEvent(new Event('selectstart', { bubbles: true, cancelable: true }))
   // What a real press leaves behind.
-  getSelection()!.collapse($('#area').firstChild, 2)
-  $('#m').addEventListener('click', ({ target }) => chosen.push((target as Element).textContent))
-  point('pointerdown', $('#area'), { pointerType: 'mouse' })
+  getSelection()!.collapse(text, 2)
+  point('pointerdown', $('.grow'), { pointerType: 'mouse' })
   expect(selects()).toBe(true)
-  await until(() => $('#m').matches(':popover-open'))
+  await until(() => isOpen($))
   expect(getSelection()!.rangeCount).toBe(0)
   expect(selects()).toBe(false)
   point('pointermove', $('#m button'), { pointerType: 'mouse' })
@@ -70,15 +110,14 @@ test('a mouse does the same with its main button, and selects no text on the way
 })
 
 test('a mouse that holds a swipe row and slides to an item leaves the row where it is', async () => {
-  const $ = stage(`<ul class="list" style="inline-size: 360px"><li id="row" hold-menu="m"><swipe-actions>
-      <span class="grow">Maya Chen</span><button slot="trailing">Delete</button></swipe-actions></li></ul>
-    <div id="m" popover><div focusgroup="menu nomemory"><button>Open</button></div></div>`)
+  const $ = list(
+    `<swipe-actions><span class="grow">Maya Chen</span>${more}<button slot="trailing">Delete</button></swipe-actions>`,
+  )
   await wait(50)
-  const chosen: string[] = []
-  $('#m').addEventListener('click', ({ target }) => chosen.push((target as Element).textContent))
+  const chosen = choices($)
   point('pointerdown', $('.grow'), { pointerType: 'mouse' })
   const { width } = $('swipe-actions').getBoundingClientRect()
-  await until(() => $('#m').matches(':popover-open'))
+  await until(() => isOpen($))
   expect($('swipe-actions').getBoundingClientRect().width).toBe(width)
   for (const x of [-60, -30, 0]) point('pointermove', $('#m button'), { pointerType: 'mouse', x })
   point('pointerup', $('#m button'), { pointerType: 'mouse' })
@@ -87,16 +126,13 @@ test('a mouse that holds a swipe row and slides to an item leaves the row where 
   expect($('swipe-actions').matches(':state(open)')).toBe(false)
 })
 
-test('a button with its own menu in the row answers once', async () => {
-  const $ =
-    stage(`<div hold-menu="m" style="block-size: 200px">Photo <button id="more" commandfor="m" command="toggle-popover">⋯</button></div>
-    <div id="m" popover><div focusgroup="menu nomemory"><button>Open</button></div></div>`)
+test('the button itself answers once', async () => {
+  const $ = list()
   await wait(0)
-  const chosen: string[] = []
-  $('#m').addEventListener('click', ({ target }) => chosen.push((target as Element).textContent))
+  const chosen = choices($)
   for (const pointerType of ['touch', 'mouse']) {
-    point('pointerdown', $('#more'), { pointerType })
-    await until(() => $('#m').matches(':popover-open'))
+    point('pointerdown', $('.more'), { pointerType })
+    await until(() => isOpen($))
     await wait(500)
     point('pointerup', $('#m button'), { pointerType })
     await until(() => !$('#m').checkVisibility())
@@ -106,33 +142,85 @@ test('a button with its own menu in the row answers once', async () => {
   expect(chosen).toEqual(['Open', 'Open'])
 })
 
-test('a finger that lets go without sliding leaves it open', async () => {
-  const $ = area()
+test('a right click on a link or in a field is the browser’s, a hold on the link is ours', async () => {
+  const $ = list(`<a href="#photo">Photo</a><input>${more}`)
   await wait(0)
-  point('pointerdown', $('#area'), { y: -60 })
-  await until(() => $('#m').matches(':popover-open'))
-  point('pointerup', $('#area'), { y: -60 })
+  // Not prevented, so the browser opens its own menu.
+  expect(rightClick($('#row a'))).toBe(true)
+  expect(rightClick($('#row input'))).toBe(true)
+  expect(isOpen($)).toBe(false)
+  point('pointerdown', $('#row a'))
+  await until(() => isOpen($))
+  point('pointerup', $('#row a'))
+  await wait(0)
+})
+
+test('a row with two menus leaves them to their buttons', async () => {
+  const $ = list(`Photo ${more}<button commandfor="n" command="toggle-popover">Share</button>
+    <div id="n" popover focusgroup="menu"><button>Mail</button></div>`)
+  await wait(0)
+  expect(rightClick($('#row'))).toBe(true)
+  expect(isOpen($)).toBe(false)
+})
+
+test('of two rows, one in the other, the inner one answers', async () => {
+  const $ = list(`Album ${more}<ul><li id="inner">Photo
+      <button commandfor="n" command="toggle-popover">⋯</button></li></ul>
+    <div id="n" popover focusgroup="menu"><button>Mail</button></div>`)
+  await wait(0)
+  rightClick($('#inner'))
+  await until(() => $('#n').matches(':popover-open'))
+  expect(isOpen($)).toBe(false)
+  $('#n').hidePopover()
+  point('pointerdown', $('#inner'), { y: -5 })
+  await until(() => $('#n').matches(':popover-open'))
+  await wait(50)
+  expect(isOpen($)).toBe(false)
+  point('pointerup', $('#inner'), { y: -5 })
+  await wait(0)
+})
+
+test('in a list where a hold selects, it selects', async () => {
+  const $ =
+    stage(`<ul class="list" hold-select><li id="row"><input type="checkbox" aria-label="Photo">Photo ${more}</li></ul>
+    ${popover}`)
+  await wait(0)
+  point('pointerdown', $('#row'))
+  await until(() => $<HTMLInputElement>('input').checked)
+  await wait(200)
+  expect(isOpen($)).toBe(false)
+  point('pointerup', $('#row'))
+  await wait(0)
+})
+
+test('a finger that lets go without sliding leaves it open', async () => {
+  const $ = list()
+  await wait(0)
+  point('pointerdown', $('#row'), { y: -60 })
+  await until(() => isOpen($))
+  point('pointerup', $('#row'), { y: -60 })
   await wait(20)
-  expect($('#m').matches(':popover-open')).toBe(true)
+  expect(isOpen($)).toBe(true)
 })
 
 test('a finger that moves first is a scroll', async () => {
-  const $ = area()
+  const $ = list()
   await wait(0)
-  point('pointerdown', $('#area'))
-  point('pointermove', $('#area'), { y: 30 })
+  point('pointerdown', $('#row'))
+  point('pointermove', $('#row'), { y: 30 })
   await wait(500)
-  expect($('#m').matches(':popover-open')).toBe(false)
+  expect(isOpen($)).toBe(false)
 })
 
 test('Shift+F10 opens it from the keyboard, on its first item', async () => {
-  const $ = area()
-  $('#area').focus()
+  const $ = list()
+  await wait(0)
+  $('.more').focus()
   await userEvent.keyboard('{Shift>}{F10}{/Shift}')
   // Not every system has the key, and there the browser sends nothing.
   await wait(100)
-  if (!$('#m').matches(':popover-open')) $('#area').dispatchEvent(new PointerEvent('contextmenu', { bubbles: true }))
+  if (!isOpen($)) rightClick($('.more'))
   await until(() => document.activeElement?.textContent === 'Open')
   await userEvent.keyboard('{Escape}')
-  await until(() => document.activeElement === $('#area'))
+  await until(() => document.activeElement === $('.more'))
 })

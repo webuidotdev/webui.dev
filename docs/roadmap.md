@@ -11,7 +11,7 @@ This is an alpha. Until 1.0 a name can still change, but only when the middle nu
 
 | | |
 | --- | --- |
-| Settled | Addresses, tags, classes, custom properties, events, and attributes that begin with a move: `hold-menu`, `drag-sort`, `full-swipe` |
+| Settled | Addresses, tags, classes, custom properties, events, and attributes that begin with a move: `hold-select`, `drag-sort`, `full-swipe` |
 | Follows HTML | `interestfor`, `focusgroup`, `toolname`, `search` on an input. When the standard changes, they change with it |
 | May change | `optimistic`, `undo` and `autosave` on a form, and everything in [build](/build) |
 
@@ -21,7 +21,7 @@ This is an alpha. Until 1.0 a name can still change, but only when the middle nu
 | --- | --- |
 | The first version on npm | Everything is ready for it, it only has to be published |
 | Types for Vue templates and Svelte | They accept every tag as it is. React needed them first |
-| Submenus | The HTML proposal for menus ships in Chrome first. Its markup will be ours |
+| `<menulist>`, `<menuitem>` and submenus | The new menu elements of HTML are on their way to Chrome 162. Safari and Firefox have not answered yet, and React 19 throws an error at a `<menuitem>` with text in it. The shape is the same already, so two tags will change and the moves will stay |
 | Swipe across the page for a drawer | Overscroll areas are in a trial in Chrome |
 | Pull to refresh | The same trial. Until then the browser has its own |
 | Mini player, chat, calendar | They are built from these parts, so they come as examples to copy, not as elements |

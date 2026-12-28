@@ -18,7 +18,7 @@ pages: point, press, hold, swipe, drag, pinch, input, look, feedback, build, doc
       <button slot="trailing" class="danger">Delete</button>
     </swipe-actions>
   </li>
-  <li hold-menu="more">
+  <li>
     <span class="grow">Hold this one, slide and let go</span>
     <button class="icon plain" commandfor="more" command="toggle-popover" aria-label="More">⋯</button>
   </li>
@@ -32,12 +32,10 @@ pages: point, press, hold, swipe, drag, pinch, input, look, feedback, build, doc
   </li>
 </ol>
 
-<div id="more" popover>
-  <div focusgroup="menu">
-    <button>Copy</button>
-    <button>Move</button>
-    <button class="danger">Delete</button>
-  </div>
+<div id="more" popover focusgroup="menu">
+  <button>Copy</button>
+  <button>Move</button>
+  <button class="danger">Delete</button>
 </div>
 
 <swipe-sheet id="sheet" popover>

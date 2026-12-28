@@ -5,11 +5,15 @@ import { first } from '../build/polyfill.ts'
 const MENU = '[focusgroup~="menu"]'
 const ITEM = `${MENU} > :is(button, a, label):not(:disabled, [aria-disabled="true"])`
 
-const items = (menu: Element) => [...menu.querySelectorAll<HTMLElement>(ITEM)]
-const menuOf = (button: Element | null) => {
+/** The popover is the menu itself. A sheet with a heading has the menu inside. */
+const POPOVER = `[popover]:is(${MENU}, :has(> ${MENU}))`
+
+const items = (popover: Element) => [...popover.querySelectorAll<HTMLElement>(ITEM)]
+/** The menu that a button opens. */
+export const menuOf = (button: Element | null) => {
   const id = button?.getAttribute('commandfor')
   const popover = id ? document.getElementById(id) : null
-  return popover?.matches(`:has(> ${MENU})`) ? popover : null
+  return popover?.matches(POPOVER) ? popover : null
 }
 const itemAt = ({ clientX, clientY }: PointerEvent) =>
   document.elementFromPoint(clientX, clientY)?.closest<HTMLElement>(ITEM)
@@ -20,10 +24,17 @@ export const slide: Follow = {
   end: (event) => itemAt(event)?.click(),
 }
 
+/** Presses the menu's own button. A pointer that is still down can go on to an item. */
+export function open(button: HTMLElement, popover: HTMLElement, down?: PointerEvent) {
+  button.click()
+  // The browser closes a layer when a press that began outside ends outside. This one ends inside.
+  if (down?.isTrusted && popover.matches(':popover-open')) popover.setPointerCapture(down.pointerId)
+}
+
 attribute('commandfor', (button, _id, signal) => {
   const popover = menuOf(button)
   if (!popover) return
-  const menu = popover.querySelector<HTMLElement>(MENU)!
+  const menu = popover.matches(MENU) ? popover : popover.querySelector<HTMLElement>(MENU)!
   button.ariaHasPopup = 'menu'
   if (!menu.ariaLabel && !menu.hasAttribute('aria-labelledby') && !menu.ariaLabelledByElements?.length)
     menu.ariaLabelledByElements = [button]
@@ -32,13 +43,9 @@ attribute('commandfor', (button, _id, signal) => {
     button,
     {
       // A mouse opens it on the way down, as system menus do. A finger may be about to scroll.
-      wait: ({ pointerType }) => (pointerType === 'mouse' ? 0 : 250),
+      wait: ({ pointerType }) => (pointerType === 'mouse' ? 0 : 150),
       press: () => !popover.matches(':popover-open'),
-      start(event) {
-        button.click()
-        // The browser closes a layer when a press that began outside ends outside.
-        if (event.isTrusted && popover.matches(':popover-open')) popover.setPointerCapture(event.pointerId)
-      },
+      start: (event) => open(button, popover, event),
       ...slide,
     },
     signal,
@@ -54,8 +61,7 @@ on?.('pointerdown', () => (keyboard = false), true)
 on?.(
   'toggle',
   ({ target, newState }) => {
-    if (newState === 'open' && keyboard && (target as Element).matches(`:has(> ${MENU})`))
-      items(target as Element)[0]?.focus()
+    if (newState === 'open' && keyboard && (target as Element).matches(POPOVER)) items(target as Element)[0]?.focus()
   },
   true,
 )

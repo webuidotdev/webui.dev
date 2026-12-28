@@ -10,7 +10,7 @@ const words: [kind: string, names: RegExp][] = [
   ['agent', /^tool(name|description)$/],
   [
     'behavior',
-    /^(popover|focusgroup|drag-sort|hold-menu|hold-select|hold-confirm|full-swipe|closedby|list|search|async|optimistic|undo|autosave|selected|aria-keyshortcuts|aria-errormessage)$/,
+    /^(popover|focusgroup|drag-sort|hold-select|hold-confirm|full-swipe|closedby|list|search|async|optimistic|undo|autosave|selected|aria-keyshortcuts|aria-errormessage)$/,
   ],
 ]
 
