@@ -17,6 +17,7 @@ also: accessibility, browsers, tests
 | **Right to left.** Sides, swipes and arrows mirror | Every example is laid out again with `dir="rtl"` |
 | **Small screens.** Nothing is wider than 320 px, targets are 44 px on touch | Every example is measured at 320 px, and every target is touched 21 px from its middle |
 | **Calm.** Nothing moves when a person asks for less motion | Transitions of every example are read back as zero, and loaders fade instead of spinning |
+| **Quiet.** Nothing is heard until your CSS asks for it, and never because of a script or an agent | Every sound that a press, a key, a scroll and a script starts is counted |
 | **Any language.** The library has no words of its own | You write them all. Errors are the browser's, in the user's language |
 | **On a server.** Importing it needs no browser | Imported in Node after each build |
 | **Small.** {{budget.js}} of script, {{budget.css}} of styles at most | The build fails over budget |

@@ -44,9 +44,11 @@ export const parts: Part[] = all
     needs: imports(address),
   }))
 
-export const polyfills = all
-  .filter((address) => address.startsWith('build/polyfill/'))
-  .map((address) => ({ name: address.split('/')[2]!, js: script(address) }))
+/** What a browser downloads only when a page needs it. */
+export const later = all
+  .filter((address) => address.split('/').length === 3)
+  .map((address) => ({ address, name: address.split('/')[2]!, js: script(address) }))
+export const polyfills = later.filter(({ address }) => address.startsWith('build/polyfill/'))
 
 export const total = { js: gzip(read('dist/webui.min.js')), css: gzip(read('dist/index.css')) }
 

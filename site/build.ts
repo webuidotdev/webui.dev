@@ -1,7 +1,7 @@
 import { cpSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { stripTypeScriptTypes } from 'node:module'
 import { basename, dirname, join } from 'node:path'
-import { budget, kB, parts, polyfills, total } from './bundle.ts'
+import { budget, kB, later, parts, polyfills, total } from './bundle.ts'
 import { type Doc, escape, readDocs } from './docs.ts'
 import { scene } from './scenes.ts'
 
@@ -267,6 +267,7 @@ const values: Record<string, () => string> = {
     `<table><tbody>${polyfills.map(({ name, js }) => `<tr><td>${apis[name]}</td><td>${kB(js)}</td></tr>`).join('')}</tbody></table>`,
 }
 for (const { name, js } of polyfills) values[`${name}.js`] = () => kB(js)
+for (const { address, js } of later) values[`${address}.js`] = () => kB(js)
 for (const { address, js, css } of parts) {
   values[`${address}.js`] = () => kB(js)
   values[`${address}.css`] = () => kB(css)

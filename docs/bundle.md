@@ -24,6 +24,8 @@ There is no runtime under it: no framework, no template engine, no positioning l
 
 A browser that has the API downloads nothing. We wrote these too, and they are described on [their own page](/build/polyfill).
 
+[Sound](/feedback/sound) works the same way: {{feedback/sound/player.js}} of script and {{feedback/sound/recordings.js}} of recordings, and only on a page that has a volume.
+
 ## Why it is small
 
 - The browser does the work: scroll snap moves the sheet, `popover` stacks layers, anchor positioning places menus, `:user-invalid` knows when to show an error.
