@@ -87,7 +87,7 @@ A module is four files side by side: script, styles, test and page, such as `src
 ## Release it
 
 - **The site** is static: `pnpm build && pnpm test && pnpm site` fills `site/out`, and Vercel serves it by the rules in `site/vercel.json`.
-- **The package** goes to npm when a tag such as `v0.1.0-alpha.0` is pushed, if it is the version in `package.json`. [release.yml](.github/workflows/release.yml) runs every check first.
+- **The package** goes to npm when a tag such as `v0.1.0-alpha.1` is pushed, if it is the version in `package.json`. [release.yml](.github/workflows/release.yml) runs every check first.
 - **[The changelog](CHANGELOG.md)** gets a line with every change that a user of the library can notice.
 
 [MIT](LICENSE)
