@@ -36,6 +36,8 @@ Lets a mouse or a pen throw what a finger already can. The sheet, the swipe row 
 
 Touch and trackpads scroll natively, so it leaves them alone. Where the browser scrolls with a pen too, it gives way. A drag ends with a throw to the nearest stop, and the click after it is not a press. Give the scroller `cursor: grab` and dragging it never selects text.
 
+Pulled past its bottom, a vertical scroller gives way less and less and springs back. It gets that distance as `--pull`, so give what lies at the bottom a `margin-block-end: var(--pull, 0)`. While it is pulled, the scroller is higher than it was: `bottomOf(scroller)` still tells where it ended.
+
 ## glide
 
 `glide(scroller, to, { speed })` takes a scroller to an offset on a spring and ends with `scrollend`. Every browser has its own smooth scrolling, and this one is the same in all of them. It keeps the speed of a throw, and a touch or a drag catches it on the way. With `jump` it is there at once.

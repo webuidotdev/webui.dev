@@ -47,6 +47,16 @@ test('a pen drags as a mouse does, until the browser scrolls with it', async () 
   expect($('.reel').style.cursor).toBe('')
 })
 
+test('it stays in the hand when the browser scrolls it as well', async () => {
+  const $ = reel()
+  await pull($('.reel'), -60, 0, { drop: false })
+  expect($('.reel').scrollLeft).toBeCloseTo(60, 0)
+  $('.reel').scrollLeft = 0
+  await until(() => $('.reel').scrollLeft > 0)
+  expect($('.reel').scrollLeft).toBeCloseTo(60, 0)
+  point('pointerup', $('.reel'), { pointerType: 'mouse' })
+})
+
 test('a hand cursor means there is no text to select', async () => {
   const $ = reel()
   const selects = () => $('a').dispatchEvent(new Event('selectstart', { bubbles: true, cancelable: true }))

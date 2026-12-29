@@ -1,4 +1,4 @@
-import { drag, glide } from '../build/gesture.ts'
+import { bottomOf, drag, glide } from '../build/gesture.ts'
 import { nameByHeading } from '../press/dialog.ts'
 import { UIElement, part } from '../build/element.ts'
 
@@ -35,7 +35,7 @@ export class SwipeSheet extends UIElement {
       inline-size: min(100%, var(--sheet-size, 40rem));
       block-size: calc(var(--last) * (100cqb - var(--sheet-gap, 2.5rem)));
       max-block-size: calc(100cqb - var(--sheet-gap, 2.5rem));
-      scroll-snap-align: end;
+      scroll-snap-align: end; margin-block-end: var(--pull, 0);
     }
     :host(:state(expanded)) [part="panel"] { overflow: hidden auto; }
     [part="handle"] { position: sticky; inset-block-start: 0; z-index: 1; cursor: grab; }
@@ -197,8 +197,8 @@ export class SwipeSheet extends UIElement {
   }
   /** Distances from the scroller's start: closed first, then each detent. */
   #stops() {
-    const { scrollHeight, clientHeight, scrollWidth, clientWidth } = this.#track
-    const end = this.#vertical ? scrollHeight - clientHeight : scrollWidth - clientWidth
+    const { scrollWidth, clientWidth } = this.#track
+    const end = this.#vertical ? bottomOf(this.#track) : scrollWidth - clientWidth
     const between = [...this.#track.querySelectorAll('i')].map((stop) => stop.offsetTop)
     return /^(top|start)/.test(this.#setup) ? [end, ...between, 0] : [0, ...between, end]
   }

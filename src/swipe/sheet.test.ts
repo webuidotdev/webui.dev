@@ -1,12 +1,13 @@
 import { expect, test } from 'vite-plus/test'
 import { page, userEvent } from 'vite-plus/test/browser'
-import { drag, next, stage, until, wait } from '../../test/stage.ts'
+import { drag, next, point, stage, until, wait } from '../../test/stage.ts'
 import type { SwipeSheet } from './sheet.ts'
 
 const sheet = (style = '', content = '<h2>Trip</h2><p>A</p>') =>
   stage(`<button id="open" command="show-popover" commandfor="s">Open</button>
     <swipe-sheet id="s" popover style="${style}">${content}<button id="close" command="hide-popover" commandfor="s">Close</button></swipe-sheet>`)
 const panel = () => document.querySelector('swipe-sheet')!.shadowRoot!.querySelector('[part="panel"]')!
+const track = () => panel().parentElement!
 const box = () => panel().getBoundingClientRect()
 /** Resolves when the panel stands still at this place. */
 const rests = async (where: (box: DOMRect) => boolean) => {
@@ -111,6 +112,23 @@ test('a short pull springs back', async () => {
   const { top } = box()
   await drag($('h2'), 0, 40)
   await rests((now) => Math.abs(now.top - top) < 2)
+  expect($('#s').matches(':popover-open')).toBe(true)
+})
+
+test('a mouse pulls it up a little, without a gap under it', async () => {
+  const $ = sheet()
+  $('#open').click()
+  await rests(atBottom)
+  const { top } = box()
+  await drag($('h2'), 0, -200, { drop: false })
+  expect(box().top).toBeLessThan(top - 30)
+  expect(box().top).toBeGreaterThan(top - 64)
+  // What is under the panel has its color.
+  expect(getComputedStyle(panel()).boxShadow).toContain(`${getComputedStyle(panel()).backgroundColor} 0px 48px`)
+  point('pointerup', $('h2'), { pointerType: 'mouse' })
+  await rests((now) => Math.abs(now.top - top) < 1)
+  await until(() => !track().style.scrollSnapType)
+  expect(track().style.getPropertyValue('--pull')).toBe('')
   expect($('#s').matches(':popover-open')).toBe(true)
 })
 

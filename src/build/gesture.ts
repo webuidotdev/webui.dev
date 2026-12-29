@@ -105,6 +105,8 @@ export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** How hard the spring pulls. Nine tenths of the way take a quarter of a second. */
 const PULL = 15
+/** How far past its bottom a hand can pull it, in pixels. */
+const ROOM = 64
 
 interface Glide {
   /** Pixels a second. */
@@ -122,6 +124,24 @@ function axisOf(scroller: HTMLElement) {
 }
 const offsetOf = (scroller: HTMLElement) => (axisOf(scroller) === 'top' ? scroller.scrollTop : scroller.scrollLeft)
 
+/** Where a scroller ends while a hand pulls it past that. */
+const bottoms = new WeakMap<HTMLElement, number>()
+export const bottomOf = (scroller: HTMLElement) =>
+  bottoms.get(scroller) ?? scroller.scrollHeight - scroller.clientHeight
+
+/** Scrolls there. Past the bottom it sets `--pull`, and CSS makes that much more room. */
+function go(scroller: HTMLElement, place: number) {
+  const axis = axisOf(scroller)
+  if (axis === 'top') {
+    const bottom = bottomOf(scroller)
+    if (place > bottom) {
+      bottoms.set(scroller, bottom)
+      scroller.style.setProperty('--pull', `${place - bottom}px`)
+    } else if (bottoms.delete(scroller)) scroller.style.removeProperty('--pull')
+  }
+  scroller.scrollTo({ [axis]: place, behavior: 'instant' })
+}
+
 /**
  * Takes a scroll-snap container to a place on a spring that starts with the speed of the hand and
  * doesn't bounce. It feels the same in every browser, and focus that moves inside can't cut it short.
@@ -130,11 +150,9 @@ const offsetOf = (scroller: HTMLElement) => (axisOf(scroller) === 'top' ? scroll
 export function glide(scroller: HTMLElement, to: number, { speed, jump }: { speed?: number; jump?: boolean } = {}) {
   const before = glides.get(scroller)
   before?.stop()
-  const axis = axisOf(scroller)
-  const go = (place: number) => scroller.scrollTo({ [axis]: place, behavior: 'instant' })
   if (jump) {
     scroller.style.scrollSnapType = ''
-    return go(to)
+    return go(scroller, to)
   }
 
   const way = offsetOf(scroller) - to
@@ -147,10 +165,12 @@ export function glide(scroller: HTMLElement, to: number, { speed, jump }: { spee
   glides.set(scroller, self)
   scroller.style.scrollSnapType = 'none'
   // The browser scrolls with a finger, and it knows better.
-  scroller.addEventListener('touchmove', () => (self.stop(), (scroller.style.scrollSnapType = '')), {
-    passive: true,
-    signal: over.signal,
-  })
+  const give = () => {
+    self.stop()
+    if (bottoms.has(scroller)) go(scroller, bottomOf(scroller))
+    scroller.style.scrollSnapType = ''
+  }
+  scroller.addEventListener('touchmove', give, { passive: true, signal: over.signal })
 
   let start: number
   requestAnimationFrame(function frame(now) {
@@ -161,13 +181,13 @@ export function glide(scroller: HTMLElement, to: number, { speed, jump }: { spee
     const left = (way + rush * time) * fade
     if (!still && Math.abs(left) >= 0.5 && scroller.isConnected) {
       self.speed = rush * fade - PULL * left
-      go(to + left)
+      go(scroller, to + left)
       return requestAnimationFrame(frame)
     }
     self.stop()
     const last = offsetOf(scroller)
     scroller.style.scrollSnapType = ''
-    go(to)
+    go(scroller, to)
     if (offsetOf(scroller) === last) scroller.dispatchEvent(new Event('scrollend'))
   })
 }
@@ -175,7 +195,8 @@ export function glide(scroller: HTMLElement, to: number, { speed, jump }: { spee
 /**
  * Lets a mouse or a pen drag a scroll-snap container the way a finger does, with a throw at the end.
  * Touch and trackpads already scroll it natively, so they are left alone. `stops` returns every
- * place it may rest, as scroll offsets along its axis.
+ * place it may rest, as scroll offsets along its axis. Pulled past its bottom it gives way less and
+ * less, as under a finger.
  */
 export function drag(scroller: HTMLElement, stops: () => number[], signal = never) {
   scroller.addEventListener('pointerdown', press, { signal })
@@ -192,6 +213,7 @@ export function drag(scroller: HTMLElement, stops: () => number[], signal = neve
     const from = at(down) + offsetOf(scroller)
     let last = down
     let speed = 0
+    let place = 0
     let dragging = false
 
     const over = new AbortController()
@@ -223,13 +245,21 @@ export function drag(scroller: HTMLElement, stops: () => number[], signal = neve
             scroller.style.scrollSnapType = 'none'
             getSelection()?.removeAllRanges()
             addEventListener('selectstart', stop, until)
+            // Safari scrolls towards a mouse that has left the scroller, as if it selected text.
+            scroller.addEventListener('scroll', () => go(scroller, place), until)
             if (down.isTrusted) scroller.setPointerCapture(down.pointerId)
           }
           // The press took the focus from somewhere, and that may have sent it on its way.
           glides.get(scroller)?.stop()
           speed = (at(last) - at(event)) / Math.max(1, event.timeStamp - last.timeStamp)
           last = event
-          scroller.scrollTo({ [axisOf(scroller)]: from - at(event), behavior: 'instant' })
+          place = from - at(event)
+          const past = (place - bottomOf(scroller)) * 0.55
+          if (axisOf(scroller) === 'top' && past > 0) {
+            speed = 0
+            place = bottomOf(scroller) + (past * ROOM) / (past + ROOM)
+          }
+          go(scroller, place)
         },
         end: rest,
         // On a tablet the browser scrolls with a pen as well, and takes over.
