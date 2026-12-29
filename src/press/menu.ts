@@ -18,6 +18,16 @@ export const menuOf = (button: Element | null) => {
 const itemAt = ({ clientX, clientY }: PointerEvent) =>
   document.elementFromPoint(clientX, clientY)?.closest<HTMLElement>(ITEM)
 
+/** In a bar of menus, the button beside the one that opened this menu. */
+function neighbor(menu: Element, step: number) {
+  const bars = document.querySelectorAll('[focusgroup~="menubar"]')
+  for (const bar of bars) {
+    const keys = [...bar.querySelectorAll<HTMLElement>(':is(button, a):not(:disabled)')]
+    const at = keys.findIndex((key) => menuOf(key)?.contains(menu))
+    if (at >= 0) return keys.at((at + step) % keys.length)
+  }
+}
+
 /** Press, slide to an item and let go on it, as one move. For a pointer that is still down. */
 export const slide: Follow = {
   move: (event) => itemAt(event)?.focus(),
@@ -80,6 +90,14 @@ on?.(
     }
     const menu = target.closest(MENU)
     if (!menu || event.ctrlKey || event.metaKey || event.altKey) return
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key]
+    const beside = step && neighbor(menu, menu.matches(':dir(rtl)') ? -step : step)
+    if (beside) {
+      event.preventDefault()
+      beside.focus()
+      if (menuOf(beside)) beside.click()
+      return
+    }
     const all = items(menu)
     const from = all.indexOf(target)
     const typed = event.key.length === 1 && event.key !== ' ' ? event.key.toLowerCase() : ''

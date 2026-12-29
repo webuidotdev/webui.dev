@@ -118,3 +118,30 @@ test('in a sheet it is a list of actions from edge to edge', async () => {
   $('#m button').click()
   await until(() => !$('#m').matches(':popover-open'))
 })
+
+test('in a bar, left and right go on to the menu beside', async () => {
+  const bar = (dir: string) =>
+    stage(`<div dir="${dir}" focusgroup="menubar" aria-label="App">
+      <button id="one" command="toggle-popover" commandfor="m1">File</button>
+      <button id="two" command="toggle-popover" commandfor="m2">Edit</button><button id="three">Help</button></div>
+      <div dir="${dir}" id="m1" popover focusgroup="menu"><button>New</button></div>
+      <div dir="${dir}" id="m2" popover focusgroup="menu"><button>Undo</button></div>`)
+  for (const [dir, on, back] of [
+    ['ltr', '{ArrowRight}', '{ArrowLeft}'],
+    ['rtl', '{ArrowLeft}', '{ArrowRight}'],
+  ] as const) {
+    const $ = bar(dir)
+    await wait(50)
+    $('#one').focus()
+    await userEvent.keyboard('{ArrowDown}')
+    await until(() => focused() === 'New')
+    await userEvent.keyboard(on)
+    await until(() => focused() === 'Undo')
+    expect($('#m1').matches(':popover-open')).toBe(false)
+    await userEvent.keyboard(back)
+    await until(() => focused() === 'New')
+    // Around the end, to a button without a menu.
+    await userEvent.keyboard(back)
+    await until(() => document.activeElement === $('#three') && !$('#m1').matches(':popover-open'))
+  }
+})
