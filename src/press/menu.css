@@ -8,7 +8,7 @@
       /* Quick to appear: a menu opens many times a day. */
       transition-duration: min(0.1s, var(--fast));
     }
-    &:where([focusgroup~='menu']:popover-open),
+    &:where([focusgroup~='menu']),
     > [focusgroup~='menu'] {
       display: grid;
       gap: 1px;

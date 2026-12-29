@@ -43,6 +43,22 @@ test('Escape closes it and gives the focus back', async () => {
   expect(document.activeElement).toBe($('#file'))
 })
 
+test('its items keep their look while it fades out', async () => {
+  const $ = menu('<button>Rename</button><hr><button>Delete</button>')
+  $('#file').click()
+  await until(() => $('#m').matches(':popover-open'))
+  $('#m').style.transitionDuration = '1s'
+  const look = () => [$('#m button'), $('#m hr')].map((item) => item.getBoundingClientRect().height)
+  const [before, align] = [look(), getComputedStyle($('#m button')).justifyContent]
+  $('#m').hidePopover()
+  await wait(50)
+  expect(getComputedStyle($('#m button')).justifyContent).toBe(align)
+  // Safari and Firefox take a popover away at once.
+  if (!CSS.supports('overlay', 'auto')) return
+  expect(getComputedStyle($('#m')).display).toBe('grid')
+  expect(look()[0]! / look()[1]!).toBeCloseTo(before[0]! / before[1]!, 1)
+})
+
 test('choosing an item closes it, a checkbox item keeps it open', async () => {
   const $ = menu('<button role="menuitemcheckbox">Grid</button><button>Close</button>')
   await userEvent.click($('#file'))
