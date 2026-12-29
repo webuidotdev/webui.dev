@@ -43,12 +43,18 @@ function readDoc(file: string): Doc {
   )
   const list = (value: string | undefined, separator: string) => (value ? value.split(separator) : [])
   const demos: string[] = []
+  /** The heading above what is being written. It names a table that has no name of its own. */
+  let section = ''
 
   const marked = new Marked({
     renderer: {
       code({ text, lang }) {
         if (lang === 'html demo') return `<x-demo index="${demos.push(text) - 1}"></x-demo>`
         return `<pre><code data-language="${lang}">${escape(text)}</code></pre>`
+      },
+      heading({ text, depth, tokens }) {
+        section = text
+        return `<h${depth}>${this.parser.parseInline(tokens)}</h${depth}>`
       },
       table(token) {
         const named = token.header.some((cell) => cell.text)
@@ -61,7 +67,7 @@ function readDoc(file: string): Doc {
               return named || i ? `<${tag}>${text}</${tag}>` : `<th scope="row">${text}</th>`
             })
             .join('')}</tr>`
-        return `<div class="scroll" tabindex="0" role="region" aria-label="${escape(token.header[0]?.text || meta.title!)}"><table>${
+        return `<div class="scroll" tabindex="0" role="region" aria-label="${escape(token.header[0]?.text || section || meta.title!)}"><table>${
           named ? `<thead>${cells(token.header, 'th')}</thead>` : ''
         }<tbody>${token.rows.map((row) => cells(row, 'td')).join('')}</tbody></table></div>`
       },

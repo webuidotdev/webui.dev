@@ -138,8 +138,10 @@ class LiveDemo extends UIElement {
             ? Object.entries(event.detail ?? {})
                 .map(([key, value]) => `${key}: ${value instanceof Element ? value.localName : String(value)}`)
                 .join(', ')
-            : (target as HTMLInputElement).value
-    output.value = `${type} ${facts}`.trim()
+            : 'snapTargetInline' in event
+              ? (event.snapTargetInline as Element | null)?.ariaLabel
+              : (target as HTMLInputElement).value
+    output.value = `${type} ${facts ?? ''}`.trim()
   }
 }
 

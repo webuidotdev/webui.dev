@@ -1,7 +1,8 @@
-/* How far it has come in, from 0 to 1. For your CSS too. */
+/* How far it has come in, from 0 to 1. For your CSS too. It is not inherited, or every pixel of the way
+   would style again all that is in the drawer. */
 @property --drawer-progress {
   syntax: '<number>';
-  inherits: true;
+  inherits: false;
   initial-value: 0;
 }
 @keyframes ui-drawer-progress {
@@ -47,18 +48,20 @@
   @media (width < 40rem) and (scripting) {
     .ui .drawer:not(.start, .end) {
       --drawer-room: 1rem;
+      /* A hand that pulls it past its end makes it longer by --pull. */
+      --drawer-end: calc(var(--drawer-pad) + var(--pull, 0px));
 
       position: fixed;
       inset: auto 0 0;
       position-area: none;
       box-sizing: border-box;
-      container-type: size;
+      contain: strict;
       inline-size: 100%;
       block-size: calc(100% - var(--drawer-gap));
       max-inline-size: none;
       max-block-size: none;
       margin: 0;
-      padding: 0 var(--drawer-pad);
+      padding: 0 var(--drawer-pad) var(--drawer-end);
       border: 0;
       border-radius: var(--drawer-round) var(--drawer-round) 0 0;
       corner-shape: squircle;
@@ -69,7 +72,7 @@
       overscroll-behavior: none;
       scrollbar-width: none;
       scroll-snap-type: y mandatory;
-      anchor-scope: --drawer-content;
+      cursor: grab;
       opacity: 1;
       scale: 1;
       transition:
@@ -82,7 +85,7 @@
         ui-drawer-clip linear both;
       animation-timeline: scroll(self), --drawer-way;
       animation-range:
-        0 min(50cqb, 100%),
+        0 min(50vh, 100%),
         exit;
 
       &:not([open], :popover-open) {
@@ -91,8 +94,10 @@
       @starting-style {
         translate: 0 100%;
       }
-      > :not([part='stop'], [popover], dialog) {
-        anchor-name: --drawer-content;
+      /* In a grid the way would be as high as its own row, which is nothing. */
+      &[focusgroup] {
+        display: flex;
+        flex-direction: column;
       }
       /* Safari lets go of a panel that is a little longer than the screen, so its end is a stop. */
       > :nth-last-child(1 of :not([popover], dialog)) {
@@ -112,28 +117,40 @@
         content: '';
         display: block;
         flex: none;
-        block-size: 100cqb;
+        /* As high as the drawer with its padding. */
+        block-size: calc(100% + var(--drawer-end));
         margin-block-end: 2rem;
         scroll-snap-align: start;
         view-timeline: --drawer-way;
       }
-      /* The panel, with a pill to grab. A hand that pulls it past its end makes it longer by --pull. */
+      /* The panel. Its box is only the top of it, with a pill to grab, and the first shadow is all that
+         lies below, down to the end of the page: a shadow makes nothing longer and costs no layout. */
       &::after {
         content: '';
         position: absolute;
         z-index: -1;
         inset-inline: 0;
-        inset-block: 100cqb calc(anchor(--drawer-content end) - var(--drawer-pad) - var(--pull, 0px));
+        inset-block-start: 100%;
+        block-size: 3rem;
+        border-block-start: 1px solid var(--edge);
         border-radius: var(--drawer-round) var(--drawer-round) 0 0;
         corner-shape: squircle;
         background:
           linear-gradient(color-mix(in oklab, var(--text) 20%, transparent) 0 0) center 0.625rem / 2.25rem 0.25rem
             no-repeat,
           var(--float);
-        box-shadow: var(--raise-3);
-        cursor: grab;
+        box-shadow:
+          0 calc(100vmax + 2.5rem) 0 100vmax var(--float),
+          var(--raise-3);
+        forced-color-adjust: none;
         scroll-snap-align: start;
         scroll-snap-stop: always;
+
+        @media (forced-colors: active) {
+          --float: Canvas;
+          --text: CanvasText;
+          --edge: CanvasText;
+        }
       }
     }
     /* The page behind it waits, so there is nothing to give the pointer to, and it can be pulled up. */
@@ -151,7 +168,7 @@
       inset: 0;
       position-area: none;
       box-sizing: border-box;
-      container-type: size;
+      contain: strict;
       grid-template: auto / var(--drawer-panel) 100%;
       align-content: start;
       inline-size: 100%;
@@ -251,6 +268,7 @@
   }
   /* The page that waits gets darker as the drawer comes in. The page that doesn't wait stays bright. */
   .ui dialog.drawer:modal::backdrop {
+    --drawer-progress: inherit;
     opacity: var(--drawer-progress);
     transition: none;
     animation: ui-drawer-scrim var(--slow);

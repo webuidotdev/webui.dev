@@ -65,7 +65,7 @@ Everything a [dialog](/press/dialog) can do stays the browser's, and the class a
 | `closedby="any"` | A press beside it closes it too. `none` leaves only your buttons |
 | `returnValue` | The `value` of the button that closed it |
 | `--next-stop` | Command for a button: on to the next stop, and from the last one back |
-| `--drawer-progress` | From 0 to 1 while it comes in. Read it in your own CSS |
+| `--drawer-progress` | From 0 to 1 while it comes in. To use it on something inside write `--drawer-progress: inherit` there |
 
 A pull down is one more way to close it, the same as Escape: the dialog gets `cancel`, and `preventDefault()` keeps it open.
 

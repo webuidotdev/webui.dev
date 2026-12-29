@@ -150,9 +150,13 @@ test('a mouse pulls it down to close, and a short pull springs back', async () =
 const noGap = () => {
   expect(Number.parseFloat(drawer().style.getPropertyValue('--pull'))).toBeGreaterThan(5)
   expect(getComputedStyle(drawer()).overscrollBehaviorY).toBe('none')
-  const { insetBlockEnd } = getComputedStyle(drawer(), '::after')
-  // Its end is below the edge of the screen, or right at it.
-  expect(-Number.parseFloat(insetBlockEnd)).toBeGreaterThanOrEqual(drawer().scrollTop - 1)
+  // What is painted below its first 3rem is a shadow, and it goes far past the edge of the screen.
+  const [, color, down, wide] = /(\S+\(.+?\)) 0px (\S+)px 0px (\S+)px/.exec(
+    getComputedStyle(drawer(), '::after').boxShadow,
+  )!
+  expect(color).not.toMatch(/, 0\)|\/ 0\)/)
+  expect(Number(down) - Number(wide)).toBeLessThan(48)
+  expect(Number(wide)).toBeGreaterThanOrEqual(innerHeight)
 }
 
 test('a mouse pulls it up a little, without a gap under it', async () => {

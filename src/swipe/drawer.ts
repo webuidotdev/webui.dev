@@ -13,7 +13,7 @@ import { nameByHeading } from '../press/dialog.ts'
 const isDrawer = (element: EventTarget | null): element is HTMLElement =>
   element instanceof HTMLElement &&
   element.matches('.drawer:is([open], :popover-open)') &&
-  getComputedStyle(element).containerType === 'size'
+  getComputedStyle(element).contain === 'strict'
 const isSide = (drawer: Element) => drawer.matches('.start, .end')
 const place = (drawer: Element) => (isSide(drawer) ? drawer.scrollLeft : drawer.scrollTop)
 /** The empty way above the panel. */
