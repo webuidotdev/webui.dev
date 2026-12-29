@@ -21,7 +21,8 @@ const still = '* { animation: none !important }'
 
 async function jumps({ name, html }: (typeof demos)[number]) {
   const frame = document.createElement('iframe')
-  frame.style.cssText = 'position: absolute; inline-size: 390px; block-size: 800px; border: 0'
+  // Wherever the pointer was left by the test before, a card under it would rise by 2 px.
+  frame.style.cssText = 'position: absolute; inline-size: 390px; block-size: 800px; border: 0; pointer-events: none'
   frame.srcdoc = `<!DOCTYPE html><html lang="en"><style>${css}${still}</style><body class="ui">${html}</body></html>`
   document.body.append(frame)
   await new Promise((done) => (frame.onload = done))
