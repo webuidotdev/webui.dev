@@ -48,7 +48,21 @@ keyboard: Enter
 
 ## An error only the server knows
 
-The email is taken, and only the server can tell. It answers with a status such as 422 and names the field:
+The email is taken, and only the server can tell.
+
+```html demo
+<form method="post" action="/accounts" async class="stack" style="gap: 1rem; max-inline-size: 24rem">
+  <div class="field">
+    <label for="account">Email</label>
+    <input id="account" name="email" type="email" value="maya@example.com" required autocomplete="email"
+      aria-errormessage="account-error">
+    <small id="account-error" part="error"></small>
+  </div>
+  <button class="solid">Create account</button>
+</form>
+```
+
+The server answers with a status such as 422 and names the field:
 
 ```json
 { "errors": { "email": "There is an account with this email" } }

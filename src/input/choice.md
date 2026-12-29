@@ -36,6 +36,8 @@ keyboard: Space, arrows between radios
 | `<label class="chip">`                     | Any of many                   |
 | `all="mail"` on a checkbox                 | All with the name `mail`      |
 
+With [`hold-select`](/hold/select) the choice follows a finger that slides along the track. The whole label is the target, 44 px high on a touch screen.
+
 ## One for all
 
 ```html demo
@@ -50,5 +52,3 @@ keyboard: Space, arrows between radios
 ```
 
 It turns all of them on or off, and shows a dash when only some are. Rows that come later count too. The form sends the ones that are on, as always. The box itself needs no `name`.
-
-With [`hold-select`](/hold/select) the choice follows a finger that slides along the track. The whole label is the target, 44 px high on a touch screen.

@@ -45,11 +45,11 @@ keyboard: Tab and type
 ## A code from a message
 
 ```html demo
-<div class="stack" style="gap: 1.25rem; max-inline-size: 24rem">
+<form method="post" action="/enter" async style="max-inline-size: 24rem">
   <label class="field">Code from the message
-    <input class="code" maxlength="6" inputmode="numeric" autocomplete="one-time-code" autosubmit>
+    <input class="code" name="code" maxlength="6" inputmode="numeric" autocomplete="one-time-code" autosubmit>
   </label>
-</div>
+</form>
 ```
 
 `class="code"` is one real field that looks like cells, so paste and autofill from a message just work. Of `123 456`, `123-456` and `Your code is 123456` it keeps the digits, with `inputmode="text"` letters too.

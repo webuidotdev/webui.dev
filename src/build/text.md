@@ -11,7 +11,7 @@ platform: Intl.Collator
 <label class="field" style="max-inline-size: 22rem">Find a city
   <input id="find" type="search" placeholder="sao">
 </label>
-<ul id="cities">
+<ul class="list" id="cities" style="max-inline-size: 22rem">
   <li>São Paulo</li>
   <li>Zürich</li>
   <li>Łódź</li>
@@ -22,7 +22,8 @@ platform: Intl.Collator
 
   const find = document.getElementById('find')
   find.oninput = () => {
-    for (const city of document.querySelectorAll('#cities li')) city.hidden = !holds(city.textContent, find.value)
+    for (const city of document.querySelectorAll('#cities li'))
+      city.hidden = !holds(city.textContent, find.value)
   }
 </script>
 ```

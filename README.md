@@ -7,7 +7,7 @@
 <p align="center">
   <b>Feels native. It's just HTML.</b><br>
   A complete UI library, made for a finger, a cursor and a keyboard alike.<br>
-  17 kB of script, 9 kB of styles, no dependencies.
+  19 kB of script, 10 kB of styles, no dependencies.
 </p>
 
 ```html
