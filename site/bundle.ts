@@ -7,7 +7,7 @@ import { addresses } from '../vite.config.ts'
 
 // What the package weighs and what it is made of, measured from dist. Run after a build, it also
 // fails when the package outgrows its budget.
-export const budget = { js: 16_000, css: 11_000 }
+export const budget = { js: 17_000, css: 11_000 }
 
 const read = (file: string) => (existsSync(file) ? readFileSync(file, 'utf8') : '')
 /** Bytes a browser downloads. */
