@@ -20,6 +20,8 @@ attribute('list', (input, id) => {
   list.popover = 'manual'
   list.role = 'listbox'
   if (input.labels?.length) list.ariaLabelledByElements = [...input.labels]
+  // An open list inside the label would become a part of the name: "Port Uno Takamatsu".
+  const inside = !input.ariaLabel && !input.hasAttribute('aria-labelledby') && list.closest('label')
 
   /** The person is choosing, so the list may open and may be refilled by the app. */
   let choosing = false
@@ -48,8 +50,10 @@ attribute('list', (input, id) => {
     highlight()
     const open = shown().length > 0 && !input.disabled && !input.readOnly
     if (open !== list.matches(':popover-open')) {
-      if (open) list.showPopover({ source: input })
-      else list.hidePopover()
+      if (open) {
+        if (inside) input.ariaLabel = inside.innerText.trim()
+        list.showPopover({ source: input })
+      } else list.hidePopover()
     }
     input.ariaExpanded = String(open)
   }
@@ -68,7 +72,10 @@ attribute('list', (input, id) => {
 
   input.addEventListener('input', (event) => event.isTrusted && show(input.value))
   input.addEventListener('click', () => show(''))
-  input.addEventListener('blur', close)
+  input.addEventListener('blur', () => {
+    close()
+    if (inside) input.ariaLabel = null
+  })
   input.addEventListener('keydown', (event) => {
     const open = list.matches(':popover-open')
     const step = { ArrowDown: 1, ArrowUp: -1 }[event.key]

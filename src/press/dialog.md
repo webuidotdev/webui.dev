@@ -19,7 +19,7 @@ knobs: --radius 0 1.5 0.05 rem 0.75
     <button class="danger" commandfor="cancel-trip" command="show-modal">Cancel trip</button>
   </div>
 </div>
-<dialog id="cancel-trip" closedby="any">
+<dialog id="cancel-trip" role="alertdialog" closedby="any">
   <form method="dialog" class="stack">
     <h2>Cancel the trip?</h2>
     <p class="muted">You get ¥600 back on the same card.</p>
@@ -39,6 +39,7 @@ knobs: --radius 0 1.5 0.05 rem 0.75
 | `<dialog>` with `command="show-modal"`    | The page must wait. Focus stays inside and returns to the button         |
 | `popover` with `command="toggle-popover"` | The page goes on. It hangs from the button and closes on a press outside |
 | `closedby="any"` on a dialog              | A press outside closes it too                                            |
+| `role="alertdialog"` on a dialog          | It warns. A screen reader says its first paragraph with the name         |
 
 The first heading names a dialog for a screen reader. Without a heading give it an `aria-label`.
 

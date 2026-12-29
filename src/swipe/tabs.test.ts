@@ -104,3 +104,11 @@ test('an empty one waits for its tabs', async () => {
   $('swipe-tabs').innerHTML = '<div aria-label="T"><button>A</button><button>B</button></div><p>One</p><p>Two</p>'
   await until(() => open()[0] === 'Two' && open().length === 1)
 })
+
+test('a tab says which panel it opens, and only panels are on the way of Tab', async () => {
+  const $ = tabs()
+  expect($('button').ariaControlsElements).toEqual([$('p')])
+  $('button').focus()
+  await userEvent.keyboard('{Tab}')
+  expect(document.activeElement).toBe($('p'))
+})

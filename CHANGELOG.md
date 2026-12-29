@@ -19,9 +19,14 @@ Until 1.0 a name can change only when the middle number does, from 0.1 to 0.2, a
 - Hotkeys from `aria-keyshortcuts` in any alphabet, for the items of a closed menu too, with `--single-keys: 0` to turn off single letters. An empty `<kbd>` shows ⌘K on a Mac and Ctrl+K elsewhere.
 - Accessibility as a list of promises with tests: keyboard, screen reader, text twice as large, less motion, more contrast, less transparency, forced colors, right to left.
 - The first heading of a dialog names it, and `skip` is a link past the navigation.
+- `role="alertdialog"` on a dialog: a screen reader says the first paragraph together with the name.
+- A bar of menus with `focusgroup="menubar"`: left and right open the menu beside the open one.
+- Home, End and Ctrl+A in a list with `hold-select`.
 
 ### Better
 
+- The name of a combo box stays the same while its list is open. An option used to become a part of it.
+- A tab says which panel it opens, and in Firefox Tab goes from it straight to the panel.
 - Rows with swipe actions, tabs and buttons with a key are at their place before the script arrives, so nothing jumps when it does.
 - A list of 1000 rows with swipe actions is ready three times sooner.
 - A row with swipe actions that you catch while it comes to rest follows your hand. It could jump back.
