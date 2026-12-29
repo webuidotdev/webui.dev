@@ -2,12 +2,12 @@
 title: List
 summary: Rows with a thumb-sized target. The row is a link, a label or plain content.
 for: Go through rows
-is: class="list"
+is: <ul class="card">
 platform: interpolate-size, allow-discrete transitions
 ---
 
 ```html demo
-<ul class="list" style="max-inline-size: 26rem">
+<ul class="card" style="max-inline-size: 26rem">
   <li>
     <a href="#">
       <span class="avatar">MC</span>
@@ -28,4 +28,4 @@ platform: interpolate-size, allow-discrete transitions
 </ul>
 ```
 
-A row with the `hidden` attribute folds away. [Swipe actions](/swipe/actions), [sorting](/drag/sort) and [hold to select](/hold/select) work inside it.
+A [card](/look/card) around rows. A row with the `hidden` attribute folds away. [Swipe actions](/swipe/actions), [sorting](/drag/sort) and [hold to select](/hold/select) work inside it.

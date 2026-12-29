@@ -28,9 +28,9 @@ const reading = document.head.appendChild(document.createElement('style'))
 const twice = 'html { font-size: 200% }'
 const loose = `* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important }
   p { margin-block-end: 2em !important }`
-/** Text that no longer fits its box and can't be scrolled to. */
+/** Text that no longer fits its box and can't be scrolled to. A closed panel of tabs is as low as the open one. */
 const cut = () =>
-  [...document.querySelectorAll('main *:not(input, textarea, .visually-hidden, [hidden], [hidden] *)')]
+  [...document.querySelectorAll('main *:not(input, textarea, .visually-hidden, .reel.tabs, [hidden], [hidden] *)')]
     .filter((element) => {
       const { overflowX, overflowY } = getComputedStyle(element)
       return (
@@ -89,6 +89,6 @@ describe.each(demos)('$name', ({ name, example, html }) => {
   })
 })
 
-test('no example uses a data attribute, so none belongs to the library', () => {
+test('examples show the short spelling, sortable and not data-sortable', () => {
   for (const { html } of demos) expect(html).not.toMatch(/\sdata-/)
 })

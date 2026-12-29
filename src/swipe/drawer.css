@@ -1,0 +1,268 @@
+/* How far it has come in, from 0 to 1. For your CSS too. */
+@property --drawer-progress {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+@keyframes ui-drawer-progress {
+  from {
+    --drawer-progress: 0;
+  }
+  to {
+    --drawer-progress: 1;
+  }
+}
+/* The empty part above the panel is cut off, so the page there takes the pointer. Safari does not turn
+   the wheel over a scroller with `pointer-events: none`, that is why it is a clip. */
+@keyframes ui-drawer-clip {
+  from {
+    clip-path: inset(calc(100% - var(--drawer-room)) 0 0);
+  }
+  to {
+    clip-path: inset(calc(-1 * var(--drawer-room)) 0 0);
+  }
+}
+@keyframes ui-drawer-scrim {
+  from {
+    background-color: transparent;
+  }
+}
+
+@layer ui {
+  /* The element itself is what scrolls, over its whole way. `::before` is the empty way, `::after` is
+     the panel under the content. Without a script it stays a plain dialog or popover. */
+  .ui .drawer {
+    --drawer-gap: 2.5rem;
+    --drawer-pad: 1.5rem;
+    --drawer-round: calc(var(--r) * 2.2);
+
+    /* Loose children keep their distance, except in a menu. */
+    &:not([focusgroup]) > :not([part='stop']) + :not([popover]) {
+      margin-block-start: 0.75rem;
+    }
+  }
+
+  /* From below, on a narrow screen. On a wide one a dialog is in the middle and a popover hangs from
+     its button, as they always do. */
+  @media (width < 40rem) and (scripting) {
+    .ui .drawer:not(.start, .end) {
+      --drawer-room: 1rem;
+
+      position: fixed;
+      inset: auto 0 0;
+      position-area: none;
+      box-sizing: border-box;
+      container-type: size;
+      inline-size: 100%;
+      block-size: calc(100% - var(--drawer-gap));
+      max-inline-size: none;
+      max-block-size: none;
+      margin: 0;
+      padding: 0 var(--drawer-pad);
+      border: 0;
+      border-radius: var(--drawer-round) var(--drawer-round) 0 0;
+      corner-shape: squircle;
+      background: none;
+      box-shadow: none;
+      overflow: hidden auto;
+      /* The browser's own bounce would show what is behind the panel. The script pulls it instead. */
+      overscroll-behavior: none;
+      scrollbar-width: none;
+      scroll-snap-type: y mandatory;
+      anchor-scope: --drawer-content;
+      opacity: 1;
+      scale: 1;
+      transition:
+        translate var(--slow) cubic-bezier(0.2, 0, 0, 1),
+        overlay var(--slow) allow-discrete,
+        display var(--slow) allow-discrete;
+      timeline-scope: --drawer-way;
+      animation:
+        ui-drawer-progress linear both,
+        ui-drawer-clip linear both;
+      animation-timeline: scroll(self), --drawer-way;
+      animation-range:
+        0 min(50cqb, 100%),
+        exit;
+
+      &:not([open], :popover-open) {
+        translate: 0 100%;
+      }
+      @starting-style {
+        translate: 0 100%;
+      }
+      > :not([part='stop'], [popover], dialog) {
+        anchor-name: --drawer-content;
+      }
+      /* Safari lets go of a panel that is a little longer than the screen, so its end is a stop. */
+      > :nth-last-child(1 of :not([popover], dialog)) {
+        scroll-snap-align: end;
+        scroll-margin-block-end: var(--drawer-pad);
+      }
+      /* The script puts one in for every height in --drawer-stop. */
+      > [part='stop'] {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        margin: 0;
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+      }
+      &::before {
+        content: '';
+        display: block;
+        flex: none;
+        block-size: 100cqb;
+        margin-block-end: 2rem;
+        scroll-snap-align: start;
+        view-timeline: --drawer-way;
+      }
+      /* The panel, with a pill to grab. A hand that pulls it past its end makes it longer by --pull. */
+      &::after {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        inset-inline: 0;
+        inset-block: 100cqb calc(anchor(--drawer-content end) - var(--drawer-pad) - var(--pull, 0px));
+        border-radius: var(--drawer-round) var(--drawer-round) 0 0;
+        corner-shape: squircle;
+        background:
+          linear-gradient(color-mix(in oklab, var(--text) 20%, transparent) 0 0) center 0.625rem / 2.25rem 0.25rem
+            no-repeat,
+          var(--float);
+        box-shadow: var(--raise-3);
+        cursor: grab;
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+      }
+    }
+    /* The page behind it waits, so there is nothing to give the pointer to, and it can be pulled up. */
+    .ui .drawer:modal {
+      --drawer-room: 8rem;
+    }
+  }
+
+  /* From a side, on any screen. */
+  @media (scripting) {
+    .ui .drawer:is(.start, .end) {
+      --drawer-panel: min(var(--drawer-size, 20rem), 100% - 3.5rem);
+
+      position: fixed;
+      inset: 0;
+      position-area: none;
+      box-sizing: border-box;
+      container-type: size;
+      grid-template: auto / var(--drawer-panel) 100%;
+      align-content: start;
+      inline-size: 100%;
+      block-size: 100%;
+      max-inline-size: none;
+      max-block-size: none;
+      margin: 0;
+      padding: var(--drawer-pad) 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+      overflow: auto;
+      overscroll-behavior: none;
+      scrollbar-width: none;
+      scroll-snap-type: x mandatory;
+      anchor-scope: --drawer-content;
+      pointer-events: none;
+      opacity: 1;
+      scale: 1;
+      transition:
+        translate var(--slow) cubic-bezier(0.2, 0, 0, 1),
+        overlay var(--slow) allow-discrete,
+        display var(--slow) allow-discrete;
+      animation: ui-drawer-progress linear both;
+      animation-timeline: scroll(self inline);
+
+      &:is([open], :popover-open) {
+        display: grid;
+      }
+      &:not([open], :popover-open) {
+        translate: var(--drawer-from) 0;
+      }
+      @starting-style {
+        translate: var(--drawer-from) 0;
+      }
+      &:modal {
+        pointer-events: auto;
+      }
+      > * {
+        margin-inline: var(--drawer-pad);
+        pointer-events: auto;
+      }
+      > :not([popover], dialog) {
+        anchor-name: --drawer-content;
+      }
+      &::before {
+        content: '';
+        grid-row: 1;
+        scroll-snap-align: none start;
+      }
+      &::after {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        inset-inline: 0;
+        inset-block: 0 min(0px, calc(anchor(--drawer-content end) - var(--drawer-pad)));
+        background: var(--float);
+        box-shadow: var(--raise-3);
+        pointer-events: auto;
+        scroll-snap-align: none start;
+      }
+    }
+    .ui .drawer:is(.start:dir(ltr), .end:dir(rtl)) {
+      --drawer-from: -100%;
+    }
+    .ui .drawer:is(.start:dir(rtl), .end:dir(ltr)) {
+      --drawer-from: 100%;
+    }
+    .ui .drawer.start {
+      animation-direction: reverse;
+
+      > *,
+      &::after {
+        grid-column: 1 / 2;
+      }
+      &::before {
+        grid-column: 2;
+      }
+    }
+    .ui .drawer.end {
+      grid-template-columns: 100% var(--drawer-panel);
+
+      > *,
+      &::after {
+        grid-column: 2 / 3;
+      }
+      &::before {
+        grid-column: 1;
+      }
+    }
+  }
+
+  /* Only a button closes it, so there is nowhere to pull it away to. */
+  .ui .drawer[closedby='none']::before {
+    scroll-snap-align: none;
+  }
+  /* The page that waits gets darker as the drawer comes in. The page that doesn't wait stays bright. */
+  .ui dialog.drawer:modal::backdrop {
+    opacity: var(--drawer-progress);
+    transition: none;
+    animation: ui-drawer-scrim var(--slow);
+  }
+  @media (width >= 40rem) or (scripting: none) {
+    .ui dialog.drawer:not(.start, .end) {
+      --drawer-progress: 1;
+    }
+    /* No higher than the room under its button. */
+    .ui .drawer[popover]:not(.start, .end) {
+      max-block-size: calc(100% - 0.75rem);
+      overflow: auto;
+    }
+  }
+}

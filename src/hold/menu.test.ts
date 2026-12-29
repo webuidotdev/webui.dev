@@ -5,7 +5,7 @@ import { next, point, stage, until, wait } from '../../test/stage.ts'
 const more = '<button class="more" commandfor="m" command="toggle-popover">⋯</button>'
 const popover = '<div id="m" popover focusgroup="menu"><button>Open</button></div>'
 const list = (row = `<span class="grow">Photo</span>${more}`) =>
-  stage(`<ul class="list" style="inline-size: 360px"><li id="row" style="block-size: 160px">${row}</li></ul>${popover}`)
+  stage(`<ul class="card" style="inline-size: 360px"><li id="row" style="block-size: 160px">${row}</li></ul>${popover}`)
 const isOpen = ($: ReturnType<typeof stage>) => $('#m').matches(':popover-open')
 const rightClick = (on: Element) =>
   on.dispatchEvent(new PointerEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 60, clientY: 80 }))
@@ -56,8 +56,8 @@ test('a row of a table does the same', async () => {
   await until(() => isOpen($))
 })
 
-test('in a sheet it opens above the sheet, which stays open', async () => {
-  const $ = stage(`<swipe-sheet id="s" popover><ul class="list"><li id="row">Photo ${more}</li></ul></swipe-sheet>
+test('in a drawer it opens above the drawer, which stays open', async () => {
+  const $ = stage(`<div id="s" popover class="drawer"><ul class="card"><li id="row">Photo ${more}</li></ul></div>
     ${popover}`)
   await wait(0)
   $('#s').showPopover()
@@ -67,7 +67,7 @@ test('in a sheet it opens above the sheet, which stays open', async () => {
 })
 
 test('in a dialog it opens at the pointer too', async () => {
-  const $ = stage(`<dialog id="d"><ul class="list"><li id="row">Photo ${more}</li></ul>${popover}</dialog>`)
+  const $ = stage(`<dialog id="d"><ul class="card"><li id="row">Photo ${more}</li></ul>${popover}</dialog>`)
   await wait(0)
   ;($('#d') as HTMLDialogElement).showModal()
   rightClick($('#row'))
@@ -182,7 +182,7 @@ test('of two rows, one in the other, the inner one answers', async () => {
 
 test('in a list where a hold selects, it selects', async () => {
   const $ =
-    stage(`<ul class="list" hold-select><li id="row"><input type="checkbox" aria-label="Photo">Photo ${more}</li></ul>
+    stage(`<ul class="card" selectable><li id="row"><input type="checkbox" aria-label="Photo">Photo ${more}</li></ul>
     ${popover}`)
   await wait(0)
   point('pointerdown', $('#row'))
@@ -194,7 +194,7 @@ test('in a list where a hold selects, it selects', async () => {
 })
 
 test('a button that is held to confirm keeps its hold', async () => {
-  const $ = list(`Photo <button id="delete" hold-confirm style="--hold: 600ms">Delete</button>${more}`)
+  const $ = list(`Photo <button id="delete" confirm style="--hold: 600ms">Delete</button>${more}`)
   await wait(0)
   let pressed = 0
   $('#delete').addEventListener('click', () => pressed++)

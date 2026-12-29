@@ -26,7 +26,7 @@ platform: pointer events, scroll snap
 
 ## drag
 
-Lets a mouse or a pen throw what a finger already can. The sheet, the swipe row and the toast use it.
+Lets a mouse or a pen throw what a finger already can. The drawer, the swipe row and the toast use it.
 
 | Argument   |                                                              |
 | ---------- | ------------------------------------------------------------ |

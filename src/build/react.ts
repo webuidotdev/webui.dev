@@ -1,11 +1,9 @@
 import type { DetailedHTMLProps, HTMLAttributes } from 'react'
-import type { PinchZoom } from '../pinch/zoom.ts'
+import type { ZoomView } from '../pinch/zoom.ts'
 import type { SwipeActions } from '../swipe/actions.ts'
-import type { SwipeSheet } from '../swipe/sheet.ts'
-import type { SwipeTabs } from '../swipe/tabs.ts'
-import type { SwipeToast } from '../swipe/toast.ts'
+import type { ToastRegion } from '../swipe/toast.ts'
 
-/** An element with its events: `ontabchange={…}` listens to `tabchange`. */
+/** An element with its events: `onzoomchange={…}` listens to `zoomchange`. */
 type Tag<Element, Props = object, Type extends keyof HTMLElementEventMap = never> = DetailedHTMLProps<
   HTMLAttributes<Element>,
   Element
@@ -13,17 +11,21 @@ type Tag<Element, Props = object, Type extends keyof HTMLElementEventMap = never
   Props & { [type in Type as `on${type}`]?: (event: HTMLElementEventMap[type]) => void }
 
 declare module 'react' {
-  // What HTML has and React's types don't know yet, and what the library adds. An attribute with a
-  // hyphen, such as `drag-sort`, needs no type.
+  // What HTML has and React's types don't know yet, and what the library adds. With `data-` it needs
+  // no type.
   interface HTMLAttributes<T> {
     focusgroup?: string
     interestfor?: string
     toolname?: string
+    // `''` and not `boolean`: React drops `sortable={true}` on a native tag.
+    sortable?: ''
+    selectable?: ''
     tooldescription?: string
   }
   interface ButtonHTMLAttributes<T> {
     command?: string
     commandfor?: string
+    confirm?: '' | 'hold' | 'twice'
   }
   interface FormHTMLAttributes<T> {
     async?: boolean
@@ -35,11 +37,9 @@ declare module 'react' {
   }
   namespace JSX {
     interface IntrinsicElements {
-      'pinch-zoom': Tag<PinchZoom, { zoom?: number; max?: number }, 'zoomchange'>
+      'zoom-view': Tag<ZoomView, { zoom?: number; max?: number }, 'zoomchange'>
       'swipe-actions': Tag<SwipeActions>
-      'swipe-sheet': Tag<SwipeSheet, object, 'detentchange'>
-      'swipe-tabs': Tag<SwipeTabs, { selected?: number }, 'tabchange'>
-      'swipe-toast': Tag<SwipeToast>
+      'toast-region': Tag<ToastRegion>
     }
   }
 }

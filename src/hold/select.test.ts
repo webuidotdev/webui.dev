@@ -4,7 +4,7 @@ import { point, stage, wait } from '../../test/stage.ts'
 
 const list = () =>
   stage(
-    `<ul class="list" hold-select>${[1, 2, 3, 4, 5].map((id) => `<li id="r${id}"><label><input type="checkbox" value="${id}"> ${id}</label></li>`).join('')}</ul>`,
+    `<ul class="card" selectable>${[1, 2, 3, 4, 5].map((id) => `<li id="r${id}"><label><input type="checkbox" value="${id}"> ${id}</label></li>`).join('')}</ul>`,
   )
 const chosen = () => [...document.querySelectorAll<HTMLInputElement>(':checked')].map(({ value }) => value).join('')
 
@@ -56,7 +56,7 @@ test('Shift takes everything between, with a click and with arrows', async () =>
 
 test('around radios the choice follows the finger', async () => {
   const $ = stage(
-    `<fieldset class="segmented" hold-select>${['a', 'b', 'c']
+    `<fieldset class="segmented" selectable>${['a', 'b', 'c']
       .map((value) => `<label id="${value}"><input type="radio" name="r" value="${value}">${value}</label>`)
       .join('')}</fieldset>`,
   )

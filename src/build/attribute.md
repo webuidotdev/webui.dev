@@ -27,4 +27,4 @@ platform: MutationObserver, AbortSignal
 | `connect` | Runs for every element that has it, also for those that come later, and again when the value changes. It gets the element, the value and a signal |
 | `signal` | Aborts when the element leaves or loses the attribute. Give it to your listeners, and there is nothing to clean up |
 
-`hold-select`, `drag-sort` and `toolname` are each one call of it.
+`selectable`, `sortable` and `toolname` are each one call of it.

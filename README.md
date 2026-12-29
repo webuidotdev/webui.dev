@@ -7,19 +7,19 @@
 <p align="center">
   <b>Feels native. It's just HTML.</b><br>
   A complete UI library, made for a finger, a cursor and a keyboard alike.<br>
-  17 kB of script, 9 kB of styles, no dependencies.
+  15 kB of script, 11 kB of styles, no dependencies.
 </p>
 
 ```html
 <button command="show-popover" commandfor="trip">Trip details</button>
 
-<swipe-sheet id="trip" popover style="--sheet-detents: 45% 100%">
+<div id="trip" popover class="drawer" style="--drawer-stop: 11rem">
   <h2>Uno to Naoshima</h2>
   <button class="solid" command="hide-popover" commandfor="trip">Book for ¥600</button>
-</swipe-sheet>
+</div>
 ```
 
-This is the whole code of a sheet that follows the finger, stops halfway, closes on Escape and names itself for a screen reader. There is nothing to start and nothing to call.
+This is the whole code of a drawer that follows the finger, stops on its way up, closes on Escape and names itself for a screen reader. There is nothing to start and nothing to call.
 
 ![The home page of webui.dev](.github/assets/social-preview.png)
 
@@ -27,10 +27,10 @@ This is the whole code of a sheet that follows the finger, stops halfway, closes
 
 | | |
 | --- | --- |
-| Page | [webui.dev/swipe/sheet](https://webui.dev/swipe/sheet) |
-| Import | `import 'webui.dev/swipe/sheet'` |
-| File | [`src/swipe/sheet.ts`](src/swipe/sheet.ts) |
-| In HTML | `<swipe-sheet>` |
+| Page | [webui.dev/swipe/drawer](https://webui.dev/swipe/drawer) |
+| Import | `import 'webui.dev/swipe/drawer'` |
+| File | [`src/swipe/drawer.ts`](src/swipe/drawer.ts) |
+| In HTML | `<dialog class="drawer">` |
 
 Leave off the end and you get more: `webui.dev/swipe` is every swipe, `webui.dev` is everything.
 
@@ -39,13 +39,13 @@ The first six are moves, what a hand does with things on the screen. Then comes 
 - **point** hint
 - **press** button, menu, dialog, details, command, keys, tool
 - **hold** menu, select, confirm
-- **swipe** sheet, actions, tabs, toast, reel
+- **swipe** drawer, actions, reel, toast
 - **drag** sort
 - **pinch** zoom
 - **input** field, choice, range, combo, file, form
 - **look** theme, base, layout, card, list, nav, avatar, scroll, pages
 - **feedback** progress, badge, sound
-- **build** element, attribute, signal, gesture, polyfill, react
+- **build** element, attribute, signal, gesture, polyfill, react, check
 - **docs** [use](docs/use.md), [controls](docs/controls.md), [access](docs/access.md), [grammar](docs/grammar.md), [design](docs/design.md), [bundle](docs/bundle.md), [quality](docs/quality.md), [roadmap](docs/roadmap.md)
 
 Each has a page with a live example, how it works by touch, cursor and keyboard, its weight, and the checks it passed.
@@ -62,8 +62,8 @@ Each has a page with a live example, how it works by touch, cursor and keyboard,
 The address knows who is asking: a script tag gets the script, a stylesheet link the styles, a person the page. It is always the newest build, so it is for trying things out. With a bundler, from the first release on npm:
 
 ```js
-import 'webui.dev' // or one part: 'webui.dev/swipe/sheet'
-import 'webui.dev/index.css' // or one part: 'webui.dev/swipe/sheet.css'
+import 'webui.dev' // or one part: 'webui.dev/swipe/drawer'
+import 'webui.dev/index.css' // or one part: 'webui.dev/swipe/drawer.css'
 ```
 
 It works in the latest Chrome, Edge, Firefox and Safari. Where one of them still lacks `command`, `closedby`, `focusgroup` or `interestfor`, a polyfill from the package loads by itself, also when you import only one part.

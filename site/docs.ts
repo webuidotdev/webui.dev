@@ -5,7 +5,7 @@ import { addresses } from '../vite.config.ts'
 
 export type Knob = { property: string; min: string; max: string; step: string; unit: string; value: string }
 export type Doc = {
-  /** `swipe/sheet`: the path on the site, the import, the file in src. The home page has an empty one. */
+  /** `swipe/drawer`: the path on the site, the import, the file in src. The home page has an empty one. */
   address: string
   title: string
   summary: string
@@ -13,12 +13,14 @@ export type Doc = {
   purpose: string
   /** What it is in the page: a tag, an attribute, a class. Not everything needs to be an element. */
   markup: string
-  /** What others call it. People look for a drawer and find the sheet. */
+  /** What others call it. People look for a sheet and find the drawer. */
   also: string
   /** The browser features it stands on. */
   platform: string
   /** What a person does, by what they do it with: `['touch', 'Pull it']`. */
   ways: [way: string, move: string][]
+  /** What the word means alone, what else it can be, what is yours to set, and what it doesn't go with. */
+  card: [question: string, answers: string[]][]
   /** Addresses of the pages under this one, in reading order. */
   pages: string[]
   knobs: Knob[]
@@ -75,6 +77,12 @@ function readDoc(file: string): Doc {
     also: meta.also ?? '',
     platform: meta.platform ?? '',
     ways: ['touch', 'cursor', 'keyboard', 'agent'].flatMap((way) => (meta[way] ? [[way, meta[way]]] : [])),
+    card: Object.entries({ default: 'By default', values: 'Or', yours: 'Yours to set', clash: 'Not together' }).flatMap(
+      ([key, question]) =>
+        meta[key]
+          ? [[question, meta[key].split('; ').map((answer) => marked.parseInline(answer, { async: false }))]]
+          : [],
+    ),
     pages: list(meta.pages, ', ').map((page) => join(address, page)),
     knobs: list(meta.knobs, '; ').map((knob) => {
       const [property, min, max, step, unit, value] = knob.split(' ') as [

@@ -4,8 +4,8 @@ import { playwright } from '@vitest/browser-playwright'
 import { defineConfig } from 'vite-plus'
 
 /**
- * The address of a file is its path in src: src/swipe/sheet.ts is webui.dev/swipe/sheet. The same
- * address is the import, the page of the site and the name of the element or the attribute.
+ * The address of a file is its path in src: src/swipe/drawer.ts is webui.dev/swipe/drawer. The same
+ * address is the import and the page of the site.
  */
 export const addresses = (extension: string) =>
   globSync(`src/**/*.${extension}`)

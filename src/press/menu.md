@@ -36,4 +36,4 @@ The browser opens the menu, places it by the button, flips it at the screen edge
 
 Items are buttons for actions and links for places. `role="menuitemcheckbox"` keeps the menu open. A [key of its own](/press/keys) works while the menu is closed, too.
 
-In a row of a list or a table the same menu opens [from anywhere in the row](/hold/menu). On a phone it can be a [sheet](/swipe/sheet), with a heading and the menu inside: `<swipe-sheet popover><h2>…</h2><div focusgroup="menu">`.
+In a row of a list or a table the same menu opens [from anywhere in the row](/hold/menu). On a phone it can come [from below](/swipe/drawer): `<div popover class="drawer" focusgroup="menu">`.

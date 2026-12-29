@@ -7,6 +7,10 @@ platform: :active, aria-pressed, aria-busy
 touch: Tap
 cursor: Click
 keyboard: Enter or Space
+default: A raised key
+values: `solid`, `soft` or `plain`, one tone, one size
+yours: `--hue`, `--radius` and `--size`
+clash: Two looks, such as `solid plain`. One of them wins, and you can't see why
 knobs: --hue 0 360 1 "" 281; --radius 0 1.5 0.05 rem 0.75; --size 2 3.25 0.05 rem 2.5
 ---
 

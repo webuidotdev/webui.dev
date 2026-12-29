@@ -35,7 +35,7 @@
     }
   }
   /* In a list the padding of a row moves inside, so the actions reach its edges. */
-  :where(.ui .list > li) > swipe-actions {
+  :where(.ui :is(ul, ol).card > li) > swipe-actions {
     &::part(track),
     &:not(:defined) {
       box-sizing: border-box;

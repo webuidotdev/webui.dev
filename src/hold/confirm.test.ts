@@ -3,7 +3,7 @@ import { userEvent } from 'vite-plus/test/browser'
 import { point, stage, until, wait } from '../../test/stage.ts'
 
 const button = () => {
-  const $ = stage('<button hold-confirm style="--hold: 200ms">Delete</button>')
+  const $ = stage('<button confirm style="--hold: 200ms">Delete</button>')
   const pressed: Event[] = []
   $('button').addEventListener('click', (event) => pressed.push(event))
   return { button: $('button'), pressed }
@@ -48,5 +48,35 @@ test('Enter and Space are held the same way', async () => {
 test('a click without a pointer or a key, as a screen reader sends it, is enough', () => {
   const { button: delete_, pressed } = button()
   delete_.click()
+  expect(pressed).toHaveLength(1)
+})
+
+test('confirm="twice" asks first, counts on the second press, forgets by itself', async () => {
+  const $ = stage(
+    '<button confirm="twice"><span>Delete</span><b part="question">Really?</b></button><i tabindex="0"></i>',
+  )
+  const pressed: Event[] = []
+  $('button').addEventListener('click', (event) => pressed.push(event))
+  await wait(0)
+  $('button').click()
+  $('button').click()
+  expect(pressed).toHaveLength(0)
+  expect($('button').innerText).toBe('Really?')
+  await wait(450)
+  $('button').click()
+  expect(pressed).toHaveLength(1)
+  expect($('button').innerText).toBe('Delete')
+  $('button').focus()
+  $('button').click()
+  $('i').focus()
+  expect($('button').hasAttribute('asking')).toBe(false)
+})
+
+test('a value that is not ours is left alone', async () => {
+  const $ = stage('<button data-confirm="Are you sure?">Delete</button>')
+  const pressed: Event[] = []
+  $('button').addEventListener('click', (event) => pressed.push(event))
+  await wait(0)
+  $('button').click()
   expect(pressed).toHaveLength(1)
 })

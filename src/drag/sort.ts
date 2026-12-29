@@ -2,12 +2,12 @@ import { attribute } from '../build/attribute.ts'
 import { calm, follow } from '../build/gesture.ts'
 
 /**
- * `<ol drag-sort>`: drag an item by its `part="handle"`, or press the arrow keys on the handle.
+ * `<ol sortable>`: drag an item by its `part="handle"`, or press the arrow keys on the handle.
  * A button does it without dragging: `<button command="--move-up" commandfor="item">`.
  * The item itself moves with moveBefore(), so inputs and videos inside keep their state.
  * After a move the list fires `reorder` with `{ item, from, to }`.
  */
-attribute('drag-sort', (list, _value, signal) => {
+attribute('sortable', (list, _value, signal) => {
   const items = () => [...list.children] as HTMLElement[]
   const across = () => getComputedStyle(list).display.includes('flex') && getComputedStyle(list).flexDirection === 'row'
   const handleOf = (event: Event) => (event.target as Element).closest<HTMLElement>('[part~="handle"]')
