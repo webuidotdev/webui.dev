@@ -8,6 +8,7 @@ platform: base-select, field-sizing, :user-invalid, typed attr()
 touch: Tap and type
 cursor: Click and type
 keyboard: Tab and type
+clash: `autosubmit` without `maxlength`: the field is never full
 ---
 
 ```html demo

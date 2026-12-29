@@ -11,7 +11,7 @@ platform: Intl.Collator
 <label class="field" style="max-inline-size: 22rem">Find a city
   <input id="find" type="search" placeholder="sao">
 </label>
-<ul class="list" id="cities" style="max-inline-size: 22rem">
+<ul class="card" id="cities" style="max-inline-size: 22rem">
   <li>São Paulo</li>
   <li>Zürich</li>
   <li>Łódź</li>

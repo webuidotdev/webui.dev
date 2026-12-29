@@ -1,13 +1,13 @@
 import { expect, test } from 'vite-plus/test'
 import { userEvent } from 'vite-plus/test/browser'
 import { next, stage, until, wait } from '../../test/stage.ts'
-import type { PinchZoom } from './zoom.ts'
+import type { ZoomView } from './zoom.ts'
 
 const zoom = () => {
-  const $ = stage(`<pinch-zoom id="z" aria-label="Map" style="inline-size: 300px; block-size: 200px">
-      <div style="block-size: 200px">Map</div></pinch-zoom>
+  const $ = stage(`<zoom-view id="z" aria-label="Map" style="inline-size: 300px; block-size: 200px">
+      <div style="block-size: 200px">Map</div></zoom-view>
     <button command="--zoom-in" commandfor="z">+</button>`)
-  const element = $<PinchZoom>('#z')
+  const element = $<ZoomView>('#z')
   return { $, element, view: element.shadowRoot!.firstElementChild as HTMLElement }
 }
 

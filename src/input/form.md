@@ -8,10 +8,13 @@ platform: FormData, fetch, localStorage, aria-errormessage
 touch: Tap Send
 cursor: Click
 keyboard: Enter
+default: Nothing: a form is the browser's until you add a word
+values: `async`, `optimistic="remove"`, `undo="Message"` and `autosave`, together or alone
+clash: `undo` without a [toast](/swipe/toast) region on the page: nobody asks, and it is sent at once; `confirm` on its button
 ---
 
 ```html demo
-<ul class="list" style="max-inline-size: 28rem">
+<ul class="card" style="max-inline-size: 28rem">
   <li>
     <span class="grow">Uno to Naoshima, 9:22</span>
     <form method="post" action="/tickets/1/return" optimistic="remove" undo="Ticket returned">
@@ -25,12 +28,12 @@ keyboard: Enter
     </form>
   </li>
 </ul>
-<swipe-toast popover="manual" aria-label="Notifications">
+<toast-region aria-label="Notifications">
   <template name="undo">
     <p></p>
     <button class="plain" value="undo">Undo</button>
   </template>
-</swipe-toast>
+</toast-region>
 ```
 
 | Attribute             | On `<form>`                                                                       |

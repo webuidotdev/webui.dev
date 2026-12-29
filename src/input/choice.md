@@ -8,11 +8,12 @@ platform: native inputs, :has(), anchor positioning
 touch: Tap, or slide across the segments
 cursor: Click
 keyboard: Space, arrows between radios
+clash: `all` on anything but a checkbox
 ---
 
 ```html demo
 <form class="stack" style="gap: 1.25rem; max-inline-size: 24rem">
-  <fieldset class="segmented" hold-select>
+  <fieldset class="segmented" selectable>
     <legend class="visually-hidden">Trip</legend>
     <label><input type="radio" name="trip" value="one" checked>One way</label>
     <label><input type="radio" name="trip" value="return">Return</label>
@@ -36,13 +37,13 @@ keyboard: Space, arrows between radios
 | `<label class="chip">`                     | Any of many                   |
 | `all="mail"` on a checkbox                 | All with the name `mail`      |
 
-With [`hold-select`](/hold/select) the choice follows a finger that slides along the track. The whole label is the target, 44 px high on a touch screen.
+With [`selectable`](/hold/select) the choice follows a finger that slides along the track. The whole label is the target, 44 px high on a touch screen.
 
 ## One for all
 
 ```html demo
 <form style="max-inline-size: 24rem">
-  <ul class="list">
+  <ul class="card">
     <li><label class="grow"><input type="checkbox" all="mail"> <strong>All letters</strong></label></li>
     <li><label class="grow"><input type="checkbox" name="mail" value="1"> Bill for December</label></li>
     <li><label class="grow"><input type="checkbox" name="mail" value="2" checked> Ferry tickets</label></li>

@@ -20,9 +20,23 @@ test('async sends without a reload and is busy until the answer', async () => {
   expect((fetch.mock.calls[0]![1]!.body as FormData).get('a')).toBe('1')
 })
 
+test('Enter pressed twice sends once', async () => {
+  const fetch = answer(true, 400)
+  const $ = stage('<form method="post" action="/buy" async><input name="a"><button>Buy</button></form>')
+  const end = next('actionend')
+  $('input').focus()
+  await userEvent.keyboard('{Enter}{Enter}')
+  $('button').focus()
+  $<HTMLFormElement>('form').requestSubmit($('button'))
+  await end
+  expect(fetch).toHaveBeenCalledTimes(1)
+  $<HTMLFormElement>('form').requestSubmit()
+  expect(fetch).toHaveBeenCalledTimes(2)
+})
+
 const row = (extra = '') =>
   stage(`<ul><li><form method="post" action="/return" optimistic="remove" ${extra}><button>Return</button></form></li></ul>
-    <swipe-toast popover="manual" aria-label="News"><template name="undo"><p></p><button value="undo">Undo</button></template></swipe-toast>`)
+    <toast-region popover="manual" aria-label="News"><template name="undo"><p></p><button value="undo">Undo</button></template></toast-region>`)
 
 test('optimistic removes the row at once', async () => {
   answer(true, 50)
@@ -181,7 +195,7 @@ test('autosubmit leaves a form alone that still needs something', async () => {
 })
 
 test('a code corrected while the first one is on its way goes after the answer', async () => {
-  const fetch = answer(false, 80)
+  const fetch = answer(false, 400)
   const $ = stage(
     '<form method="post" action="/in" async><input name="code" maxlength="2" autosubmit aria-label="Code"></form>',
   )
@@ -233,7 +247,7 @@ test('sending again asks the server again, although nothing has changed', async 
 })
 
 test('an error about what has been changed since is an old one', async () => {
-  refuse({ name: 'Taken', mail: 'Unknown' }, 80)
+  refuse({ name: 'Taken', mail: 'Unknown' }, 400)
   const $ = signup()
   $('button').click()
   $('#name').focus()

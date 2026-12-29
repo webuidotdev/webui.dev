@@ -1,5 +1,5 @@
 @layer ui {
-  :where(.ui) pinch-zoom {
+  :where(.ui) zoom-view {
     overflow: clip;
     border-radius: calc(var(--r) * 1.75);
     corner-shape: squircle;

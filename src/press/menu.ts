@@ -6,7 +6,7 @@ import { begins } from '../build/text.ts'
 const MENU = '[focusgroup~="menu"]'
 const ITEM = `${MENU} > :is(button, a, label):not(:disabled, [aria-disabled="true"])`
 
-/** The popover is the menu itself. A sheet with a heading has the menu inside. */
+/** The popover is the menu itself. A drawer with a heading has the menu inside. */
 const POPOVER = `[popover]:is(${MENU}, :has(> ${MENU}))`
 
 const items = (popover: Element) => [...popover.querySelectorAll<HTMLElement>(ITEM)]
@@ -105,7 +105,7 @@ on?.(
     }
     const menu = target.closest(MENU)
     if (!menu || event.ctrlKey || event.metaKey || event.altKey) return
-    // It closes and gives the focus back to its button, and Tab goes on from there. A sheet stays.
+    // It closes and gives the focus back to its button, and Tab goes on from there. A drawer around it stays.
     if (event.key === 'Tab') {
       if (menu.matches('[popover]')) (menu as HTMLElement).hidePopover()
       return

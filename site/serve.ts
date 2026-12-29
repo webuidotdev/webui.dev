@@ -4,7 +4,7 @@ import { extname } from 'node:path'
 import { brotliCompressSync } from 'node:zlib'
 import config from './vercel.json' with { type: 'json' }
 
-// The site on this machine, by the same rules as on Vercel: a file first, then the rewrites.
+// The site on this machine, by the same rules as on Vercel: a new address, a file, then the rewrites.
 const types: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript',
@@ -19,6 +19,11 @@ const port = Number(process.env.PORT ?? 4000)
 
 createServer(async ({ url, headers }, response) => {
   const { pathname } = new URL(url!, 'http://localhost')
+  const moved = config.redirects.find(({ source }) => source === pathname)
+  if (moved) {
+    response.writeHead(307, { location: moved.destination }).end()
+    return
+  }
   const rule = config.rewrites.find(
     ({ source, has }) =>
       new RegExp(`^${source}$`).test(pathname) &&

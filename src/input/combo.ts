@@ -1,4 +1,4 @@
-import { attribute } from '../build/attribute.ts'
+import { attribute, read } from '../build/attribute.ts'
 import { begins, holds } from '../build/text.ts'
 
 /**
@@ -41,7 +41,7 @@ attribute('list', (input, id) => {
   const show = (query: string) => {
     choosing = true
     const wanted = query.trim()
-    const fits = input.getAttribute('search') === 'startswith' ? begins : holds
+    const fits = read(input, 'search') === 'startswith' ? begins : holds
     for (const [i, option] of [...list.options].entries()) {
       option.id ||= `${id}-${i}`
       option.role = 'option'

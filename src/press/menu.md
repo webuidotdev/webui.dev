@@ -57,4 +57,4 @@ Items are buttons for actions and links for places. `role="menuitemcheckbox"` ke
 
 ## In a row and on a phone
 
-In a row of a list or a table the same menu opens [from anywhere in the row](/hold/menu). On a phone it can be a [sheet](/swipe/sheet), with a heading and the menu inside: `<swipe-sheet popover><h2>…</h2><div focusgroup="menu">`.
+In a row of a list or a table the same menu opens [from anywhere in the row](/hold/menu). On a phone it can come [from below](/swipe/drawer): `<div popover class="drawer" focusgroup="menu">`.

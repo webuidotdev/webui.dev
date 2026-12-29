@@ -4,7 +4,7 @@ import { menuOf, open, slide } from '../press/menu.ts'
 
 const ROW = 'li, tr'
 /** Things in a row that have their own answer to a press that lasts, and to a right click. */
-const OWN = 'input, select, textarea, [contenteditable], [commandfor], [hold-confirm], [part~="handle"]'
+const OWN = 'input, select, textarea, [contenteditable], [commandfor], [confirm], [data-confirm], [part~="handle"]'
 
 /** Takes away the point that the last menu hangs on. */
 let clean = () => {}

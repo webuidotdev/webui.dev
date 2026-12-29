@@ -106,16 +106,16 @@ test('a finger does the same after a short stay, and a quick tap leaves it open'
   expect($('#m').matches(':popover-open')).toBe(true)
 })
 
-test('in a sheet it is a list of actions from edge to edge', async () => {
+test('as a drawer it is a list of actions from edge to edge', async () => {
   const $ = stage(`<button id="file" command="toggle-popover" commandfor="m">File</button>
-    <swipe-sheet id="m" popover><h2>File</h2><div focusgroup="menu"><button>Rename</button></div></swipe-sheet>`)
+    <div id="m" popover class="drawer" focusgroup="menu"><button>Rename</button><button>Copy</button></div>`)
   // The click that ended the last gesture is swallowed until the next task.
   await wait(0)
   $('#file').click()
-  const panel = $('#m').shadowRoot!.querySelector('[part="panel"]')!
-  await until(() => Math.abs(panel.getBoundingClientRect().bottom - innerHeight) < 2)
-  expect(panel.getBoundingClientRect().width).toBe(Math.min(innerWidth, 640))
-  $('#m button').click()
+  const last = $('#m button:last-of-type')
+  await until(() => Math.abs(last.getBoundingClientRect().bottom + 24 - innerHeight) < 2)
+  expect(last.getBoundingClientRect().width).toBe(innerWidth - 48)
+  last.click()
   await until(() => !$('#m').matches(':popover-open'))
 })
 
@@ -201,14 +201,15 @@ test('Tab closes it and goes on from its button', async () => {
   expect(document.activeElement).toBe($('#after'))
 })
 
-test('in a sheet Tab goes to the other things in it', async () => {
-  const $ = stage(`<button id="b" commandfor="s" command="toggle-popover">File</button>
-    <swipe-sheet id="s" popover><h2>Trip</h2><div focusgroup="menu"><button>Rename</button></div><input id="x" aria-label="Note"></swipe-sheet>`)
+test('in a drawer Tab goes to the other things in it', async () => {
+  const $ = stage(
+    `<dialog id="s" class="drawer"><h2>Trip</h2><div focusgroup="menu"><button>Rename</button></div><input id="x" aria-label="Note"></dialog>`,
+  )
   const opened = next('toggle')
-  $('#s').showPopover()
+  $<HTMLDialogElement>('#s').showModal()
   await opened
   $('#s [focusgroup] button').focus()
   await userEvent.tab()
-  expect($('#s').matches(':popover-open')).toBe(true)
+  expect($<HTMLDialogElement>('#s').open).toBe(true)
   expect(document.activeElement).toBe($('#x'))
 })

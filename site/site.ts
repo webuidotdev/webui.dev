@@ -10,7 +10,7 @@ const words: [kind: string, names: RegExp][] = [
   ['agent', /^tool(name|description)$/],
   [
     'behavior',
-    /^(popover|focusgroup|drag-sort|hold-select|hold-confirm|full-swipe|closedby|list|search|async|optimistic|undo|autosave|selected|aria-keyshortcuts|aria-errormessage)$/,
+    /^(popover|focusgroup|(data-)?(sortable|selectable|confirm|optimistic|undo|autosave|autosubmit|all|search|async)|full-swipe|closedby|list|aria-keyshortcuts|aria-errormessage)$/,
   ],
 ]
 
@@ -58,8 +58,7 @@ function paint(code: Element) {
 const events = [
   'command',
   'toggle',
-  'detentchange',
-  'tabchange',
+  'scrollsnapchange',
   'reorder',
   'actionstart',
   'actionend',
@@ -139,8 +138,10 @@ class LiveDemo extends UIElement {
             ? Object.entries(event.detail ?? {})
                 .map(([key, value]) => `${key}: ${value instanceof Element ? value.localName : String(value)}`)
                 .join(', ')
-            : (target as HTMLInputElement).value
-    output.value = `${type} ${facts}`.trim()
+            : 'snapTargetInline' in event
+              ? (event.snapTargetInline as Element | null)?.ariaLabel
+              : (target as HTMLInputElement).value
+    output.value = `${type} ${facts ?? ''}`.trim()
   }
 }
 
@@ -185,7 +186,7 @@ const found = () => {
 }
 find.addEventListener('input', () => {
   const pages = new Set(found())
-  // The sheet keeps its height, so nothing jumps under the finger.
+  // The drawer keeps its height, so nothing jumps under the finger.
   const list = map.querySelector<HTMLElement>('.map')!
   list.style.minBlockSize ||= `${list.offsetHeight}px`
   for (const group of list.querySelectorAll<HTMLElement>('section')) {

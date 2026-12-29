@@ -8,6 +8,9 @@ platform: datalist as a popover, aria-activedescendant, anchor-size()
 touch: Type, tap one
 cursor: Type, click one
 keyboard: Type, arrows, Enter, Escape
+default: `search="includes"`
+values: `includes` or `startswith`
+yours: `<p part="empty">`, what it says when nothing fits
 ---
 
 ```html demo

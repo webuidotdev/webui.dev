@@ -2,18 +2,20 @@
 title: Zoom
 summary: A photo, a map or a plan you can look into. The place between your fingers stays between them.
 for: See the details of a photo or a map
-is: <pinch-zoom>
+is: <zoom-view>
 also: image, map, gallery
 platform: touch events, native scrolling, ElementInternals
 touch: Pinch, or tap twice
 cursor: Ctrl and the wheel, a trackpad pinch, or double click
 keyboard: + and − to zoom, arrows to move, 0 to go back
+default: From 1 to 5 times
+yours: `zoom="2"`, where it begins; `max="8"`, how close it may get
 knobs: zoom 1 5 0.1 "" 1
 ---
 
 ```html demo
 <div class="stack" style="max-inline-size: 30rem">
-  <pinch-zoom id="map" aria-label="Map of the islands" style="block-size: 18rem">
+  <zoom-view id="map" aria-label="Map of the islands" style="block-size: 18rem">
     <svg viewBox="0 0 480 288" role="img" aria-label="Islands between Uno and Takamatsu" style="display: block; inline-size: 100%">
       <rect width="480" height="288" fill="oklch(0.88 0.05 235)"/>
       <path d="M0 0h480v44c-60 22-96-6-150 14-44 16-92-12-140 6S66 60 0 72Z" fill="oklch(0.93 0.04 130)"/>
@@ -27,7 +29,7 @@ knobs: zoom 1 5 0.1 "" 1
         <text x="272" y="220" font-size="6">Ogijima</text><text x="312" y="268">Takamatsu</text>
       </g>
     </svg>
-  </pinch-zoom>
+  </zoom-view>
   <div class="row">
     <button class="icon" command="--zoom-out" commandfor="map" aria-label="Zoom out">−</button>
     <button class="icon" command="--zoom-in" commandfor="map" aria-label="Zoom in">+</button>

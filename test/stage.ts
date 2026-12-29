@@ -73,3 +73,9 @@ export function point(type: string, element: Element, { x = 0, y = 0, pointerTyp
     new PointerEvent(type, { bubbles: true, composed: true, cancelable: true, pointerType, clientX, clientY }),
   )
 }
+
+/** What a finger hits in the middle of an element. */
+export function hit(element: Element) {
+  const { x, y, width, height } = element.getBoundingClientRect()
+  return document.elementFromPoint(x + width / 2, y + height / 2)
+}
