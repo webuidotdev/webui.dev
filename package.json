@@ -1,7 +1,7 @@
 {
   "name": "webui.dev",
   "version": "0.1.0-alpha.1",
-  "description": "A complete web-native UI library: theme, layouts, components, elements, forms, gestures and agent tools, in plain HTML.",
+  "description": "Web apps that feel native, in plain HTML. A complete UI library: theme, layouts, components, forms, gestures and agent tools.",
   "keywords": [
     "css",
     "design-system",

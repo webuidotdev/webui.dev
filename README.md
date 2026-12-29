@@ -5,7 +5,7 @@
 <h1 align="center">webui.dev</h1>
 
 <p align="center">
-  <b>Feels native. It's just HTML.</b><br>
+  <b>Web apps that feel native, in plain HTML.</b><br>
   A complete UI library, made for a finger, a cursor and a keyboard alike.<br>
   20 kB of script, 12 kB of styles, no dependencies.
 </p>

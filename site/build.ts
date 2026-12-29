@@ -377,7 +377,7 @@ const page = (doc: Doc) => `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>${doc === home ? 'WebUI, a complete UI library in plain HTML' : `${doc.title}, WebUI`}</title>
+<title>${doc === home ? 'WebUI: web apps that feel native, in plain HTML' : `${doc.title}, WebUI`}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="text-scale" content="scale">
 <meta name="description" content="${fill(escape(doc.summary))}">

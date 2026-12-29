@@ -1,6 +1,6 @@
 ---
 title: WebUI
-summary: A complete UI library in plain HTML, made for a finger, a cursor and a keyboard alike.
+summary: Web apps that feel native, in plain HTML. A complete UI library, made for a finger, a cursor and a keyboard alike.
 touch: Swipe, hold, drag, tap
 cursor: The same, or a trackpad
 keyboard: A key for each of them
