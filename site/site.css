@@ -1344,29 +1344,30 @@ live-demo {
   }
 }
 
-/* The same colors on the Grammar page and in every piece of code. */
-::highlight(tag) {
+/* The same colors on the Grammar page and in every piece of code. Without the element Safari colors text
+   in an open drawer too. */
+[data-language]::highlight(tag) {
   color: light-dark(oklch(0.46 0.18 281), oklch(0.82 0.1 285));
 }
-::highlight(look) {
+[data-language]::highlight(look) {
   color: light-dark(oklch(0.48 0.14 335), oklch(0.84 0.08 335));
 }
-::highlight(amount) {
+[data-language]::highlight(amount) {
   color: light-dark(oklch(0.5 0.1 60), oklch(0.85 0.08 75));
 }
-::highlight(behavior) {
+[data-language]::highlight(behavior) {
   color: light-dark(oklch(0.47 0.11 245), oklch(0.84 0.07 235));
 }
-::highlight(act) {
+[data-language]::highlight(act) {
   color: light-dark(oklch(0.46 0.09 170), oklch(0.85 0.08 165));
 }
-::highlight(anatomy) {
+[data-language]::highlight(anatomy) {
   color: light-dark(oklch(0.46 0.07 205), oklch(0.85 0.07 200));
 }
-::highlight(agent) {
+[data-language]::highlight(agent) {
   color: light-dark(oklch(0.48 0.13 25), oklch(0.83 0.09 30));
 }
-::highlight(note) {
+[data-language]::highlight(note) {
   color: var(--muted);
 }
 

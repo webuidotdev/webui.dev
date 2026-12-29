@@ -46,8 +46,8 @@
     }
   }
 
-  /* Firefox scrolls the page behind a modal dialog all the same. */
-  @supports (-moz-appearance: none) {
+  /* Firefox and Safari scroll the page behind a modal dialog all the same. Only Safari has that font. */
+  @supports (-moz-appearance: none) or (font: -apple-system-body) {
     :where(html:has(.ui dialog:modal, dialog.ui:modal)) {
       overflow: hidden;
       scrollbar-gutter: stable;

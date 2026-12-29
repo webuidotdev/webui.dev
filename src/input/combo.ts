@@ -98,9 +98,12 @@ attribute('list', (input, id) => {
   })
   // The input keeps the focus while the list is pressed.
   list.addEventListener('pointerdown', (event) => event.preventDefault())
-  list.addEventListener('click', ({ target }) => {
-    const option = (target as Element).closest('option')
-    if (option) pick(option)
+  list.addEventListener('click', (event) => {
+    const option = (event.target as Element).closest('option')
+    if (!option) return
+    // A label around the list would press the input now, and the list would open again.
+    event.preventDefault()
+    pick(option)
   })
   // New options from a server appear while the person types.
   new MutationObserver(() => choosing && show(input.value)).observe(list, { childList: true })

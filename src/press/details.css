@@ -18,6 +18,7 @@
       font-weight: 500;
       list-style: none;
       user-select: none;
+      -webkit-user-select: none;
 
       &::-webkit-details-marker {
         display: none;

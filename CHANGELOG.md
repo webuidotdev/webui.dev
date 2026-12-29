@@ -76,6 +76,12 @@ Until 1.0 a name can change only when the middle number does, from 0.1 to 0.2, a
 - `actionend` reaches the document after `optimistic="remove"` too. The row went first and took the event with it.
 - A group of radios with nothing chosen looks like it. Every one of them looked chosen.
 - In Safari a mouse that leaves what it drags no longer sends it back.
+- In Safari the page behind a drawer gets darker as the drawer comes in. It stayed bright.
+- In Safari the page behind an open dialog or drawer no longer scrolls.
+- On a touch screen a toast that a finger has touched goes away by itself. It waited for a tap elsewhere.
+- On an iPhone the menu of a row stays open after a finger that held still. It closed as the finger let go.
+- In Safari a long press on a button, a handle or the title of a `<details>` no longer selects its words.
+- A list of suggestions inside a `<label>` stays closed after a press on one of them. It opened again.
 - The polyfill for `focusgroup` no longer downloads the library a second time in a page that loads it with `<script src="https://webui.dev">`.
 
 ## 0.1.0-alpha.0, never published

@@ -216,6 +216,22 @@ test('in a dialog the page waits, and the answer comes back', async () => {
   expect($<HTMLDialogElement>('dialog').returnValue).toBe('paid')
 })
 
+test('the page that waits gets darker as it comes in, from below and from both sides', async () => {
+  const dark = () => Number(getComputedStyle(drawer(), '::backdrop').opacity)
+  for (const side of ['', 'start', 'end']) {
+    const $ = dialog()
+    if (side) drawer().classList.add(side)
+    $('#open').click()
+    await rests()
+    expect(dark()).toBeGreaterThan(0.95)
+    // Halfway out.
+    drawer().style.scrollSnapType = 'none'
+    if (side) drawer().scrollLeft = (drawer().scrollWidth - drawer().clientWidth) / 2
+    else drawer().scrollTop /= 2
+    await until(() => dark() > 0.3 && dark() < 0.7)
+  }
+})
+
 test('closedby="none" can not be pulled away', async () => {
   const $ = dialog('closedby="none"')
   $('#open').click()
@@ -255,6 +271,7 @@ test('on a wide screen it is a dialog in the middle, and becomes a drawer when t
   const { left, right, bottom } = drawer().getBoundingClientRect()
   expect(Math.abs(left - (innerWidth - right))).toBeLessThan(2)
   expect(bottom).toBeLessThan(innerHeight - 100)
+  expect(getComputedStyle(drawer(), '::backdrop').opacity).toBe('1')
   await page.viewport(400, 700)
   await rests()
   expect(isOpen()).toBe(true)

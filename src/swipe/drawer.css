@@ -28,6 +28,14 @@
     background-color: transparent;
   }
 }
+@keyframes ui-drawer-dark {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
 
 @layer ui {
   /* The element itself is what scrolls, over its whole way. `::before` is the empty way, `::after` is
@@ -266,16 +274,40 @@
   .ui .drawer[closedby='none']::before {
     scroll-snap-align: none;
   }
-  /* The page that waits gets darker as the drawer comes in. The page that doesn't wait stays bright. */
+  /* The page that waits gets darker as the drawer comes in. The page that doesn't wait stays bright.
+     Safari doesn't tell a backdrop that a value moves, so there it follows the scroll by name. Firefox
+     doesn't know the name on a backdrop, and takes the value. */
+  .ui dialog.drawer {
+    scroll-timeline: --drawer-scroll;
+  }
+  .ui dialog.drawer:is(.start, .end) {
+    scroll-timeline: --drawer-scroll inline;
+  }
   .ui dialog.drawer:modal::backdrop {
     --drawer-progress: inherit;
     opacity: var(--drawer-progress);
     transition: none;
-    animation: ui-drawer-scrim var(--slow);
+    animation:
+      ui-drawer-scrim var(--slow),
+      ui-drawer-dark linear both;
+    animation-timeline: auto, --drawer-scroll;
+    animation-range:
+      normal,
+      0 min(50vh, 100%);
+  }
+  .ui dialog.drawer:is(.start, .end):modal::backdrop {
+    animation-range: normal;
+  }
+  .ui dialog.drawer.start:modal::backdrop {
+    animation-direction: normal, reverse;
   }
   @media (width >= 40rem) or (scripting: none) {
     .ui dialog.drawer:not(.start, .end) {
       --drawer-progress: 1;
+
+      &:modal::backdrop {
+        animation: ui-drawer-scrim var(--slow);
+      }
     }
     /* No higher than the room under its button. */
     .ui .drawer[popover]:not(.start, .end) {
