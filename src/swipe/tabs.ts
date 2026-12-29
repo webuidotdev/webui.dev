@@ -35,6 +35,8 @@ export class SwipeTabs extends UIElement {
 
   constructor() {
     super()
+    // Firefox stops at every scroller on the way of Tab. This one has nothing to say.
+    this.#panels.tabIndex = -1
     this.shadowRoot!.append(Object.assign(document.createElement('slot'), { name: 'tabs' }), this.#panels)
   }
 
@@ -65,6 +67,7 @@ export class SwipeTabs extends UIElement {
       const panel = panels[i]
       if (!panel) return
       panel.role = 'tabpanel'
+      tab.ariaControlsElements = [panel]
       panel.ariaLabelledByElements = [tab]
       if (!panel.querySelector('a[href], button, input, select, textarea, [tabindex]')) panel.tabIndex = 0
     })

@@ -59,3 +59,13 @@ test('options that come later show up in the open list', async () => {
   $('datalist').append(new Option('Nara'))
   await until(() => shown().length === 1)
 })
+
+test('a list inside the label does not get into the name', async () => {
+  const $ = stage(`<label>Port <input list="ports"><datalist id="ports"><option>Uno</option></datalist></label>`)
+  await until(() => $('input').role === 'combobox')
+  await page.getByRole('combobox').click()
+  expect(shown()).toEqual(['Uno'])
+  expect($('input').ariaLabel).toBe('Port')
+  $('input').blur()
+  expect($('input').ariaLabel).toBe(null)
+})
