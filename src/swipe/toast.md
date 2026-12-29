@@ -37,4 +37,6 @@ if (answer === 'undo') restore()
 | `show(text, name?)` | Resolves with the `value` of the pressed button, or an empty string. `name` picks `<template name>` |
 | `--toast-duration`  | `6s`. Hover and focus pause it                                                                      |
 
+Several lie in a stack with the newest in front. Point at it or tab to it, and they part. The region is an ordinary fixed box, so a page with a bar at the bottom lifts it in its own CSS: `swipe-toast { bottom: 4rem }`.
+
 It is announced to screen readers without moving the focus. When a sheet is open, the toast moves into it, so pressing Undo doesn't close the sheet.

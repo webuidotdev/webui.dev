@@ -1,5 +1,5 @@
 import { expect, test } from 'vite-plus/test'
-import { userEvent } from 'vite-plus/test/browser'
+import { page, userEvent } from 'vite-plus/test/browser'
 import { drag, stage, until, wait } from '../../test/stage.ts'
 import type { SwipeToast } from './toast.ts'
 
@@ -50,6 +50,48 @@ test('can be thrown aside', async () => {
   await wait(400)
   await drag($('[part="card"]'), 300, 0)
   expect(await answer).toBe('')
+})
+
+test('flies away in one piece, and the page beside it stays in reach', async () => {
+  await page.viewport(1400, 800)
+  const $ = region()
+  void $<SwipeToast>('#t').show('Saved')
+  await wait(400)
+  const card = $('[part="card"]')
+  const still = card.getBoundingClientRect()
+  expect(still.left + still.width / 2).toBeCloseTo(700, 0)
+  expect(getComputedStyle(card).opacity).toBe('1')
+  const beside = (x: number) => document.elementFromPoint(x, still.top + still.height / 2)
+  expect(card.contains(beside(still.left + 8))).toBe(true)
+  expect($('#t').contains(beside(still.left - 60))).toBe(false)
+  expect($('#t').contains(beside(still.right + 60))).toBe(false)
+
+  await drag(card, -180, 0, { drop: false })
+  const { left, width } = card.getBoundingClientRect()
+  expect(left).toBeCloseTo(still.left - 180, 0)
+  expect(card.contains(beside(left + 8))).toBe(true)
+  expect(card.contains(beside(left + width - 8))).toBe(true)
+  expect(Number(getComputedStyle(card).opacity)).toBeLessThan(0.7)
+  await page.viewport(414, 896)
+})
+
+test('several lie in a stack, and part for a hand or the keyboard', async () => {
+  const $ = region()
+  for (let i = 0; i < 5; i++) $('#save').click()
+  const card = () => $('[part="card"]').getBoundingClientRect().height
+  const height = () => $('#t').getBoundingClientRect().height
+  await wait(500)
+  expect(toasts()).toHaveLength(5)
+  expect(height()).toBeGreaterThan(card())
+  expect(height()).toBeLessThan(card() * 3)
+  // The newest is in front, in the middle, and it can be read and pressed.
+  const newest = [...document.querySelectorAll('[part="card"]')].at(-1)!
+  const { left, top, width } = newest.getBoundingClientRect()
+  expect(left + width / 2).toBeCloseTo(innerWidth / 2, 0)
+  expect(getComputedStyle(newest).opacity).toBe('1')
+  expect(newest.contains(document.elementFromPoint(innerWidth / 2, top + 10))).toBe(true)
+  $('[part="card"] button').focus()
+  await until(() => height() > card() * 5)
 })
 
 test('several stack up, each on its own', async () => {
