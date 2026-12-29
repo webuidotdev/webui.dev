@@ -30,13 +30,14 @@
       scale: var(--at);
       transition: scale var(--slow) var(--spring);
     }
-    &:is(:checked, :indeterminate) {
+    /* A radio is :indeterminate while nothing in its group is chosen, and then none of them is on. */
+    &:is(:checked, :where([type='checkbox']):indeterminate) {
       --at: 1;
 
       background: var(--gloss), var(--solid);
       box-shadow: var(--glow);
     }
-    &:indeterminate::before {
+    &:where([type='checkbox']):indeterminate::before {
       clip-path: inset(42% 8% round 2px);
     }
     &:user-invalid {

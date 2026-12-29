@@ -81,13 +81,13 @@ export class SwipeToast extends UIElement {
         },
         until,
       )
-      drag(toast, () => [-1, 0, 1].map((side) => this.#rest(toast) + side * toast.clientWidth), gone.signal)
+      drag(toast, () => [0, 1, 2].map((side) => side * this.#rest(toast)), gone.signal)
     })
   }
 
   /** The scroll offset at which the card is in view, between its two empty sides. */
   #rest(toast: HTMLElement) {
-    return (this.matches(':dir(rtl)') ? -1 : 1) * toast.clientWidth
+    return ((this.matches(':dir(rtl)') ? -1 : 1) * (toast.scrollWidth - toast.clientWidth)) / 2
   }
 
   /** Toasts must be above the open sheet and inside it, or a press on one would close the sheet. */

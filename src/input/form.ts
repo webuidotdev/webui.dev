@@ -37,10 +37,11 @@ async function send(form: HTMLFormElement, button: HTMLButtonElement | null) {
   const row =
     form.getAttribute('optimistic') === 'remove' ? (button ?? form).closest<HTMLElement>('li, tr, article') : null
   const end = (result: ActionResult) => {
-    if (row && result.ok) row.remove()
-    else if (row) row.hidden = false
+    if (row && !result.ok) row.hidden = false
     form.ariaBusy = button && !row ? (button.ariaBusy = null) : null
     emit(form, 'actionend', result)
+    // Last, or the event would not reach the document.
+    if (row && result.ok) row.remove()
   }
 
   if (row) row.hidden = true

@@ -17,10 +17,14 @@
     padding: calc(var(--gutter) * 1.25);
     padding-block-end: max(calc(var(--gutter) * 1.25), env(safe-area-inset-bottom));
     border: 1px solid var(--edge);
+    border-block-end-width: 0;
     border-radius: calc(var(--r) * 2.2) calc(var(--r) * 2.2) 0 0;
     corner-shape: squircle;
     background: var(--float);
-    box-shadow: var(--raise-3);
+    /* Its color goes on below the edge of the screen, for a hand that pulls it up further than it goes. */
+    box-shadow:
+      0 8rem var(--float),
+      var(--raise-3);
     color: var(--text);
   }
   /* A small pill to look at, a wide strip to grab. */
@@ -43,7 +47,9 @@
   /* Other sides round their other corners. */
   @container style(--sheet-side: top) {
     swipe-sheet::part(panel) {
+      border-block-end-width: 1px;
       border-radius: 0 0 calc(var(--r) * 2.2) calc(var(--r) * 2.2);
+      box-shadow: var(--raise-3);
     }
   }
   @container style(--sheet-side: start) or style(--sheet-side: end) {

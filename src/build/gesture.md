@@ -34,7 +34,9 @@ Lets a mouse or a pen throw what a finger already can. The sheet, the swipe row 
 | `stops`    | A function that returns the scroll offsets where it may rest |
 | `signal`   | Stops it                                                     |
 
-Touch and trackpads scroll natively, so it leaves them alone. Where the browser scrolls with a pen too, it gives way. A drag ends with a throw to the nearest stop, and the click after it is not a press. Give the scroller `cursor: grab` and dragging it never selects text.
+Touch and trackpads scroll natively, so it leaves them alone until the end of the way. Where the browser scrolls with a pen too, it gives way. A drag ends with a throw to the nearest stop, and the click after it is not a press. Give the scroller `cursor: grab` and dragging it never selects text.
+
+Pulled past its bottom by a mouse, a wheel or a trackpad, a vertical scroller gives way less and less and springs back. It gets that distance as `--pull`, so give what lies at the bottom a `margin-block-end: var(--pull, 0)`. While it is pulled, the scroller is higher than it was: `bottomOf(scroller)` still tells where it ended. Give the scroller `overscroll-behavior: none` too. The browser's own bounce moves the finished picture, so under a panel at the bottom it shows the page.
 
 ## glide
 

@@ -105,10 +105,16 @@ export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** How hard the spring pulls. Nine tenths of the way take a quarter of a second. */
 const PULL = 15
+/** How far past its bottom a hand can pull it, in pixels. */
+const ROOM = 64
+/** The speed that one pixel of the wheel adds. */
+const PUSH = 9
 
 interface Glide {
   /** Pixels a second. */
   speed: number
+  /** The time of its last frame. What takes over goes on from there. */
+  now?: number
   stop: () => void
 }
 const glides = new WeakMap<HTMLElement, Glide>()
@@ -122,6 +128,24 @@ function axisOf(scroller: HTMLElement) {
 }
 const offsetOf = (scroller: HTMLElement) => (axisOf(scroller) === 'top' ? scroller.scrollTop : scroller.scrollLeft)
 
+/** Where a scroller ends while a hand pulls it past that. */
+const bottoms = new WeakMap<HTMLElement, number>()
+export const bottomOf = (scroller: HTMLElement) =>
+  bottoms.get(scroller) ?? scroller.scrollHeight - scroller.clientHeight
+
+/** Scrolls there. Past the bottom it sets `--pull`, and CSS makes that much more room. */
+function go(scroller: HTMLElement, place: number) {
+  const axis = axisOf(scroller)
+  if (axis === 'top') {
+    const bottom = bottomOf(scroller)
+    if (place > bottom) {
+      bottoms.set(scroller, bottom)
+      scroller.style.setProperty('--pull', `${place - bottom}px`)
+    } else if (bottoms.delete(scroller)) scroller.style.removeProperty('--pull')
+  }
+  scroller.scrollTo({ [axis]: place, behavior: 'instant' })
+}
+
 /**
  * Takes a scroll-snap container to a place on a spring that starts with the speed of the hand and
  * doesn't bounce. It feels the same in every browser, and focus that moves inside can't cut it short.
@@ -130,11 +154,9 @@ const offsetOf = (scroller: HTMLElement) => (axisOf(scroller) === 'top' ? scroll
 export function glide(scroller: HTMLElement, to: number, { speed, jump }: { speed?: number; jump?: boolean } = {}) {
   const before = glides.get(scroller)
   before?.stop()
-  const axis = axisOf(scroller)
-  const go = (place: number) => scroller.scrollTo({ [axis]: place, behavior: 'instant' })
   if (jump) {
     scroller.style.scrollSnapType = ''
-    return go(to)
+    return go(scroller, to)
   }
 
   const way = offsetOf(scroller) - to
@@ -143,42 +165,73 @@ export function glide(scroller: HTMLElement, to: number, { speed, jump }: { spee
   if (rush * way < 0) rush = 0
   const still = calm()
   const over = new AbortController()
-  const self: Glide = { speed: 0, stop: () => (over.abort(), glides.delete(scroller)) }
+  const self: Glide = {
+    speed: rush - PULL * way,
+    now: before?.now,
+    stop: () => (over.abort(), glides.delete(scroller)),
+  }
   glides.set(scroller, self)
   scroller.style.scrollSnapType = 'none'
   // The browser scrolls with a finger, and it knows better.
-  scroller.addEventListener('touchmove', () => (self.stop(), (scroller.style.scrollSnapType = '')), {
-    passive: true,
-    signal: over.signal,
-  })
+  const give = () => {
+    self.stop()
+    if (bottoms.has(scroller)) go(scroller, bottomOf(scroller))
+    scroller.style.scrollSnapType = ''
+  }
+  scroller.addEventListener('touchmove', give, { passive: true, signal: over.signal })
 
-  let start: number
+  let start = self.now
   requestAnimationFrame(function frame(now) {
     if (over.signal.aborted) return
     start ??= now
+    self.now = now
     const time = (now - start) / 1000
     const fade = Math.exp(-PULL * time)
     const left = (way + rush * time) * fade
-    if (!still && Math.abs(left) >= 0.5 && scroller.isConnected) {
-      self.speed = rush * fade - PULL * left
-      go(to + left)
+    self.speed = rush * fade - PULL * left
+    // Near its place and slow. A push begins at the very place it comes back to.
+    if (!still && Math.max(Math.abs(left), Math.abs(self.speed) / 60) >= 0.5 && scroller.isConnected) {
+      go(scroller, to + left)
       return requestAnimationFrame(frame)
     }
     self.stop()
     const last = offsetOf(scroller)
     scroller.style.scrollSnapType = ''
-    go(to)
+    go(scroller, to)
     if (offsetOf(scroller) === last) scroller.dispatchEvent(new Event('scrollend'))
   })
 }
 
+/** Something inside that scrolls by itself has the wheel first. */
+const scrolls = (event: Event, scroller: Element) =>
+  event
+    .composedPath()
+    .slice(0, event.composedPath().indexOf(scroller))
+    .some(
+      (inner) =>
+        inner instanceof Element &&
+        inner.scrollHeight > inner.clientHeight + 1 &&
+        /auto|scroll/.test(getComputedStyle(inner).overflowY),
+    )
+
 /**
  * Lets a mouse or a pen drag a scroll-snap container the way a finger does, with a throw at the end.
  * Touch and trackpads already scroll it natively, so they are left alone. `stops` returns every
- * place it may rest, as scroll offsets along its axis.
+ * place it may rest, as scroll offsets along its axis. A mouse and a trackpad pull it past its bottom
+ * too, less and less, and it springs back.
  */
 export function drag(scroller: HTMLElement, stops: () => number[], signal = never) {
   scroller.addEventListener('pointerdown', press, { signal })
+  // The browser's own bounce moves what is inside and shows what is behind it, so the CSS turns it off
+  // with `overscroll-behavior: none`. Every turn of the wheel is a small push instead.
+  scroller.addEventListener('wheel', push, { signal, passive: true })
+
+  function push(event: WheelEvent) {
+    const past = axisOf(scroller) === 'top' ? offsetOf(scroller) - bottomOf(scroller) : -ROOM
+    if (past < -1 || (past < 1 && event.deltaY <= 0) || event.ctrlKey || scrolls(event, scroller)) return
+    const speed = (glides.get(scroller)?.speed ?? 0) + event.deltaY * PUSH * (1 - past / ROOM)
+    glide(scroller, bottomOf(scroller), { speed: Math.min(speed, 1500) })
+  }
 
   function press(down: PointerEvent) {
     const target = down.composedPath()[0] as Element
@@ -192,6 +245,7 @@ export function drag(scroller: HTMLElement, stops: () => number[], signal = neve
     const from = at(down) + offsetOf(scroller)
     let last = down
     let speed = 0
+    let place = 0
     let dragging = false
 
     const over = new AbortController()
@@ -208,6 +262,8 @@ export function drag(scroller: HTMLElement, stops: () => number[], signal = neve
       if (dragging) swallowClick()
       else if (!caught) return
 
+      // A hand that held still before it let go did not throw.
+      if (performance.now() - last.timeStamp > 60) speed = 0
       const aim = offsetOf(scroller) + speed * 180
       const to = stops().reduce((a, b) => (Math.abs(b - aim) < Math.abs(a - aim) ? b : a))
       glide(scroller, to, { speed: speed * 1000 })
@@ -223,13 +279,21 @@ export function drag(scroller: HTMLElement, stops: () => number[], signal = neve
             scroller.style.scrollSnapType = 'none'
             getSelection()?.removeAllRanges()
             addEventListener('selectstart', stop, until)
+            // Safari scrolls towards a mouse that has left the scroller, as if it selected text.
+            scroller.addEventListener('scroll', () => go(scroller, place), until)
             if (down.isTrusted) scroller.setPointerCapture(down.pointerId)
           }
           // The press took the focus from somewhere, and that may have sent it on its way.
           glides.get(scroller)?.stop()
           speed = (at(last) - at(event)) / Math.max(1, event.timeStamp - last.timeStamp)
           last = event
-          scroller.scrollTo({ [axisOf(scroller)]: from - at(event), behavior: 'instant' })
+          place = from - at(event)
+          const past = (place - bottomOf(scroller)) * 0.55
+          if (axisOf(scroller) === 'top' && past > 0) {
+            speed = 0
+            place = bottomOf(scroller) + (past * ROOM) / (past + ROOM)
+          }
+          go(scroller, place)
         },
         end: rest,
         // On a tablet the browser scrolls with a pen as well, and takes over.

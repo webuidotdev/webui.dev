@@ -26,6 +26,14 @@ Until 1.0 a name can change only when the middle number does, from 0.1 to 0.2, a
 - A list of 1000 rows with swipe actions is ready three times sooner.
 - A row with swipe actions that you catch while it comes to rest follows your hand. It could jump back.
 - A button with `hold-confirm` in a row keeps its hold. The menu of the row opened over it.
+- A sheet scrolled up past its end no longer shows the page under its lower edge. A mouse and a trackpad pull it up a little and it springs back, a finger stops at the end.
+- A mouse that holds still before it lets go no longer throws what it dragged.
+- Several toasts lie in a stack with the newest in front, and part when you point at them or tab to one. They covered the page before.
+- A toast flies away in one piece. On a wide screen its edge was cut in a straight line.
+- A menu keeps its look while it fades out. Its items jumped to the middle.
+- `actionend` reaches the document after `optimistic="remove"` too. The row went first and took the event with it.
+- A group of radios with nothing chosen looks like it. Every one of them looked chosen.
+- In Safari a mouse that leaves what it drags no longer sends it back.
 - The polyfill for `focusgroup` no longer downloads the library a second time in a page that loads it with `<script src="https://webui.dev">`.
 
 ## 0.1.0-alpha.0, never published

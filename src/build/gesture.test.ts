@@ -20,6 +20,19 @@ test('a mouse drag rests on the nearest stop', async () => {
   expect($('a:nth-child(2)').getBoundingClientRect().left).toBeCloseTo(left, 0)
 })
 
+test('a hand that holds still before it lets go does not throw', async () => {
+  const $ = reel()
+  const { left } = $('a').getBoundingClientRect()
+  for (const x of [0, -30, -80]) {
+    point(x ? 'pointermove' : 'pointerdown', $('.reel'), { x, pointerType: 'mouse' })
+    await new Promise(requestAnimationFrame)
+  }
+  await wait(120)
+  point('pointerup', $('.reel'), { x: -80, pointerType: 'mouse' })
+  await until(() => !$('.reel').style.scrollSnapType)
+  expect($('a').getBoundingClientRect().left).toBeCloseTo(left, 0)
+})
+
 test('the click that ends a drag is not a press', async () => {
   const $ = reel()
   let clicks = 0
@@ -45,6 +58,16 @@ test('a pen drags as a mouse does, until the browser scrolls with it', async () 
   point('pointercancel', $('.reel'), { pointerType: 'pen' })
   expect($('.reel').style.scrollSnapType).toBe('')
   expect($('.reel').style.cursor).toBe('')
+})
+
+test('it stays in the hand when the browser scrolls it as well', async () => {
+  const $ = reel()
+  await pull($('.reel'), -60, 0, { drop: false })
+  expect($('.reel').scrollLeft).toBeCloseTo(60, 0)
+  $('.reel').scrollLeft = 0
+  await until(() => $('.reel').scrollLeft > 0)
+  expect($('.reel').scrollLeft).toBeCloseTo(60, 0)
+  point('pointerup', $('.reel'), { pointerType: 'mouse' })
 })
 
 test('a hand cursor means there is no text to select', async () => {
