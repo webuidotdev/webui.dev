@@ -120,6 +120,7 @@ const demo = (doc: Doc, index: number) => `
 ${doc.demos[index]!}
 </div><output></output><div class="tools">${tools}</div></div>
   ${index ? '' : ways(doc)}
+  ${index ? '' : card(doc)}
   ${index ? '' : knobs(doc)}
   <pre class="source"><code data-language="html" contenteditable="plaintext-only" tabindex="0" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Code of the example, change it">${escape(doc.demos[index]!)}</code></pre>
 </live-demo>`
@@ -131,6 +132,17 @@ const ways = ({ ways }: Doc) =>
         .map(
           ([way, move]) =>
             `<div class="${way}"><dt>${icon(way)}<span>${way[0]!.toUpperCase()}${way.slice(1)}</span></dt><dd>${escape(move)}</dd></div>`,
+        )
+        .join('')}</dl>`
+    : ''
+
+/** What a word of ours means, and what it doesn't go with, in the same place on every page. */
+const card = ({ card }: Doc) =>
+  card.length
+    ? `<dl class="word">${card
+        .map(
+          ([question, answers]) =>
+            `<div><dt>${question}</dt>${answers.map((text) => `<dd>${text}</dd>`).join('')}</div>`,
         )
         .join('')}</dl>`
     : ''
@@ -204,7 +216,7 @@ const map = (pictures = false) => {
 /** The part that shows a move best. */
 const faces: Record<string, string> = { press: 'press/button', swipe: 'swipe/actions' }
 /** "I have a phone. What can I do?" */
-const hands = `<fieldset class="segmented" hold-select><legend class="visually-hidden">What is in your hand</legend>${[
+const hands = `<fieldset class="segmented" selectable><legend class="visually-hidden">What is in your hand</legend>${[
   ['touch', 'Finger'],
   ['cursor', 'Cursor'],
   ['keyboard', 'Keyboard'],
@@ -365,7 +377,7 @@ const page = (doc: Doc) => `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>${doc === home ? 'WebUI, a complete UI library in plain HTML' : `${doc.title}, WebUI`}</title>
+<title>${doc === home ? 'WebUI: web apps that feel native, in plain HTML' : `${doc.title}, WebUI`}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="text-scale" content="scale">
 <meta name="description" content="${fill(escape(doc.summary))}">
@@ -400,11 +412,11 @@ ${fonts.map((path) => `<link rel="preload" href="/fonts/${basename(path)}" as="f
 ${rail(doc)}
 <main id="content" tabindex="-1">${article(doc)}</main>
 </div>
-<swipe-sheet id="all-pages" popover aria-label="All components">
+<div id="all-pages" popover class="drawer" aria-label="All components">
   <input type="search" placeholder="Drawer, dropdown, upload…" aria-label="Find a component">
   ${map()}
   <p class="muted" role="status"></p>
-</swipe-sheet>
+</div>
 </body>
 </html>
 `
@@ -447,6 +459,7 @@ write(
     pages: [],
     knobs: [],
     ways: [],
+    card: [],
   }),
 )
 write(

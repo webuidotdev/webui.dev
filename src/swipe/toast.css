@@ -1,5 +1,5 @@
 @layer ui {
-  :where(.ui) swipe-toast {
+  :where(.ui) toast-region {
     position: fixed;
     inset: auto 0 0;
     /* There is room on both sides of the card, so it flies away in one piece. */
@@ -13,6 +13,10 @@
     overflow: hidden;
     pointer-events: none;
 
+    /* The script makes it a popover. Until then it would take room on the page. */
+    &:not([popover]) {
+      display: none;
+    }
     > [part='toast'] {
       --card: min(26rem, 100%);
 
@@ -46,7 +50,7 @@
         scroll-snap-align: center;
       }
     }
-    &:is(:hover, :focus-within) > [part='toast'] {
+    &:is(:hover, :focus-within, :state(away)) > [part='toast'] {
       animation-play-state: running, paused, running;
     }
     /* Several lie in a stack with the newest in front. Point at it or tab into it, and they part. */

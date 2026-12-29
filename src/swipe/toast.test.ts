@@ -1,12 +1,12 @@
-import { expect, test } from 'vite-plus/test'
+import { expect, test, vi } from 'vite-plus/test'
 import { page, userEvent } from 'vite-plus/test/browser'
 import { drag, stage, until, wait } from '../../test/stage.ts'
-import type { SwipeToast } from './toast.ts'
+import type { ToastRegion } from './toast.ts'
 
 const region = (extra = '') =>
-  stage(`${extra}<swipe-toast id="t" popover="manual" aria-label="News">
+  stage(`${extra}<toast-region id="t" aria-label="News">
     <template><p></p><button value="closed">Close</button></template>
-    <template name="undo"><p></p><button value="undo">Undo</button></template></swipe-toast>
+    <template name="undo"><p></p><button value="undo">Undo</button></template></toast-region>
     <button id="save" command="--toast" commandfor="t" value="Saved">Save</button>`)
 const toasts = () => document.querySelectorAll('[part="toast"]')
 
@@ -20,7 +20,7 @@ test('a command shows a message with your words and buttons', async () => {
 
 test('resolves with the value of the pressed button', async () => {
   const $ = region()
-  const answer = $<SwipeToast>('#t').show('Returned', 'undo')
+  const answer = $<ToastRegion>('#t').show('Returned', 'undo')
   $('[value="undo"]').click()
   expect(await answer).toBe('undo')
   await until(() => !$('#t').matches(':popover-open'))
@@ -29,14 +29,14 @@ test('resolves with the value of the pressed button', async () => {
 test('goes away by itself, after --toast-duration', async () => {
   const $ = region()
   $('#t').style.setProperty('--toast-duration', '0.3s')
-  expect(await $<SwipeToast>('#t').show('Saved')).toBe('')
+  expect(await $<ToastRegion>('#t').show('Saved')).toBe('')
   await until(() => toasts().length === 0)
 })
 
 test('waits while it has the focus', async () => {
   const $ = region()
   $('#t').style.setProperty('--toast-duration', '0.3s')
-  void $<SwipeToast>('#t').show('Saved')
+  void $<ToastRegion>('#t').show('Saved')
   $('[part="card"] button').focus()
   await wait(600)
   expect(toasts()).toHaveLength(1)
@@ -46,7 +46,7 @@ test('waits while it has the focus', async () => {
 
 test('can be thrown aside', async () => {
   const $ = region()
-  const answer = $<SwipeToast>('#t').show('Saved')
+  const answer = $<ToastRegion>('#t').show('Saved')
   await wait(400)
   await drag($('[part="card"]'), 300, 0)
   expect(await answer).toBe('')
@@ -55,7 +55,7 @@ test('can be thrown aside', async () => {
 test('flies away in one piece, and the page beside it stays in reach', async () => {
   await page.viewport(1400, 800)
   const $ = region()
-  void $<SwipeToast>('#t').show('Saved')
+  void $<ToastRegion>('#t').show('Saved')
   await wait(400)
   const card = $('[part="card"]')
   const still = card.getBoundingClientRect()
@@ -107,17 +107,17 @@ test('several stack up, each on its own', async () => {
 test('shows above an open dialog, and comes back after it', async () => {
   const $ = region('<dialog id="d" aria-label="D">A</dialog>')
   $<HTMLDialogElement>('#d').showModal()
-  void $<SwipeToast>('#t').show('Saved')
+  void $<ToastRegion>('#t').show('Saved')
   expect($('#t').parentElement).toBe($('#d'))
   $<HTMLDialogElement>('#d').close()
   await until(() => $('#t').parentElement === document.body)
   expect(toasts()).toHaveLength(1)
 })
 
-test('a sheet that is removed with it gives it back', async () => {
-  const $ = region('<swipe-sheet id="s" popover><h2>S</h2></swipe-sheet>')
+test('a drawer that is removed with it gives it back', async () => {
+  const $ = region('<div id="s" popover class="drawer"><h2>S</h2></div>')
   $('#s').showPopover()
-  void $<SwipeToast>('#t').show('Saved')
+  void $<ToastRegion>('#t').show('Saved')
   expect($('#t').parentElement).toBe($('#s'))
   $('#s').remove()
   expect($('#t').parentElement).toBe(document.body)
@@ -138,4 +138,35 @@ test('the keyboard reaches its button', async () => {
   expect(document.activeElement).toBe(button)
   await userEvent.keyboard('{Enter}')
   await until(() => toasts().length === 0)
+})
+
+test('its time stands still while the person is in another tab', async () => {
+  const $ = region()
+  $('#t').style.setProperty('--toast-duration', '0.3s')
+  const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true)
+  document.dispatchEvent(new Event('visibilitychange', { bubbles: true }))
+  void $<ToastRegion>('#t').show('Saved')
+  await wait(600)
+  expect(toasts()).toHaveLength(1)
+  hidden.mockRestore()
+  document.dispatchEvent(new Event('visibilitychange', { bubbles: true }))
+  await until(() => toasts().length === 0)
+})
+
+test('F6 goes to its button and back to the work', async () => {
+  const $ = region('<input id="name" aria-label="Name">')
+  const key = new KeyboardEvent('keydown', { key: 'F6', bubbles: true, cancelable: true })
+  document.body.dispatchEvent(key)
+  // With no toast it belongs to the browser.
+  expect(key.defaultPrevented).toBe(false)
+  $('#name').focus()
+  $('#save').click()
+  await until(() => toasts().length === 1)
+  await userEvent.keyboard('{F6}')
+  expect(document.activeElement).toBe($('[part="card"] button'))
+  await userEvent.keyboard('{F6}')
+  expect(document.activeElement).toBe($('#name'))
+  // The button goes with its toast, and the focus must not go with it.
+  await userEvent.keyboard('{F6}{Enter}')
+  expect(document.activeElement).toBe($('#name'))
 })

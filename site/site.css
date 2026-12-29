@@ -239,7 +239,7 @@ live-demo {
   > * {
     max-inline-size: 100%;
   }
-  > :is(.stack, .list, .grid, .field, .card, form, swipe-tabs, article) {
+  > :is(.stack, .grid, .field, .card, form, article) {
     inline-size: 100%;
   }
   &.phone {
@@ -347,6 +347,31 @@ live-demo {
     outline: 2px solid var(--tint);
   }
 }
+.word {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  font-size: 0.9375rem;
+
+  > div {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    column-gap: 0.75rem;
+  }
+  dt {
+    grid-row: span 9;
+    color: var(--muted);
+  }
+  dd {
+    grid-column: 2;
+    margin: 0;
+
+    & + & {
+      margin-block-start: 0.25rem;
+    }
+  }
+}
+
 .knobs {
   display: grid;
   gap: 1.25rem;
@@ -401,7 +426,8 @@ live-demo {
     font-size: 0.875em;
     overflow-wrap: anywhere;
   }
-  :is(th, td) {
+  /* The tables of the text, not the ones in an example. */
+  :is(th, td):not(table[role] *) {
     padding-block: 0.75rem;
     vertical-align: top;
 
@@ -409,14 +435,14 @@ live-demo {
       padding-inline-start: 0;
     }
   }
-  td:not(:first-child) {
+  td:not(:first-child, table[role] *) {
     color: var(--muted);
   }
   th[scope='row'] {
     color: inherit;
     font-weight: inherit;
   }
-  tr:last-child :is(td, th[scope]) {
+  tr:last-child :is(td, th[scope]):not(table[role] *) {
     border: 0;
   }
   .controls a {
@@ -651,8 +677,6 @@ live-demo {
   display: none;
 }
 #all-pages {
-  --sheet-size: 46rem;
-
   > input {
     position: sticky;
     inset-block-start: 0;
@@ -661,10 +685,17 @@ live-demo {
     margin-block-end: 0.75rem;
     background: color-mix(in oklab, var(--float), var(--text) 6%);
   }
-  /* Beside the button that opened it, where there is room for that. */
-  @media (min-width: 48rem) {
-    --sheet-side: end;
-    --sheet-size: 30rem;
+  /* It has a row for every page. Those below the edge wait, so a slow phone opens it at once. */
+  section {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 14rem;
+    /* What waits also cuts, so there is room for the outline of a link. */
+    margin: -0.25rem -1rem;
+    padding: 0.25rem 1rem;
+  }
+  @media (width >= 40rem) {
+    inline-size: 30rem;
+    max-inline-size: 90vw;
   }
 }
 
@@ -1182,7 +1213,7 @@ live-demo {
   .tools [name='phone'] {
     display: none;
   }
-  .prose table:not(.controls) {
+  .prose table:not(.controls, [role]) {
     display: block;
     overflow: auto hidden;
 

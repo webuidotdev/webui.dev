@@ -106,16 +106,16 @@ test('a finger does the same after a short stay, and a quick tap leaves it open'
   expect($('#m').matches(':popover-open')).toBe(true)
 })
 
-test('in a sheet it is a list of actions from edge to edge', async () => {
+test('as a drawer it is a list of actions from edge to edge', async () => {
   const $ = stage(`<button id="file" command="toggle-popover" commandfor="m">File</button>
-    <swipe-sheet id="m" popover><h2>File</h2><div focusgroup="menu"><button>Rename</button></div></swipe-sheet>`)
+    <div id="m" popover class="drawer" focusgroup="menu"><button>Rename</button><button>Copy</button></div>`)
   // The click that ended the last gesture is swallowed until the next task.
   await wait(0)
   $('#file').click()
-  const panel = $('#m').shadowRoot!.querySelector('[part="panel"]')!
-  await until(() => Math.abs(panel.getBoundingClientRect().bottom - innerHeight) < 2)
-  expect(panel.getBoundingClientRect().width).toBe(Math.min(innerWidth, 640))
-  $('#m button').click()
+  const last = $('#m button:last-of-type')
+  await until(() => Math.abs(last.getBoundingClientRect().bottom + 24 - innerHeight) < 2)
+  expect(last.getBoundingClientRect().width).toBe(innerWidth - 48)
+  last.click()
   await until(() => !$('#m').matches(':popover-open'))
 })
 
@@ -144,4 +144,72 @@ test('in a bar, left and right go on to the menu beside', async () => {
     await userEvent.keyboard(back)
     await until(() => document.activeElement === $('#three') && !$('#m1').matches(':popover-open'))
   }
+})
+
+const named = (...items: string[]) =>
+  stage(`<button id="b" commandfor="m" command="toggle-popover">File</button><a id="after" href="#after">After</a>
+    <div id="m" popover focusgroup="menu">${items.map((item) => `<button>${item}</button>`).join('')}</div>`)
+
+test('several letters find a whole word, and a space can be in the middle of it', async () => {
+  const $ = named('New folder', 'Export', 'Delete', 'New window', 'Éditer')
+  let presses = 0
+  $('#m').addEventListener('click', () => presses++)
+  $('#b').focus()
+  await userEvent.keyboard('{ArrowDown}')
+  await userEvent.keyboard('de')
+  expect(focused()).toBe('Delete')
+  await wait(1050)
+  await userEvent.keyboard('new w')
+  expect(focused()).toBe('New window')
+  expect(presses).toBe(0)
+  await wait(1050)
+  await userEvent.keyboard('ed')
+  expect(focused()).toBe('Éditer')
+  // No item goes on with a space, so it is a press.
+  await userEvent.keyboard(' ')
+  expect(presses).toBe(1)
+})
+
+test('the same letter again goes on to the next item with it', async () => {
+  const $ = named('Delete', 'Duplicate', 'Rename', 'Download')
+  $('#b').focus()
+  await userEvent.keyboard('{ArrowDown}')
+  const seen = []
+  for (const letter of 'dddd') {
+    await userEvent.keyboard(letter)
+    seen.push(focused())
+  }
+  expect(seen).toEqual(['Duplicate', 'Download', 'Delete', 'Duplicate'])
+})
+
+test('a letter that begins no item is still a shortcut', async () => {
+  const $ = named('Delete', 'Archive <kbd aria-hidden="true">E</kbd>')
+  $('#m button:last-child').ariaKeyShortcuts = 'e'
+  const texts: string[] = []
+  $('#m').addEventListener('click', ({ target }) => texts.push((target as Element).textContent))
+  $('#b').focus()
+  await userEvent.keyboard('{ArrowDown}e')
+  expect(texts).toEqual(['Archive E'])
+})
+
+test('Tab closes it and goes on from its button', async () => {
+  const $ = named('Rename', 'Delete')
+  $('#b').focus()
+  await userEvent.keyboard('{ArrowDown}')
+  await userEvent.tab()
+  await until(() => !$('#m').matches(':popover-open'))
+  expect(document.activeElement).toBe($('#after'))
+})
+
+test('in a drawer Tab goes to the other things in it', async () => {
+  const $ = stage(
+    `<dialog id="s" class="drawer"><h2>Trip</h2><div focusgroup="menu"><button>Rename</button></div><input id="x" aria-label="Note"></dialog>`,
+  )
+  const opened = next('toggle')
+  $<HTMLDialogElement>('#s').showModal()
+  await opened
+  $('#s [focusgroup] button').focus()
+  await userEvent.tab()
+  expect($<HTMLDialogElement>('#s').open).toBe(true)
+  expect(document.activeElement).toBe($('#x'))
 })

@@ -1,9 +1,11 @@
-import { attribute } from '../build/attribute.ts'
+import { attribute, read } from '../build/attribute.ts'
+import { begins, holds } from '../build/text.ts'
 
 /**
  * `<input list="cities">` with its `<datalist>`, as Open UI describes the customizable combobox: the
  * datalist is a popover under the input, arrows move through the options, Enter picks one.
  * `search` on the input says how to filter: `includes` (the default) or `startswith`.
+ * `<p part="empty">` in the datalist is what it says when nothing fits.
  * Runs inside `.ui`; elsewhere the browser's own list stays.
  */
 attribute('list', (input, id) => {
@@ -38,17 +40,18 @@ attribute('list', (input, id) => {
   }
   const show = (query: string) => {
     choosing = true
-    const wanted = query.trim().toLocaleLowerCase()
-    const start = input.getAttribute('search') === 'startswith'
+    const wanted = query.trim()
+    const fits = read(input, 'search') === 'startswith' ? begins : holds
     for (const [i, option] of [...list.options].entries()) {
       option.id ||= `${id}-${i}`
       option.role = 'option'
       if (!option.textContent) option.textContent = option.label || option.value
-      const at = option.textContent.trim().toLocaleLowerCase().indexOf(wanted)
-      option.hidden = start ? at !== 0 : at < 0
+      option.hidden = !fits(option.textContent.trim(), wanted)
     }
     highlight()
-    const open = shown().length > 0 && !input.disabled && !input.readOnly
+    const empty = shown().length ? undefined : list.querySelector('[part="empty"]')?.textContent.trim()
+    if (empty) document.ariaNotify?.(empty)
+    const open = (shown().length > 0 || Boolean(empty)) && !input.disabled && !input.readOnly
     if (open !== list.matches(':popover-open')) {
       if (open) {
         if (inside) input.ariaLabel = inside.innerText.trim()
@@ -77,6 +80,8 @@ attribute('list', (input, id) => {
     if (inside) input.ariaLabel = null
   })
   input.addEventListener('keydown', (event) => {
+    // This Enter finishes a Japanese or Chinese word. It isn't for the list. Safari says 229.
+    if (event.isComposing || event.keyCode === 229) return
     const open = list.matches(':popover-open')
     const step = { ArrowDown: 1, ArrowUp: -1 }[event.key]
     if (step) {

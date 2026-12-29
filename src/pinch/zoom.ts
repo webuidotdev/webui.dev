@@ -4,11 +4,11 @@ import { calm, follow } from '../build/gesture.ts'
 type Point = { clientX: number; clientY: number }
 
 /**
- * A photo, a map or a plan you can look into: `<pinch-zoom><img></pinch-zoom>`. Two fingers, a double
+ * A photo, a map or a plan you can look into: `<zoom-view><img></zoom-view>`. Two fingers, a double
  * tap, Ctrl with the wheel, a trackpad pinch, + − 0 on the keyboard and buttons with `--zoom-in`,
  * `--zoom-out` and `--zoom-reset`. Moving around is native scrolling.
  */
-export class PinchZoom extends UIElement {
+export class ZoomView extends UIElement {
   static props = { zoom: { type: Number, default: 1 }, max: { type: Number, default: 5 } }
   /** How close, from 1 to `max`. */
   declare zoom: number
@@ -183,13 +183,13 @@ export class PinchZoom extends UIElement {
   }
 }
 
-PinchZoom.define('pinch-zoom')
+ZoomView.define('zoom-view')
 
 declare global {
   interface HTMLElementEventMap {
     zoomchange: CustomEvent<{ zoom: number }>
   }
   interface HTMLElementTagNameMap {
-    'pinch-zoom': PinchZoom
+    'zoom-view': ZoomView
   }
 }

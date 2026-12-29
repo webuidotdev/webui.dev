@@ -71,6 +71,21 @@ const scenes: Record<string, () => string> = {
       'soon',
     ) +
     hand([62, 24], [84, 66]),
+  'press/tree': () =>
+    group('<path class="tick quiet" d="M36 20l4 4 4-4"/>' + line(54, 22, 44), 'down') +
+    group(
+      line(66, 38, 40) + line(66, 52, 52) + box('solid', 56, 60, 72, 14, 'then') + line(66, 66, 36, 'white'),
+      'soon',
+    ) +
+    '<path class="tick quiet" d="M38 78l4 4-4 4"/>' +
+    line(54, 80, 34) +
+    hand([88, 26], [104, 68]),
+  'press/grid': () =>
+    box('top', 24, 16, 112, 68, '', '', 10) +
+    [38, 61].map((y) => box('well', 24, y, 112, 1, '', '', 0)).join('') +
+    [61, 98].map((x) => box('well', x, 16, 1, 68, '', '', 0)).join('') +
+    box('solid', 27, 41, 31, 17, 'with', by(37, 0), 5) +
+    [25, 48, 71].map((y) => [33, 70, 107].map((x) => line(x, y, 18)).join('')).join(''),
   'press/command': () =>
     group(box('top', 24, 38, 44, 24) + line(35, 48, 22), 'down') +
     `<path class="tick quiet" d="M76 50h12m-4-4 4 4-4 4"/>` +
@@ -130,7 +145,7 @@ const scenes: Record<string, () => string> = {
       'down slow',
     ) + hand([92, 56], [92, 56]),
 
-  'swipe/sheet': () =>
+  'swipe/drawer': () =>
     box('well', 50, 6, 60, 88, '', '', 12) +
     line(60, 18, 30) +
     line(60, 28, 40) +
@@ -157,29 +172,6 @@ const scenes: Record<string, () => string> = {
       group(box('solid', 104, 36, 34, 28, '', '', 0) + on(112, 48, 18), 'danger soon') +
         group(box('top', 22, 36, 116, 28, '', '', 0) + line(34, 48, 52), 'with', by(-34, 0)),
     ) + hand([112, 52], [78, 52]),
-  'swipe/tabs': () =>
-    line(34, 18, 22) +
-    line(68, 18, 22) +
-    line(102, 18, 22) +
-    box('solid', 34, 27, 22, 2.5, 'with', by(34, 0), 1) +
-    inside(
-      26,
-      36,
-      108,
-      60,
-      8,
-      group(
-        box('top', 28, 38, 104, 44, '', '', 10) +
-          line(40, 50, 56) +
-          line(40, 60, 40) +
-          box('top', 140, 38, 104, 44, '', '', 10) +
-          box('photo', 150, 47, 26, 26, '', '', 6) +
-          line(184, 52, 44),
-        'with',
-        by(-112, 0),
-      ),
-    ) +
-    hand([112, 62], [52, 62]),
   'swipe/toast': () =>
     line(28, 18, 60) +
     line(28, 28, 44) +
@@ -189,6 +181,27 @@ const scenes: Record<string, () => string> = {
       by(84, 0),
     ) +
     hand([70, 74], [130, 74]),
+  'swipe/feed': () =>
+    inside(
+      36,
+      8,
+      88,
+      84,
+      10,
+      group(
+        [0, 1, 2, 3]
+          .map(
+            (i) =>
+              box('top', 40, 12 + i * 44, 80, 38, '', '', 9) +
+              `<circle class="photo" cx="52" cy="${24 + i * 44}" r="6"/>` +
+              line(64, 22 + i * 44, 34) +
+              line(48, 38 + i * 44, 56),
+          )
+          .join(''),
+        'with',
+        by(0, -88),
+      ),
+    ) + hand([106, 76], [106, 26]),
   'swipe/reel': () =>
     group(
       [0, 1, 2, 3, 4]
@@ -214,6 +227,21 @@ const scenes: Record<string, () => string> = {
       hand([122, 26], [122, 78])
     )
   },
+  'drag/panes': () =>
+    inside(
+      24,
+      16,
+      112,
+      68,
+      10,
+      box('top', 24, 16, 112, 68, '', '', 0) +
+        box('well', 24, 16, 68, 68, 'grow', '--from: 0.5', 0) +
+        line(34, 28, 16) +
+        line(34, 40, 20) +
+        line(34, 52, 14),
+    ) +
+    box('solid', 56, 38, 4, 24, 'with', by(34, 0), 2) +
+    hand([60, 54], [94, 54]),
   'pinch/zoom': () =>
     inside(
       34,

@@ -10,7 +10,7 @@ keyboard: Shift F10, then arrows
 ---
 
 ```html demo
-<ul class="list" style="inline-size: min(24rem, 100%)">
+<ul class="card" style="inline-size: min(24rem, 100%)">
   <li>
     <span class="grow">Harbor at dusk.jpg</span>
     <button class="icon plain" commandfor="photo" command="toggle-popover" aria-label="Actions for Harbor at dusk">⋯</button>
@@ -39,7 +39,7 @@ photo.addEventListener('toggle', ({ source }) => {
 
 | Press on | Whose it is |
 | --- | --- |
-| A field, a handle, a button with its own `commandfor` or `hold-confirm` | Theirs |
+| A field, a handle, a button with its own `commandfor` or `confirm` | Theirs |
 | A link, with the right button | The browser's: only there can you open it in a new tab |
 | A row with two menus | Nobody knows which one you mean, so only the buttons open them |
 | Anything outside a list or a table | The browser's, so the text of an article can be selected |

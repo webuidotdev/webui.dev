@@ -26,7 +26,7 @@ keyboard: Arrows, first letters, Home, End, Escape
 
 Press the button, slide to an item and let go, all in one move. Or press once, look, and press again. Every menu does both, with a mouse and with a finger, and there is nothing to turn on.
 
-The browser opens the menu, places it by the button, flips it at the screen edge and closes it on a press outside. The script adds what is missing: the slide, the focus for a menu opened from the keyboard, letters that jump to an item, and closing after a choice.
+The browser opens the menu, places it by the button, flips it at the screen edge and closes it on a press outside. The script adds what is missing: the slide, the focus for a menu opened from the keyboard, letters that find an item, and closing after a choice. Type `new w` to get to New window past New folder, or the same letter again for the next item with it.
 
 | Attribute                               | On         | What it does                   |
 | --------------------------------------- | ---------- | ------------------------------ |
@@ -57,4 +57,4 @@ Items are buttons for actions and links for places. `role="menuitemcheckbox"` ke
 
 ## In a row and on a phone
 
-In a row of a list or a table the same menu opens [from anywhere in the row](/hold/menu). On a phone it can be a [sheet](/swipe/sheet), with a heading and the menu inside: `<swipe-sheet popover><h2>…</h2><div focusgroup="menu">`.
+In a row of a list or a table the same menu opens [from anywhere in the row](/hold/menu). On a phone it can come [from below](/swipe/drawer): `<div popover class="drawer" focusgroup="menu">`.

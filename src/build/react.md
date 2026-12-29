@@ -9,19 +9,20 @@ platform: @types/react 19
 ```tsx
 import 'webui.dev/build/react'
 
-<swipe-sheet id="trip" popover="auto" ondetentchange={(event) => setDetent(event.detail.detent)}>
-  <button commandfor="trip" command="hide-popover">Done</button>
-</swipe-sheet>
+<zoom-view max={8} onzoomchange={(event) => setZoom(event.detail.zoom)}>
+  <img src="/map.webp" alt="The islands" />
+</zoom-view>
+<ol className="card" sortable="">…</ol>
 ```
 
 One import in one file is enough for the whole project. It has only types, so a browser downloads nothing.
 
 | It knows | |
 | --- | --- |
-| The five tags | With their attributes and events: `selected` and `ontabchange` on `<swipe-tabs>` |
+| The three tags | With their attributes and events: `max` and `onzoomchange` on `<zoom-view>` |
 | New HTML | `command`, `commandfor`, `interestfor`, `focusgroup`, `toolname`, `tooldescription` |
-| Forms | `async`, `optimistic`, `undo`, and `search` on an input |
+| Our words | `sortable`, `selectable`, `confirm`, `async`, `optimistic`, `undo`, and `search`, `autosubmit` and `all` on an input |
 
-An attribute with a hyphen, such as `drag-sort`, needs no type. The events in `addEventListener` have types without it: `reorder` gives you `detail.item`, `detail.from` and `detail.to`.
+`sortable` alone is an error in the editor, because React would leave it out of the page: write `sortable=""`, or `data-sortable`. The events in `addEventListener` have types without it: `reorder` gives you `detail.item`, `detail.from` and `detail.to`.
 
 [In your project](/docs/use) shows React, Vue and Svelte.

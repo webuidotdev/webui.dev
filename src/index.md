@@ -1,6 +1,6 @@
 ---
 title: WebUI
-summary: A complete UI library in plain HTML, made for a finger, a cursor and a keyboard alike.
+summary: Web apps that feel native, in plain HTML. A complete UI library, made for a finger, a cursor and a keyboard alike.
 touch: Swipe, hold, drag, tap
 cursor: The same, or a trackpad
 keyboard: A key for each of them
@@ -9,7 +9,7 @@ pages: point, press, hold, swipe, drag, pinch, input, look, feedback, build, doc
 ---
 
 ```html demo
-<ol class="list" drag-sort aria-label="Try each row" style="inline-size: min(25rem, 100%)">
+<ol class="card" sortable aria-label="Try each row" style="inline-size: min(25rem, 100%)">
   <li>
     <swipe-actions id="row" full-swipe>
       <button slot="leading" class="success">Keep</button>
@@ -27,8 +27,8 @@ pages: point, press, hold, swipe, drag, pinch, input, look, feedback, build, doc
     <button class="icon plain" part="handle" aria-label="Move">⠿</button>
   </li>
   <li>
-    <span class="grow">Press for a sheet</span>
-    <button class="solid sm" commandfor="sheet" command="show-popover">Open</button>
+    <span class="grow">Press for a drawer</span>
+    <button class="solid sm" commandfor="drawer" command="show-popover">Open</button>
   </li>
 </ol>
 
@@ -38,11 +38,11 @@ pages: point, press, hold, swipe, drag, pinch, input, look, feedback, build, doc
   <button class="danger">Delete</button>
 </div>
 
-<swipe-sheet id="sheet" popover>
+<div id="drawer" popover class="drawer">
   <h2>Pull it down to close</h2>
   <p class="muted">Or throw it with the mouse, or press Escape.</p>
-  <button class="solid" commandfor="sheet" command="hide-popover">Done</button>
-</swipe-sheet>
+  <button class="solid" commandfor="drawer" command="hide-popover">Done</button>
+</div>
 ```
 
 The code on every page is live. Change it, and the example changes.
@@ -53,14 +53,14 @@ The code on every page is live. Change it, and the example changes.
 
 ## One address for everything
 
-The page you read, the import, the file and the name in HTML are the same words:
+The page you read, the import and the file are the same words, and in HTML it is one of them:
 
 | | |
 | --- | --- |
-| Page | `https://webui.dev/swipe/sheet` |
-| Import | `import 'webui.dev/swipe/sheet'` |
-| File | `src/swipe/sheet.ts` |
-| In HTML | `<swipe-sheet>` |
+| Page | `https://webui.dev/swipe/drawer` |
+| Import | `import 'webui.dev/swipe/drawer'` |
+| File | `src/swipe/drawer.ts` |
+| In HTML | `<dialog class="drawer">` |
 
 Leave off the end and you get more: `webui.dev/swipe` is every swipe, `webui.dev` is everything, {{js}} of script and {{css}} of styles.
 

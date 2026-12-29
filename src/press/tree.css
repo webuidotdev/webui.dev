@@ -1,0 +1,88 @@
+@layer ui {
+  /* The button of a folder and the link of a leaf fill their row. */
+  :where(.ui [role='tree']) {
+    margin: 0;
+    padding: 0;
+    list-style: '';
+
+    & :where(ul) {
+      --deep: 1;
+
+      margin: 0;
+      padding: 0;
+      list-style: '';
+
+      & :where(ul) {
+        --deep: 2;
+
+        & :where(ul) {
+          --deep: 3;
+
+          & :where(ul) {
+            --deep: 4;
+          }
+        }
+      }
+    }
+  }
+  :where(.ui [role='tree'] li > :is(a, button):first-child) {
+    display: flex;
+    align-items: center;
+    justify-content: start;
+    gap: 0.625rem;
+    inline-size: 100%;
+    min-block-size: var(--control);
+    margin: 0;
+    padding: 0.25rem 0.75rem;
+    padding-inline-start: calc(0.75rem + var(--deep, 0) * 1.25rem);
+    border: 0;
+    border-radius: var(--r);
+    background: none;
+    box-shadow: none;
+    color: var(--text);
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    translate: none;
+
+    /* The place of the arrow, also in front of a leaf, so names stand under names. */
+    &::before {
+      content: '';
+      flex: none;
+      box-sizing: border-box;
+      inline-size: 0.4375rem;
+      block-size: 0.4375rem;
+      margin-inline: 0.125rem 0.1875rem;
+      transition: rotate var(--fast);
+    }
+    @media (hover: hover) {
+      &:hover {
+        background: color-mix(in oklab, transparent, var(--text) 4%);
+      }
+    }
+    &:active {
+      scale: none;
+      box-shadow: none;
+    }
+    &[aria-current] {
+      background: var(--soft);
+      color: var(--tint);
+    }
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+  :where(.ui [role='tree'] li > button:first-child:has(+ ul))::before {
+    border: solid var(--muted);
+    border-width: 0 1.75px 1.75px 0;
+    rotate: 45deg;
+  }
+  :where(.ui [role='tree'] li > button:first-child:has(+ ul[hidden]))::before {
+    rotate: -45deg;
+  }
+  :where(.ui [role='tree']:dir(rtl) li > button:first-child:has(+ ul[hidden]))::before {
+    rotate: 135deg;
+  }
+}

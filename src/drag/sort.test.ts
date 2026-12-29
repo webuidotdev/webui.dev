@@ -4,7 +4,7 @@ import { drag, next, stage, wait } from '../../test/stage.ts'
 
 const list = async () => {
   const $ = stage(
-    `<ol class="list" drag-sort>${['A', 'B', 'C', 'D'].map((name) => `<li id="${name}"><button part="handle">${name}</button><input aria-label="${name}"></li>`).join('')}</ol>`,
+    `<ol class="card" sortable>${['A', 'B', 'C', 'D'].map((name) => `<li id="${name}"><button part="handle">${name}</button><input aria-label="${name}"></li>`).join('')}</ol>`,
   )
   // A made-up pointer can't be captured.
   document.querySelectorAll<HTMLElement>('[part="handle"]').forEach((handle) => (handle.setPointerCapture = () => {}))
@@ -66,7 +66,7 @@ test('what is typed in a row stays there', async () => {
 test('works in a row, also right to left', async () => {
   document.documentElement.dir = 'rtl'
   const $ = stage(
-    '<div drag-sort class="row"><span id="x"><button part="handle">X</button></span><span id="y"><button part="handle">Y</button></span></div>',
+    '<div sortable class="row"><span id="x"><button part="handle">X</button></span><span id="y"><button part="handle">Y</button></span></div>',
   )
   $('#x button').focus()
   await userEvent.keyboard('{ArrowLeft}')

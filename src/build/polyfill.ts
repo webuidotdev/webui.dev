@@ -25,6 +25,7 @@ const needed: [missing: boolean, load: () => Promise<{ default(): void }>][] = d
       [!('commandForElement' in Button.prototype), () => import('./polyfill/command.ts')],
       [!('interestForElement' in Button.prototype), () => import('./polyfill/interestfor.ts')],
       [!('focusGroup' in Element.prototype), () => import('./polyfill/focusgroup.ts')],
+      [!globalThis.CSS?.supports('scroll-marker-group: after tabs'), () => import('./polyfill/scroll-marker.ts')],
       [!('closedBy' in Dialog.prototype), () => import('./polyfill/closedby.ts')],
     ]
   : []

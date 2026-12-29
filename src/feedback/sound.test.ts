@@ -135,7 +135,7 @@ test('a slider with a few steps clicks at each of them, a smooth one does not', 
 
 test('a row that moves on ticks after a key, and not after a script', async () => {
   const $ = await loud(
-    '<ol drag-sort><li><button part="handle">A</button></li><li id="b"><button part="handle">B</button></li></ol>',
+    '<ol sortable><li><button part="handle">A</button></li><li id="b"><button part="handle">B</button></li></ol>',
     'tick',
   )
   await wait(1000)

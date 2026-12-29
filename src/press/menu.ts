@@ -1,11 +1,12 @@
 import { attribute } from '../build/attribute.ts'
 import { type Follow, hold } from '../build/gesture.ts'
 import { first } from '../build/polyfill.ts'
+import { begins } from '../build/text.ts'
 
 const MENU = '[focusgroup~="menu"]'
 const ITEM = `${MENU} > :is(button, a, label):not(:disabled, [aria-disabled="true"])`
 
-/** The popover is the menu itself. A sheet with a heading has the menu inside. */
+/** The popover is the menu itself. A drawer with a heading has the menu inside. */
 const POPOVER = `[popover]:is(${MENU}, :has(> ${MENU}))`
 
 const items = (popover: Element) => [...popover.querySelectorAll<HTMLElement>(ITEM)]
@@ -62,8 +63,21 @@ attribute('commandfor', (button, _id, signal) => {
   )
 })
 
+/** The letters typed so far. After a pause of a second they begin a new word. */
+let word = ''
+let typed = 0
+
 /** The last thing the user did. A menu opened from the keyboard takes the focus, a clicked one does not. */
 let keyboard = false
+
+/** The next item that begins with the word and this letter. The same letter again goes on to the one after. */
+function find(all: HTMLElement[], from: number, letter: string) {
+  const again = !word.replaceAll(letter, '')
+  const at = again ? from + 1 : Math.max(from, 0)
+  return [...all.slice(at), ...all.slice(0, at)].find((item) =>
+    begins(item.innerText.trim(), again ? letter : word + letter),
+  )
+}
 
 const on = first('press/menu') ? (document.addEventListener.bind(document) as Document['addEventListener']) : undefined
 
@@ -71,6 +85,7 @@ on?.('pointerdown', () => (keyboard = false), true)
 on?.(
   'toggle',
   ({ target, newState }) => {
+    word = ''
     if (newState === 'open' && keyboard && (target as Element).matches(POPOVER)) items(target as Element)[0]?.focus()
   },
   true,
@@ -90,6 +105,11 @@ on?.(
     }
     const menu = target.closest(MENU)
     if (!menu || event.ctrlKey || event.metaKey || event.altKey) return
+    // It closes and gives the focus back to its button, and Tab goes on from there. A drawer around it stays.
+    if (event.key === 'Tab') {
+      if (menu.matches('[popover]')) (menu as HTMLElement).hidePopover()
+      return
+    }
     const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key]
     const beside = step && neighbor(menu, menu.matches(':dir(rtl)') ? -step : step)
     if (beside) {
@@ -100,17 +120,15 @@ on?.(
     }
     const all = items(menu)
     const from = all.indexOf(target)
-    const typed = event.key.length === 1 && event.key !== ' ' ? event.key.toLowerCase() : ''
-    const next =
-      event.key === 'Home'
-        ? all[0]
-        : event.key === 'End'
-          ? all.at(-1)
-          : typed
-            ? [...all.slice(from + 1), ...all.slice(0, from + 1)].find((item) =>
-                item.innerText.trim().toLowerCase().startsWith(typed),
-              )
-            : undefined
+    if (event.timeStamp - typed > 1000) word = ''
+    const letter = event.key.length === 1 && (word || event.key !== ' ') ? event.key : ''
+    const next = letter ? find(all, from, letter) : { Home: all[0], End: all.at(-1) }[event.key]
+    // In the middle of a word that no item has, a letter is no shortcut either. But a space presses the item.
+    if (letter && (next || (word && letter !== ' '))) {
+      word += letter
+      typed = event.timeStamp
+      event.preventDefault()
+    }
     if (!next) return
     event.preventDefault()
     next.focus()

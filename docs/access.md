@@ -21,6 +21,8 @@ also: a11y, wcag, screen reader, contrast, reduced motion, text size
 
 These are settings of the system or the browser, so there is nothing to turn on. How each is tested is in [quality](/docs/quality).
 
+Each of the thirty [patterns of the W3C](https://www.w3.org/WAI/ARIA/apg/patterns/) has a part here that keeps its keys, roles and names, from an accordion to a [tree](/press/tree).
+
 ## A page to start from
 
 ```html
@@ -48,7 +50,7 @@ These are settings of the system or the browser, so there is nothing to turn on.
 | `aria-label` on a button with only an icon | The icon has no name. A [hint](/point/hint) gives it one too |
 | `<label>` around or beside every field | A placeholder goes away with the first letter |
 | `alt` on a picture, empty when it only decorates | |
-| A heading in a dialog and a sheet | It becomes their name. With `role="alertdialog"` the first paragraph is read, too |
+| A heading in a dialog and a drawer | It becomes their name. With `role="alertdialog"` the first paragraph is read, too |
 | `aria-label` on each `<nav>`, tab list and reel | There can be several on a page |
 | `class="visually-hidden"` | Words that only a screen reader needs |
 

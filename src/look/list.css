@@ -1,5 +1,6 @@
 @layer ui {
-  :where(.ui .list) {
+  /* A tree has rows of its own inside its card. */
+  :where(.ui :is(ul, ol).card:not([role='tree'])) {
     min-inline-size: 0;
     margin: 0;
     padding: 0;

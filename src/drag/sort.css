@@ -1,5 +1,5 @@
 @layer ui {
-  :where(.ui) [drag-sort] {
+  :where(.ui) :is([sortable], [data-sortable]) {
     > * {
       position: relative;
     }

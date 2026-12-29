@@ -205,7 +205,8 @@ on('input', ({ target }) => {
   if (few || type === 'checkbox' || type === 'radio') step(target as Element)
 })
 on('focusin', ({ target }) => (target as Element).matches('[focusgroup~="menu"] > *') && step(target as Element))
-for (const type of ['reorder', 'tabchange', 'detentchange'] as const) on(type, ({ target }) => step(target as Element))
+on('reorder', ({ target }) => step(target as Element))
+on('scrollsnapchange' as 'reorder', ({ target }) => (target as Element).matches('.tabs') && step(target as Element))
 
 let failed: ReturnType<typeof setTimeout>
 on('invalid', ({ target }) => {
