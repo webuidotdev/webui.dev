@@ -83,7 +83,10 @@ if (first('swipe/drawer')) {
     document.addEventListener(type, run, true)
 
   on('beforetoggle', ({ target }) => {
-    if (!(target instanceof HTMLElement) || !target.matches('.drawer[popover]:not([focusgroup])')) return
+    if (!(target instanceof HTMLElement) || !target.matches('.drawer')) return
+    // Safari ties the backdrop to the scroll only of a drawer that it has laid out before it opens.
+    if (target instanceof HTMLDialogElement) target.getBoundingClientRect()
+    if (!target.matches('[popover]:not([focusgroup])')) return
     target.role ??= 'dialog'
     nameByHeading(target)
   })

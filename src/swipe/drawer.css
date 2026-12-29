@@ -275,8 +275,14 @@
     scroll-snap-align: none;
   }
   /* The page that waits gets darker as the drawer comes in. The page that doesn't wait stays bright.
-     Safari hands no moving value on to a backdrop. But only there `self` is the drawer, so it follows the
-     scroll by itself. Elsewhere `self` has nothing to scroll, and the animation does nothing. */
+     Safari doesn't tell a backdrop that a value moves, so there it follows the scroll by name. Firefox
+     doesn't know the name on a backdrop, and takes the value. */
+  .ui dialog.drawer {
+    scroll-timeline: --drawer-scroll;
+  }
+  .ui dialog.drawer:is(.start, .end) {
+    scroll-timeline: --drawer-scroll inline;
+  }
   .ui dialog.drawer:modal::backdrop {
     --drawer-progress: inherit;
     opacity: var(--drawer-progress);
@@ -284,13 +290,12 @@
     animation:
       ui-drawer-scrim var(--slow),
       ui-drawer-dark linear both;
-    animation-timeline: auto, scroll(self);
+    animation-timeline: auto, --drawer-scroll;
     animation-range:
       normal,
       0 min(50vh, 100%);
   }
   .ui dialog.drawer:is(.start, .end):modal::backdrop {
-    animation-timeline: auto, scroll(self inline);
     animation-range: normal;
   }
   .ui dialog.drawer.start:modal::backdrop {
