@@ -426,7 +426,8 @@ live-demo {
     font-size: 0.875em;
     overflow-wrap: anywhere;
   }
-  :is(th, td) {
+  /* The tables of the text, not the ones in an example. */
+  :is(th, td):not(table[role] *) {
     padding-block: 0.75rem;
     vertical-align: top;
 
@@ -434,14 +435,14 @@ live-demo {
       padding-inline-start: 0;
     }
   }
-  td:not(:first-child) {
+  td:not(:first-child, table[role] *) {
     color: var(--muted);
   }
   th[scope='row'] {
     color: inherit;
     font-weight: inherit;
   }
-  tr:last-child :is(td, th[scope]) {
+  tr:last-child :is(td, th[scope]):not(table[role] *) {
     border: 0;
   }
   .controls a {
@@ -1212,7 +1213,7 @@ live-demo {
   .tools [name='phone'] {
     display: none;
   }
-  .prose table:not(.controls) {
+  .prose table:not(.controls, [role]) {
     display: block;
     overflow: auto hidden;
 

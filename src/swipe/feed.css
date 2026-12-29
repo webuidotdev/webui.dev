@@ -1,0 +1,12 @@
+@layer ui {
+  :where(.ui [role='feed']) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-inline-size: 0;
+
+    > :where(article) {
+      scroll-margin-block: 5rem 1rem;
+    }
+  }
+}

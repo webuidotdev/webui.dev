@@ -36,7 +36,13 @@ Until 1.0 a name can change only when the middle number does, from 0.1 to 0.2, a
 - The first heading of a dialog names it, and `skip` is a link past the navigation.
 - `role="alertdialog"` on a dialog: a screen reader says the first paragraph together with the name.
 - A bar of menus with `focusgroup="menubar"`: left and right open the menu beside the open one.
-- Home, End and Ctrl+A in a list with `hold-select`.
+- Home, End and Ctrl+A in a list with `selectable`.
+- [Panes](https://webui.dev/drag/panes): `<hr tabindex="0">` between two parts of `.panes` is a border you can move.
+- [Two knobs](https://webui.dev/input/range) on one line: `<fieldset class="range">` around two ranges.
+- [Tree](https://webui.dev/press/tree): `<ul role="tree">`, where a button opens the list after it.
+- [Grid](https://webui.dev/press/grid): arrows between the cells of `<table role="grid">`, and rows that open in `role="treegrid"`.
+- [Feed](https://webui.dev/swipe/feed): posts that keep coming in `<section role="feed">`, with `--more` on a button.
+- With them every pattern of the W3C guide has a part here. The script grew by 3 kB.
 
 ### Better
 

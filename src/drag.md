@@ -5,5 +5,5 @@ for: Put it where you want it
 touch: Take the handle
 cursor: Take the handle
 keyboard: Arrows on the handle
-pages: sort
+pages: sort, panes
 ---

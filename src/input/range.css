@@ -77,4 +77,70 @@
       }
     }
   }
+
+  /* Two inputs on one line. Only their knobs answer, the line between them is drawn here. */
+  :where(.ui fieldset.range) {
+    --rest: color-mix(in oklab, var(--text) 11%, transparent);
+
+    anchor-scope: --range;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 1rem;
+    position: relative;
+    touch-action: pan-y pinch-zoom;
+
+    > :where(legend) {
+      margin-block-end: 0.25rem;
+    }
+    > :where(label) {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.375rem;
+    }
+    &::after {
+      --edge-a: calc(0.75rem + var(--low, 0) * (100% - 1.5rem));
+      --edge-b: calc(0.75rem + var(--high, 1) * (100% - 1.5rem));
+      --way: right;
+
+      content: '';
+      anchor-name: --range;
+      grid-column: 1 / -1;
+      block-size: var(--control);
+      background: linear-gradient(
+        to var(--way),
+        var(--rest) var(--edge-a),
+        var(--solid) 0 var(--edge-b),
+        var(--rest) 0
+      );
+      clip-path: inset(calc(50% - 0.1875rem) 0 round 1rem);
+    }
+    &:dir(rtl)::after {
+      --way: left;
+    }
+  }
+  :where(.ui fieldset.range input[type='range']) {
+    --rest: transparent;
+
+    position: absolute;
+    inset: anchor(--range top) anchor(--range right) auto anchor(--range left);
+    z-index: 1;
+    overflow: visible;
+    inline-size: auto;
+    padding: 0;
+    mask: none;
+    pointer-events: none;
+
+    &::-webkit-slider-thumb {
+      border-image: none;
+      cursor: grab;
+      pointer-events: auto;
+    }
+    &::-moz-range-thumb {
+      cursor: grab;
+      pointer-events: auto;
+    }
+    &::-moz-range-progress {
+      background: none;
+    }
+  }
 }

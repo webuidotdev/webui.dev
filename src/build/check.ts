@@ -16,6 +16,8 @@ const clashes: [where: string, what: string][] = [
     'has a value that is not ours. confirm is hold or twice.',
   ],
   [`form${either('undo')} ${either('confirm')}`, 'asks two times. Keep confirm on the button or undo on the form.'],
+  ['.panes > hr:not([tabindex])', 'can not be moved. Give the border tabindex="0" and an aria-label.'],
+  ['[role="feed"] > :not(article)', 'is not an <article>, so a screen reader skips it. Put it after the feed.'],
   [`${either('sortable')}:not(:empty):not(:has([part~='handle']))`, 'has no part="handle", so nobody can drag it.'],
 ]
 
