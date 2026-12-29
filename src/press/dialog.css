@@ -46,6 +46,14 @@
     }
   }
 
+  /* Firefox scrolls the page behind a modal dialog all the same. */
+  @supports (-moz-appearance: none) {
+    :where(html:has(.ui dialog:modal, dialog.ui:modal)) {
+      overflow: hidden;
+      scrollbar-gutter: stable;
+    }
+  }
+
   /* The browser knows which button opened it and uses that button as the anchor. */
   @supports (position-area: block-end) {
     :where(.ui) :where([popover]:not([popover='hint'], swipe-sheet, swipe-toast)) {

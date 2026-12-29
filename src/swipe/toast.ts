@@ -7,11 +7,25 @@ import { UIElement, part } from '../build/element.ts'
  */
 export class SwipeToast extends UIElement {
   #home: Element | null = null
+  /** Where the focus was before it came to a toast. */
+  #from: HTMLElement | null = null
 
   connectedCallback() {
     super.connectedCallback()
     this.role ??= 'region'
     this.command('--toast', (text) => void this.show(text))
+    for (const type of ['blur', 'focus'] as const) this.on(window, type, () => this.#wait())
+    this.on(document, 'visibilitychange' as 'toggle', () => this.#wait())
+    this.on(this, 'focusin', ({ relatedTarget }) => {
+      if (relatedTarget && !this.contains(relatedTarget as Node)) this.#from = relatedTarget as HTMLElement
+    })
+    // F6 goes to another part of a window. The toasts are a part that you can't see coming with Tab.
+    this.on(document as unknown as HTMLElement, 'keydown', (event) => {
+      if (event.key !== 'F6' || !this.matches(':popover-open')) return
+      event.preventDefault()
+      if (this.contains(document.activeElement)) this.#leave()
+      else [...this.querySelectorAll<HTMLElement>('[part="card"] :is(button, a)')].at(-1)?.focus()
+    })
     // A closed sheet or dialog gives the region back.
     this.on(
       document,
@@ -21,6 +35,19 @@ export class SwipeToast extends UIElement {
       },
       { capture: true },
     )
+  }
+
+  /** Nobody reads it while the window is in the background, so its time stands still. */
+  #wait() {
+    this.state('away', document.hidden || !document.hasFocus())
+    // Styles are not looked at in a hidden tab. This looks now, and keeps the time where it is.
+    for (const life of this.getAnimations({ subtree: true }) as CSSAnimation[])
+      if (life.animationName === 'ui-toast-life' && life.playState === 'paused') life.currentTime = life.currentTime
+  }
+
+  #leave() {
+    this.#from?.focus()
+    this.#from = null
   }
 
   /** The sheet it was in is gone, with everything in it. The region goes home and stays in use. */
@@ -52,6 +79,8 @@ export class SwipeToast extends UIElement {
       const close = async (value = '') => {
         if (gone.signal.aborted) return
         gone.abort()
+        // The focus would be lost with the button that had it.
+        if (toast.contains(document.activeElement)) this.#leave()
         resolve(value)
         await toast.animate({ opacity: 0, scale: 0.95 }, { duration: calm() ? 0 : 150 }).finished
         toast.remove()

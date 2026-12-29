@@ -1,6 +1,7 @@
 import { attribute } from '../build/attribute.ts'
 import { type Follow, hold } from '../build/gesture.ts'
 import { first } from '../build/polyfill.ts'
+import { begins } from '../build/text.ts'
 
 const MENU = '[focusgroup~="menu"]'
 const ITEM = `${MENU} > :is(button, a, label):not(:disabled, [aria-disabled="true"])`
@@ -52,6 +53,10 @@ attribute('commandfor', (button, _id, signal) => {
   )
 })
 
+/** The letters typed so far. A pause of a second starts a new word. */
+let word = ''
+let typedAt = 0
+
 /** The last thing the user did. A menu opened from the keyboard takes the focus, a clicked one does not. */
 let keyboard = false
 
@@ -79,18 +84,31 @@ on?.(
       return
     }
     const menu = target.closest(MENU)
-    if (!menu || event.ctrlKey || event.metaKey || event.altKey) return
+    if (!menu || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return
+    // Closed first, so Tab goes on from the menu's button.
+    if (event.key === 'Tab') return menu.closest<HTMLElement>('[popover]')?.hidePopover()
     const all = items(menu)
     const from = all.indexOf(target)
-    const typed = event.key.length === 1 && event.key !== ' ' ? event.key.toLowerCase() : ''
+    if (event.timeStamp - typedAt > 1000) word = ''
+    // A space presses the item, unless it is in the middle of a word.
+    const letter = event.key.length === 1 && (word || event.key !== ' ')
+    if (letter) {
+      word += event.key.toLowerCase()
+      typedAt = event.timeStamp
+      // Not a press, whatever it finds.
+      event.preventDefault()
+    }
+    // The same letter again goes on to the next one with it.
+    const same = new Set(word).size === 1
+    const at = same ? from + 1 : Math.max(from, 0)
     const next =
       event.key === 'Home'
         ? all[0]
         : event.key === 'End'
           ? all.at(-1)
-          : typed
-            ? [...all.slice(from + 1), ...all.slice(0, from + 1)].find((item) =>
-                item.innerText.trim().toLowerCase().startsWith(typed),
+          : letter
+            ? [...all.slice(at), ...all.slice(0, at)].find((item) =>
+                begins(item.innerText.trim(), same ? word[0]! : word),
               )
             : undefined
     if (!next) return

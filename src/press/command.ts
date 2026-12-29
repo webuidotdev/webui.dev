@@ -18,6 +18,7 @@ export const commands = shared(
       ['--step-up', (target, value) => step(target as HTMLInputElement, Number(value) || 1)],
       ['--step-down', (target, value) => step(target as HTMLInputElement, -(Number(value) || 1))],
       ['--clear', (target) => write(target as HTMLInputElement, '')],
+      ['--toggle-password', (target, _value, button) => reveal(target as HTMLInputElement, button)],
       ['--show-picker', (target) => (target as HTMLInputElement).showPicker()],
       [
         '--toggle-fullscreen',
@@ -56,6 +57,28 @@ function write(input: HTMLInputElement, value: string) {
   input.value = value
   input.dispatchEvent(new Event('input', { bubbles: true }))
   input.dispatchEvent(new Event('change', { bubbles: true }))
+}
+
+/** Shows a password as text until it is pressed again or the form is sent. */
+function reveal(input: HTMLInputElement, button: HTMLButtonElement | null) {
+  const show = input.type === 'password'
+  const { selectionStart, selectionEnd, autocomplete } = input
+  input.type = show ? 'text' : 'password'
+  input.setSelectionRange(selectionStart, selectionEnd)
+  if (button) button.ariaPressed = String(show)
+  if (!show) return
+  // As text it would get into the browser's list of suggestions, and to a spelling service.
+  input.spellcheck = false
+  input.autocomplete = 'off'
+  input.autocapitalize = 'off'
+  const back = new AbortController()
+  const hide = () => input.type === 'text' && reveal(input, button)
+  input.form?.addEventListener('submit', hide, { signal: back.signal })
+  new MutationObserver((_, watch) => {
+    input.autocomplete = autocomplete
+    watch.disconnect()
+    back.abort()
+  }).observe(input, { attributeFilter: ['type'] })
 }
 
 function step(input: HTMLInputElement, by: number) {
