@@ -21,3 +21,31 @@ test('a file area takes files on all of its surface', () => {
   const area = $('label').getBoundingClientRect()
   expect(document.elementFromPoint(area.left + 8, area.top + 8)).toBe($('input'))
 })
+
+const paste = (field: HTMLElement, data: string) => {
+  field.focus()
+  // What a paste does in every browser, before it changes the text.
+  const event = new InputEvent('beforeinput', { data, inputType: 'insertFromPaste', bubbles: true, cancelable: true })
+  if (field.dispatchEvent(event)) document.execCommand('insertText', false, data)
+}
+
+test('a code is taken the way people copy it', () => {
+  for (const [text, mode, code] of [
+    ['123 456', 'numeric', '123456'],
+    ['123-456', 'numeric', '123456'],
+    ['Your code is 123456.', 'numeric', '123456'],
+    ['１２３４５６', 'numeric', '123456'],
+    ['AB-12 CD', 'text', 'AB12CD'],
+    ['123456', 'numeric', '123456'],
+  ]) {
+    const $ = stage(`<input class="code" maxlength="6" inputmode="${mode}" aria-label="Code">`)
+    paste($('input'), text!)
+    expect($<HTMLInputElement>('input').value, text).toBe(code)
+  }
+})
+
+test('an ordinary field keeps spaces and hyphens', () => {
+  const $ = stage('<input aria-label="Phone">')
+  paste($('input'), '+81 87-892')
+  expect($<HTMLInputElement>('input').value).toBe('+81 87-892')
+})

@@ -31,6 +31,8 @@ declare module 'react' {
     undo?: string
   }
   interface InputHTMLAttributes<T> {
+    all?: string
+    autosubmit?: string
     search?: 'includes' | 'startswith'
   }
   namespace JSX {

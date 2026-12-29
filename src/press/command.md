@@ -3,7 +3,7 @@ title: Commands
 summary: What a button does to another element, written on the button. No listeners, no wrapper elements.
 for: Let a button act on something else
 is: command="--copy"
-also: copy, share, stepper, invoker
+also: copy, share, stepper, show password, invoker
 platform: command and commandfor, clipboard, share
 touch: Tap, hold + to go on
 cursor: Click, hold + to go on
@@ -32,6 +32,7 @@ keyboard: Enter or Space
 | `--share`                            | Opens the system share sheet, or copies | Text or a link instead |
 | `--step-up` `--step-down`            | Changes a number, a date or a range     | How many steps         |
 | `--clear`                            | Empties a field                         |                        |
+| `--toggle-password`                  | Shows a password, and hides it again    |                        |
 | `--show-picker`                      | Opens a date, color or file picker      |                        |
 | `--next` `--previous`                | Moves a reel by a screenful             |                        |
 | `--scroll-into-view`                 | Scrolls to the target                   |                        |

@@ -30,6 +30,7 @@ on('submit', (event) => {
 
 async function send(form: HTMLFormElement, button: HTMLButtonElement | null) {
   const body = new FormData(form, button)
+  const before = new FormData(form)
   // Read from the attributes: a field called "action" or "method" hides the property of the form.
   const say = (name: string) => button?.getAttribute(`form${name}`) ?? form.getAttribute(name)
   const url = say('action') ?? ''
@@ -53,6 +54,7 @@ async function send(form: HTMLFormElement, button: HTMLButtonElement | null) {
   if (message && (await document.querySelector<SwipeToast>('swipe-toast')?.show(message, 'undo')) === 'undo') {
     return end({ ok: false, undone: true })
   }
+  let said: { errors?: Errors | null } | undefined
   try {
     const get = method === 'get'
     // The request outlives the page. Browsers refuse that to a large one, such as a photo.
@@ -64,10 +66,54 @@ async function send(form: HTMLFormElement, button: HTMLButtonElement | null) {
       [...body].map(([name, value]) => [name, typeof value === 'string' ? value : value.name]),
     )
     const response = await fetch(get ? `${url}?${query}` : url, get ? {} : { method, body, keepalive: size < 20_000 })
+    // It can be read only once, and the page may want to read it too.
+    const copy = response.ok ? undefined : response.clone()
     end({ ok: response.ok, response })
+    said = await copy?.json().catch(() => undefined)
   } catch (error) {
     end({ ok: false, error })
   }
+  if (said?.errors) blame(form, before, said.errors)
+}
+
+type Errors = Record<string, string | string[]>
+
+/** `{"errors": {"email": "Taken"}}` goes to the fields with these names, as an error of the browser does. */
+function blame(form: HTMLFormElement, before: FormData, errors: Errors) {
+  // What the person has changed since then is not what the server speaks about.
+  const now = new FormData(form)
+  const same = (name: string) => JSON.stringify(now.getAll(name)) === JSON.stringify(before.getAll(name))
+  const fields = ([...form.elements] as Field[]).filter(({ name }) => Object.hasOwn(errors, name) && same(name))
+  if (!fields.length) return
+  const over = new AbortController()
+  const clear = (some: Field[]) => {
+    for (const field of some) {
+      field.setCustomValidity('')
+      validate(field)
+    }
+  }
+  const until = { signal: over.signal, capture: true }
+  for (const field of fields) field.setCustomValidity([errors[field.name]].flat()[0] ?? '')
+  document.addEventListener(
+    'input',
+    ({ target }) => {
+      const { name } = target as Field
+      if ((target as Field).form === form) clear(fields.filter((field) => field.name === name))
+    },
+    until,
+  )
+  // Sending again asks the server again. Enter in a field is a click on this button, too.
+  document.addEventListener(
+    'click',
+    ({ target }) => {
+      const button = (target as Element).closest('button, input') as HTMLButtonElement | null
+      if (button?.form !== form || !/submit|image/.test(button.type)) return
+      clear(fields)
+      over.abort()
+    },
+    until,
+  )
+  form.reportValidity()
 }
 
 /* ── autosave: a draft on this device ──────────────────────────────────────────────────────── */
@@ -78,10 +124,11 @@ const key = (form: HTMLFormElement) => {
 }
 const drafts = (form: HTMLFormElement) =>
   ([...form.elements] as Field[]).filter(
-    ({ name, type, autocomplete }) =>
-      name &&
-      !/password|file|hidden|submit|button|reset|image/.test(type) &&
-      !/off|password|one-time-code|^cc-/.test(autocomplete),
+    (field) =>
+      field.name &&
+      !/password|file|hidden|submit|button|reset|image/.test(field.type) &&
+      // Not the property: in Firefox it says nothing about a card or a code.
+      !/off|password|one-time-code|\bcc-/i.test(field.getAttribute('autocomplete') ?? ''),
   )
 const checkable = (field: Field): field is HTMLInputElement => field.type === 'checkbox' || field.type === 'radio'
 const mark = (form: HTMLFormElement, state: string) => {
@@ -176,6 +223,66 @@ on(
   },
   true,
 )
+
+/* ── <input class="code">: people copy "123 456" and "123-456" ─────────────────────────────── */
+
+on('beforeinput', (event) => {
+  const field = event.target as HTMLInputElement
+  const { data, cancelable } = event as InputEvent
+  if (!data || !cancelable || !field.matches?.('input.code')) return
+  const clean = data.normalize('NFKC').replace(field.inputMode === 'numeric' ? /\D/g : /[\s\p{P}]/gu, '')
+  if (clean === data) return
+  event.preventDefault()
+  // Typed for the person, so Ctrl+Z, `maxlength` and `input` work as they do.
+  if (clean) document.execCommand('insertText', false, clean)
+})
+
+/* ── autosubmit: a field that is full sends its form, without a button ─────────────────────── */
+
+on('input', ({ target }) => {
+  const field = target as HTMLInputElement
+  const { form, value, maxLength } = field
+  if (!form || value.length !== maxLength || !field.hasAttribute('autosubmit') || form.matches(':invalid')) return
+  const go = () => form.requestSubmit()
+  // Corrected while the first one was on its way: that one gets its answer first.
+  if (form.ariaBusy) form.addEventListener('actionend', go, { once: true })
+  else go()
+})
+
+/* ── <input type="checkbox" all="name">: one box for all with that name ────────────────────── */
+
+attribute('all', (element, name, signal) => {
+  const all = element as HTMLInputElement
+  const place = all.form ?? document
+  const boxes = () =>
+    [...place.querySelectorAll<HTMLInputElement>('input[type="checkbox"]:enabled')].filter((box) => box.name === name)
+  const count = () => {
+    const each = boxes()
+    const on = each.filter((box) => box.checked).length
+    all.checked = on > 0 && on === each.length
+    all.indeterminate = on > 0 && on < each.length
+  }
+  let busy = false
+  place.addEventListener(
+    'change',
+    ({ target }) => {
+      if (target === all) {
+        busy = true
+        // A press on each, so whoever listens to one box hears it.
+        for (const box of boxes()) if (box.checked !== all.checked) box.click()
+        busy = false
+      }
+      if (!busy) count()
+    },
+    { signal },
+  )
+  place.addEventListener('reset', () => setTimeout(count), { signal })
+  // Rows come and go.
+  const watch = new MutationObserver(count)
+  watch.observe(place, { childList: true, subtree: true })
+  signal.addEventListener('abort', () => watch.disconnect())
+  count()
+})
 
 /* ── <output for="id"> shows the value of its control ──────────────────────────────────────── */
 

@@ -46,6 +46,21 @@ keyboard: Enter
 | `actionend`   | The answer came    | `ok`, `response`, `error`, `undone`   |
 | `autosave`    | The draft changed  | `state`: `saved`, `restored` or empty |
 
+## An error only the server knows
+
+The email is taken, and only the server can tell. It answers with a status such as 422 and names the field:
+
+```json
+{ "errors": { "email": "There is an account with this email" } }
+```
+
+The words go to the field with that `name`, into the same [place](/input/field) as the browser's own errors, and the focus goes there. They leave when the person changes the field or sends the form again. A list of errors for one field is fine too, the first one shows.
+
+This works in a form with `async`, `optimistic` or `undo`. What names no field is yours to show, from `response` in `actionend`.
+
+## Without a button
+
+`autosubmit` on a field with a `maxlength` sends the form as soon as the field is full, as with a [code from a message](/input/field). A form that still misses something waits for the person.
 ## Draft
 
 ```html demo
