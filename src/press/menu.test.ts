@@ -204,7 +204,9 @@ test('Tab closes it and goes on from its button', async () => {
 test('in a sheet Tab goes to the other things in it', async () => {
   const $ = stage(`<button id="b" commandfor="s" command="toggle-popover">File</button>
     <swipe-sheet id="s" popover><h2>Trip</h2><div focusgroup="menu"><button>Rename</button></div><input id="x" aria-label="Note"></swipe-sheet>`)
+  const opened = next('toggle')
   $('#s').showPopover()
+  await opened
   $('#s [focusgroup] button').focus()
   await userEvent.tab()
   expect($('#s').matches(':popover-open')).toBe(true)
