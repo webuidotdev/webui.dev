@@ -27,8 +27,11 @@ const row = (extra = '') =>
 test('optimistic removes the row at once', async () => {
   answer(true, 50)
   const $ = row()
+  const end = next('actionend')
   $('li button').click()
   expect($('li').hidden).toBe(true)
+  // The page hears it, although the form goes with its row.
+  expect((await end).detail.ok).toBe(true)
   await until(() => !$('li'))
 })
 

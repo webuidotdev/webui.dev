@@ -26,3 +26,14 @@ test('a segment or a chip that is off does not show the box under its label', ()
     <label class="chip"><input type="checkbox" disabled>Dog</label>`)
   for (const input of document.querySelectorAll('input')) expect(getComputedStyle(input).opacity).toBe('0')
 })
+
+test('radios look off until one of them is chosen', () => {
+  const $ = stage(`<label><input type="radio" name="a" id="none">A</label>
+    <label><input type="radio" name="b" id="off">B</label><label><input type="radio" name="b" id="on" checked>C</label>
+    <label><input type="checkbox" id="some">D</label>`)
+  $<HTMLInputElement>('#some').indeterminate = true
+  const look = (selector: string) => getComputedStyle($(selector)).backgroundImage
+  expect(look('#none')).toBe(look('#off'))
+  expect(look('#none')).not.toBe(look('#on'))
+  expect(look('#some')).toBe(look('#on'))
+})
