@@ -68,3 +68,19 @@ test('around radios the choice follows the finger', async () => {
   point('pointerup', $('#c'))
   expect(chosen()).toBe('c')
 })
+
+test('Home, End and Ctrl+A, in any alphabet', async () => {
+  const $ = list()
+  await wait(0)
+  await userEvent.click($('#r2 input'))
+  await userEvent.keyboard('{Shift>}{End}{/Shift}')
+  expect(chosen()).toBe('2345')
+  expect(document.activeElement).toBe($('#r5 input'))
+  await userEvent.keyboard('{Home}')
+  expect(document.activeElement).toBe($('#r1 input'))
+  await userEvent.keyboard('{Control>}a{/Control}')
+  expect(chosen()).toBe('12345')
+  const press = { key: 'ф', code: 'KeyA', metaKey: true, bubbles: true, cancelable: true }
+  document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', press))
+  expect(chosen()).toBe('')
+})

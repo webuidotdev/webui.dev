@@ -3,10 +3,11 @@ title: Button
 summary: A key. It is raised, it goes down when you press it, and its look is one word.
 for: Do one thing
 is: <button class="solid">
-platform: :active, aria-pressed, aria-busy
+also: toolbar, toggle, icon button
+platform: :active, aria-pressed, aria-busy, focusgroup
 touch: Tap
 cursor: Click
-keyboard: Enter or Space
+keyboard: Enter or Space, arrows in a toolbar
 default: A raised key
 values: `solid`, `soft` or `plain`, one tone, one size
 yours: `--hue`, `--radius` and `--size`
@@ -48,3 +49,15 @@ knobs: --hue 0 360 1 "" 281; --radius 0 1.5 0.05 rem 0.75; --size 2 3.25 0.05 re
 ```
 
 States are the browser's own: `aria-busy="true"` shows a spinner and keeps the width, `aria-pressed` is a key that stays down, `disabled` is disabled.
+
+## A toolbar
+
+`focusgroup="toolbar"` around buttons that belong together makes them one stop for Tab. Arrows, Home and End move between them, and Tab comes back to the one you left.
+
+```html demo
+<div class="row card" focusgroup="toolbar" aria-label="Text">
+  <button class="icon" aria-pressed="true" aria-label="Bold"><b>B</b></button>
+  <button class="icon" aria-pressed="false" aria-label="Italic"><i>I</i></button>
+  <button class="icon" aria-pressed="false" aria-label="Underline"><u>U</u></button>
+</div>
+```

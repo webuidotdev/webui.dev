@@ -90,10 +90,26 @@ describe('tabs', () => {
     await userEvent.keyboard('{ArrowLeft}')
     await rests('Two')
     await userEvent.keyboard('{Tab}')
-    // In Firefox whatever scrolls is a stop too.
-    if (document.activeElement === $('.reel')) await userEvent.keyboard('{Tab}')
     expect(document.activeElement).toBe($('#in-two'))
     await userEvent.keyboard('{Tab}')
+    expect(document.activeElement).toBe($('#link'))
+  })
+
+  test('a tab says which panel it opens, and Tab leaves a panel with nothing to press', async () => {
+    const $ = tabs()
+    await wait(50)
+    await press(...tab(2))
+    await rests('Three')
+    const buttons = [...document.querySelectorAll('.reel-tabs > button')]
+    expect(buttons.map(({ ariaControlsElements }) => ariaControlsElements![0])).toEqual(
+      buttons.map(({ textContent }) => item(textContent)),
+    )
+    await userEvent.keyboard('{Tab}')
+    // Where the browser draws the tabs, it says that itself, and goes on to the link at once.
+    if (buttons.length) {
+      expect(document.activeElement).toBe(item('Three'))
+      await userEvent.keyboard('{Tab}')
+    }
     expect(document.activeElement).toBe($('#link'))
   })
 

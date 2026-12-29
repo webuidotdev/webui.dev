@@ -33,3 +33,14 @@ test('its first heading names it, unless it has a name', async () => {
   await until(() => $('#a').ariaLabelledByElements?.[0] === $('#a h2'))
   expect($('#b').ariaLabelledByElements?.length).toBeFalsy()
 })
+
+test('an alert says its first paragraph, unless the author chose another text', async () => {
+  const $ = stage(`<dialog id="a" role="alertdialog"><h2>Cancel?</h2><p>You get ¥600 back</p></dialog>
+    <dialog id="b" role="alertdialog" aria-describedby="c"><h2>Cancel?</h2><p>One</p><p id="c">Two</p></dialog>
+    <dialog id="d"><h2>Trip</h2><p>9:22</p></dialog>`)
+  for (const id of ['a', 'b', 'd']) $<HTMLDialogElement>(`#${id}`).showModal()
+  await until(() => $('#d').ariaLabelledByElements?.length)
+  expect($('#a').ariaDescribedByElements).toEqual([$('#a p')])
+  expect($('#b').ariaDescribedByElements).toEqual([$('#c')])
+  expect($('#d').ariaDescribedByElements?.length).toBeFalsy()
+})

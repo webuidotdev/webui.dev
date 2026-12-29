@@ -30,6 +30,8 @@ let count = 0
 function control(reel: HTMLElement, signal: AbortSignal) {
   const has = (name: string) => reel.classList.contains(name)
   const tabs = has('tabs')
+  // Firefox stops at every scroller on the way of Tab. Beside tabs this one has nothing to say.
+  const quiet = tabs && !reel.hasAttribute('tabindex')
   const items = () => [...reel.children] as HTMLElement[]
   const behavior = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth')
   const rtl = () => reel.matches(':dir(rtl)')
@@ -75,6 +77,7 @@ function control(reel: HTMLElement, signal: AbortSignal) {
         if (tabs) {
           marker.textContent = label
           marker.role = 'tab'
+          marker.ariaControlsElements = [item]
           item.role ??= item.localName === 'div' ? 'tabpanel' : null
         } else marker.ariaLabel = label
         marker.addEventListener('click', () => go(i))
@@ -150,6 +153,7 @@ function control(reel: HTMLElement, signal: AbortSignal) {
     group.role = tabs ? 'tablist' : 'navigation'
     group.ariaLabel = reel.ariaLabel
     if (tabs) group.setAttribute('focusgroup', 'tablist nomemory')
+    if (quiet) reel.tabIndex = -1
     if (tabs) reel.before(group)
     else reel.after(group)
   }
@@ -187,6 +191,7 @@ function control(reel: HTMLElement, signal: AbortSignal) {
     resized.disconnect()
     if (group) group.remove()
     arrows.forEach((arrow) => arrow.remove())
+    if (quiet) reel.removeAttribute('tabindex')
     if (tabs)
       for (const item of items()) {
         item.inert = false

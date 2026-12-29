@@ -36,4 +36,25 @@ The browser opens the menu, places it by the button, flips it at the screen edge
 
 Items are buttons for actions and links for places. `role="menuitemcheckbox"` keeps the menu open. A [key of its own](/press/keys) works while the menu is closed, too.
 
+## A bar of menus
+
+`focusgroup="menubar"` around the buttons makes them one stop for Tab. Left and right move along the bar, and from an open menu they open the one beside it.
+
+```html demo
+<div class="row card" focusgroup="menubar" aria-label="Trip plan">
+  <button class="plain" commandfor="plan-file" command="toggle-popover">File</button>
+  <button class="plain" commandfor="plan-edit" command="toggle-popover">Edit</button>
+</div>
+<div id="plan-file" popover focusgroup="menu">
+  <button>New trip</button>
+  <button>Print</button>
+</div>
+<div id="plan-edit" popover focusgroup="menu">
+  <button>Undo</button>
+  <button>Copy as text</button>
+</div>
+```
+
+## In a row and on a phone
+
 In a row of a list or a table the same menu opens [from anywhere in the row](/hold/menu). On a phone it can come [from below](/swipe/drawer): `<div popover class="drawer" focusgroup="menu">`.

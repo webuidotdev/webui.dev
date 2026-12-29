@@ -7,7 +7,7 @@ also: multiselect, checkbox
 platform: pointer events, native checkboxes
 touch: Hold a row, slide over others
 cursor: Drag across the boxes, or Shift click
-keyboard: Shift and arrows
+keyboard: Arrows, Home, End, with Shift to select, Ctrl+A
 default: Around checkboxes a hold starts it. Around radios the choice follows the finger at once
 clash: A row [menu](/hold/menu): the hold selects, and the menu opens from its button
 ---
@@ -21,6 +21,8 @@ clash: A row [menu](/hold/menu): the hold selects, and the menu opens from its b
   <li><label><input type="checkbox" name="photo" value="5"> Last boat</label></li>
 </ul>
 ```
+
+From the keyboard the arrows, Home and End go from box to box, Shift takes the ones on the way, and Ctrl+A or ⌘A selects all, then none.
 
 Slide back, and what you passed too far becomes as it was. Each box sends its own `input` and `change`, and a form sends them as usual.
 

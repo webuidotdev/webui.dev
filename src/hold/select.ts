@@ -113,14 +113,26 @@ attribute('selectable', (list, _value, signal) => {
   list.addEventListener(
     'keydown',
     (event) => {
-      const by = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0
+      const { key, shiftKey } = event
       const all = boxes()
       const box = event.target as HTMLInputElement
-      const next = all[all.indexOf(box) + by]
-      if (!by || !next || box.type !== 'checkbox') return
+      const from = all.indexOf(box)
+      if (from < 0 || box.type !== 'checkbox' || event.altKey) return
+      if (event.ctrlKey || event.metaKey) {
+        // Another alphabet types another letter with the same key.
+        if (key.toLowerCase() !== 'a' && (event.code !== 'KeyA' || /[a-z]/i.test(key))) return
+        event.preventDefault()
+        // All of them, and with the next press none.
+        const checked = !all.every((each) => each.checked)
+        for (const each of all) set(each, checked)
+        return
+      }
+      const to = { ArrowDown: from + 1, ArrowUp: from - 1, Home: 0, End: all.length - 1 }[key]
+      const next = to === undefined ? undefined : all[to]
+      if (!next) return
       event.preventDefault()
       next.focus()
-      if (event.shiftKey) set(next, box.checked)
+      if (shiftKey) for (const each of all.slice(Math.min(from, to!), Math.max(from, to!) + 1)) set(each, box.checked)
       anchor = next
     },
     { signal },
