@@ -20,6 +20,19 @@ test('a mouse drag rests on the nearest stop', async () => {
   expect($('a:nth-child(2)').getBoundingClientRect().left).toBeCloseTo(left, 0)
 })
 
+test('a hand that holds still before it lets go does not throw', async () => {
+  const $ = reel()
+  const { left } = $('a').getBoundingClientRect()
+  for (const x of [0, -30, -80]) {
+    point(x ? 'pointermove' : 'pointerdown', $('.reel'), { x, pointerType: 'mouse' })
+    await new Promise(requestAnimationFrame)
+  }
+  await wait(120)
+  point('pointerup', $('.reel'), { x: -80, pointerType: 'mouse' })
+  await until(() => !$('.reel').style.scrollSnapType)
+  expect($('a').getBoundingClientRect().left).toBeCloseTo(left, 0)
+})
+
 test('the click that ends a drag is not a press', async () => {
   const $ = reel()
   let clicks = 0

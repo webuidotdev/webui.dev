@@ -20,6 +20,12 @@ const rests = async (where: (box: DOMRect) => boolean) => {
     return performance.now() - since > 100 && where(box())
   })
 }
+/** What is under the panel has its color, and the browser does not move it by itself. */
+const noGap = () => {
+  const { backgroundColor, boxShadow } = getComputedStyle(panel())
+  expect(boxShadow).toContain(`${backgroundColor} 0px 128px`)
+  expect(getComputedStyle(track()).overscrollBehaviorY).toBe('none')
+}
 const atBottom = ({ bottom, height }: DOMRect) => height > 0 && Math.abs(bottom - innerHeight) < 2
 
 test('slides in from the bottom, and back out when closed', async () => {
@@ -123,13 +129,46 @@ test('a mouse pulls it up a little, without a gap under it', async () => {
   await drag($('h2'), 0, -200, { drop: false })
   expect(box().top).toBeLessThan(top - 30)
   expect(box().top).toBeGreaterThan(top - 64)
-  // What is under the panel has its color.
-  expect(getComputedStyle(panel()).boxShadow).toContain(`${getComputedStyle(panel()).backgroundColor} 0px 48px`)
+  noGap()
   point('pointerup', $('h2'), { pointerType: 'mouse' })
   await rests((now) => Math.abs(now.top - top) < 1)
   await until(() => !track().style.scrollSnapType)
   expect(track().style.getPropertyValue('--pull')).toBe('')
   expect($('#s').matches(':popover-open')).toBe(true)
+})
+
+test('a trackpad pulls it up the same way, and it comes back by itself', async () => {
+  const $ = sheet()
+  $('#open').click()
+  await rests(atBottom)
+  const { top } = box()
+  const wheel = (deltaY: number) =>
+    $('h2').dispatchEvent(new WheelEvent('wheel', { deltaY, bubbles: true, composed: true }))
+  let highest = top
+  for (let i = 0; i < 30; i++) {
+    wheel(30)
+    await new Promise(requestAnimationFrame)
+    highest = Math.min(highest, box().top)
+  }
+  expect(highest).toBeLessThan(top - 15)
+  expect(highest).toBeGreaterThan(top - 100)
+  noGap()
+  await rests((now) => Math.abs(now.top - top) < 1)
+  await until(() => !track().style.scrollSnapType)
+  expect(track().style.getPropertyValue('--pull')).toBe('')
+  expect($('#s').matches(':popover-open')).toBe(true)
+})
+
+test('what scrolls inside a sheet has the wheel first', async () => {
+  const $ = sheet(
+    '--sheet-detents: 100%',
+    '<div id="long" style="block-size: 90px; overflow: auto"><p style="block-size: 900px">A</p></div>',
+  )
+  $('#open').click()
+  await rests(atBottom)
+  $('#long p').dispatchEvent(new WheelEvent('wheel', { deltaY: 200, bubbles: true, composed: true }))
+  await wait(60)
+  expect(track().style.getPropertyValue('--pull')).toBe('')
 })
 
 test('in a dialog the page waits, and the answer comes back', async () => {

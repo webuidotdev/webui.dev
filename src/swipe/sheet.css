@@ -21,11 +21,9 @@
     border-radius: calc(var(--r) * 2.2) calc(var(--r) * 2.2) 0 0;
     corner-shape: squircle;
     background: var(--float);
-    /* Its color goes on below the edge of the screen. Pulled up further than it goes, it has no gap there. */
+    /* Its color goes on below the edge of the screen, for a hand that pulls it up further than it goes. */
     box-shadow:
-      0 3rem var(--float),
       0 8rem var(--float),
-      0 16rem var(--float),
       var(--raise-3);
     color: var(--text);
   }

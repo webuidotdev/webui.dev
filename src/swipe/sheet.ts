@@ -21,7 +21,7 @@ export class SwipeSheet extends UIElement {
 
     [part="track"] {
       position: relative; display: grid; grid-template: 100cqb max-content / 100%; block-size: 100%;
-      overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none;
+      overflow: hidden auto; overscroll-behavior: none; scrollbar-width: none;
       scroll-snap-type: y mandatory;
       animation: scrim linear both; animation-timeline: scroll(self);
     }
