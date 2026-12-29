@@ -1,4 +1,4 @@
-import { expect, test } from 'vite-plus/test'
+import { expect, test, vi } from 'vite-plus/test'
 import { page, userEvent } from 'vite-plus/test/browser'
 import { stage, until } from '../../test/stage.ts'
 
@@ -68,4 +68,47 @@ test('a list inside the label does not get into the name', async () => {
   expect($('input').ariaLabel).toBe('Port')
   $('input').blur()
   expect($('input').ariaLabel).toBe(null)
+})
+
+test('accents and capitals do not matter', async () => {
+  const $ = await combo()
+  $('datalist').innerHTML = '<option>São Paulo</option><option>Zürich</option><option>Łódź</option>'
+  await page.getByRole('combobox').click()
+  await userEvent.keyboard('sao')
+  expect(shown()).toEqual(['São Paulo'])
+  await userEvent.keyboard('{Backspace}{Backspace}{Backspace}')
+  await userEvent.keyboard('LOD')
+  expect(shown()).toEqual(['Łódź'])
+})
+
+test('part="empty" shows and is said when nothing fits', async () => {
+  const $ = await combo()
+  $('datalist').insertAdjacentHTML('beforeend', '<p part="empty">No such port</p>')
+  const said = vi.fn<(text: string) => void>()
+  document.ariaNotify = said
+  const empty = () => $('[part="empty"]').checkVisibility()
+  await page.getByRole('combobox').click()
+  expect(empty()).toBe(false)
+  await userEvent.keyboard('uz')
+  expect(empty()).toBe(true)
+  expect(shown()).toEqual([])
+  expect(said).toHaveBeenLastCalledWith('No such port')
+  await userEvent.keyboard('{Backspace}')
+  expect(empty()).toBe(false)
+  expect(shown()).toEqual(['Uno', 'Takamatsu'])
+  Reflect.deleteProperty(document, 'ariaNotify')
+})
+
+test('Enter that finishes a Japanese word picks nothing', async () => {
+  const $ = await combo()
+  await page.getByRole('combobox').click()
+  await userEvent.keyboard('{ArrowDown}')
+  const enter = (init: KeyboardEventInit) =>
+    $('input').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true, ...init }))
+  enter({ isComposing: true })
+  // Safari ends the word first and then sends this one.
+  enter({ keyCode: 229 } as KeyboardEventInit)
+  expect($<HTMLInputElement>('input').value).toBe('')
+  enter({})
+  expect($<HTMLInputElement>('input').value).toBe('Uno')
 })

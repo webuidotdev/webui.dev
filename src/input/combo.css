@@ -10,6 +10,13 @@
     padding: 0.375rem;
     overscroll-behavior: contain;
 
+    > [part='empty'] {
+      padding: 0.625rem 0.75rem;
+      color: var(--muted);
+    }
+    &:has(option:not([hidden])) > [part='empty'] {
+      display: none;
+    }
     option {
       display: flex;
       align-items: center;

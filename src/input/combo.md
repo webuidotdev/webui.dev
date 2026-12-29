@@ -20,6 +20,7 @@ keyboard: Type, arrows, Enter, Escape
     <option>Honmura</option>
     <option>Inujima</option>
     <option>Teshima</option>
+    <p part="empty">No ferry goes there</p>
   </datalist>
 </label>
 ```
@@ -28,6 +29,9 @@ keyboard: Type, arrows, Enter, Escape
 | --------------------- | --------- | --------------------------------------------------------------- |
 | `list="id"`           | the input | The `<datalist>` with the options                               |
 | `search="startswith"` | the input | Filters from the start of the option. `includes` is the default |
+| `part="empty"`        | in the list | What it says when nothing fits. Without it the list closes      |
+
+Letters are compared the way people read them: `sao` finds São Paulo and `lodz` finds Łódź.
 
 Options may come from a server: put new ones into the `<datalist>` when `input` fires, and the open list follows.
 
