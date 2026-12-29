@@ -1,0 +1,67 @@
+@layer ui {
+  :where(.ui :is([role='grid'], [role='treegrid'])) :where(td, th, tr):focus-visible {
+    outline-offset: -2px;
+  }
+  /* A field fills its cell and looks like the text of a table until someone writes in it. */
+  :where(
+    .ui :is([role='grid'], [role='treegrid']) td:has(> :is(input:not([type='checkbox'], [type='radio']), select))
+  ) {
+    padding: 0;
+
+    > :is(input, select):only-child {
+      min-block-size: max(var(--control), 2.75rem);
+      padding-inline-start: 0.75rem;
+      border-color: transparent;
+      border-radius: 0;
+      background-color: transparent;
+      font-variant-numeric: inherit;
+    }
+  }
+  /* The first cell of a row that opens, and how deep it lies. */
+  :where(.ui [role='treegrid'] tbody tr) {
+    --deep: 0;
+
+    &:where([aria-level='2']) {
+      --deep: 1;
+    }
+    &:where([aria-level='3']) {
+      --deep: 2;
+    }
+    &:where([aria-level='4']) {
+      --deep: 3;
+    }
+    &:where([aria-level='5']) {
+      --deep: 4;
+    }
+    > :where(:first-child) {
+      padding-inline-start: calc(0.75rem + var(--deep) * 1.25rem);
+
+      &::before {
+        content: '';
+        display: inline-block;
+        box-sizing: border-box;
+        inline-size: 0.4375rem;
+        block-size: 0.4375rem;
+        margin-inline: 0.125rem 0.8125rem;
+        vertical-align: 0.0625rem;
+        transition: rotate var(--fast);
+      }
+    }
+    &:where([aria-expanded]) > :where(:first-child) {
+      block-size: var(--control);
+      cursor: pointer;
+
+      &::before {
+        border: solid var(--muted);
+        border-width: 0 1.75px 1.75px 0;
+        rotate: 45deg;
+      }
+    }
+    &:where([aria-expanded='false']) > :where(:first-child)::before {
+      rotate: -45deg;
+    }
+    &:where([aria-expanded='false']:dir(rtl)) > :where(:first-child)::before {
+      rotate: 135deg;
+    }
+  }
+}

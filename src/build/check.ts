@@ -18,6 +18,8 @@ const clashes: [where: string, what: string][] = [
   [`form${either('undo')} ${either('confirm')}`, 'asks two times. Keep confirm on the button or undo on the form.'],
   [`${either('autosubmit')}:not([maxlength])`, 'has no maxlength, so it is never full and never sent.'],
   [`${either('all')}:not([type='checkbox'])`, 'is no checkbox. all belongs on the box that turns on the others.'],
+  ['.panes > hr:not([tabindex])', 'can not be moved. Give the border tabindex="0" and an aria-label.'],
+  ['[role="feed"] > :not(article)', 'is not an <article>, so a screen reader skips it. Put it after the feed.'],
   [`${either('sortable')}:not(:empty):not(:has([part~='handle']))`, 'has no part="handle", so nobody can drag it.'],
 ]
 

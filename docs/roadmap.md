@@ -34,4 +34,6 @@ The best code is the code browsers take over. Each of these leaves the package o
 - the four [polyfills](/build/polyfill),
 - the [combo box](/input/combo) script, when `<input list>` can be styled,
 - keyboard focus and letters in the [menu](/press/menu),
+- the arrows of a [grid](/press/grid) and the keys of a [feed](/swipe/feed), when `focusgroup` takes them over,
+- the line with [two knobs](/input/range), when HTML has a group for ranges,
 - `Signal` in [your own element](/build/signal).

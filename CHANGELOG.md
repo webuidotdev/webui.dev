@@ -43,6 +43,12 @@ Until 1.0 a name can change only when the middle number does, from 0.1 to 0.2, a
 - `{"errors": {"email": "Taken"}}` from the server goes to the field with that name in a form with `async`.
 - `<p part="empty">` in the list of a combo box is what it says when nothing fits.
 - `begins` and `holds` find words the way people read them, for a filter of your own.
+- [Panes](https://webui.dev/drag/panes): `<hr tabindex="0">` between two parts of `.panes` is a border you can move.
+- [Two knobs](https://webui.dev/input/range) on one line: `<fieldset class="range">` around two ranges.
+- [Tree](https://webui.dev/press/tree): `<ul role="tree">`, where a button opens the list after it.
+- [Grid](https://webui.dev/press/grid): arrows between the cells of `<table role="grid">`, and rows that open in `role="treegrid"`.
+- [Feed](https://webui.dev/swipe/feed): posts that keep coming in `<section role="feed">`, with `--more` on a button.
+- With them every pattern of the W3C guide has a part here.
 
 ### Better
 
