@@ -19,6 +19,8 @@ test.each([
   ['<a confirm href="#">A</a>', 'on a button'],
   ['<button data-confirm="Are you sure?">A</button>', 'hold or twice'],
   ['<form undo="Sent"><button confirm>A</button></form>', 'two times'],
+  ['<input autosubmit aria-label="A">', 'maxlength'],
+  ['<ul all="mail"></ul>', 'no checkbox'],
   ['<ol data-sortable><li>A</li></ol>', 'handle'],
 ])('%s', async (html, about) => {
   expect(await said(html)).toEqual([expect.stringContaining(about)])

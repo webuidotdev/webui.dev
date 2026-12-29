@@ -10,7 +10,7 @@ const words: [kind: string, names: RegExp][] = [
   ['agent', /^tool(name|description)$/],
   [
     'behavior',
-    /^(popover|focusgroup|(data-)?(sortable|selectable|confirm|optimistic|undo|autosave|search|async)|full-swipe|closedby|list|aria-keyshortcuts|aria-errormessage)$/,
+    /^(popover|focusgroup|(data-)?(sortable|selectable|confirm|optimistic|undo|autosave|autosubmit|all|search|async)|full-swipe|closedby|list|aria-keyshortcuts|aria-errormessage)$/,
   ],
 ]
 
@@ -207,5 +207,8 @@ const request = globalThis.fetch
 globalThis.fetch = async (input, init) => {
   if (init?.method?.toLowerCase() !== 'post') return request(input, init)
   await new Promise((done) => setTimeout(done, 600))
+  // Maya has an account already.
+  const taken = init.body instanceof FormData && init.body.get('email') === 'maya@example.com'
+  if (taken) return Response.json({ errors: { email: 'There is an account with this email' } }, { status: 422 })
   return new Response('{}')
 }

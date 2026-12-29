@@ -36,10 +36,30 @@ Until 1.0 a name can change only when the middle number does, from 0.1 to 0.2, a
 - The first heading of a dialog names it, and `skip` is a link past the navigation.
 - `role="alertdialog"` on a dialog: a screen reader says the first paragraph together with the name.
 - A bar of menus with `focusgroup="menubar"`: left and right open the menu beside the open one.
-- Home, End and Ctrl+A in a list with `hold-select`.
+- Home, End and Ctrl+A in a list with `selectable`.
+- `autosubmit` on a field with a `maxlength`, such as a code from a message: the form goes when the last character is in.
+- `<input type="checkbox" all="mail">` turns on all with the name `mail`, and shows a dash when only some are on.
+- `command="--toggle-password"` shows a password, and hides it again before the browser offers to save it.
+- `{"errors": {"email": "Taken"}}` from the server goes to the field with that name in a form with `async`.
+- `<p part="empty">` in the list of a combo box is what it says when nothing fits.
+- `begins` and `holds` find words the way people read them, for a filter of your own.
+- [Panes](https://webui.dev/drag/panes): `<hr tabindex="0">` between two parts of `.panes` is a border you can move.
+- [Two knobs](https://webui.dev/input/range) on one line: `<fieldset class="range">` around two ranges.
+- [Tree](https://webui.dev/press/tree): `<ul role="tree">`, where a button opens the list after it.
+- [Grid](https://webui.dev/press/grid): arrows between the cells of `<table role="grid">`, and rows that open in `role="treegrid"`.
+- [Feed](https://webui.dev/swipe/feed): posts that keep coming in `<section role="feed">`, with `--more` on a button.
+- With them every pattern of the W3C guide has a part here.
 
 ### Better
 
+- The combo box finds São Paulo by `sao`, and Enter that finishes a Japanese or a Chinese word no longer picks an option.
+- `class="code"` takes `123 456`, `123-456` and `Your code is 123456`. It cut off the last digit.
+- Letters in a menu find whole words, `new w` for New window. The space pressed an item before.
+- Tab closes a menu and goes on from its button. The menu stayed open.
+- A toast waits while the person is in another tab or window. F6 goes to its button and back, and after Undo the focus is where it was.
+- From one button to the next it is one hint that moves over, not two that blink.
+- In Firefox the page behind a modal dialog no longer scrolls.
+- In Firefox `autosave` no longer keeps card numbers and one-time codes. In every browser the same goes for `autocomplete="billing cc-number"`.
 - In Safari a link right under a reel or under tabs can be pressed. The room for shadows lay over it.
 - A button in a form with `undo` is busy only while the form is sent, not while you can still take it back.
 - The name of a combo box stays the same while its list is open. An option used to become a part of it.

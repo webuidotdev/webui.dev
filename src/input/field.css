@@ -45,6 +45,11 @@
     }
   }
 
+  /* Edge has an eye of its own. One is enough. */
+  :where(.ui:has([command='--toggle-password'])) input::-ms-reveal {
+    display: none;
+  }
+
   :where(.ui textarea) {
     field-sizing: content;
     min-block-size: calc(3lh + 0.75rem);

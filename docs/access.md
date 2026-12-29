@@ -21,6 +21,8 @@ also: a11y, wcag, screen reader, contrast, reduced motion, text size
 
 These are settings of the system or the browser, so there is nothing to turn on. How each is tested is in [quality](/docs/quality).
 
+Each of the thirty [patterns of the W3C](https://www.w3.org/WAI/ARIA/apg/patterns/) has a part here that keeps its keys, roles and names, from an accordion to a [tree](/press/tree).
+
 ## A page to start from
 
 ```html

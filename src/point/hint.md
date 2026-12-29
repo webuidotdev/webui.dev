@@ -26,4 +26,6 @@ keyboard: Focus it, Escape hides
 
 The script links the two for screen readers: the hint names a button that has no name, and describes one that has. `--interest-delay-start` and `--interest-delay-end` are the pauses. An empty `<kbd>` shows the [shortcut](/press/keys) of the button.
 
+From one button to the next it is one hint that moves over.
+
 Put only what can be missed into a hint. What people need belongs on the page.

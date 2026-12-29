@@ -21,7 +21,7 @@ One import in one file is enough for the whole project. It has only types, so a 
 | --- | --- |
 | The three tags | With their attributes and events: `max` and `onzoomchange` on `<zoom-view>` |
 | New HTML | `command`, `commandfor`, `interestfor`, `focusgroup`, `toolname`, `tooldescription` |
-| Our words | `sortable`, `selectable`, `confirm`, `async`, `optimistic`, `undo`, and `search` on an input |
+| Our words | `sortable`, `selectable`, `confirm`, `async`, `optimistic`, `undo`, and `search`, `autosubmit` and `all` on an input |
 
 `sortable` alone is an error in the editor, because React would leave it out of the page: write `sortable=""`, or `data-sortable`. The events in `addEventListener` have types without it: `reorder` gives you `detail.item`, `detail.from` and `detail.to`.
 

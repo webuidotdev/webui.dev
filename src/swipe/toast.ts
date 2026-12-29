@@ -7,6 +7,8 @@ import { UIElement, part } from '../build/element.ts'
  */
 export class ToastRegion extends UIElement {
   #home: Element | null = null
+  /** Where the focus was before it came to a toast. */
+  #from: HTMLElement | null = null
 
   connectedCallback() {
     super.connectedCallback()
@@ -14,6 +16,18 @@ export class ToastRegion extends UIElement {
     // The only kind of popover a toast can be, so nobody has to write it.
     this.popover = 'manual'
     this.command('--toast', (text) => void this.show(text))
+    for (const type of ['blur', 'focus', 'visibilitychange']) this.on(window, type as 'focus', () => this.#wait())
+    this.on(this, 'focusin', ({ relatedTarget }) => {
+      if (relatedTarget && !this.contains(relatedTarget as Node)) this.#from = relatedTarget as HTMLElement
+    })
+    // F6 goes from one part of a window to the next, and here to the toasts and back.
+    this.on(document, 'keydown', (event) => {
+      const button = [...this.querySelectorAll<HTMLElement>('[part="card"] :is(button, a)')].at(-1)
+      if (event.key !== 'F6' || !button) return
+      event.preventDefault()
+      if (this.contains(document.activeElement)) this.#leave()
+      else button.focus()
+    })
     // A closed dialog gives the region back.
     this.on(
       document,
@@ -23,6 +37,22 @@ export class ToastRegion extends UIElement {
       },
       { capture: true },
     )
+  }
+
+  /** Nobody reads it while the window is in the background, so its time stands still. */
+  #wait() {
+    // A frame has no focus while a person works beside it. That doesn't mean nobody sees it.
+    this.state('away', document.hidden || (window === top && !document.hasFocus()))
+    // A hidden tab doesn't look at its styles. This makes it look now, and the time stays where it is.
+    for (const life of this.getAnimations({ subtree: true }) as CSSAnimation[])
+      if (life.animationName === 'ui-toast-life' && life.playState === 'paused')
+        life.currentTime = Number(life.currentTime)
+  }
+
+  /** The focus goes back to where it came from. */
+  #leave() {
+    this.#from?.focus()
+    this.#from = null
   }
 
   /** The dialog it was in is gone, with everything in it. The region goes home and stays in use. */
@@ -46,6 +76,7 @@ export class ToastRegion extends UIElement {
 
     const layers = document.querySelectorAll('dialog[open], [popover]:popover-open:not([popover="hint"], toast-region)')
     this.append(toast)
+    this.#wait()
     this.#rise([...layers].at(-1) ?? this.#home ?? this.parentElement!)
     this.#say(text)
 
@@ -54,6 +85,8 @@ export class ToastRegion extends UIElement {
       const close = async (value = '') => {
         if (gone.signal.aborted) return
         gone.abort()
+        // The focus would be lost with the button that had it.
+        if (toast.contains(document.activeElement)) this.#leave()
         resolve(value)
         await toast.animate({ opacity: 0, scale: 0.95 }, { duration: calm() ? 0 : 150 }).finished
         toast.remove()

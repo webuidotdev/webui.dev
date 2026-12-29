@@ -1,6 +1,6 @@
 import { expect, test } from 'vite-plus/test'
-import { userEvent } from 'vite-plus/test/browser'
-import { stage, until } from '../../test/stage.ts'
+import { page, userEvent } from 'vite-plus/test/browser'
+import { stage, until, wait } from '../../test/stage.ts'
 
 test('a button opens it, Escape closes it, focus returns', async () => {
   const $ = stage(
@@ -43,4 +43,16 @@ test('an alert says its first paragraph, unless the author chose another text', 
   expect($('#a').ariaDescribedByElements).toEqual([$('#a p')])
   expect($('#b').ariaDescribedByElements).toEqual([$('#c')])
   expect($('#d').ariaDescribedByElements?.length).toBeFalsy()
+})
+
+test('the page behind a modal dialog does not scroll', async () => {
+  const $ = stage(`<div style="block-size: 4000px"></div><dialog aria-label="D"><button>OK</button></dialog>`)
+  scrollTo(0, 100)
+  $<HTMLDialogElement>('dialog').showModal()
+  await page.getByRole('button').hover()
+  await userEvent.wheel($('button'), { delta: { y: 300 } })
+  await wait(200)
+  expect(scrollY).toBe(100)
+  $<HTMLDialogElement>('dialog').close()
+  scrollTo(0, 0)
 })

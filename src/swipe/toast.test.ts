@@ -1,4 +1,4 @@
-import { expect, test } from 'vite-plus/test'
+import { expect, test, vi } from 'vite-plus/test'
 import { page, userEvent } from 'vite-plus/test/browser'
 import { drag, stage, until, wait } from '../../test/stage.ts'
 import type { ToastRegion } from './toast.ts'
@@ -138,4 +138,35 @@ test('the keyboard reaches its button', async () => {
   expect(document.activeElement).toBe(button)
   await userEvent.keyboard('{Enter}')
   await until(() => toasts().length === 0)
+})
+
+test('its time stands still while the person is in another tab', async () => {
+  const $ = region()
+  $('#t').style.setProperty('--toast-duration', '0.3s')
+  const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true)
+  document.dispatchEvent(new Event('visibilitychange', { bubbles: true }))
+  void $<ToastRegion>('#t').show('Saved')
+  await wait(600)
+  expect(toasts()).toHaveLength(1)
+  hidden.mockRestore()
+  document.dispatchEvent(new Event('visibilitychange', { bubbles: true }))
+  await until(() => toasts().length === 0)
+})
+
+test('F6 goes to its button and back to the work', async () => {
+  const $ = region('<input id="name" aria-label="Name">')
+  const key = new KeyboardEvent('keydown', { key: 'F6', bubbles: true, cancelable: true })
+  document.body.dispatchEvent(key)
+  // With no toast it belongs to the browser.
+  expect(key.defaultPrevented).toBe(false)
+  $('#name').focus()
+  $('#save').click()
+  await until(() => toasts().length === 1)
+  await userEvent.keyboard('{F6}')
+  expect(document.activeElement).toBe($('[part="card"] button'))
+  await userEvent.keyboard('{F6}')
+  expect(document.activeElement).toBe($('#name'))
+  // The button goes with its toast, and the focus must not go with it.
+  await userEvent.keyboard('{F6}{Enter}')
+  expect(document.activeElement).toBe($('#name'))
 })

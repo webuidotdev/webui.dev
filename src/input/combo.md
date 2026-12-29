@@ -10,6 +10,7 @@ cursor: Type, click one
 keyboard: Type, arrows, Enter, Escape
 default: `search="includes"`
 values: `includes` or `startswith`
+yours: `<p part="empty">`, what it says when nothing fits
 ---
 
 ```html demo
@@ -22,6 +23,7 @@ values: `includes` or `startswith`
     <option>Honmura</option>
     <option>Inujima</option>
     <option>Teshima</option>
+    <p part="empty">No ferry goes there</p>
   </datalist>
 </label>
 ```
@@ -30,6 +32,9 @@ values: `includes` or `startswith`
 | --------------------- | --------- | --------------------------------------------------------------- |
 | `list="id"`           | the input | The `<datalist>` with the options                               |
 | `search="startswith"` | the input | Filters from the start of the option. `includes` is the default |
+| `part="empty"`        | in the list | What it says when nothing fits. Without it the list closes      |
+
+Letters are compared the way people read them: `sao` finds São Paulo and `lodz` finds Łódź.
 
 Options may come from a server: put new ones into the `<datalist>` when `input` fires, and the open list follows.
 

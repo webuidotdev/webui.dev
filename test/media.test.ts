@@ -57,8 +57,10 @@ test.skipIf(!pretend)('touch: every target is 44 px', async () => {
       if (!element.checkVisibility() || element.closest('p')) continue
       element.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' })
       // The label around a control is its target too.
-      const target = element.closest('label') ?? element
-      const box = target.getBoundingClientRect()
+      // Two knobs share a line, and a press anywhere on it moves the nearer one.
+      const line = element.closest('fieldset.range')
+      const target = line ?? element.closest('label') ?? element
+      const box = (line ? element : target).getBoundingClientRect()
       // The outermost action of a row is longer than what you see of it, for a swipe all the way.
       const row = element.closest('swipe-actions')?.getBoundingClientRect() ?? box
       const [left, right] = [Math.max(box.left, row.left), Math.min(box.right, row.right)]

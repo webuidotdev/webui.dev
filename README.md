@@ -7,7 +7,7 @@
 <p align="center">
   <b>Feels native. It's just HTML.</b><br>
   A complete UI library, made for a finger, a cursor and a keyboard alike.<br>
-  15 kB of script, 11 kB of styles, no dependencies.
+  20 kB of script, 12 kB of styles, no dependencies.
 </p>
 
 ```html
@@ -37,10 +37,10 @@ Leave off the end and you get more: `webui.dev/swipe` is every swipe, `webui.dev
 The first six are moves, what a hand does with things on the screen. Then comes what has a value and goes into a form, what it looks like, what it answers, and how to make your own.
 
 - **point** hint
-- **press** button, menu, dialog, details, command, keys, tool
+- **press** button, menu, dialog, details, tree, grid, command, keys, tool
 - **hold** menu, select, confirm
-- **swipe** drawer, actions, reel, toast
-- **drag** sort
+- **swipe** drawer, actions, reel, toast, feed
+- **drag** sort, panes
 - **pinch** zoom
 - **input** field, choice, range, combo, file, form
 - **look** theme, base, layout, card, list, nav, avatar, scroll, pages

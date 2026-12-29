@@ -4,7 +4,18 @@ import { first } from './polyfill.ts'
  * Our words on the browser's own tags. Each can be written with `data-` as well: `data-sortable` is
  * `sortable` in valid HTML, and a name that HTML will never take.
  */
-const ours = new Set(['sortable', 'selectable', 'confirm', 'async', 'optimistic', 'undo', 'autosave', 'search'])
+const ours = new Set([
+  'sortable',
+  'selectable',
+  'confirm',
+  'async',
+  'optimistic',
+  'undo',
+  'autosave',
+  'autosubmit',
+  'all',
+  'search',
+])
 const warned = new Set<string>()
 
 /** What an attribute says, by either of its names, or null. */

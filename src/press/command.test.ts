@@ -50,3 +50,24 @@ test('a stepper goes on while it is held', async () => {
   await wait(200)
   expect($<HTMLInputElement>('#n').value).toBe(value)
 })
+
+test('--toggle-password shows it, and hides it when the form is sent', () => {
+  const $ = stage(`<form><input id="p" type="password" autocomplete="current-password" value="hunter2">
+    <button type="button" command="--toggle-password" commandfor="p">Show</button><button id="send">Send</button></form>`)
+  const input = $<HTMLInputElement>('#p')
+  const button = $('[command]')
+  $('form').addEventListener('submit', (event) => event.preventDefault())
+  input.setSelectionRange(2, 4)
+
+  button.click()
+  expect([input.type, button.ariaPressed, input.selectionStart, input.selectionEnd]).toEqual(['text', 'true', 2, 4])
+  // Nothing of it for a spelling service or for the list of what was typed before.
+  expect([input.spellcheck, input.autocomplete]).toEqual([false, 'off'])
+  button.click()
+  expect([input.type, button.ariaPressed]).toEqual(['password', 'false'])
+  expect([input.selectionStart, input.getAttribute('autocomplete')]).toEqual([2, 'current-password'])
+
+  button.click()
+  $('#send').click()
+  expect([input.type, button.ariaPressed]).toEqual(['password', 'false'])
+})

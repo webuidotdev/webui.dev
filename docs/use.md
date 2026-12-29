@@ -78,7 +78,7 @@ Nothing to set up. Events are `onzoomchange={…}` and `onreorder={…}`, on any
 
 ## Valid HTML
 
-`sortable`, `selectable`, `confirm`, `async`, `optimistic`, `undo`, `autosave` and `search` are words of ours on the browser's own tags, and a validator doesn't know them. Each has a second spelling that is valid, and does the same:
+`sortable`, `selectable`, `confirm`, `async`, `optimistic`, `undo`, `autosave`, `autosubmit`, `all` and `search` are words of ours on the browser's own tags, and a validator doesn't know them. Each has a second spelling that is valid, and does the same:
 
 ```html
 <ol data-sortable>…</ol>
