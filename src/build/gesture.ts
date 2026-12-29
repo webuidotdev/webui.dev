@@ -26,10 +26,10 @@ export function follow(down: PointerEvent, { move, end, cancel }: Follow, signal
   return stop
 }
 
-/** The click that ends a gesture is not a press. */
+/** The click that ends a gesture is not a press. One from a key or a script, with no `detail`, is. */
 export function swallowClick() {
-  const swallow = (click: Event) => (click.preventDefault(), click.stopPropagation())
-  addEventListener('click', swallow, { capture: true, once: true })
+  const swallow = (click: MouseEvent) => click.detail && (click.preventDefault(), click.stopPropagation())
+  addEventListener('click', swallow, true)
   setTimeout(() => removeEventListener('click', swallow, true))
 }
 
