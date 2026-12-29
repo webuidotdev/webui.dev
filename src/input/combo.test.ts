@@ -70,6 +70,17 @@ test('a list inside the label does not get into the name', async () => {
   expect($('input').ariaLabel).toBe(null)
 })
 
+test('a choice from a list inside the label leaves the list closed', async () => {
+  const $ = stage(`<label>Port <input list="ports"><datalist id="ports"><option>Uno</option></datalist></label>`)
+  await until(() => $('input').role === 'combobox')
+  await page.getByRole('combobox').click()
+  await page.getByRole('option').click()
+  expect($<HTMLInputElement>('input').value).toBe('Uno')
+  expect($('input').ariaExpanded).toBe('false')
+  expect(document.activeElement).toBe($('input'))
+  await until(() => !shown().length)
+})
+
 test('accents and capitals do not matter', async () => {
   const $ = await combo()
   $('datalist').innerHTML = '<option>São Paulo</option><option>Zürich</option><option>Łódź</option>'
