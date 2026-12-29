@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from 'vite-plus/test'
-import { cdp, server } from 'vite-plus/test/browser'
+import { cdp, server, userEvent } from 'vite-plus/test/browser'
+import type { ToastRegion } from '../src/swipe/toast.ts'
 import { demos } from './demos.ts'
 import { stage, wait } from './stage.ts'
 
@@ -79,6 +80,18 @@ test.skipIf(!pretend)('touch: every target is 44 px', async () => {
     }
   }
   expect([...small]).toEqual([])
+})
+
+test.skipIf(!pretend)('touch: a message that a finger has touched still goes away by itself', async () => {
+  await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 })
+  expect(matchMedia('(hover: hover)').matches).toBe(false)
+  const $ = stage(`<toast-region id="t" aria-label="News" style="--toast-duration: 0.6s">
+    <template><p></p></template></toast-region>`)
+  const gone = $<ToastRegion>('#t').show('Saved')
+  // A phone leaves `:hover` where the finger was, until it touches something else.
+  await userEvent.hover($('[part="card"]'))
+  expect($('#t').matches(':hover')).toBe(true)
+  expect(await gone).toBe('')
 })
 
 test.skipIf(!pretend)('forced colors: what is chosen still looks chosen', async () => {

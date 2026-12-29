@@ -38,8 +38,21 @@ export const slide: Follow = {
 /** Presses the menu's own button. A pointer that is still down can go on to an item. */
 export function open(button: HTMLElement, popover: HTMLElement, down?: PointerEvent) {
   button.click()
+  const isOpen = () => popover.matches(':popover-open')
+  if (!down || !isOpen()) return
   // The browser closes a layer when a press that began outside ends outside. This one ends inside.
-  if (down?.isTrusted && popover.matches(':popover-open')) popover.setPointerCapture(down.pointerId)
+  if (down.isTrusted) popover.setPointerCapture(down.pointerId)
+  // Safari hands the pointer over only with its next event. When a finger lay still, that is the end of
+  // the press, and it has closed the menu by then.
+  popover.addEventListener(
+    'gotpointercapture',
+    () => {
+      const again = () => isOpen() || popover.showPopover({ source: button })
+      if (isOpen()) addEventListener('pointerup', again, { capture: true, once: true })
+      setTimeout(() => removeEventListener('pointerup', again, true))
+    },
+    { once: true },
+  )
 }
 
 attribute('commandfor', (button, _id, signal) => {

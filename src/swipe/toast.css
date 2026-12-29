@@ -50,8 +50,14 @@
         scroll-snap-align: center;
       }
     }
-    &:is(:hover, :focus-within, :state(away)) > [part='toast'] {
+    &:is(:active, :focus-within, :state(away)) > [part='toast'] {
       animation-play-state: running, paused, running;
+    }
+    /* After a finger `:hover` stays until the next tap elsewhere, and the toast would stay with it. */
+    @media (hover: hover) {
+      &:hover > [part='toast'] {
+        animation-play-state: running, paused, running;
+      }
     }
     /* Several lie in a stack with the newest in front. Point at it or tab into it, and they part. */
     &:not(:hover, :focus-within) > [part='toast'] {

@@ -215,6 +215,28 @@ test('a finger that lets go without sliding leaves it open', async () => {
   expect(isOpen($)).toBe(true)
 })
 
+test('a finger that lay still leaves it open too, though Safari closes it', async () => {
+  const $ = list()
+  await wait(0)
+  const chosen = choices($)
+  // What an iPhone does, in this order: the menu gets the pointer, the browser closes it, the finger is up.
+  const letGo = () => {
+    $('#m').dispatchEvent(new PointerEvent('gotpointercapture'))
+    $('#m').hidePopover()
+    point('pointerup', $('#row'), { y: -60 })
+  }
+  point('pointerdown', $('#row'), { y: -60 })
+  await until(() => isOpen($))
+  letGo()
+  expect(isOpen($)).toBe(true)
+  // The next press beside it is a press like any other.
+  await wait(0)
+  $('#m').hidePopover()
+  point('pointerup', $('#row'), { y: -60 })
+  expect(isOpen($)).toBe(false)
+  expect(chosen).toEqual([])
+})
+
 test('a finger that moves first is a scroll', async () => {
   const $ = list()
   await wait(0)
