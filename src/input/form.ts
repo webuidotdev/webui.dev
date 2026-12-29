@@ -1,6 +1,6 @@
-import { attribute } from '../build/attribute.ts'
+import { attribute, either, read } from '../build/attribute.ts'
 import { first } from '../build/polyfill.ts'
-import type { SwipeToast } from '../swipe/toast.ts'
+import type { ToastRegion } from '../swipe/toast.ts'
 
 /** What the `actionend` event says about a request. */
 export interface ActionResult {
@@ -23,9 +23,10 @@ const emit = (form: Element, type: string, detail: object) =>
 
 on('submit', (event) => {
   const form = event.target as HTMLFormElement
-  if (event.defaultPrevented || !form.matches('[async], [optimistic], [undo]')) return
+  if (event.defaultPrevented || !form.matches(['async', 'optimistic', 'undo'].map(either).join())) return
   event.preventDefault()
-  void send(form, event.submitter as HTMLButtonElement | null)
+  // A second Enter while the first one is on its way.
+  if (form.ariaBusy !== 'true') void send(form, event.submitter as HTMLButtonElement | null)
 })
 
 async function send(form: HTMLFormElement, button: HTMLButtonElement | null) {
@@ -34,8 +35,7 @@ async function send(form: HTMLFormElement, button: HTMLButtonElement | null) {
   const say = (name: string) => button?.getAttribute(`form${name}`) ?? form.getAttribute(name)
   const url = say('action') ?? ''
   const method = say('method')?.toLowerCase() ?? 'get'
-  const row =
-    form.getAttribute('optimistic') === 'remove' ? (button ?? form).closest<HTMLElement>('li, tr, article') : null
+  const row = read(form, 'optimistic') === 'remove' ? (button ?? form).closest<HTMLElement>('li, tr, article') : null
   const end = (result: ActionResult) => {
     if (row && !result.ok) row.hidden = false
     form.ariaBusy = button && !row ? (button.ariaBusy = null) : null
@@ -45,14 +45,15 @@ async function send(form: HTMLFormElement, button: HTMLButtonElement | null) {
   }
 
   if (row) row.hidden = true
-  else form.ariaBusy = button ? (button.ariaBusy = 'true') : 'true'
   emit(form, 'actionstart', { body })
 
   // With `undo` the request waits until the toast goes away, which it also does when the person leaves the page.
-  const message = form.getAttribute('undo')
-  if (message && (await document.querySelector<SwipeToast>('swipe-toast')?.show(message, 'undo')) === 'undo') {
+  const message = read(form, 'undo')
+  if (message && (await document.querySelector<ToastRegion>('toast-region')?.show(message, 'undo')) === 'undo') {
     return end({ ok: false, undone: true })
   }
+  // Busy is a request on its way, not a question that waits for an answer.
+  if (!row) form.ariaBusy = button ? (button.ariaBusy = 'true') : 'true'
   try {
     const get = method === 'get'
     // The request outlives the page. Browsers refuse that to a large one, such as a photo.
@@ -85,7 +86,7 @@ const drafts = (form: HTMLFormElement) =>
   )
 const checkable = (field: Field): field is HTMLInputElement => field.type === 'checkbox' || field.type === 'radio'
 const mark = (form: HTMLFormElement, state: string) => {
-  form.setAttribute('autosave', state)
+  form.setAttribute(form.hasAttribute('autosave') ? 'autosave' : 'data-autosave', state)
   emit(form, 'autosave', { state })
 }
 
@@ -101,7 +102,7 @@ const storage = () => {
 const timers = new WeakMap<HTMLFormElement, ReturnType<typeof setTimeout>>()
 on('input', ({ target }) => {
   const { form } = target as Field
-  if (!form?.hasAttribute('autosave') || !drafts(form).includes(target as Field)) return
+  if (!form?.matches(either('autosave')) || !drafts(form).includes(target as Field)) return
   clearTimeout(timers.get(form))
   timers.set(
     form,
@@ -117,7 +118,7 @@ on('input', ({ target }) => {
 
 // The attribute says how it went, so only an empty one is a form that has just arrived.
 attribute('autosave', (form, state, signal) => {
-  if (state || !(form instanceof HTMLFormElement)) return
+  if (!['', 'true'].includes(state) || !(form instanceof HTMLFormElement)) return
   const restore = () => {
     const draft = JSON.parse(storage()?.getItem(key(form)) ?? 'null') as (string | boolean)[] | null
     if (draft?.length !== drafts(form).length) return
@@ -133,7 +134,7 @@ attribute('autosave', (form, state, signal) => {
 })
 
 const forget = (form: HTMLFormElement) => {
-  if (!form.hasAttribute('autosave')) return
+  if (!form.matches(either('autosave'))) return
   clearTimeout(timers.get(form))
   storage()?.removeItem(key(form))
   mark(form, '')

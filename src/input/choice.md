@@ -12,7 +12,7 @@ keyboard: Space, arrows between radios
 
 ```html demo
 <form class="stack" style="gap: 1.25rem; max-inline-size: 24rem">
-  <fieldset class="segmented" hold-select>
+  <fieldset class="segmented" selectable>
     <legend class="visually-hidden">Trip</legend>
     <label><input type="radio" name="trip" value="one" checked>One way</label>
     <label><input type="radio" name="trip" value="return">Return</label>
@@ -35,4 +35,4 @@ keyboard: Space, arrows between radios
 | `<fieldset class="segmented">` with radios | One of two to five            |
 | `<label class="chip">`                     | Any of many                   |
 
-With [`hold-select`](/hold/select) the choice follows a finger that slides along the track. The whole label is the target, 44 px high on a touch screen.
+With [`selectable`](/hold/select) the choice follows a finger that slides along the track. The whole label is the target, 44 px high on a touch screen.

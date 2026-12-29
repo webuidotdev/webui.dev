@@ -5,7 +5,7 @@ for: Guess the name of anything
 ---
 
 ```html demo
-<ul class="list" style="inline-size: min(26rem, 100%)">
+<ul class="card" style="inline-size: min(26rem, 100%)">
   <li>
     <swipe-actions id="order" full-swipe>
       <span class="avatar success">LP</span>
@@ -19,26 +19,28 @@ for: Guess the name of anything
 
 | Word | Says | For example |
 | --- | --- | --- |
-| Tag | What it is | `<button>`, `<dialog>`, `<swipe-sheet>` |
-| Class | How it looks | `class="solid danger sm"` |
-| Custom property | How much | `--hue: 155`, `--sheet-detents: 45% 100%` |
-| Attribute | How it behaves | `popover`, `drag-sort`, `full-swipe` |
+| Tag | What it is | `<button>`, `<dialog>`, `<swipe-actions>` |
+| Class | How it looks | `class="solid danger sm"`, `class="drawer"` |
+| Custom property | How much | `--hue: 155`, `--drawer-stop: 11rem 24rem` |
+| Attribute | How it behaves | `popover`, `sortable`, `full-swipe` |
 | Command | What a button does, and to whom | `command="show-modal" commandfor="pay"` |
 | `part`, `slot` | Which piece it is | `part="handle"`, `slot="trailing"` |
 | `:state()`, `:open`, `aria-*` | How it is now | `swipe-actions:state(open)` |
-| Event | What happened | `reorder`, `detentchange`, `tabchange` |
+| Event | What happened | `reorder`, `zoomchange`, `actionend` |
 | `toolname` | What an agent may do | `toolname="cancel_order"` |
 
-Two rules keep them apart. A class never changes behavior, so you can restyle anything safely. An attribute never changes the look, so you can use a behavior in your own design.
+An attribute never changes the look, so you can use a behavior in your own design.
 
-`data-*` attributes are yours. The library doesn't read or write them.
+Each page says of its word what it means by default, what else it can be, what is yours to set, and what it doesn't go with.
+
+Our words on native tags can be written as [valid HTML](/docs/use) too: `data-sortable` is `sortable`. All other `data-*` attributes are yours. The library doesn't read or write them.
 
 ## When there is no tag of ours
 
-There are five elements of our own: `swipe-sheet`, `swipe-actions`, `swipe-tabs`, `swipe-toast` and `pinch-zoom`. Everything else is an attribute or a class on the browser's own element, because the browser's own element already has the role, the keyboard and the form support.
+There are three elements of our own: `swipe-actions`, `toast-region` and `zoom-view`. Everything else is an attribute or a class on the browser's own element, because the browser's own element already has the role, the keyboard and the form support.
 
 ## Where the names come from
 
-A name is a move and what it moves: `swipe-sheet`, `drag-sort`, `hold-select`. It is also the address, with a slash for the dash: `webui.dev/drag/sort`.
+A name says what the thing can do or what it is: `sortable`, `selectable`, `drawer`. The address says how a hand does it: `webui.dev/drag/sort`, `webui.dev/hold/select`, `webui.dev/swipe/drawer`.
 
 A name is there only when the markup doesn't say it already. A [menu](/hold/menu) opens when you hold its row, because the row has the button that opens it.

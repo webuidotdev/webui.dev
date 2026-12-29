@@ -20,9 +20,23 @@ test('async sends without a reload and is busy until the answer', async () => {
   expect((fetch.mock.calls[0]![1]!.body as FormData).get('a')).toBe('1')
 })
 
+test('Enter pressed twice sends once', async () => {
+  const fetch = answer(true, 50)
+  const $ = stage('<form method="post" action="/buy" async><input name="a"><button>Buy</button></form>')
+  const end = next('actionend')
+  $('input').focus()
+  await userEvent.keyboard('{Enter}{Enter}')
+  $('button').focus()
+  $<HTMLFormElement>('form').requestSubmit($('button'))
+  await end
+  expect(fetch).toHaveBeenCalledTimes(1)
+  $<HTMLFormElement>('form').requestSubmit()
+  expect(fetch).toHaveBeenCalledTimes(2)
+})
+
 const row = (extra = '') =>
   stage(`<ul><li><form method="post" action="/return" optimistic="remove" ${extra}><button>Return</button></form></li></ul>
-    <swipe-toast popover="manual" aria-label="News"><template name="undo"><p></p><button value="undo">Undo</button></template></swipe-toast>`)
+    <toast-region popover="manual" aria-label="News"><template name="undo"><p></p><button value="undo">Undo</button></template></toast-region>`)
 
 test('optimistic removes the row at once', async () => {
   answer(true, 50)

@@ -108,7 +108,7 @@
     min-block-size: var(--control);
   }
 
-  /* One of a few: a quiet track with a raised thumb. Also for <swipe-tabs> tabs and for links. */
+  /* One of a few: a quiet track with a raised thumb. Also for buttons and for links. */
   :where(.ui .segmented) {
     --thumb: light-dark(oklch(1 0 0), oklch(0.38 0.015 var(--hue, 281)));
 

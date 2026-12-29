@@ -1,5 +1,5 @@
 @layer ui {
-  :where(.ui .list) {
+  :where(.ui :is(ul, ol).card) {
     min-inline-size: 0;
     margin: 0;
     padding: 0;

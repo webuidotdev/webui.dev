@@ -130,7 +130,7 @@ const scenes: Record<string, () => string> = {
       'down slow',
     ) + hand([92, 56], [92, 56]),
 
-  'swipe/sheet': () =>
+  'swipe/drawer': () =>
     box('well', 50, 6, 60, 88, '', '', 12) +
     line(60, 18, 30) +
     line(60, 28, 40) +
@@ -157,29 +157,6 @@ const scenes: Record<string, () => string> = {
       group(box('solid', 104, 36, 34, 28, '', '', 0) + on(112, 48, 18), 'danger soon') +
         group(box('top', 22, 36, 116, 28, '', '', 0) + line(34, 48, 52), 'with', by(-34, 0)),
     ) + hand([112, 52], [78, 52]),
-  'swipe/tabs': () =>
-    line(34, 18, 22) +
-    line(68, 18, 22) +
-    line(102, 18, 22) +
-    box('solid', 34, 27, 22, 2.5, 'with', by(34, 0), 1) +
-    inside(
-      26,
-      36,
-      108,
-      60,
-      8,
-      group(
-        box('top', 28, 38, 104, 44, '', '', 10) +
-          line(40, 50, 56) +
-          line(40, 60, 40) +
-          box('top', 140, 38, 104, 44, '', '', 10) +
-          box('photo', 150, 47, 26, 26, '', '', 6) +
-          line(184, 52, 44),
-        'with',
-        by(-112, 0),
-      ),
-    ) +
-    hand([112, 62], [52, 62]),
   'swipe/toast': () =>
     line(28, 18, 60) +
     line(28, 28, 44) +

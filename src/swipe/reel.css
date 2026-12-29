@@ -2,6 +2,35 @@
   syntax: '*';
   inherits: false;
 }
+/* How far a tab is from being open: 0 is open, 1 is the next one, -1 the one before. */
+@property --away {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+
+/* The browser counts it from the place of the panel, so the line under the tabs goes with the finger. */
+@keyframes ui-away {
+  from {
+    --away: 1;
+  }
+  to {
+    --away: -1;
+  }
+}
+/* A closed panel keeps its place beside the open one, but not its height. */
+@keyframes ui-closed {
+  0%,
+  21.9%,
+  78.1%,
+  100% {
+    max-block-size: 0;
+  }
+  22%,
+  78% {
+    max-block-size: none;
+  }
+}
 
 @layer ui {
   /* A row you swipe through. The browser scrolls it, so it has real momentum and snapping. */
@@ -13,28 +42,88 @@
     scroll-snap-type: inline mandatory;
     scroll-padding-inline: 1rem;
     scrollbar-width: none;
-    /* Room for the children's shadows, which the scroller would cut. */
-    margin: -1rem -1rem -4.75rem;
-    padding: 1rem 1rem 4.75rem;
+    /* Room for the shadows, which the scroller would cut. It lies over what is around the row, and in
+       Safari a link under it gets no press, so it is no more than the usual gap. */
+    margin: -0.5rem -1rem -1.25rem;
+    padding: 0.5rem 1rem 1.25rem;
 
     > * {
       flex: 0 0 min(var(--min, 18rem), 86%);
       scroll-snap-align: start;
+      /* The same shadow without its long soft end, which needs more room than that. */
+      --raise-2: 0 1px 2px var(--shade-1), 0 8px 16px -4px var(--shade-1);
     }
   }
-  /* Dots under a reel, made by the browser from its items. */
-  :where(.ui .reel.dots) {
-    scroll-marker-group: after;
-    margin-block-end: 0;
+
+  /* The same row, one item at a time, with the names of the items on top. */
+  :where(.reel.tabs) {
+    scroll-marker-group: before tabs;
+    display: grid;
+    grid-auto-columns: 100%;
+    grid-auto-flow: column;
+    gap: 2.5rem;
+    margin-block-start: 0;
+    padding-block-start: var(--space, 1.25rem);
+
+    > * {
+      scroll-snap-stop: always;
+      align-self: start;
+      min-inline-size: 0;
+      min-block-size: 100%;
+      view-timeline: --panel inline;
+      animation: ui-closed linear both;
+      animation-timeline: view(inline);
+    }
+    &::scroll-marker-group {
+      display: flex;
+      box-sizing: border-box;
+      block-size: calc(2.75rem + 1px);
+      overflow: auto hidden;
+      scrollbar-width: none;
+      border-block-end: 1px solid var(--line);
+    }
+    > *::scroll-marker {
+      content: attr(aria-label);
+      flex: none;
+      display: grid;
+      place-content: center;
+      block-size: 2.75rem;
+      padding-inline: 1.125rem;
+      color: var(--muted);
+      font-weight: 550;
+      text-decoration: none;
+      background: linear-gradient(
+          90deg,
+          #0000 calc(var(--away) * -100%),
+          var(--tint) 0 calc(100% - var(--away) * 100%),
+          #0000 0
+        )
+        0 100% / 100% 2px no-repeat;
+      animation: ui-away linear both;
+      animation-timeline: --panel;
+    }
+    > *::scroll-marker:target-current {
+      color: var(--text);
+    }
+    > *::scroll-marker:focus-visible {
+      outline: 2px solid var(--tint);
+      outline-offset: -4px;
+    }
+  }
+
+  /* Dots under it, made by the browser from its items. */
+  :where(.reel.dots) {
+    scroll-marker-group: after links;
 
     &::scroll-marker-group {
       display: flex;
       justify-content: center;
       gap: 0.25rem;
-      margin-block-start: -2.75rem;
+      block-size: 1.5rem;
+      margin-block-start: 0.75rem;
     }
     > *::scroll-marker {
-      content: '' / counter(ui-dot);
+      content: '' / attr(aria-label, counter(ui-dot));
       counter-increment: ui-dot;
       inline-size: 0.5rem;
       block-size: 0.5rem;
@@ -50,5 +139,167 @@
       outline: 2px solid var(--tint);
       outline-offset: -4px;
     }
+  }
+
+  /* The names and the dots are boxes beside the row, so in a stack the stack keeps them apart. */
+  :where(.stack > .reel.tabs) {
+    margin-block-start: -0.5rem;
+    padding-block-start: 0.5rem;
+  }
+  :where(.stack > .reel.dots)::scroll-marker-group,
+  :where(.stack) > .reel-dots {
+    margin-block-start: 0;
+  }
+
+  /* Arrows at its sides. At an end the browser disables one, and it goes away. */
+  :where(.reel.arrows) {
+    anchor-name: --reel;
+
+    &::scroll-button(*) {
+      position: absolute;
+      position-anchor: --reel;
+      z-index: 1;
+      align-self: anchor-center;
+      display: grid;
+      place-content: center;
+      inline-size: 2.5rem;
+      block-size: 2.5rem;
+      margin: 0 0 0.75rem;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: var(--float, canvas);
+      box-shadow:
+        0 0 0 1px var(--line),
+        0 4px 12px rgb(0 0 0 / 0.12);
+      color: var(--text);
+      font: 500 1.125rem/1 var(--sans, system-ui);
+      transition: opacity 0.2s;
+    }
+    &::scroll-button(*):disabled {
+      opacity: 0;
+    }
+    &::scroll-button(*):focus-visible {
+      outline: 2px solid var(--tint);
+      outline-offset: 2px;
+    }
+    &::scroll-button(inline-start) {
+      content: '←' / var(--back, '←');
+      inset-inline-start: calc(anchor(start) + 0.375rem);
+    }
+    &::scroll-button(inline-end) {
+      content: '→' / var(--forward, '→');
+      inset-inline-end: calc(anchor(end) + 0.375rem);
+    }
+    &:dir(rtl)::scroll-button(inline-start) {
+      content: '→' / var(--back, '→');
+    }
+    &:dir(rtl)::scroll-button(inline-end) {
+      content: '←' / var(--forward, '←');
+    }
+  }
+}
+
+/* The same controls as real buttons, for browsers that don't draw them yet: Safari and Firefox.
+   build/polyfill/scroll-marker.ts puts them beside the row. The day they learn it, this part goes. */
+@layer ui {
+  /* Their place is there before they are, so nothing jumps. */
+  @supports not (scroll-marker-group: after tabs) {
+    @media (scripting) {
+      :where(.reel.tabs:not(.reel-tabs + *)) {
+        margin-block-start: calc(2.75rem + 1px);
+      }
+      :where(.stack > .reel.tabs:not(.reel-tabs + *)) {
+        margin-block-start: calc(3rem + 1px);
+      }
+      :where(.reel.dots:not(:has(+ .reel-dots))) {
+        margin-block-end: 1rem;
+      }
+    }
+  }
+  :where(.reel-tabs) {
+    display: flex;
+    block-size: calc(2.75rem + 1px);
+    overflow: auto hidden;
+    scrollbar-width: none;
+    border-block-end: 1px solid var(--line);
+  }
+  /* First what a plain button has and these don't. */
+  :where(.reel-tabs > button, .reel-dots > button, .reel-arrow) {
+    min-block-size: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    corner-shape: round;
+    box-shadow: none;
+    scale: none;
+  }
+  :where(.reel-tabs > button) {
+    flex: none;
+    display: grid;
+    place-content: center;
+    block-size: 2.75rem;
+    padding-inline: 1.125rem;
+    color: var(--muted);
+    font-weight: 550;
+    text-decoration: none;
+    background: linear-gradient(
+        90deg,
+        #0000 calc(var(--away) * -100%),
+        var(--tint) 0 calc(100% - var(--away) * 100%),
+        #0000 0
+      )
+      0 100% / 100% 2px no-repeat;
+  }
+  :where(.reel-tabs > [aria-selected='true']) {
+    color: var(--text);
+  }
+  :where(.reel-dots) {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    gap: 0.25rem;
+    margin-block-start: 0.75rem;
+  }
+  :where(.reel-dots > button) {
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border: 0.5rem solid transparent;
+    border-radius: 50%;
+    background: color-mix(in oklab, var(--text) 25%, transparent) padding-box;
+    box-sizing: content-box;
+  }
+  :where(.reel-dots > [aria-current]) {
+    background-color: var(--tint);
+  }
+  :where(.reel-arrow) {
+    position: absolute;
+    position-anchor: --reel;
+    z-index: 1;
+    align-self: anchor-center;
+    display: grid;
+    place-content: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    margin: 0 0 0.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--float, canvas);
+    box-shadow:
+      0 0 0 1px var(--line),
+      0 4px 12px rgb(0 0 0 / 0.12);
+    color: var(--text);
+    font: 500 1.125rem/1 var(--sans, system-ui);
+    transition: opacity 0.2s;
+  }
+  .reel-arrow:disabled {
+    opacity: 0;
+  }
+  :where(.reel-arrow.back) {
+    inset-inline-start: calc(anchor(start) + 0.375rem);
+  }
+  :where(.reel-arrow.forward) {
+    inset-inline-end: calc(anchor(end) + 0.375rem);
   }
 }

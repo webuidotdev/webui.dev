@@ -1,6 +1,6 @@
 @layer ui {
   /* A <dialog> in the middle, and a popover that hangs from the button that opened it. */
-  :where(.ui) :where(dialog, [popover]:not([popover='hint'], swipe-sheet, swipe-toast)) {
+  :where(.ui) :where(dialog, [popover]:not([popover='hint'], toast-region)) {
     max-inline-size: min(28rem, 100vw - 2rem);
     padding: 1.5rem;
     border: 1px solid var(--edge);
@@ -48,7 +48,7 @@
 
   /* The browser knows which button opened it and uses that button as the anchor. */
   @supports (position-area: block-end) {
-    :where(.ui) :where([popover]:not([popover='hint'], swipe-sheet, swipe-toast)) {
+    :where(.ui) :where([popover]:not([popover='hint'], toast-region)) {
       inset: auto;
       margin: 0.375rem 0;
       padding: 1rem;

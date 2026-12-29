@@ -2,12 +2,15 @@
 title: Toast
 summary: A short message that goes away by itself. It waits while you point at it, and you can throw it aside.
 for: Say it is done, and offer to undo it
-is: <swipe-toast>
+is: <toast-region>
 also: notification, snackbar, alert
 platform: popover="manual", ariaNotify(), template, scroll snap
 touch: Swipe it away
 cursor: Drag it away, rest on it to keep it
 keyboard: Tab to its buttons
+default: A popover that goes away after 6 seconds. It sets `popover="manual"` itself
+yours: `--toast-duration: 10s`
+clash: A second region on the page: `undo` on a form asks in the first one
 ---
 
 ```html demo
@@ -15,18 +18,18 @@ keyboard: Tab to its buttons
   <span class="grow"><strong>Ticket 2041</strong><br><small class="muted">Uno to Naoshima, 9:22</small></span>
   <button class="solid" command="--toast" commandfor="messages" value="Ticket saved to your phone">Save</button>
 </div>
-<swipe-toast id="messages" popover="manual" aria-label="Notifications">
+<toast-region id="messages" aria-label="Notifications">
   <template>
     <p></p>
     <button class="icon plain" aria-label="Close">✕</button>
   </template>
-</swipe-toast>
+</toast-region>
 ```
 
 Put one region on a page. Its `<template>` is the toast: your words, your buttons, in your language. The message goes into the first `<p>`.
 
 ```js
-const region = document.querySelector('swipe-toast')
+const region = document.querySelector('toast-region')
 const answer = await region.show('Ticket returned', 'undo')
 if (answer === 'undo') restore()
 ```
@@ -37,6 +40,6 @@ if (answer === 'undo') restore()
 | `show(text, name?)` | Resolves with the `value` of the pressed button, or an empty string. `name` picks `<template name>` |
 | `--toast-duration`  | `6s`. Hover and focus pause it                                                                      |
 
-Several lie in a stack with the newest in front. Point at it or tab to it, and they part. The region is an ordinary fixed box, so a page with a bar at the bottom lifts it in its own CSS: `swipe-toast { bottom: 4rem }`.
+Several lie in a stack with the newest in front. Point at it or tab to it, and they part. The region is an ordinary fixed box, so a page with a bar at the bottom lifts it in its own CSS: `toast-region { bottom: 4rem }`.
 
-It is announced to screen readers without moving the focus. When a sheet is open, the toast moves into it, so pressing Undo doesn't close the sheet.
+It is announced to screen readers without moving the focus. When a drawer is open, the toast moves into it, so pressing Undo doesn't close the drawer.

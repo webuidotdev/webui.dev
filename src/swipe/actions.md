@@ -8,10 +8,13 @@ platform: scroll snap, slots
 touch: Swipe the row
 cursor: Drag it, or scroll with two fingers
 keyboard: Tab slides them in
+default: A swipe shows the actions
+values: `full-swipe`: all the way presses the outermost one
+yours: `slot="leading"` and `slot="trailing"`, your buttons
 ---
 
 ```html demo
-<ul class="list" style="max-inline-size: 28rem">
+<ul class="card" style="max-inline-size: 28rem">
   <li>
     <swipe-actions full-swipe id="mail-1">
       <button slot="leading" class="success">Read</button>

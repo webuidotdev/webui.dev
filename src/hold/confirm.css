@@ -1,6 +1,21 @@
 @layer ui {
+  /* The question takes the place of the label. */
+  :is([confirm='twice'], [data-confirm='twice']):not([asking]) > [part~='question'],
+  :is([confirm='twice'], [data-confirm='twice'])[asking]:has(> [part~='question']) > :not([part~='question']) {
+    display: none;
+  }
   /* The button fills while it is held. When let go too early, it empties faster than it filled. */
-  :where(.ui [hold-confirm]) {
+  :where(
+    .ui
+      :is(
+        [confirm=''],
+        [confirm='hold'],
+        [confirm='true'],
+        [data-confirm=''],
+        [data-confirm='hold'],
+        [data-confirm='true']
+      )
+  ) {
     --hold: 1s;
 
     overflow: clip;

@@ -11,7 +11,7 @@ This is an alpha. Until 1.0 a name can still change, but only when the middle nu
 
 | | |
 | --- | --- |
-| Settled | Addresses, tags, classes, custom properties, events, and attributes that begin with a move: `hold-select`, `drag-sort`, `full-swipe` |
+| Settled | Addresses, tags, classes, custom properties, events, and the attributes `sortable`, `selectable`, `confirm` and `full-swipe` |
 | Follows HTML | `interestfor`, `focusgroup`, `toolname`, `search` on an input. When the standard changes, they change with it |
 | May change | `optimistic`, `undo` and `autosave` on a form, and everything in [build](/build) |
 

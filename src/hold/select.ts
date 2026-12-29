@@ -2,11 +2,11 @@ import { attribute } from '../build/attribute.ts'
 import { follow, hold, swallowClick } from '../build/gesture.ts'
 
 /**
- * `<ul hold-select>` around rows with checkboxes: hold a row, then slide over others to select them
+ * `<ul selectable>` around rows with checkboxes: hold a row, then slide over others to select them
  * too, and back to change your mind. A mouse drags across the boxes, Shift takes everything between.
  * Around radios, as in a segmented track, the choice follows the finger.
  */
-attribute('hold-select', (list, _value, signal) => {
+attribute('selectable', (list, _value, signal) => {
   const boxes = () => [
     ...list.querySelectorAll<HTMLInputElement>('input:is([type="checkbox"], [type="radio"]):not(:disabled)'),
   ]

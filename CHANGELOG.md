@@ -12,9 +12,24 @@ Until 1.0 a name can change only when the middle number does, from 0.1 to 0.2, a
 | `hold-menu="id"` on anything else | Make it a row of a list, or keep only its button |
 | `tones.sent = […]` | `--sound-sent: url(/sounds/sent.mp3)` in CSS. `play('sent', button)` stays |
 | `<div popover><div focusgroup="menu nomemory">` | `<div popover focusgroup="menu">`. The longer way still works |
+| `<dialog><swipe-sheet>` | `<dialog class="drawer">` |
+| `<swipe-sheet popover>` | `<div popover class="drawer">` |
+| `--sheet-side: start` | `class="drawer start"`, or `end`. Without a word it comes from below on a phone and is a dialog in the middle of a wide screen. The top is gone |
+| `--sheet-detents: 45% 100%` | `--drawer-stop: 11rem`, the heights to stop at on the way up. It always goes on to its full height |
+| `detentchange`, `swipe-sheet:state(expanded)` | Nothing. `--drawer-progress` tells your CSS how far it is out |
+| `<swipe-tabs>` | `<div class="reel tabs">`. The `aria-label` of a panel is the name of its tab, and there are no tab buttons to write |
+| `selected` and `tabchange` of tabs | `scrollIntoView()` on a panel, and the browser's own `scrollsnapchange` on the reel |
+| `drag-sort`, `hold-select`, `hold-confirm` | `sortable`, `selectable`, `confirm` |
+| `<pinch-zoom>`, `<swipe-toast popover="manual">` | `<zoom-view>`, `<toast-region>`. The region is a popover by itself |
+| `<ul class="list">` | `<ul class="card">` |
 
 ### New
 
+- Every attribute of ours on a native tag has a second spelling that a validator accepts: `data-sortable` is `sortable`. If HTML takes one of our words one day, the short one is the browser's, and the console says so.
+- Tabs, dots and arrows are a reel with one more word: `class="reel tabs"`, `reel dots`, `reel arrows`. Chrome and Edge draw them without a script, Safari and Firefox get real buttons.
+- `confirm="twice"`: the first press asks, the second one within four seconds does it.
+- A drawer stops at several heights, `--drawer-stop: 11rem 17rem`, and without a script it is a plain dialog.
+- Each page says of its word what it means by default, what else it can be, what is yours to set, and what it doesn't go with. `import 'webui.dev/build/check'` says the last one in the console while you develop.
 - Sound from recordings of real keys, for buttons, switches, sliders, menus and errors. Another take every time, silent until `--sound` says how loud.
 - Hotkeys from `aria-keyshortcuts` in any alphabet, for the items of a closed menu too, with `--single-keys: 0` to turn off single letters. An empty `<kbd>` shows ⌘K on a Mac and Ctrl+K elsewhere.
 - Accessibility as a list of promises with tests: keyboard, screen reader, text twice as large, less motion, more contrast, less transparency, forced colors, right to left.
@@ -25,13 +40,15 @@ Until 1.0 a name can change only when the middle number does, from 0.1 to 0.2, a
 
 ### Better
 
+- In Safari a link right under a reel or under tabs can be pressed. The room for shadows lay over it.
+- A button in a form with `undo` is busy only while the form is sent, not while you can still take it back.
 - The name of a combo box stays the same while its list is open. An option used to become a part of it.
 - A tab says which panel it opens, and in Firefox Tab goes from it straight to the panel.
 - Rows with swipe actions, tabs and buttons with a key are at their place before the script arrives, so nothing jumps when it does.
 - A list of 1000 rows with swipe actions is ready three times sooner.
 - A row with swipe actions that you catch while it comes to rest follows your hand. It could jump back.
-- A button with `hold-confirm` in a row keeps its hold. The menu of the row opened over it.
-- A sheet scrolled up past its end no longer shows the page under its lower edge. A mouse and a trackpad pull it up a little and it springs back, a finger stops at the end.
+- A button with `confirm` in a row keeps its hold. The menu of the row opened over it.
+- A drawer pulled up past its end no longer shows the page under its lower edge. A mouse and a trackpad pull it a little further and it springs back, a finger stops at the end.
 - A mouse that holds still before it lets go no longer throws what it dragged.
 - Several toasts lie in a stack with the newest in front, and part when you point at them or tab to one. They covered the page before.
 - A toast flies away in one piece. On a wide screen its edge was cut in a straight line.

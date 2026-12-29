@@ -38,7 +38,7 @@ button[aria-pressed="true"] { --fill: gold }
 swipe-actions:state(open) { outline: 2px solid var(--tint) }
 ```
 
-4. **Inside our elements.** `::part()` reaches the pieces of a shadow tree: `swipe-sheet::part(panel) { border-radius: 0 }`.
+4. **Inside our elements.** `::part()` reaches the pieces of a shadow tree: `swipe-actions::part(track) { border-radius: 0 }`.
 
 ## Not all of it
 

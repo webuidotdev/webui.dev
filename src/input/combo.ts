@@ -1,4 +1,4 @@
-import { attribute } from '../build/attribute.ts'
+import { attribute, read } from '../build/attribute.ts'
 
 /**
  * `<input list="cities">` with its `<datalist>`, as Open UI describes the customizable combobox: the
@@ -39,7 +39,7 @@ attribute('list', (input, id) => {
   const show = (query: string) => {
     choosing = true
     const wanted = query.trim().toLocaleLowerCase()
-    const start = input.getAttribute('search') === 'startswith'
+    const start = read(input, 'search') === 'startswith'
     for (const [i, option] of [...list.options].entries()) {
       option.id ||= `${id}-${i}`
       option.role = 'option'

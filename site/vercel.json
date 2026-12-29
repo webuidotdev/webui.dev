@@ -1,6 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "trailingSlash": false,
+  "redirects": [
+    { "source": "/swipe/sheet", "destination": "/swipe/drawer", "permanent": false },
+    { "source": "/swipe/tabs", "destination": "/swipe/reel", "permanent": false }
+  ],
   "headers": [
     {
       "source": "/(.*)",

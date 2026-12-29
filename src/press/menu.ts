@@ -5,7 +5,7 @@ import { first } from '../build/polyfill.ts'
 const MENU = '[focusgroup~="menu"]'
 const ITEM = `${MENU} > :is(button, a, label):not(:disabled, [aria-disabled="true"])`
 
-/** The popover is the menu itself. A sheet with a heading has the menu inside. */
+/** The popover is the menu itself. A drawer with a heading has the menu inside. */
 const POPOVER = `[popover]:is(${MENU}, :has(> ${MENU}))`
 
 const items = (popover: Element) => [...popover.querySelectorAll<HTMLElement>(ITEM)]
